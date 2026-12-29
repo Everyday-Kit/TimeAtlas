@@ -32,3 +32,7 @@ Typed worker and registration, version from first-parent Git history, scripts/re
 ## E1 • harden recovery and broaden acceptance
 
 The first remote run at 222a2b3 passed check, tests, inventory, interaction and offline sharing. Its recovery test reported 20/22 after reconnect. Queue another repair after a failed in-flight scan and retry incomplete caches sooner. Local solar.py passed both engines for 320/390/720/1280 layouts, locale/theme identity, DST fold, cursor, pointer cancellation and locked shares. Added deterministic playback coverage, isolated city and share views, and abortable listeners. Next • rerun all CI checks before publishing.
+
+## E2 • Pages gate
+
+Remote CI [52605123142](https://github.com/Everyday-Kit/TimeAtlas/actions/runs/52605123142) passed at 8561544, including the previous 20/22 failure case. Local python tests/browser/migration.py . ../old exported a real v88 schema-2 file on a separate origin, rejected invalid schema, then imported and exported identical data. Browser cache hashes, scope, full cache deletion, offline navigation and shared URL reload passed. Deferred offscreen preview work and preloaded default fonts for the next build. Added explicit publication and live audit using the exact artifact. Owner instruction keeps the new app standalone in all contexts. Legacy origin unchanged. Next • verify release workflow and document final measurements.

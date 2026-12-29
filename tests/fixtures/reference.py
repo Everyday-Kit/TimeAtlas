@@ -5,10 +5,10 @@ from skyfield_data import get_skyfield_data_path
 from datetime import datetime,timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
-import json
+import json,subprocess
 ts=load.timescale(builtin=True)
 e=load_file(str(Path(get_skyfield_data_path())/'de421.bsp'))
-cities=json.loads((Path(__file__).parents[1]/'cities.js').read_text().split('Cities=')[1].strip()[:-1])
+cities=json.loads(subprocess.check_output(["node","--import","tsx","--input-type=module","-e","import {cities} from './src/data/cities.ts';console.log(JSON.stringify(cities))"],cwd=Path(__file__).resolve().parents[2]))
 rows=[]
 for name,dates in {
  'new-york':['2024-03-10','2024-11-03','2024-04-08'],

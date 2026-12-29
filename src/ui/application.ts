@@ -1007,19 +1007,14 @@ export function mount(signal: AbortSignal) {
       const base = E.effective(ms, home(), state.dst),
         homeParts = E.local(ms, home(), state.dst),
         now = Date.now();
-      for (const {
-        c,
-        a,
-        time,
-        ampm,
-        date,
-        relation,
-        offset,
-        work,
-        meetingEnd,
-      } of cardRefs) {
-        const p = E.local(ms, c, state.dst),
-          o = E.effective(ms, c, state.dst);
+      for (const ref of cardRefs) {
+        // Only defer high-frequency previews. A settled selection always updates every clock.
+        ref.pendingTime = !force && !state.live && ref.visible === false;
+        if (ref.pendingTime) continue;
+        const { c, a, time, ampm, date, relation, offset, work, meetingEnd } =
+          ref;
+        const o = E.effective(ms, c, state.dst),
+          p = E.parts(ms + o * M, "UTC");
         // Keep visual and screen reader order in sync when switching clock formats.
         if (zh() && state.format === 12) {
           if (time.previousElementSibling !== ampm) time.before(ampm);
@@ -1032,8 +1027,10 @@ export function mount(signal: AbortSignal) {
             ? P.compactDateText(p, E.local(now, c, state.dst).year, zh())
             : dateText(p),
         );
-        date.title = dateText(p);
-        meetingEnd.hidden = !lockedShare?.duration;
+        const fullDate = dateText(p);
+        if (date.title !== fullDate) date.title = fullDate;
+        if (meetingEnd.hidden !== !lockedShare?.duration)
+          meetingEnd.hidden = !lockedShare?.duration;
         if (lockedShare?.duration) {
           const end = E.local(ms + lockedShare.duration * M, c, state.dst);
           meetingEnd.textContent =
@@ -1043,7 +1040,7 @@ export function mount(signal: AbortSignal) {
         }
         const delta = dayDelta(p, homeParts);
         setText(relation, dayRelation(delta));
-        relation.hidden = delta === 0;
+        if (relation.hidden !== (delta === 0)) relation.hidden = delta === 0;
         relation.title = relation.hidden
           ? ""
           : delta === -1
@@ -1071,7 +1068,7 @@ export function mount(signal: AbortSignal) {
         setText(offset, (abbr ? abbr + " · " : "") + offsetText);
         const nextPeriod = period(p);
         if (a.dataset.period !== nextPeriod) a.dataset.period = nextPeriod;
-        work.hidden = !state.showWork;
+        if (work.hidden !== !state.showWork) work.hidden = !state.showWork;
         if (state.showWork) {
           const status = G.status(p, G.profile(state, c.id));
           work.dataset.status = status;
@@ -1088,8 +1085,8 @@ export function mount(signal: AbortSignal) {
       $("dock-date").title = dateText(homeParts);
       const p = homeParts,
         selected = clockLabel(p);
-      $("ruler-selected").textContent = selected;
-      $("collapsed-time").textContent = selected;
+      setText($("ruler-selected"), selected);
+      setText($("collapsed-time"), selected);
       ruler.setAttribute("aria-valuemin", "0");
       ruler.setAttribute("aria-valuemax", "1439");
       ruler.setAttribute("aria-valuenow", String(p.hour * 60 + p.minute));

@@ -1,8 +1,6 @@
 name: TimeAtlas checks
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_call:
 permissions:
   contents: read
@@ -36,7 +34,9 @@ jobs:
           python tests/browser/recovery.py .
           python tests/browser/solar.py .
           python tests/browser/playback.py .
+          python tests/browser/distribution.py .
+          python tests/browser/migration.py .
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: dist

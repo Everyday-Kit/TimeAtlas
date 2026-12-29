@@ -19,6 +19,7 @@ interface View {
   moon: SVGCircleElement;
 }
 export interface CardRef {
+  pendingTime?: boolean;
   c: Clock;
   a: HTMLElement;
   phase: HTMLButtonElement | null;
@@ -115,7 +116,8 @@ export function mountSky(
           const ref = getCards().find((r) => r.a === entry.target);
           if (ref) ref.visible = entry.isIntersecting;
         }
-        queueSky();
+        if (getCards().some((r) => r.pendingTime && r.visible)) update();
+        else queueSky();
       },
       { rootMargin: "100px" },
     );

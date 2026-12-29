@@ -1,1 +1,40 @@
-todo
+# TimeAtlas
+
+[Open TimeAtlas](https://everyday-kit.github.io/TimeAtlas/) · [Migration / 迁移说明](MIGRATION.md) · [Astronomy](ASTRONOMY.md)
+
+A standalone, bilingual world clock and meeting planner. The root URL opens the full app with the TimeAtlas icon, language and theme controls. No account, server API, remote font or analytics is required.
+
+- Compare 112 cities, 25 regional clocks and 105 fixed UTC offsets. IANA rules come from the browser. The default group uses your browser location plus New York, London, Sydney, Tokyo and Hong Kong, skipping duplicates.
+- Drag the ruler or use its keyboard controls, select a date in any city or play through time at one step per second. A step is between one minute and one day. Now resumes real time.
+- Set working days, overnight hours, contact hours, days off and notes per group. Plan a meeting with a preferred time, optional alignment and nearby alternatives. A meeting must start at least 30 minutes in the future. Calendar exports use UTC.
+- Tap sunrise, sunset or the optional home moon phase for local Sun & Moon details. Drag the altitude chart to preview a minute. Use Time applies it. Regional and fixed clocks have no invented observer.
+- Keep private settings in a local schema-2 backup. Public shares use only the atlas query with clock IDs, display rules, optional instant and meeting metadata. Shared sessions leave saved groups unchanged. Meeting titles and descriptions are public in the link.
+- Device location is optional. Exact coordinates remain in memory. Location-based home mode can save a rounded review anchor locally. Settings, notes and contacts remain on the device unless exported.
+- Wait for offline readiness before disconnecting. Select the footer version to check and apply updates or use Settings for manual activation. Package size is the sum of uncompressed cached bodies, excluding sw.js.
+
+## Development
+
+Use a full Git clone and Node from .nvmrc. The build targets Safari 16 and modern Chromium. No generated JavaScript or dist is tracked.
+
+```sh
+npm ci
+npm run dev
+npm run check
+npm test
+npm run build
+npm run preview
+```
+
+Development uses Vite watch mode. The worker is enabled in production builds only. For browser tests install Python 3.12 and Playwright 1.62.0, then install Chromium and WebKit with Playwright. See the [CI commands](.github/workflows/ci.yml). Run them from the project root. Set CHROMIUM only to select a custom executable.
+
+## Architecture
+
+src/main.ts owns the page lifetime. src/state/session.ts validates and hydrates the current group, selected instant and shared view. Pure domain modules handle civil time, schedules, public data and ephemeris calculations. src/data contains the catalog, zone geometry and deferred artwork queue. UI modules coordinate dialogs, card updates, city selection, sharing, meetings, the ruler and the sky. The worker has its own strict compilation target.
+
+scripts/version.mjs uses the maximum first-parent commit date in UTC+8 and a strictly increasing count from the pinned migration baseline. Keep main history append-only. Each commit after the inventory gets a fresh release. Re-running the same commit reproduces the same bytes. The release script stamps HTML, CSS and manifest URLs, counts the final package with a fixed-width byte field, hashes the complete directory, then compiles the worker. Verification re-reads the files and checks references. Browser acceptance checks the served requests and cached responses independently.
+
+Pull requests run checks only. Main deploys the tested Pages artifact, checks for a newer main before publishing and verifies the live site against that artifact. Use GitHub Actions as the Pages source. See MIGRATION.md for retry and rollback.
+
+## Provenance
+
+The [v88 baseline](https://github.com/Doc-Weave-Kit/doc-weave-kit.github.io/tree/7a0a2ba9939ccec3e18817906b37e489f8b9de92/tools/time-atlas) supplied the original artwork, layout, algorithms and reference cases. The original repository license is retained in LICENSE. Third-party terms remain with the [fonts](public/fonts/README.md), [Astronomy Engine](public/vendor/LICENSE.txt) and [GeoNames attribution](ASTRONOMY.md).

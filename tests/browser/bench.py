@@ -4,7 +4,8 @@ import threading, gzip, time, json, os, sys, mimetypes, re
 from playwright.sync_api import sync_playwright
 base=Path(sys.argv[1]).resolve()
 root=base/'dist'
-cities=json.loads((base/'tests/fixtures/catalog.json').read_text())
+import subprocess
+cities=json.loads(subprocess.check_output(["node","--import","tsx","--input-type=module","-e","import {cities} from './src/data/cities.ts';console.log(JSON.stringify(cities))"],cwd=base))
 logs=[]
 fail=''
 
