@@ -1,6 +1,6 @@
 import * as E from "../domain/engine";
 import * as Q from "../domain/meeting";
-import { type Clock, type Metadata } from "../domain/types";
+import { type Metadata } from "../domain/types";
 import { $, t } from "./dom";
 import type { Ports, Selection } from "./ports";
 import { exportSharePng, type ShareImage } from "./share-image";
