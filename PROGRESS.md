@@ -1,0 +1,12 @@
+# TimeAtlas migration
+
+## Inventory • 2026-12-30
+
+Target main 0981053a98cac779a3ac93ef29046f1f6f98b663 (Apache-2.0 retained). Original roadmap copied to TODO.md. Source Doc-Weave-Kit/doc-weave-kit.github.io 7a0a2ba9939ccec3e18817906b37e489f8b9de92, 20261229-88. Compared HEAD 1a07523, roadmap only. GitHub reports push/admin. Pages settings still to verify. No changes to old origin.
+
+- tools/time-atlas/{engine,preferences,planner,meeting,clock-change,astronomy,sky}.js → src/domain, cities/zones/zone-art → src/data. app.js → composition, state, UI and interaction services. assets/site.js → theme and locale. pwa.js → services. sw.js → worker.
+- index.html retains bilingual controls by ID. style.css and assets/site.css → local styles. manifest, icons, fonts and notices, vendor and art → public. scripts/timeatlas-release.cjs → release/verify. Font tooling → scripts. Tests → unit, fixtures and browser. README, ASTRONOMY and PERFORMANCE → project root.
+- https://doc-weave-kit.github.io/tools/time-atlas/ → https://everyday-kit.github.io/TimeAtlas/ with ?view=standalone and atlas JSON for group, fixed instant or meeting. Storage dwk-time-atlas-v1, -recent-cities, -location-anchor-* and dwk-lang/theme. Schema 2 exports groups. Default browser home plus New York, London, Sydney, Tokyo, Hong Kong deduplicated, 24 h, 30 min, DST, compact, modern, solar on, phase off.
+- Legacy node --test tests/*.test.cjs reports stale CSS inventory, projection bounds and missing defaults in snapshot/reset expectations. Keep reference tolerances and verify independently.
+
+Next • Phase A. No distribution or cutover at this checkpoint.
