@@ -8,7 +8,8 @@ export function initTheme(signal: AbortSignal) {
       }
     },
     save = (k: string, v: string) => {
-      if (new URLSearchParams(location.search).has("atlas")) return;
+      const params = new URLSearchParams(location.search);
+      if (params.has("atlas") || params.has("s")) return;
       try {
         localStorage.setItem(k, v);
       } catch {}

@@ -115,3 +115,26 @@ test("QR code encodes a fixed-time share locally", async () => {
   assert.equal(qr.getModule(0, 0), true);
   assert.equal(qr.getModule(1, 1), false);
 });
+
+import { encodeShare, decodeShare } from "../../src/domain/share-codec";
+import { shareCode, clockId } from "../../src/data/share-codes";
+test("v1 text shares use stable unique codes for every catalog clock", () => {
+  const ids = [...cities, ...regional, ...fixed].map(c => c.id).concat("browser-local");
+  const codes = ids.map(shareCode);
+  assert.equal(new Set(codes).size, ids.length);
+  assert.deepEqual(codes.map(clockId), ids);
+  const has = (id: string) => ids.includes(id);
+  const base = {home:"guangzhou", others:["new-york","london","sydney","tokyo","hong-kong"], dst:true, format:24 as const};
+  assert.equal(encodeShare(base), "1.CAN-NYC-LON-SYD-TYO-HKG");
+  const time = {...base, instant:Date.UTC(2026,11,30,8), duration:30};
+  assert.equal(encodeShare(time), "1.CAN-NYC-LON-SYD-TYO-HKG.huidc.u");
+  assert.deepEqual(decodeShare(encodeShare(time), has), Q.validateShare(time, has));
+  for (const format of [12,24] as const) for (const dst of [true,false]) {
+    for (const instant of [undefined, Date.UTC(1900,0,1), Date.UTC(2100,11,31)]) {
+      const value = {...base, home:"browser-local", others:["zone-et","fixed-utc-m330","fixed-utc-p840"], localZone:"Asia/Shanghai", format, dst, instant, ...(instant===undefined?{}:{duration:720,title:"同步会议 🚀",description:"A.B / 中文 & ?#"})};
+      assert.deepEqual(decodeShare(encodeShare(value), has), Q.validateShare(value, has));
+    }
+  }
+  for (const invalid of ["2.CAN", "1.CAN-CAN", "1.BADCODE", "1.CAN.1z!", "1.CAN..u", "1.CAN...4", "1.LOC", "1.UM0000", "1.UP0860", "1.CAN.1.0", "1.CAN.1.u..YQ", "1.CAN.1.u...!"])
+    assert.throws(() => decodeShare(invalid, has), invalid);
+});

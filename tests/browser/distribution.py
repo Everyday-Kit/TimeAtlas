@@ -45,13 +45,18 @@ with sync_playwright() as pw:
  p.eval_on_selector('#shared-reshare','e=>e.click()')
  assert p.locator('#share-kind input[value=tool]').is_disabled()
  p.locator('#share-kind input[value=image]').check()
- assert parse_qs(urlparse(p.input_value('#share-url')).query)==parse_qs(urlparse(share).query)
+ short_link=p.input_value('#share-url')
+ assert parse_qs(urlparse(short_link).query)['s'][0].startswith('1.LON-SYD.')
  with p.expect_download(timeout=30000) as png:
   p.eval_on_selector('#share-export-png','e=>e.click()')
  assert png.value.suggested_filename=='TimeAtlas-share.png'
  assert png.value.path().read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
  assert saved==p.evaluate('JSON.stringify(localStorage)')
  p.eval_on_selector('#share-close','e=>e.click()')
+ assert p.goto(short_link).from_service_worker
+ h.poll(p,'document.querySelectorAll(".atlas-card").length===2')
+ assert p.locator('.atlas-card').first.get_attribute('data-city-id')=='london'
+ assert saved==p.evaluate('JSON.stringify(localStorage)')
  print('offline fixed share, PNG export, and reload passed')
  if base==h.url:
   ctx.set_offline(False)

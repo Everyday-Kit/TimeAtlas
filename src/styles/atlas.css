@@ -3892,7 +3892,6 @@ dialog::backdrop {
 /* Export uses the live expanded-card grid and its typography. */
 .atlas-png-stage .atlas-card { transition: none !important; }
 .atlas-png-stage .atlas-solar { height: auto; min-height: 85px; }
-.atlas-png-stage .atlas-solar > .atlas-export-altitude { display: flex; }
 /* Modal footer actions stay on one line, with compact labels on narrow screens. */
 .atlas-dialog .dialog-actions, .atlas-dialog .atlas-fixed-footer, #share-dialog .atlas-settings-buttons { flex-wrap: nowrap; gap: 5px; }
 .atlas-dialog .dialog-actions .atlas-btn, .atlas-dialog .atlas-fixed-footer .atlas-btn, #share-dialog .atlas-settings-buttons .atlas-btn { min-width: 0; flex-shrink: 1; padding: 7px 8px; font-size: 12px; white-space: nowrap; }

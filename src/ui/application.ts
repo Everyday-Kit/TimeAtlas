@@ -1,6 +1,6 @@
 import { mountPicker } from "./city-picker";
 import { mountSharing } from "./sharing";
-import { CARD_MARKUP } from "./card-layout";
+import { CARD_MARKUP, renderLandmark } from "./card-layout";
 import { mountMeeting } from "./meeting";
 import { mountRuler } from "./ruler";
 import * as E from "../domain/engine";
@@ -76,6 +76,7 @@ export function mount(signal: AbortSignal) {
   $("shared-exit").onclick = () => {
     const url = new URL(location.href);
     url.searchParams.delete("atlas");
+    url.searchParams.delete("s");
     location.replace(url.href);
   };
   let storageFailed = false;
@@ -151,7 +152,6 @@ export function mount(signal: AbortSignal) {
     state,
     instant,
     lockedShare,
-    shareParam,
     clock,
     openDialog,
     finishMotion,
@@ -720,22 +720,7 @@ export function mount(signal: AbortSignal) {
     },
   });
   function localizeLandmark(landmark: HTMLElement, c: Clock) {
-    const landmarkText = zh() ? c.landmarkZh || "当地城市景观" : c.landmark;
-    const parts = landmarkText
-      .split(/\s*[·•]\s*|\s+\.\s+/)
-      .map((v) => v.trim())
-      .filter(Boolean);
-    landmark.title = landmarkText;
-    landmark.classList.toggle("has-parts", parts.length > 1);
-    if (parts.length > 1) {
-      const children = parts.slice(0, 2).map((part) => {
-        const line = document.createElement("span");
-        line.className = "atlas-landmark-part";
-        line.textContent = part;
-        return line;
-      });
-      landmark.replaceChildren(...children);
-    } else landmark.textContent = landmarkText;
+    renderLandmark(landmark, zh() ? c.landmarkZh || "当地城市景观" : c.landmark);
   }
   function localizeCards() {
     for (const ref of cardRefs) {

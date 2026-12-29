@@ -24,7 +24,7 @@ with sync_playwright() as pw:
   click('share')
   assert p.input_value('#share-url')==url
   p.locator('#share-kind input[value=group]').check()
-  assert p.input_value('#share-url').startswith(url+'?atlas=')
+  assert p.input_value('#share-url').startswith(url+'?s=1.')
   p.locator('#share-kind input[value=time]').check()
   p.locator('#share-duration label:has(input[value="30"])').click()
   assert p.locator('#share-duration input[value="30"]').is_checked()

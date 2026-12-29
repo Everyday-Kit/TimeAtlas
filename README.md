@@ -8,7 +8,7 @@ A standalone, bilingual world clock and meeting planner. The root URL opens the 
 - Drag the ruler or use its keyboard controls, select a date in any city or play through time at one step per second. A step is between one minute and one day. Now resumes real time.
 - Set working days, overnight hours, contact hours, days off and notes per group. Plan a meeting with a preferred time, optional alignment and nearby alternatives. A meeting must start at least 30 minutes in the future. Calendar exports use UTC.
 - Tap sunrise, sunset or the optional home moon phase for local Sun & Moon details. Drag the altitude chart to preview a minute. Use Time applies it. Regional and fixed clocks have no invented observer.
-- Keep private settings in a local schema-2 backup. Public shares use only the atlas query with clock IDs, display rules, optional instant and meeting metadata. Shared sessions leave saved groups unchanged. Meeting titles and descriptions are public in the link.
+- Keep private settings in a local schema-2 backup. Public shares use the versioned short `s` query with stable clock codes, display rules, optional instant and meeting metadata; legacy `atlas` JSON links remain readable. Shared sessions leave saved groups unchanged. Meeting titles and descriptions are public in the link.
 - Device location is optional. Exact coordinates remain in memory. Location-based home mode can save a rounded review anchor locally. Settings, notes and contacts remain on the device unless exported.
 - Wait for offline readiness before disconnecting. Select the footer version to check and apply updates or use Settings for manual activation. Package size is the sum of uncompressed cached bodies, excluding sw.js.
 
@@ -43,3 +43,6 @@ The [v88 baseline](https://github.com/Doc-Weave-Kit/doc-weave-kit.github.io/tree
 
 ### Sharing images
 The Share dialog offers App Link, Live City Clocks, Fixed Time & Cities and Export PNG. PNG exports contain expanded city cards, local start/end times for meetings, and a locally generated QR code for the same fixed-time link. Meeting metadata may be included; private city profiles and device coordinates are excluded. Export uses no remote image or QR service; city artwork and astronomical details use locally available resources. Extremely large selections or links may exceed canvas/QR capacity. The QR implementation is vendored from [Project Nayuki](https://www.nayuki.io/page/qr-code-generator-library) (MIT license retained).
+
+### Short share links (v1)
+`?s=1.CAN-NYC-LON.huidc.u` uses immutable clock codes, UTC minutes and duration in base 36. The first code is the home clock. Optional positional slots carry flags (12-hour/DST), browser-local IANA zone, title and description; UTF-8 text slots use Base64URL. Empty trailing slots are omitted. See `src/domain/share-codec.ts` and `src/data/share-codes.ts`. Keep existing codes permanently stable. No external shortener or network lookup is used.

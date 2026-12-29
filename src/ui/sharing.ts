@@ -1,5 +1,6 @@
 import * as E from "../domain/engine";
 import * as Q from "../domain/meeting";
+import { encodeShare } from "../domain/share-codec";
 import { type Metadata } from "../domain/types";
 import { $, t } from "./dom";
 import type { Ports, Selection } from "./ports";
@@ -8,7 +9,6 @@ export function mountSharing({
   state,
   instant,
   lockedShare,
-  shareParam,
   clock,
   openDialog,
   finishMotion,
@@ -25,7 +25,6 @@ export function mountSharing({
   | "state"
   | "instant"
   | "lockedShare"
-  | "shareParam"
   | "clock"
   | "openDialog"
   | "finishMotion"
@@ -46,25 +45,17 @@ export function mountSharing({
     if (kind === "image") kind = "time";
     const url = new URL("./", location.href);
     url.hash = "";
-    if (lockedShare) {
-      url.searchParams.set("atlas", shareParam!);
-      return url.href;
-    }
-    if (kind !== "tool")
-      url.searchParams.set(
-        "atlas",
-        JSON.stringify(
-          Q.sharePayload(
-            state,
-            shareInstant,
-            clock("browser-local"),
-            kind,
-            shareIds,
-            Q.shareOptions(kind, sharedDuration, shareFixedDuration).duration,
-            sharedMetadata,
-          ),
-        ),
+    if (lockedShare || kind !== "tool") {
+      const payload = Q.sharePayload(
+        state, shareInstant, clock("browser-local"), lockedShare ? "time" : kind,
+        shareIds, Q.shareOptions(kind, sharedDuration, shareFixedDuration).duration, sharedMetadata,
       );
+      // Old JSON links could contain seconds; preserve their exact fixed instant.
+      if (lockedShare && lockedShare.instant % M !== 0) {
+        payload.instant = lockedShare.instant;
+        url.searchParams.set("atlas", JSON.stringify(payload));
+      } else url.searchParams.set("s", encodeShare(payload));
+    }
     return url.href;
   }
   function syncShareOptions() {
@@ -233,7 +224,7 @@ export function mountSharing({
       const duration = Q.shareOptions("image", sharedDuration, shareFixedDuration).duration;
       const snapshot = {
         instant: shareInstant, clocks: shareIds.map(clock), home: state.home,
-        duration, metadata: { ...sharedMetadata }, dst: state.dst, format: state.format,
+        duration, metadata: { ...sharedMetadata }, dst: state.dst, format: state.format, showPhase: state.showPhase,
         chinese: document.documentElement.lang === "zh-CN",
         url: publicURL("time"), artwork, prepareAstronomy, prepareCard, addSolarRows, diskIcon,
       };

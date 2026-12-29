@@ -896,13 +896,6 @@ export function mountSky(
     if (!window.Astronomy || !AtlasAstro.valid(ms)) return;
     const theme = document.documentElement.dataset.theme;
     paintSky(ref, ms, theme ? theme === "dark" : darkSky.matches, true);
-    if (AtlasAstro.hasPoint(ref.c)) {
-      const row = document.createElement("button");
-      row.type = "button";
-      row.className = "atlas-export-altitude";
-      row.textContent = t("Sun ", "太阳 ") + altitudeText(AtlasAstro.position(ms, ref.c).sun.alt);
-      ref.solar.append(row);
-    }
   }
   return {
     paintExport,

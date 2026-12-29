@@ -3,7 +3,7 @@ import * as P from "../domain/preferences";
 import * as Z from "../data/zones";
 import type { Clock, Metadata, Wall } from "../domain/types";
 import type { CardRef } from "./sky";
-import { CARD_MARKUP } from "./card-layout";
+import { CARD_MARKUP, renderLandmark } from "./card-layout";
 import { qrcodegen } from "../vendor/qrcodegen";
 
 export interface ShareImage {
@@ -15,6 +15,7 @@ export interface ShareImage {
   dst: boolean;
   format: 12 | 24;
   chinese: boolean;
+  showPhase: boolean;
   url: string;
   artwork: (clock: Clock) => Promise<SVGSVGElement>;
   prepareAstronomy: () => Promise<void>;
@@ -141,7 +142,8 @@ export async function exportSharePng(data: ShareImage) {
   await data.prepareAstronomy();
   await document.fonts.ready;
   const stage = document.createElement("div");
-  stage.className = "atlas-cards atlas-show-solar atlas-show-phase atlas-png-stage";
+  stage.className = "atlas-cards atlas-show-solar atlas-png-stage";
+  stage.classList.toggle("atlas-show-phase", data.showPhase);
   stage.setAttribute("aria-hidden", "true");
   const grid = document.getElementById("cards")!;
   const gridWidth = Math.max(300, Math.round(grid.getBoundingClientRect().width));
@@ -163,7 +165,7 @@ export async function exportSharePng(data: ShareImage) {
       q(".atlas-date-text").textContent = date(p);
       const abbr = Z.abbreviation(c, instant, dst);
       q(".atlas-offset").textContent = (abbr ? abbr + " · " : "") + "UTC" + E.offsetLabel(E.effective(instant, c, dst));
-      q(".atlas-landmark").textContent = chinese ? c.landmarkZh || "" : c.landmark;
+      renderLandmark(q(".atlas-landmark"), chinese ? c.landmarkZh || "当地城市景观" : c.landmark);
       q(".atlas-action-group").remove();
       q(".atlas-home").remove(); // No relative-to-home or relative-to-now offset.
       if (duration !== null) {
@@ -177,7 +179,7 @@ export async function exportSharePng(data: ShareImage) {
       solar.className = "atlas-solar";
       data.addSolarRows(solar, c);
       let phase: HTMLButtonElement | null = null;
-      if (c.id === phaseId) {
+      if (data.showPhase && c.id === phaseId) {
         solar.classList.add("atlas-solar-home");
         phase = document.createElement("button");
         phase.className = "atlas-phase-slot";

@@ -1,0 +1,171 @@
+// Public v1 identifiers are immutable: append new codes, never rename or reuse old ones.
+// Codes are TimeAtlas identifiers, not a promise of IATA airport semantics.
+// Regional clocks have distinct R-prefixed codes; fixed offsets are UP/UM + HHMM.
+const entries: readonly (readonly [string, string])[] = [
+  ["pago-pago", "PPG"],
+  ["honolulu", "HNL"],
+  ["anchorage", "ANC"],
+  ["los-angeles", "LAX"],
+  ["vancouver", "YVR"],
+  ["denver", "DEN"],
+  ["chicago", "CHI"],
+  ["mexico-city", "MEX"],
+  ["new-york", "NYC"],
+  ["toronto", "YTO"],
+  ["bogota", "BOG"],
+  ["halifax", "YHZ"],
+  ["st-johns", "YYT"],
+  ["sao-paulo", "SAO"],
+  ["buenos-aires", "BUE"],
+  ["noronha", "FEN"],
+  ["azores", "AZO"],
+  ["london", "LON"],
+  ["reykjavik", "REK"],
+  ["paris", "PAR"],
+  ["berlin", "BER"],
+  ["krakow", "KRK"],
+  ["milan", "MIL"],
+  ["cairo", "CAI"],
+  ["johannesburg", "JNB"],
+  ["istanbul", "IST"],
+  ["moscow", "MOW"],
+  ["tehran", "THR"],
+  ["dubai", "DXB"],
+  ["kabul", "KBL"],
+  ["karachi", "KHI"],
+  ["new-delhi", "DEL"],
+  ["kathmandu", "KTM"],
+  ["dhaka", "DAC"],
+  ["yangon", "RGN"],
+  ["bangkok", "BKK"],
+  ["singapore", "SIN"],
+  ["hong-kong", "HKG"],
+  ["beijing", "PEK"],
+  ["shanghai", "SHA"],
+  ["guangzhou", "CAN"],
+  ["taipei", "TPE"],
+  ["tokyo", "TYO"],
+  ["seoul", "SEL"],
+  ["perth", "PER"],
+  ["adelaide", "ADL"],
+  ["darwin", "DRW"],
+  ["sydney", "SYD"],
+  ["brisbane", "BNE"],
+  ["noumea", "NOU"],
+  ["auckland", "AKL"],
+  ["chatham", "CHT"],
+  ["apia", "APW"],
+  ["kiritimati", "CXI"],
+  ["san-francisco", "SFO"],
+  ["seattle", "SEA"],
+  ["boston", "BOS"],
+  ["washington", "WAS"],
+  ["houston", "HOU"],
+  ["miami", "MIA"],
+  ["phoenix", "PHX"],
+  ["las-vegas", "LAS"],
+  ["montreal", "YMQ"],
+  ["calgary", "YYC"],
+  ["lima", "LIM"],
+  ["santiago", "SCL"],
+  ["rio", "RIO"],
+  ["caracas", "CCS"],
+  ["rome", "ROM"],
+  ["madrid", "MAD"],
+  ["amsterdam", "AMS"],
+  ["zurich", "ZRH"],
+  ["vienna", "VIE"],
+  ["warsaw", "WAW"],
+  ["brussels", "BRU"],
+  ["stockholm", "STO"],
+  ["oslo", "OSL"],
+  ["copenhagen", "CPH"],
+  ["helsinki", "HEL"],
+  ["lisbon", "LIS"],
+  ["dublin", "DUB"],
+  ["athens", "ATH"],
+  ["prague", "PRG"],
+  ["budapest", "BUD"],
+  ["kyiv", "KYI"],
+  ["shenzhen", "SZX"],
+  ["chengdu", "CTU"],
+  ["chongqing", "CKG"],
+  ["macau", "MFM"],
+  ["kuala-lumpur", "KUL"],
+  ["jakarta", "JKT"],
+  ["manila", "MNL"],
+  ["ho-chi-minh", "SGN"],
+  ["osaka", "OSA"],
+  ["mumbai", "BOM"],
+  ["colombo", "CMB"],
+  ["riyadh", "RUH"],
+  ["doha", "DOH"],
+  ["jerusalem", "JRS"],
+  ["nairobi", "NBO"],
+  ["lagos", "LOS"],
+  ["casablanca", "CAS"],
+  ["cape-town", "CPT"],
+  ["accra", "ACC"],
+  ["eucla", "EUC"],
+  ["lord-howe", "LDH"],
+  ["marquesas", "MQS"],
+  ["melbourne", "MEL"],
+  ["suva", "SUV"],
+  ["port-moresby", "POM"],
+  ["tbilisi", "TBS"],
+  ["almaty", "ALA"],
+  ["zone-pt", "RPT"],
+  ["zone-mt", "RMT"],
+  ["zone-ct", "RCT"],
+  ["zone-et", "RET"],
+  ["zone-at", "RAT"],
+  ["zone-akt", "RAK"],
+  ["zone-hst", "RHST"],
+  ["zone-az", "RAZ"],
+  ["zone-nt", "RNT"],
+  ["zone-uk", "RUK"],
+  ["zone-wet", "RWET"],
+  ["zone-cet", "RCET"],
+  ["zone-eet", "REET"],
+  ["zone-cst-cn", "RCST"],
+  ["zone-hkt", "RHKT"],
+  ["zone-jst", "RJST"],
+  ["zone-kst", "RKST"],
+  ["zone-sgt", "RSGT"],
+  ["zone-ist-in", "RIST"],
+  ["zone-awst", "RAWST"],
+  ["zone-acst", "RACST"],
+  ["zone-aest", "RAEST"],
+  ["zone-darwin", "RDRW"],
+  ["zone-brisbane", "RBNE"],
+  ["zone-nzst", "RNZST"],
+  ["browser-local", "LOC"],
+];
+const byId = new Map<string, string>(entries);
+const byCode = new Map<string, string>(entries.map(([id, code]) => [code, id]));
+if (byId.size !== entries.length || byCode.size !== entries.length) throw Error("Duplicate share code");
+
+function fixedMinutes(id: string): number | null {
+  const m = /^fixed-utc-([mp])(0|[1-9]\d*)$/.exec(id);
+  if (!m) return null;
+  const n = Number(m[2]) * (m[1] === "m" ? -1 : 1);
+  return n >= -720 && n <= 840 && n % 15 === 0 && !(m[1] === "m" && n === 0) ? n : null;
+}
+export function shareCode(id: string): string {
+  const code = byId.get(id);
+  if (code) return code;
+  const n = fixedMinutes(id);
+  if (n === null) throw Error("Unknown share clock");
+  const v = Math.abs(n);
+  return (n < 0 ? "UM" : "UP") + String(Math.floor(v / 60)).padStart(2, "0") + String(v % 60).padStart(2, "0");
+}
+export function clockId(code: string): string {
+  const id = byCode.get(code);
+  if (id) return id;
+  const m = /^U([PM])(\d{2})(\d{2})$/.exec(code);
+  if (!m || Number(m[3]) >= 60) throw Error("Unknown share code");
+  const v = Number(m[2]) * 60 + Number(m[3]);
+  const fixed = "fixed-utc-" + (m[1] === "M" ? "m" : "p") + v;
+  if (fixedMinutes(fixed) === null || shareCode(fixed) !== code) throw Error("Invalid fixed offset");
+  return fixed;
+}
