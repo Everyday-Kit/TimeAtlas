@@ -37,25 +37,4 @@ for(const b of document.querySelectorAll<HTMLElement>("[data-dialog-close]")){
  localize();window.addEventListener("dwk-language",localize);
 }
 
-// Preserve the site identity for tabs when returning from the standalone view.
-const favicon=$("atlas-icon"),siteIcon=favicon.href;
-const appIcon=document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]')!.href;
-const {titleEn,titleZh}=document.documentElement.dataset;
-const standaloneMode=window.matchMedia("(display-mode: standalone)");
-function syncWindowLayout(){
- const standalone=new URLSearchParams(location.search).get("view")==="standalone"||
-  "standalone" in navigator&&navigator.standalone===true||standaloneMode.matches;
- const title=standalone?"TimeAtlas":t(titleEn!,titleZh!);
- const icon=standalone?appIcon:siteIcon;
- if(document.title!==title)document.title=title;
- if(favicon.href!==icon)favicon.href=icon;
- document.body.classList.toggle("atlas-standalone",standalone);
- const target=standalone?$("atlas-preferences"):document.querySelector("header .navlinks");
- if($("lang").parentElement!==target)target!.append($("lang"),$("theme"));
-}
-syncWindowLayout();
-standaloneMode.addEventListener("change",syncWindowLayout);
-window.addEventListener("popstate",syncWindowLayout);
-window.addEventListener("dwk-language",syncWindowLayout);
-
-return {openDialog,syncWindowLayout}}
+return {openDialog}}

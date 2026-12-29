@@ -16,10 +16,16 @@ with sync_playwright() as pw:
   p=c.new_page();errors=[]
   p.on('pageerror',lambda e:(errors.append(e),print(e,flush=True)))
   p.set_default_timeout(6000)
-  p.goto(url+('?view=standalone' if mobile else ''))
+  p.goto(url)
   def click(id):p.eval_on_selector('#'+id,'e=>e.click()')
   assert p.locator('.atlas-card').count()==6
   p.evaluate('window.first=document.querySelector(".atlas-card")')
+  assert p.title()=='TimeAtlas' and not p.locator('body>header,.atlas-back').count()
+  click('share')
+  assert p.input_value('#share-url')==url
+  p.select_option('#share-kind','group')
+  assert p.input_value('#share-url').startswith(url+'?atlas=')
+  click('share-close')
   click('settings')
   assert p.evaluate("document.activeElement.tagName==='H2' && document.documentElement.classList.contains('atlas-modal-open')")
   p.select_option('#hour-format','12');click('settings-close')

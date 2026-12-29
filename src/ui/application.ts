@@ -14,14 +14,15 @@ type Change=ReturnType<typeof C.nextChange>
 type DevicePoint=Site&{id:string;zone:string}
 type CardDrag={card:HTMLElement;pointer:number;x:number;y:number;startX:number;startY:number;offsetX:number;offsetY:number;originalNodes:HTMLElement[];active:boolean;frame:number;lastTarget:HTMLElement|null}
 type Removal={card:HTMLElement;animation:Animation|null;timer:number}
-interface CardRef {c:Clock;a:HTMLElement;phase:HTMLButtonElement|null;solar:HTMLElement;time:HTMLElement;ampm:HTMLElement;date:HTMLElement;relation:HTMLElement;offset:HTMLElement;work:HTMLElement;changeLabel:HTMLElement;meetingEnd:HTMLElement;homeOffset:HTMLElement|null}
+import {mountSky,type CardRef} from "./sky"
+import {createArtwork} from "../data/artwork"
 export function mount(){
 const {homeDefault,browserZone,state,defaults,cities,byId,clock,home,clean,instant,validInstant,lockedShare,sharedView,shareParam,browserHomeId,canon,detected,fallback,key}=createSession()
-const {openDialog,syncWindowLayout}=mountDialogs()
+const {openDialog}=mountDialogs()
 const M=E.MIN,name=(c:Clock)=>zh()?c.zh:c.en,nonGeo=(c:Clock)=>c.type==="zone"||c.type==="fixed"
 let shareInstant=0,shareIds:readonly string[]=[],sharedDuration:number|null=null,sharedMetadata:Metadata={},selectedMeeting:{start:number;duration:number;home:string;ids:string[];meta:Metadata}|null=null,shareFixedDuration=false;
 function publicURL(kind:string){
- const url=new URL("?view=standalone",location.href);url.hash="";
+ const url=new URL("./",location.href);url.hash="";
  if(lockedShare){url.searchParams.set("atlas",shareParam!);return url.href;}
  if(kind!=="tool")url.searchParams.set("atlas",JSON.stringify(Q.sharePayload(state,shareInstant,clock("browser-local"),kind,shareIds,Q.shareOptions(kind,sharedDuration,shareFixedDuration).duration,sharedMetadata)));
  return url.href;
@@ -104,10 +105,7 @@ function period(p:Wall){return p.hour<6||p.hour>=19?"night":p.hour<8?"dawn":p.ho
 const {ruler,selectTime,finishMotion,syncPlaybackButton,syncDock,measureDock,drawRuler,renderLockedShare,reducedMotion,playing,dragging,resetTap,disposeRuler}=mountRuler({state,home,instant,lockedShare,validInstant,localLabel,clockLabel,dateText,dayDelta,locale,persist,update,openDate})
 const choose=(selection:import("./ports").Selection)=>{selectedMeeting=selection}
 const {disposeMeeting}=mountMeeting({state,instant,lockedShare,clock,home,name,pad,dateText,clockLabel,localLabel,selectTime,finishMotion,openDialog,openShare,downloadCalendar,choose})
-let painted=true
-const bundles=new Map<string,Record<string,unknown>>()
-function sky(c:Clock){return svg('svg',{class:'atlas-sky'})}
-function loadSelected(){}
+const {bundles,sky,loadSelected}=createArtwork(()=>cardRefs)
 let cardRefs:CardRef[]=[],cardDrag:CardDrag|null=null,sortMode=false;
 const cardGrid=$("cards");
 const clockChanges=new Map<string,{until:number;change:Change}>();
@@ -296,15 +294,8 @@ function setCardIcon(button:HTMLElement,icon:keyof typeof cardIcons,label:string
  button.title=label;
  button.setAttribute("aria-label",label);
 }
-let skyFrame=0,localPoint:DevicePoint|null=null;
-const darkSky=matchMedia("(prefers-color-scheme: dark)");
-let detailCity:Clock|null=null
-function observeCards(){}
-function queueSky(){}
-function skyDetails(){}
-function diskIcon(){return svg('svg')}
-function openSky(c:Clock){}
-function addSolarRows(slot:HTMLElement,c:Clock){}
+let localPoint:DevicePoint|null=null
+const {observeCards,queueSky,skyDetails,diskIcon,openSky,addSolarRows,disposeSky,localizeSky}=mountSky({state,instant,lockedShare,sharedView,canon,clockLabel,dateText,finishMotion,openDialog,selectTime,update,name,renderCards,getCards:()=>cardRefs,getPoint:()=>localPoint,setPoint:p=>{localPoint=p}})
 function localizeLandmark(landmark:HTMLElement,c:Clock){
  const landmarkText=zh()?(c.landmarkZh||"当地城市景观"):c.landmark;
  const parts=landmarkText.split(/\s*[·•]\s*|\s+\.\s+/).map(v=>v.trim()).filter(Boolean);
@@ -386,7 +377,7 @@ function update(force=true){
  setText($("prev-step"),"− "+stepLabel);setText($("next-step"),"+ "+stepLabel);
  const ms=instant(), minute=Math.floor(ms/M);
  if(force||minute!==lastDisplayMinute){
-  if(detailCity)skyDetails();
+  skyDetails();
   lastDisplayMinute=minute;
   const base=E.effective(ms,home(),state.dst), homeParts=E.local(ms,home(),state.dst),now=Date.now();
   for(const {c,a,time,ampm,date,relation,offset,work,meetingEnd} of cardRefs){
@@ -782,9 +773,9 @@ function refreshDate(){if(!dateCity)return;
 }
 $("date-value").oninput=refreshDate;$("date-close").onclick=()=>$("date-dialog").close();$("date-apply").onclick=()=>{if(!dateChoices.length)return;const ms=dateChoices.length===1?dateChoices[0]!:Number($("overlap-choice").value);if(!dateChoices.includes(ms))return;selectTime(ms);$("date-dialog").close();};
 let previousLang=zh();
-window.addEventListener("dwk-language",()=>{if(previousLang===zh())return;previousLang=zh();syncCompactView();syncDock();localizeOptions();syncGroups();localizeCards();update();showStorage();if($("city-dialog").open){$("city-title").textContent=cityMode==="home"?t("Choose Home Clock","选择当前时钟"):t("Add Clocks","添加时钟");syncHomePicker();renderCities();}if($("date-dialog").open&&dateCity){$("date-title").textContent=name(dateCity);refreshDate();}});
-window.addEventListener("pageshow",()=>{syncWindowLayout();measureDock();update();});window.addEventListener("resize",()=>update());document.addEventListener("visibilitychange",()=>{syncSky();if(document.hidden){finishCardRemovals();stopCardDrag();finishMotion();}else update();});window.addEventListener("pagehide",finishMotion);
+window.addEventListener("dwk-language",()=>{if(previousLang===zh())return;previousLang=zh();syncCompactView();syncDock();localizeOptions();syncGroups();localizeCards();localizeSky();update();showStorage();if($("city-dialog").open){$("city-title").textContent=cityMode==="home"?t("Choose Home Clock","选择当前时钟"):t("Add Clocks","添加时钟");syncHomePicker();renderCities();}if($("date-dialog").open&&dateCity){$("date-title").textContent=name(dateCity);refreshDate();}});
+window.addEventListener("pageshow",()=>{measureDock();update();});window.addEventListener("resize",()=>update());document.addEventListener("visibilitychange",()=>{syncSky();if(document.hidden){finishCardRemovals();stopCardDrag();finishMotion();}else update();});window.addEventListener("pagehide",finishMotion);
 syncSettings();renderCards();persist();update();refreshHomeLocation();let lastMinute=Math.floor(Date.now()/M);const ticker=window.setInterval(()=>{const minute=Math.floor(Date.now()/M);if(!document.hidden&&minute!==lastMinute){lastMinute=minute;if(state.live&&!dragging())update();else{syncTimeOffset();if(state.showDst&&state.dst)updateClockChanges();}}},1000);
 
-return {update,dispose(){clearInterval(ticker);disposeRuler();disposeMeeting();finishCardRemovals();stopCardDrag()}}
+return {update,dispose(){clearInterval(ticker);disposeRuler();disposeMeeting();disposeSky();finishCardRemovals();stopCardDrag()}}
 }

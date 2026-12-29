@@ -160,7 +160,6 @@
 }
 
 /* Shared links and Safari web app windows use a single title row inside the safe area. */
-.atlas-standalone > header,.atlas-standalone .atlas-back{display:none}
 .atlas-standalone .atlas-main{
  padding-top:calc(18px + env(safe-area-inset-top,0px));
  padding-left:max(28px,env(safe-area-inset-left,0px));

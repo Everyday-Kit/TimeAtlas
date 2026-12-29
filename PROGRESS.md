@@ -18,3 +18,9 @@ src/domain, src/data, strict browser and worker configs, Vite, pinned npm depend
 ## B • UI (90)
 
 src/state/session, src/ui, styles, template, icons and fonts. Built with vite build and ran python tests/browser/interaction.py against /TimeAtlas/ with Chromium 158 and WebKit 26.5. Passed defaults, dialog focus and lock, language/theme, compact playback, meeting preview and search, keyboard sorting. Legacy bench.py finished two runs per configuration. Artwork hooks are inactive at this checkpoint, so visual comparison is deferred to C. No deployment.
+
+## C • sky and standalone entry (91)
+
+Owner clarification supersedes the dual-mode layout in the roadmap. Root /TimeAtlas/ is always the app. No site header, back link or view parameter. Language and theme are in the title row. Launch and tool-only share use ./ and group or fixed shares use ?atlas=.
+
+src/data/artwork and zone-art, domain/astronomy and sky, ui/sky, original local assets and fixtures. sha256sum -c tests/fixtures/legacy.sha256 verified 20 files. npm run check, npm test (19/19), vite build. The formula y=40−27 sin(max(0,h)) gives [13,40], correcting the stale [15,55] assertion. Independent event errors ≤0.45 s, position ≤0.00262°. Browser screenshots matched corresponding standalone baseline, dynamic chart and language switches rendered. Production checks for bundled zone geometry replace the old script-order test. Next • offline build and upgrade tests.
