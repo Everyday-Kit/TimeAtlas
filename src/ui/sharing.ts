@@ -3,7 +3,7 @@ import * as Q from "../domain/meeting";
 import { type Clock, type Metadata } from "../domain/types";
 import { $, t } from "./dom";
 import type { Ports, Selection } from "./ports";
-import { exportSharePng } from "./share-image";
+import { exportSharePng, type ShareImage } from "./share-image";
 export function mountSharing({
   state,
   instant,
@@ -16,6 +16,10 @@ export function mountSharing({
   dateText,
   name,
   artwork,
+  prepareAstronomy,
+  prepareCard,
+  addSolarRows,
+  diskIcon,
 }: Pick<
   Ports,
   | "state"
@@ -28,7 +32,7 @@ export function mountSharing({
   | "clockLabel"
   | "dateText"
   | "name"
-> & { artwork: (c: Clock) => Promise<SVGSVGElement> }) {
+> & Pick<ShareImage, "artwork" | "prepareAstronomy" | "prepareCard" | "addSolarRows" | "diskIcon">) {
   const M = E.MIN;
   let shareInstant = 0,
     shareIds: readonly string[] = [],
@@ -110,15 +114,19 @@ export function mountSharing({
     ids: readonly string[],
     end: number | null = null,
   ) {
-    return ids
-      .map(
-        (id) =>
-          name(clock(id)) +
-          ": " +
-          localLabel(ms, id) +
-          (end === null ? "" : " – " + localLabel(end, id)),
-      )
-      .join("\n");
+    return ids.map(id => {
+      const c = clock(id), start = E.local(ms, c, state.dst),
+        offset = E.effective(ms, c, state.dst);
+      let value = dateText(start) + " " + clockLabel(start);
+      let suffix = "UTC" + E.offsetLabel(offset);
+      if (end !== null) {
+        const finish = E.local(end, c, state.dst), endOffset = E.effective(end, c, state.dst);
+        const sameDate = start.year === finish.year && start.month === finish.month && start.day === finish.day;
+        value += " – " + (sameDate ? "" : dateText(finish) + " ") + clockLabel(finish);
+        if (endOffset !== offset) suffix += " → UTC" + E.offsetLabel(endOffset);
+      }
+      return name(c) + "\n" + value + " (" + suffix + ")";
+    }).join("\n\n");
   }
   function downloadCalendar(
     start: number,
@@ -227,7 +235,7 @@ export function mountSharing({
         instant: shareInstant, clocks: shareIds.map(clock), home: state.home,
         duration, metadata: { ...sharedMetadata }, dst: state.dst, format: state.format,
         chinese: document.documentElement.lang === "zh-CN",
-        url: publicURL("time"), artwork,
+        url: publicURL("time"), artwork, prepareAstronomy, prepareCard, addSolarRows, diskIcon,
       };
       await exportSharePng(snapshot);
       status.textContent = t("PNG ready.", "PNG 已生成。");

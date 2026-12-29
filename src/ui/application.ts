@@ -1,5 +1,6 @@
 import { mountPicker } from "./city-picker";
 import { mountSharing } from "./sharing";
+import { CARD_MARKUP } from "./card-layout";
 import { mountMeeting } from "./meeting";
 import { mountRuler } from "./ruler";
 import * as E from "../domain/engine";
@@ -158,6 +159,10 @@ export function mount(signal: AbortSignal) {
     dateText,
     name,
     artwork: (c) => exportSky(c),
+    prepareAstronomy: () => initAstronomy(),
+    prepareCard: (ref, ms) => paintExport(ref, ms),
+    addSolarRows: (slot, c) => addSolarRows(slot, c),
+    diskIcon: () => diskIcon(),
   });
   const {
     openCity,
@@ -240,7 +245,7 @@ export function mount(signal: AbortSignal) {
     downloadCalendar,
     choose,
   });
-  const { bundles, sky, loadSelected, exportSky } = createArtwork(signal, () => cardRefs);
+  const { bundles, sky, loadSelected, exportSky, initAstronomy } = createArtwork(signal, () => cardRefs);
   let cardRefs: CardRef[] = [],
     cardDrag: CardDrag | null = null,
     sortMode = false;
@@ -689,6 +694,7 @@ export function mount(signal: AbortSignal) {
     queueSky,
     skyDetails,
     diskIcon,
+    paintExport,
     openSky,
     addSolarRows,
     disposeSky,
@@ -791,8 +797,7 @@ export function mount(signal: AbortSignal) {
       a.className = "atlas-card";
       a.dataset.cityId = id;
       a.dataset.clockType = c.type || "city";
-      a.innerHTML =
-        '<div class="atlas-card-top"><div><div class="atlas-clock-line"><div class="atlas-time"><span></span><small></small></div></div><div class="atlas-home"></div><div class="atlas-work-status" hidden></div><div class="atlas-meeting-end" hidden></div></div><div class="atlas-city"><h2></h2><div class="atlas-date"><span class="atlas-date-text"></span><span class="atlas-day-relation" hidden></span></div><div class="atlas-offset"></div><div class="atlas-city-note"></div><div class="atlas-city-contacts"></div><div class="atlas-clock-change" hidden></div></div></div><div class="atlas-card-actions"><span class="atlas-landmark"></span><div class="atlas-action-group"><button type="button" class="edit"></button><button type="button" class="modify"></button></div></div>';
+      a.innerHTML = CARD_MARKUP;
       a.append(sky(c));
       if (c.bundle && bundles.get(c.bundle)?.[id]) a.dataset.art = "ready";
       const q = (s: string) => a.querySelector<HTMLElement>(s)!;

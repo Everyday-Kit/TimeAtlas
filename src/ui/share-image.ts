@@ -1,9 +1,9 @@
 import * as E from "../domain/engine";
 import * as P from "../domain/preferences";
-import * as A from "../domain/astronomy";
-import * as S from "../domain/sky";
 import * as Z from "../data/zones";
 import type { Clock, Metadata, Wall } from "../domain/types";
+import type { CardRef } from "./sky";
+import { CARD_MARKUP } from "./card-layout";
 import { qrcodegen } from "../vendor/qrcodegen";
 
 export interface ShareImage {
@@ -17,31 +17,22 @@ export interface ShareImage {
   chinese: boolean;
   url: string;
   artwork: (clock: Clock) => Promise<SVGSVGElement>;
+  prepareAstronomy: () => Promise<void>;
+  prepareCard: (ref: CardRef, instant: number) => void;
+  addSolarRows: (slot: HTMLElement, c: Clock) => void;
+  diskIcon: () => SVGElement;
 }
 const pad = (n: number) => String(n).padStart(2, "0");
-const rgb = (v: number[]) => "rgb(" + v.join(",") + ")";
-const family = 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-const pal = {
-  night: ["#163c60", "#f1f7ff", "#b1d3ee"],
-  dawn: ["#f7e9c9", "#624b2d", "#947244"],
-  day: ["#e4f0ff", "#16395c", "#1c537a"],
-  dusk: ["#f3e4d8", "#623e31", "#a26345"],
+const period = (p: Wall) => p.hour < 6 || p.hour >= 19 ? "night" : p.hour < 8 ? "dawn" : p.hour >= 17 ? "dusk" : "day";
+const font = (ctx: CanvasRenderingContext2D, size: number, weight = 500) => {
+  ctx.font = weight + " " + size + "px " + getComputedStyle(document.body).fontFamily;
 };
-function period(p: Wall) {
-  return p.hour < 6 || p.hour >= 19 ? "night" : p.hour < 8 ? "dawn" : p.hour >= 17 ? "dusk" : "day";
-}
-function font(ctx: CanvasRenderingContext2D, size: number, weight = 500) {
-  ctx.font = weight + " " + size + "px " + family;
-}
 function wrap(ctx: CanvasRenderingContext2D, value: string, width: number) {
   const lines: string[] = [];
   for (const paragraph of value.split("\n")) {
     let line = "";
     for (const character of paragraph) {
-      if (line && ctx.measureText(line + character).width > width) {
-        lines.push(line);
-        line = "";
-      }
+      if (line && ctx.measureText(line + character).width > width) { lines.push(line); line = ""; }
       line += character;
     }
     lines.push(line);
@@ -57,149 +48,196 @@ function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
   ctx.arcTo(x, y, x + w, y, radius);
   ctx.closePath();
 }
-async function skyline(svg: SVGSVGElement, color: string, tone: string) {
-  svg.setAttribute("width", "720");
-  svg.setAttribute("height", "210");
-  svg.setAttribute("color", color);
-  const css = document.createElementNS("http://www.w3.org/2000/svg", "style");
-  css.textContent = ".atlas-night-art,.atlas-dawn-art,.atlas-dusk-art,.atlas-day-art{display:none}.atlas-clouds{opacity:.45}.atlas-" + tone + "-art{display:inline}.atlas-outline-buildings{opacity:1}";
-  svg.prepend(css);
-  const image = new Image();
-  image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
-  await image.decode();
-  return image;
-}
 export function shareQr(url: string) {
-  try {
-    return qrcodegen.QrCode.encodeText(url, qrcodegen.QrCode.Ecc.LOW);
-  } catch {
-    throw new RangeError("QR code capacity exceeded");
+  try { return qrcodegen.QrCode.encodeText(url, qrcodegen.QrCode.Ecc.LOW); }
+  catch { throw new RangeError("QR code capacity exceeded"); }
+}
+
+// Rasterize the actual SVG artwork, including the shared Sun/Moon positions.
+// Do not use SVG foreignObject (unreliable on iOS), external screenshots or
+// a second set of card positioning constants.
+async function drawSvg(ctx: CanvasRenderingContext2D, original: SVGSVGElement, base: DOMRect) {
+  const rect = original.getBoundingClientRect(), rootStyle = getComputedStyle(original);
+  if (!rect.width || !rect.height || rootStyle.display === "none") return;
+  const clone = original.cloneNode(true) as SVGSVGElement;
+  const originals = [original, ...original.querySelectorAll<SVGElement>("*")];
+  const copies = [clone, ...clone.querySelectorAll<SVGElement>("*")];
+  originals.forEach((node, i) => {
+    const style = getComputedStyle(node), target = copies[i]!;
+    for (const key of ["display", "visibility", "color", "fill", "fill-opacity", "stroke", "stroke-opacity", "stroke-width", "stroke-linecap", "stroke-linejoin", "opacity"]) {
+      const value = style.getPropertyValue(key);
+      if (value && !value.includes("url(")) target.style.setProperty(key, value);
+    }
+    if (node.classList.contains("atlas-celestial-offset")) {
+      target.style.transform = style.transform;
+    }
+  });
+  clone.style.removeProperty("position");
+  clone.style.removeProperty("width"); clone.style.removeProperty("height");
+  clone.style.opacity = "1";
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("width", String(rect.width)); clone.setAttribute("height", String(rect.height));
+  const pic = new Image();
+  pic.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  await pic.decode();
+  ctx.save();
+  ctx.globalAlpha = Number(rootStyle.opacity) || 0;
+  ctx.drawImage(pic, rect.left - base.left, rect.top - base.top, rect.width, rect.height);
+  ctx.restore();
+}
+
+// Read the DOM layout of the same text nodes that the browser lays out.
+// Split only at actual line boundaries so long city names wrap as on screen.
+function drawText(ctx: CanvasRenderingContext2D, el: HTMLElement, base: DOMRect) {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest("svg") || !node.textContent?.trim()) continue;
+    if (parent.closest("[hidden]") || !parent.getClientRects().length) continue;
+    const style = getComputedStyle(parent);
+    if (style.visibility === "hidden" || style.display === "none") continue;
+    const value = node.textContent, range = document.createRange();
+    ctx.font = style.fontStyle + " " + style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+    ctx.fillStyle = style.color;
+    ctx.textBaseline = "alphabetic";
+    let line = "", left = 0, top = 0, height = 0;
+    const flush = () => {
+      if (!line.trim()) return;
+      const metrics = ctx.measureText(line);
+      const asc = metrics.fontBoundingBoxAscent ?? parseFloat(style.fontSize) * .8;
+      const desc = metrics.fontBoundingBoxDescent ?? parseFloat(style.fontSize) * .2;
+      ctx.fillText(line, left - base.left, top - base.top + (height - asc - desc) / 2 + asc);
+    };
+    let pos = 0;
+    for (const char of value) {
+      range.setStart(node, pos); pos += char.length; range.setEnd(node, pos);
+      const rect = range.getBoundingClientRect();
+      if (!rect.width || !rect.height) continue;
+      if (line && Math.abs(rect.top - top) > 1) { flush(); line = ""; }
+      if (!line) { left = rect.left; top = rect.top; height = rect.height; }
+      line += char;
+    }
+    flush();
   }
+}
+function background(ctx: CanvasRenderingContext2D, el: HTMLElement, base: DOMRect) {
+  const r = el.getBoundingClientRect(), style = getComputedStyle(el);
+  if (!r.width || !r.height) return;
+  ctx.fillStyle = style.backgroundColor;
+  const radius = Math.min(parseFloat(style.borderRadius) || 0, r.width / 2, r.height / 2);
+  rounded(ctx, r.left - base.left, r.top - base.top, r.width, r.height, radius);
+  ctx.fill();
 }
 export async function exportSharePng(data: ShareImage) {
   const { clocks, instant, duration, dst, chinese } = data;
   const t = (en: string, zh: string) => chinese ? zh : en;
   if (!clocks.length) throw Error("No clocks");
-  const qr = shareQr(data.url);
-  const label = (p: Wall) => P.clockLabel(pad(data.format === 12 ? p.hour % 12 || 12 : p.hour) + ":" + pad(p.minute), data.format === 12 ? (p.hour < 12 ? t("AM", "上午") : t("PM", "下午")) : "", chinese);
-  const date = (p: Wall) => P.dateText(p, chinese, false);
-  const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
-  if (!ctx) throw Error("Canvas unavailable");
-  const columns = clocks.length <= 6 ? 1 : clocks.length <= 30 ? 2 : clocks.length <= 100 ? 3 : 4;
-  const margin = 24, gap = 14, cardW = 520, cardH = 280;
-  const width = margin * 2 + cardW * columns + gap * (columns - 1);
-  font(ctx, 28, 700);
-  const title = wrap(ctx, data.metadata.title || (duration ? t("Meeting", "会议") : t("Shared time", "分享时间")), width - margin * 2);
-  font(ctx, 17);
-  const description = data.metadata.description ? wrap(ctx, data.metadata.description, width - margin * 2) : [];
-  const header = 104 + title.length * 36 + description.length * 23;
-  // Four-module quiet zone and integer module size avoid resampling.
-  const module = Math.max(3, Math.floor(352 / (qr.size + 8)));
+  const qr = shareQr(data.url), module = Math.max(1, Math.floor(124 / (qr.size + 8)));
   const qrSize = (qr.size + 8) * module;
-  const rows = Math.ceil(clocks.length / columns);
-  const footer = Math.max(390, qrSize + 100);
-  const height = header + rows * cardH + Math.max(0, rows - 1) * gap + footer;
-  const scale = Math.min(2, Math.floor(8192 / Math.max(width, height)), Math.floor(Math.sqrt(16000000 / (width * height))));
-  if (scale < 1) throw new RangeError("Image too large");
-  canvas.width = width * scale;
-  canvas.height = height * scale;
-  ctx.scale(scale, scale);
-  ctx.fillStyle = "#f3f6fa";
-  ctx.fillRect(0, 0, width, height);
-  ctx.textBaseline = "top";
-  ctx.fillStyle = "#315a7c";
-  font(ctx, 24, 750);
-  ctx.fillText("TimeAtlas", margin, 22);
-  ctx.fillStyle = "#172f45";
-  font(ctx, 28, 700);
-  let lineY = 62;
-  for (const line of title) { ctx.fillText(line, margin, lineY); lineY += 36; }
-  font(ctx, 17);
-  for (const line of description) { ctx.fillText(line, margin, lineY); lineY += 23; }
-  ctx.fillStyle = "#48647b";
-  const utc = new Date(instant).toISOString().slice(0,16).replace("T"," ") + " UTC";
-  ctx.fillText(utc + (duration ? " · " + duration + t(" min", " 分钟") : ""), margin, lineY + 5);
-  for (let i = 0; i < clocks.length; i++) {
-    const c = clocks[i]!, p = E.local(instant, c, dst), tone = period(p);
-    const colors = pal[tone];
-    let bg = colors[0]!, ink = colors[1]!, art = colors[2]!;
-    let solar = "";
-    // Reference city coordinates only, never the device's precise location.
-    if (globalThis.Astronomy && A.hasPoint(c) && A.valid(instant)) {
-      try {
-        const pos = A.position(instant, c), palette = S.palette(pos.sun.alt, pos.motion, false);
-        bg = rgb(palette.bg); ink = rgb(palette.ink); art = rgb(palette.line);
-        const events = A.solar(A.dateKey(instant, c.zone), c);
-        const time = (ms: number | null) => ms === null ? "—" : label(E.local(Math.round(ms / E.MIN) * E.MIN, c, true));
-        solar = t("Sunrise ", "日出 ") + time(events.rise) + "  ·  " + t("Sunset ", "日落 ") + time(events.set);
-      } catch { /* Historic or unavailable ephemeris: keep clock and artwork. */ }
+  const time = (p: Wall) => pad(data.format === 12 ? p.hour % 12 || 12 : p.hour) + ":" + pad(p.minute);
+  const ampm = (p: Wall) => data.format === 12 ? (p.hour < 12 ? t("AM", "上午") : t("PM", "下午")) : "";
+  const label = (p: Wall) => P.clockLabel(time(p), ampm(p), chinese);
+  const date = (p: Wall) => P.dateText(p, chinese, false);
+  await data.prepareAstronomy();
+  await document.fonts.ready;
+  const stage = document.createElement("div");
+  stage.className = "atlas-cards atlas-show-solar atlas-show-phase atlas-png-stage";
+  stage.setAttribute("aria-hidden", "true");
+  const grid = document.getElementById("cards")!;
+  const gridWidth = Math.max(300, Math.round(grid.getBoundingClientRect().width));
+  const columns = getComputedStyle(grid).gridTemplateColumns;
+  Object.assign(stage.style, { position: "fixed", top: "0", left: "-100000px", width: gridWidth + "px", gridTemplateColumns: columns, pointerEvents: "none" });
+  document.body.append(stage);
+  try {
+    const phaseId = clocks.some(c => c.id === data.home) ? data.home : clocks[0]!.id;
+    for (const c of clocks) {
+      const p = E.local(instant, c, dst), a = document.createElement("article");
+      a.className = "atlas-card";
+      a.dataset.period = period(p); a.dataset.clockType = c.type || "city";
+      a.innerHTML = CARD_MARKUP;
+      const q = (selector: string) => a.querySelector<HTMLElement>(selector)!;
+      const tm = q(".atlas-time span"), ap = q(".atlas-time small");
+      tm.textContent = time(p); ap.textContent = ampm(p);
+      if (chinese && data.format === 12) tm.before(ap);
+      q("h2").textContent = chinese ? c.zh : c.en;
+      q(".atlas-date-text").textContent = date(p);
+      const abbr = Z.abbreviation(c, instant, dst);
+      q(".atlas-offset").textContent = (abbr ? abbr + " · " : "") + "UTC" + E.offsetLabel(E.effective(instant, c, dst));
+      q(".atlas-landmark").textContent = chinese ? c.landmarkZh || "" : c.landmark;
+      q(".atlas-action-group").remove();
+      q(".atlas-home").remove(); // No relative-to-home or relative-to-now offset.
+      if (duration !== null) {
+        const end = E.local(instant + duration * E.MIN, c, dst);
+        const same = end.year === p.year && end.month === p.month && end.day === p.day;
+        const meeting = q(".atlas-meeting-end");
+        meeting.hidden = false;
+        meeting.textContent = t("Ends ", "结束 ") + label(end) + (same ? "" : " · " + date(end));
+      }
+      const solar = document.createElement("div");
+      solar.className = "atlas-solar";
+      data.addSolarRows(solar, c);
+      let phase: HTMLButtonElement | null = null;
+      if (c.id === phaseId) {
+        solar.classList.add("atlas-solar-home");
+        phase = document.createElement("button");
+        phase.className = "atlas-phase-slot";
+        phase.append(data.diskIcon(), document.createTextNode(""));
+        solar.append(phase);
+      }
+      q(".atlas-card-actions").before(solar);
+      a.append(await data.artwork(c));
+      stage.append(a);
+      data.prepareCard({ c, a, phase, solar, time: tm, ampm: ap, date: q(".atlas-date-text"),
+        relation: q(".atlas-day-relation"), offset: q(".atlas-offset"), work: q(".atlas-work-status"),
+        changeLabel: q(".atlas-clock-change"), meetingEnd: q(".atlas-meeting-end"), homeOffset: null }, instant);
     }
-    const x = margin + (i % columns) * (cardW + gap), y = header + Math.floor(i / columns) * (cardH + gap);
-    ctx.save();
-    rounded(ctx, x, y, cardW, cardH, 18);
-    ctx.fillStyle = bg; ctx.fill(); ctx.clip();
-    try {
-      const picture = await skyline(await data.artwork(c), art, tone);
-      ctx.globalAlpha = .76;
-      ctx.drawImage(picture, x + 80, y + cardH - 126, 360, 105);
-      ctx.globalAlpha = 1;
-    } catch { ctx.globalAlpha = 1; }
-    ctx.fillStyle = ink;
-    font(ctx, 24, 650);
-    const cityName = chinese ? c.zh : c.en;
-    ctx.fillText(cityName, x + 20, y + 17, cardW - (c.id === data.home ? 130 : 40));
-    font(ctx, 15, 550);
-    const offset = E.effective(instant, c, dst), abbr = Z.abbreviation(c, instant, dst);
-    ctx.fillText(date(p) + "  ·  " + (abbr ? abbr + "  ·  " : "") + "UTC" + E.offsetLabel(offset), x + 20, y + 49, cardW - 40);
-    font(ctx, 47, 650);
-    ctx.fillText(label(p), x + 20, y + 71, cardW - 40);
-    if (c.id === data.home) {
-      font(ctx, 13, 600);
-      ctx.textAlign = "right";
-      ctx.fillText(t("HOME", "当前城市"), x + cardW - 20, y + 27);
-      ctx.textAlign = "left";
+    const base = stage.getBoundingClientRect(), margin = 16, width = Math.ceil(base.width) + margin * 2;
+    const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+    if (!ctx) throw Error("Canvas unavailable");
+    const titleWidth = width - margin * 3 - qrSize;
+    if (titleWidth < 90) throw new RangeError("QR code too wide");
+    font(ctx, 18, 650);
+    const title = wrap(ctx, data.metadata.title || (duration ? t("Meeting", "会议") : t("Shared time", "分享时间")), titleWidth);
+    font(ctx, 12);
+    const description = data.metadata.description ? wrap(ctx, data.metadata.description, titleWidth) : [];
+    const header = Math.max(qrSize + margin * 2, 68 + title.length * 23 + description.length * 17);
+    const height = Math.ceil(header + base.height + margin);
+    const scale = Math.min(2, Math.floor(8192 / Math.max(width, height)), Math.floor(Math.sqrt(16000000 / (width * height))));
+    if (scale < 1) throw new RangeError("Image too large");
+    canvas.width = width * scale; canvas.height = height * scale;
+    ctx.scale(scale, scale);
+    const bodyStyle = getComputedStyle(document.body);
+    ctx.fillStyle = bodyStyle.backgroundColor; ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = bodyStyle.color; ctx.textBaseline = "top";
+    font(ctx, 19, 750); ctx.fillText("TimeAtlas", margin, 14);
+    let y = 42;
+    font(ctx, 18, 650); for (const line of title) { ctx.fillText(line, margin, y); y += 23; }
+    font(ctx, 12); for (const line of description) { ctx.fillText(line, margin, y); y += 17; }
+    ctx.fillText(new Date(instant).toISOString().slice(0,16).replace("T"," ") + " UTC" + (duration ? " · " + duration + t(" min", " 分钟") : ""), margin, y + 4, titleWidth);
+    const qrX = width - margin - qrSize, qrY = margin;
+    ctx.fillStyle = "#e4f0ff"; ctx.fillRect(qrX, qrY, qrSize, qrSize);
+    ctx.fillStyle = "#163c60";
+    for (let y = 0; y < qr.size; y++) for (let x = 0; x < qr.size; x++) {
+      if (qr.getModule(x,y)) ctx.fillRect(qrX + (x+4)*module, qrY + (y+4)*module, module, module);
     }
-    if (duration !== null) {
-      const endMs = instant + duration * E.MIN, end = E.local(endMs, c, dst);
-      const dayChanged = end.year !== p.year || end.month !== p.month || end.day !== p.day;
-      const endOffset = E.effective(endMs, c, dst);
-      font(ctx, 18, 600);
-      ctx.fillText(t("Ends ", "结束 ") + label(end) + (dayChanged ? " · " + date(end) : "") + (endOffset !== offset ? " · UTC" + E.offsetLabel(endOffset) : ""), x + 20, y + 122, cardW - 40);
+    for (const card of stage.querySelectorAll<HTMLElement>(".atlas-card")) {
+      const r = card.getBoundingClientRect(), style = getComputedStyle(card);
+      ctx.save();
+      ctx.translate(margin + r.left - base.left, header + r.top - base.top);
+      background(ctx, card, r); ctx.clip();
+      const skyline = card.querySelector<SVGSVGElement>(".atlas-sky");
+      if (skyline) await drawSvg(ctx, skyline, r);
+      for (const row of card.querySelectorAll<HTMLElement>(".atlas-solar button")) background(ctx, row, r);
+      for (const icon of card.querySelectorAll<SVGSVGElement>(".atlas-solar svg")) await drawSvg(ctx, icon, r);
+      drawText(ctx, card, r);
+      ctx.strokeStyle = style.borderColor; ctx.lineWidth = 1;
+      rounded(ctx, .5, .5, r.width-1, r.height-1, parseFloat(style.borderRadius)); ctx.stroke();
+      ctx.restore();
     }
-    font(ctx, 13, 550);
-    if (solar) {
-      ctx.fillStyle = bg; ctx.fillRect(x + 12, y + 145, cardW - 24, 22);
-      ctx.fillStyle = ink; ctx.fillText(solar, x + 20, y + 148, cardW - 40);
-    }
-    const landmark = chinese ? c.landmarkZh || "" : c.landmark;
-    if (landmark) {
-      ctx.fillStyle = bg;
-      ctx.fillRect(x + 12, y + cardH - 28, cardW - 24, 24);
-      ctx.fillStyle = ink;
-      ctx.fillText(landmark, x + 20, y + cardH - 24, cardW - 40);
-    }
-    ctx.restore();
-  }
-  const qrX = Math.floor((width - qrSize) / 2), qrY = height - footer + 25;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(qrX, qrY, qrSize, qrSize);
-  ctx.fillStyle = "#000000";
-  for (let y = 0; y < qr.size; y++) for (let x = 0; x < qr.size; x++) {
-    if (qr.getModule(x,y)) ctx.fillRect(qrX + (x+4)*module, qrY + (y+4)*module, module, module);
-  }
-  ctx.fillStyle = "#315a7c";
-  font(ctx, 17, 650);
-  ctx.textAlign = "center";
-  ctx.fillText(t("Scan to open this shared view", "扫描二维码打开此分享视图"), width / 2, qrY + qrSize + 16);
-  font(ctx, 12);
-  ctx.fillText("TimeAtlas · Everyday Kit", width / 2, qrY + qrSize + 42);
-  const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(Error("PNG encoding failed")), "image/png"));
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = duration ? "TimeAtlas-meeting.png" : "TimeAtlas-share.png";
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(Error("PNG encoding failed")), "image/png"));
+    const url = URL.createObjectURL(blob), link = document.createElement("a");
+    link.href = url; link.download = duration ? "TimeAtlas-meeting.png" : "TimeAtlas-share.png";
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } finally { stage.remove(); }
 }

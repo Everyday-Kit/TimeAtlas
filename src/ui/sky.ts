@@ -294,8 +294,9 @@ export function mountSky(
     ref: CardRef,
     ms: number,
     site: AtlasAstro.ObserverInput,
+    force = false,
   ) {
-    if (!state.showSolar) return;
+    if (!force && !state.showSolar) return;
     const { c, solar } = ref;
     if (!AtlasAstro.hasPoint(site) || !AtlasAstro.valid(ms)) {
       if (ref.events) {
@@ -345,10 +346,10 @@ export function mountSky(
     fill(solar.querySelectorAll("button")[1]!, t("Sunset", "日落"), e.set);
     solar.dataset.ready = "true";
   }
-  function paintSky(ref: CardRef, ms: number, dark: boolean) {
+  function paintSky(ref: CardRef, ms: number, dark: boolean, exporting = false) {
     const { c, a } = ref,
-      site = point(c);
-    paintSolar(ref, ms, site);
+      site = exporting ? c : point(c);
+    paintSolar(ref, ms, site, exporting);
     const key = [ms, site.lat, site.lon, dark, state.dst].join("/");
     if (
       key === ref.skyKey &&
@@ -891,7 +892,20 @@ export function mountSky(
       ref.skyLang = zh();
     }
   }
+  function paintExport(ref: CardRef, ms: number) {
+    if (!window.Astronomy || !AtlasAstro.valid(ms)) return;
+    const theme = document.documentElement.dataset.theme;
+    paintSky(ref, ms, theme ? theme === "dark" : darkSky.matches, true);
+    if (AtlasAstro.hasPoint(ref.c)) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "atlas-export-altitude";
+      row.textContent = t("Sun ", "太阳 ") + altitudeText(AtlasAstro.position(ms, ref.c).sun.alt);
+      ref.solar.append(row);
+    }
+  }
   return {
+    paintExport,
     observeCards,
     queueSky,
     skyDetails,

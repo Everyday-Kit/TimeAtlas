@@ -284,5 +284,5 @@ export function createArtwork(
     }
     return sky(c);
   }
-  return { sky, loadSelected, bundles, exportSky };
+  return { sky, loadSelected, bundles, exportSky, initAstronomy };
 }
