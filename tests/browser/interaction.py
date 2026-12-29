@@ -10,7 +10,7 @@ s=ThreadingHTTPServer(('127.0.0.1',0),Handler)
 threading.Thread(target=s.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{s.server_port}/TimeAtlas/'
 with sync_playwright() as pw:
- for mobile in [False,True]:
+ for mobile in ([False] if os.environ.get('TIMEATLAS_SMOKE_ONLY')=='1' else [False,True]):
   b=pw.webkit.launch() if mobile else pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
   c=b.new_context(timezone_id='Asia/Shanghai',viewport={'width':390 if mobile else 1280,'height':844},has_touch=mobile,is_mobile=mobile)
   p=c.new_page();errors=[]

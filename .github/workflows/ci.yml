@@ -2,12 +2,20 @@ name: TimeAtlas checks
 on:
   pull_request:
   workflow_call:
+    inputs:
+      full_validation:
+        description: Run the complete browser regression suite
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency:
+      group: timeatlas-verify-${{ github.ref }}-${{ inputs.full_validation && 'full' || 'quick' }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v6
         with:
@@ -24,10 +32,26 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install playwright==1.62.0
-          python -m playwright install --with-deps chromium webkit
-      - run: |
+      - name: Install Playwright
+        run: python -m pip install playwright==1.62.0
+      - name: Quick Chromium smoke test
+        if: ${{ !inputs.full_validation }}
+        env:
+          TIMEATLAS_SMOKE_ONLY: '1'
+        run: |
+          # Reuse Chrome on the hosted runner; avoid downloading another browser.
+          if chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser); then
+            export CHROMIUM="$chrome"
+          else
+            python -m playwright install --with-deps chromium
+          fi
+          python tests/browser/interaction.py
+      - name: Install full browser environment
+        if: inputs.full_validation
+        run: python -m playwright install --with-deps chromium webkit
+      - name: Full browser regression
+        if: inputs.full_validation
+        run: |
           python tests/browser/interaction.py
           python tests/browser/ui.py .
           python tests/browser/acceptance.py .

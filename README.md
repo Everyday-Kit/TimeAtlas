@@ -33,7 +33,9 @@ src/main.ts owns the page lifetime. src/state/session.ts validates and hydrates 
 
 scripts/version.mjs uses the maximum first-parent commit date in UTC+8 and a strictly increasing count from the pinned migration baseline. Keep main history append-only. Each commit after the inventory gets a fresh release. Re-running the same commit reproduces the same bytes. The release script stamps HTML, CSS and manifest URLs, counts the final package with a fixed-width byte field, hashes the complete directory, then compiles the worker. Verification re-reads the files and checks references. Browser acceptance checks the served requests and cached responses independently.
 
-Pull requests run checks only. Main deploys the tested Pages artifact, checks for a newer main before publishing and verifies the live site against that artifact. Use GitHub Actions as the Pages source. See MIGRATION.md for retry and rollback.
+Pull requests run quick checks without deployment. Every push to main defaults to **quick publish**: TypeScript checks, unit tests, production build (including release-version, resource SHA-256 and service-worker inventory verification), and the Chromium interaction smoke test. The hosted runner's installed Chrome is reused when available. The tested artifact is published only if main has not advanced. Obsolete verification jobs in the same mode are cancelled. Actual Pages deployments remain serialized.
+
+For **full validation**, open Actions → Publish TimeAtlas → Run workflow on main and enable `full_validation`. The full Chromium and WebKit regression suite must pass before publishing; the live artifact hash and offline browser audit run afterward. No scheduled or automatic full regression is enabled. Use GitHub Actions as the Pages source. See MIGRATION.md for retry and rollback.
 
 ## Provenance
 

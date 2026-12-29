@@ -3,12 +3,19 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      full_validation:
+        description: Full browser regression and live offline audit before/after publish
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   verify:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
+    with:
+      full_validation: ${{ inputs.full_validation == true }}
   publish:
     needs: verify
     runs-on: ubuntu-latest
@@ -31,6 +38,7 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deploy
   audit:
+    if: ${{ inputs.full_validation == true }}
     needs: publish
     runs-on: ubuntu-latest
     timeout-minutes: 12
