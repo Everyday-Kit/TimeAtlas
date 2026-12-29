@@ -485,7 +485,7 @@ function scheduleRuns(
   dst: boolean,
 ) {
   const runs = [];
-  let last = null;
+  let last: (Bounds & {code:ReturnType<typeof G.status>})|null = null;
   for (let at = start; at < end; at += M) {
     const code = G.status(E.local(at, city, dst), profile);
     if (last && last.code === code) last.end = Math.min(at + M, end);

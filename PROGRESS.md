@@ -14,3 +14,7 @@ Next • Phase A. No distribution or cutover at this checkpoint.
 ## A • domain
 
 src/domain, src/data, strict browser and worker configs, Vite, pinned npm dependencies and tests/unit. npm run check passed, npm test 7/7. Catalog 112/25/105, six bundles. Snapshot tests now include the v88 homeMode and showPhase defaults in old records and reset data. Captured desktop Chromium and mobile WebKit screenshots for light/English/live and dark/Chinese/12h/fixed, playback, sky dialog and repeated locale switches. Legacy bench.py old 2 underway. Next • UI, then astronomical layer. No Pages workflow yet.
+
+## B • UI (90)
+
+src/state/session, src/ui, styles, template, icons and fonts. Built with vite build and ran python tests/browser/interaction.py against /TimeAtlas/ with Chromium 158 and WebKit 26.5. Passed defaults, dialog focus and lock, language/theme, compact playback, meeting preview and search, keyboard sorting. Legacy bench.py finished two runs per configuration. Artwork hooks are inactive at this checkpoint, so visual comparison is deferred to C. No deployment.

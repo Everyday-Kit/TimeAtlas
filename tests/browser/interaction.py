@@ -1,0 +1,40 @@
+import os,sys,threading
+from pathlib import Path
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from playwright.sync_api import sync_playwright
+class Handler(SimpleHTTPRequestHandler):
+ def log_message(self,*args):pass
+ def translate_path(self,path):
+  return super().translate_path(path.replace('/TimeAtlas/', '/dist/',1))
+s=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+threading.Thread(target=s.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{s.server_port}/TimeAtlas/'
+with sync_playwright() as pw:
+ for mobile in [False,True]:
+  b=pw.webkit.launch() if mobile else pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+  c=b.new_context(timezone_id='Asia/Shanghai',viewport={'width':390 if mobile else 1280,'height':844},has_touch=mobile,is_mobile=mobile)
+  p=c.new_page();errors=[]
+  p.on('pageerror',lambda e:(errors.append(e),print(e,flush=True)))
+  p.set_default_timeout(6000)
+  p.goto(url+('?view=standalone' if mobile else ''))
+  def click(id):p.eval_on_selector('#'+id,'e=>e.click()')
+  assert p.locator('.atlas-card').count()==6
+  p.evaluate('window.first=document.querySelector(".atlas-card")')
+  click('settings')
+  assert p.evaluate("document.activeElement.tagName==='H2' && document.documentElement.classList.contains('atlas-modal-open')")
+  p.select_option('#hour-format','12');click('settings-close')
+  click('theme');click('lang')
+  click('next-step');click('play-time');click('compact')
+  assert p.get_attribute('#play-time','aria-pressed')=='true'
+  click('play-time')
+  assert p.evaluate("first===document.querySelector('.atlas-card') && document.documentElement.scrollWidth<=innerWidth")
+  click('lang');click('meeting-open')
+  p.wait_for_selector('.atlas-preferred-slot',state='attached')
+  click('meeting-run')
+  p.wait_for_selector('#meeting-results .atlas-meeting-slot',state='attached')
+  p.evaluate("document.querySelector('#meeting-dialog').close()")
+  click('sort');p.locator('[data-city-id=new-york]').press('ArrowDown');click('sort')
+  assert p.locator('.atlas-card').nth(1).get_attribute('data-city-id')=='london'
+  assert not errors,errors
+  print(b.version,'passed')
+  b.close()
