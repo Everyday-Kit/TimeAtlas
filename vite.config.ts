@@ -1,5 +1,5 @@
-import {readFileSync} from 'node:fs'
-process.env.VITE_VERSION=readFileSync('VERSION','utf8').trim()
+import {version} from "./scripts/version.mjs"
+process.env.VITE_VERSION=version
 import { defineConfig } from "vite";
 export default defineConfig({
   base: "./",
