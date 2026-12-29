@@ -55,6 +55,7 @@ const tags = {
   "share-duration-field": "fieldset",
   "share-duration": "div",
   "share-duration-summary": "p",
+  "share-png-layout": "fieldset",
   "share-url": "textarea",
   "share-send": "button",
   "share-copy-times": "button",

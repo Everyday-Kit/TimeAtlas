@@ -23,6 +23,7 @@ with sync_playwright() as pw:
   assert p.title()=='TimeAtlas' and not p.locator('body>header,.atlas-back').count()
   click('share')
   assert p.input_value('#share-url')==url
+  assert not p.locator('#share-png-layout').is_visible()
   p.locator('#share-kind input[value=group]').check()
   assert p.input_value('#share-url').startswith(url+'?s=1.')
   p.locator('#share-kind input[value=time]').check()
@@ -37,11 +38,23 @@ with sync_playwright() as pw:
   assert all(block.count('UTC')==(2 if '→ UTC' in block else 1) for block in blocks),copied
   p.locator('#share-kind input[value=image]').check()
   assert p.input_value('#share-url')==fixed_link
+  assert p.locator('#share-png-layout').is_visible()
+  before=p.locator('#cards').evaluate("e=>e.classList.contains('atlas-compact')")
+  assert p.locator('#share-png-layout input[value=compact]').is_checked()==before
+  p.locator('#share-png-layout input[value=compact]').check()
   assert p.locator('#share-export-png').is_visible() and not p.locator('#share-send').is_visible()
   with p.expect_download(timeout=30000) as png:
    click('share-export-png')
   assert png.value.suggested_filename=='TimeAtlas-meeting.png'
-  assert png.value.path().read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
+  compact=png.value.path().read_bytes()
+  assert compact[:8]==bytes([137,80,78,71,13,10,26,10])
+  p.locator('#share-png-layout input[value=expanded]').check()
+  with p.expect_download(timeout=30000) as expanded_png:
+   click('share-export-png')
+  expanded=expanded_png.value.path().read_bytes()
+  assert expanded[:8]==compact[:8]
+  assert int.from_bytes(compact[20:24],'big') < int.from_bytes(expanded[20:24],'big')
+  assert p.locator('#cards').evaluate("e=>e.classList.contains('atlas-compact')")==before
   click('share-close')
   click('settings')
   assert p.evaluate("document.activeElement.tagName==='H2' && document.documentElement.classList.contains('atlas-modal-open')")

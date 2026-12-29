@@ -16,6 +16,7 @@ export interface ShareImage {
   format: 12 | 24;
   chinese: boolean;
   showPhase: boolean;
+  compact: boolean;
   url: string;
   artwork: (clock: Clock) => Promise<SVGSVGElement>;
   prepareAstronomy: () => Promise<void>;
@@ -107,7 +108,16 @@ function drawText(ctx: CanvasRenderingContext2D, el: HTMLElement, base: DOMRect)
       const metrics = ctx.measureText(line);
       const asc = metrics.fontBoundingBoxAscent ?? parseFloat(style.fontSize) * .8;
       const desc = metrics.fontBoundingBoxDescent ?? parseFloat(style.fontSize) * .2;
-      ctx.fillText(line, left - base.left, top - base.top + (height - asc - desc) / 2 + asc);
+      const x = left - base.left, y = top - base.top + (height - asc - desc) / 2 + asc;
+      if (parent.closest(".atlas-landmark") || (el.parentElement?.classList.contains("atlas-compact") && parent.closest(".atlas-card-top"))) {
+        ctx.save();
+        ctx.strokeStyle = getComputedStyle(el).backgroundColor;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = "round";
+        ctx.strokeText(line, x, y);
+        ctx.restore();
+      }
+      ctx.fillText(line, x, y);
     };
     let pos = 0;
     for (const char of value) {
@@ -144,6 +154,7 @@ export async function exportSharePng(data: ShareImage) {
   const stage = document.createElement("div");
   stage.className = "atlas-cards atlas-show-solar atlas-png-stage";
   stage.classList.toggle("atlas-show-phase", data.showPhase);
+  stage.classList.toggle("atlas-compact", data.compact);
   stage.setAttribute("aria-hidden", "true");
   const grid = document.getElementById("cards")!;
   const gridWidth = Math.max(300, Math.round(grid.getBoundingClientRect().width));

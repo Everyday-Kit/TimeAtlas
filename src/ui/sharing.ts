@@ -72,6 +72,7 @@ export function mountSharing({
         t(" Mins", " 分钟")
       : "";
     $("share-calendar").hidden = !config.calendar;
+    $("share-png-layout").hidden = kind() !== "image";
     $("share-export-png").hidden = kind() !== "image";
     $("share-send").hidden = kind() === "image";
     return config;
@@ -184,6 +185,9 @@ export function mountSharing({
     sharedDuration = duration;
     sharedMetadata = Q.meetingMetadata(metadata);
     shareFixedDuration = !!lockedShare || duration !== null;
+    for (const radio of $("share-png-layout").querySelectorAll<HTMLInputElement>("input")) {
+      radio.checked = radio.value === (state.compact ? "compact" : "expanded");
+    }
     for (const input of kindInputs()) {
       input.disabled = !!lockedShare && !["time", "image"].includes(input.value);
       input.checked = input.value === kind;
@@ -224,7 +228,7 @@ export function mountSharing({
       const duration = Q.shareOptions("image", sharedDuration, shareFixedDuration).duration;
       const snapshot = {
         instant: shareInstant, clocks: shareIds.map(clock), home: state.home,
-        duration, metadata: { ...sharedMetadata }, dst: state.dst, format: state.format, showPhase: state.showPhase,
+        duration, metadata: { ...sharedMetadata }, dst: state.dst, format: state.format, showPhase: state.showPhase, compact: $("share-png-layout").querySelector<HTMLInputElement>("input:checked")?.value === "compact",
         chinese: document.documentElement.lang === "zh-CN",
         url: publicURL("time"), artwork, prepareAstronomy, prepareCard, addSolarRows, diskIcon,
       };
