@@ -32,7 +32,9 @@ with sync_playwright() as pw:
   p.evaluate("Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText:async value=>{window.copiedTimes=value}}})")
   click('share-copy-times')
   copied=p.evaluate('window.copiedTimes')
-  assert len(copied.split('\\n\\n'))==6 and all(block.count('UTC')==1 for block in copied.split('\\n\\n')),copied
+  blocks=copied.split(chr(10)*2)
+  assert len(blocks)==6 and all(len(block.splitlines())==2 for block in blocks),copied
+  assert all(block.count('UTC')==(2 if '→ UTC' in block else 1) for block in blocks),copied
   p.locator('#share-kind input[value=image]').check()
   assert p.input_value('#share-url')==fixed_link
   assert p.locator('#share-export-png').is_visible() and not p.locator('#share-send').is_visible()
