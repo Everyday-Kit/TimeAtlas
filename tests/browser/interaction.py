@@ -23,8 +23,18 @@ with sync_playwright() as pw:
   assert p.title()=='TimeAtlas' and not p.locator('body>header,.atlas-back').count()
   click('share')
   assert p.input_value('#share-url')==url
-  p.select_option('#share-kind','group')
+  p.locator('#share-kind input[value=group]').check()
   assert p.input_value('#share-url').startswith(url+'?atlas=')
+  p.locator('#share-kind input[value=time]').check()
+  p.locator('#share-duration input[value="30"]').check()
+  fixed_link=p.input_value('#share-url')
+  p.locator('#share-kind input[value=image]').check()
+  assert p.input_value('#share-url')==fixed_link
+  assert p.locator('#share-export-png').is_visible() and not p.locator('#share-send').is_visible()
+  with p.expect_download(timeout=30000) as png:
+   click('share-export-png')
+  assert png.value.suggested_filename=='TimeAtlas-meeting.png'
+  assert png.value.path().read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
   click('share-close')
   click('settings')
   assert p.evaluate("document.activeElement.tagName==='H2' && document.documentElement.classList.contains('atlas-modal-open')")

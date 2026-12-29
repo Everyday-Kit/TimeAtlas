@@ -101,3 +101,9 @@ test("public allowlist and UTF-8 calendar folding", () => {
   assert.match(cal, /DTSTART:19700101T000000Z/);
   assert.ok(cal.split("\r\n").every((l) => Buffer.byteLength(l) <= 75));
 });
+
+test("PNG uses fixed-time duration rules without a new link protocol", () => {
+  assert.deepEqual(Q.shareOptions("image", 30, false), Q.shareOptions("time", 30, false));
+  assert.deepEqual(Q.shareOptions("image", 75, true), Q.shareOptions("time", 75, true));
+  assert.equal(Q.shareOptions("image", null, false).duration, null);
+});

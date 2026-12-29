@@ -38,3 +38,6 @@ Pull requests run checks only. Main deploys the tested Pages artifact, checks fo
 ## Provenance
 
 The [v88 baseline](https://github.com/Doc-Weave-Kit/doc-weave-kit.github.io/tree/7a0a2ba9939ccec3e18817906b37e489f8b9de92/tools/time-atlas) supplied the original artwork, layout, algorithms and reference cases. The original repository license is retained in LICENSE. Third-party terms remain with the [fonts](public/fonts/README.md), [Astronomy Engine](public/vendor/LICENSE.txt) and [GeoNames attribution](ASTRONOMY.md).
+
+### Sharing images
+The Share dialog offers App Link, Live City Clocks, Fixed Time & Cities and Export PNG. PNG exports contain expanded city cards, local start/end times for meetings, and a locally generated QR code for the same fixed-time link. Meeting metadata may be included; private city profiles and device coordinates are excluded. Export uses no remote image or QR service; city artwork and astronomical details use locally available resources. Extremely large selections or links may exceed canvas/QR capacity. The QR implementation is vendored from [Project Nayuki](https://www.nayuki.io/page/qr-code-generator-library) (MIT license retained).

@@ -271,5 +271,18 @@ export function createArtwork(
     if (c.type === "zone" || c.type === "fixed") return render(c, svg);
     return outlineSky(genericCityArt);
   }
-  return { sky, loadSelected, bundles };
+  // Export independent of visible cards, including off-screen meeting cities.
+  async function exportSky(c: Clock) {
+    if (c.bundle) {
+      try {
+        const art = (await bundle(c.bundle))[c.id];
+        if (art?.outline) return outlineSky(art);
+      } catch {
+        // Missing offline artwork must not prevent exporting clocks.
+      }
+      return outlineSky(genericCityArt);
+    }
+    return sky(c);
+  }
+  return { sky, loadSelected, bundles, exportSky };
 }

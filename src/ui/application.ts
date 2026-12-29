@@ -157,6 +157,7 @@ export function mount(signal: AbortSignal) {
     clockLabel,
     dateText,
     name,
+    artwork: (c) => exportSky(c),
   });
   const {
     openCity,
@@ -239,7 +240,7 @@ export function mount(signal: AbortSignal) {
     downloadCalendar,
     choose,
   });
-  const { bundles, sky, loadSelected } = createArtwork(signal, () => cardRefs);
+  const { bundles, sky, loadSelected, exportSky } = createArtwork(signal, () => cardRefs);
   let cardRefs: CardRef[] = [],
     cardDrag: CardDrag | null = null,
     sortMode = false;
@@ -1114,7 +1115,7 @@ export function mount(signal: AbortSignal) {
   function localizeOptions() {
     $("step").setAttribute("aria-label", t("Ruler Step", "刻度步长"));
     for (const option of document.querySelectorAll<HTMLOptionElement>(
-      "#settings-dialog option[data-en], #step option[data-en], #share-kind option[data-en]",
+      "#settings-dialog option[data-en], #step option[data-en]",
     ))
       option.textContent = zh() ? option.dataset.zh! : option.dataset.en!;
   }

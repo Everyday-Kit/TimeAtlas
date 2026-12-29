@@ -551,7 +551,7 @@ function centeredGraphicBounds(anchor: number, duration: number) {
   return { ...b, ticks };
 }
 function shareOptions(kind: string, duration: number | null, fixed: boolean) {
-  const time = kind === "time",
+  const time = kind === "time" || kind === "image",
     hasDuration = integer(duration) && duration >= 1 && duration <= 720;
   return {
     choose: time && !fixed,

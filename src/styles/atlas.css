@@ -3876,3 +3876,15 @@ dialog::backdrop {
   padding: 4px 8px;
   font-size: 12px;
 }
+
+/* Share formats: visible descriptions instead of a nested menu. */
+.atlas-share-kinds { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; display: grid; gap: 7px; }
+.atlas-share-kinds legend { font-weight: 650; margin-bottom: 8px; padding: 0; }
+.atlas-share-choice { display: flex; align-items: center; gap: 11px; min-width: 0; border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; background: var(--paper); cursor: pointer; }
+.atlas-share-choice:has(input:checked) { border-color: #477a9e; box-shadow: inset 0 0 0 1px #477a9e; }
+.atlas-share-choice:has(input:disabled) { opacity: .48; cursor: default; }
+.atlas-share-choice input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: #477a9e; }
+.atlas-share-choice-text { display: grid; gap: 3px; min-width: 0; }
+.atlas-share-choice-text strong { font-size: 14px; font-weight: 650; }
+.atlas-share-choice-text small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+#share-export-png[hidden], #share-send[hidden] { display: none !important; }

@@ -1,6 +1,6 @@
 import * as E from "../domain/engine";
 import * as Q from "../domain/meeting";
-import { type Metadata } from "../domain/types";
+import { type Clock, type Metadata } from "../domain/types";
 import { $, t } from "./dom";
 import type { Ports, Selection } from "./ports";
 export function mountSharing({
@@ -14,6 +14,7 @@ export function mountSharing({
   clockLabel,
   dateText,
   name,
+  artwork,
 }: Pick<
   Ports,
   | "state"
@@ -26,7 +27,7 @@ export function mountSharing({
   | "clockLabel"
   | "dateText"
   | "name"
-> & {}) {
+> & { artwork: (c: Clock) => Promise<SVGSVGElement> }) {
   const M = E.MIN;
   let shareInstant = 0,
     shareIds: readonly string[] = [],
@@ -34,7 +35,10 @@ export function mountSharing({
     sharedMetadata: Metadata = {},
     selectedMeeting: Selection | null = null,
     shareFixedDuration = false;
+  const kindInputs = () => Array.from($("share-kind").querySelectorAll<HTMLInputElement>('input[name="share-kind"]'));
+  const kind = () => kindInputs().find(input => input.checked)?.value || "tool";
   function publicURL(kind: string) {
+    if (kind === "image") kind = "time";
     const url = new URL("./", location.href);
     url.hash = "";
     if (lockedShare) {
@@ -60,7 +64,7 @@ export function mountSharing({
   }
   function syncShareOptions() {
     const config = Q.shareOptions(
-      $("share-kind").value,
+      kind(),
       sharedDuration,
       shareFixedDuration,
     );
@@ -72,6 +76,8 @@ export function mountSharing({
         t(" Mins", " 分钟")
       : "";
     $("share-calendar").hidden = !config.calendar;
+    $("share-export-png").hidden = kind() !== "image";
+    $("share-send").hidden = kind() === "image";
     return config;
   }
   function refreshShare() {
@@ -79,7 +85,7 @@ export function mountSharing({
     const field = $("share-url"),
       status = $("share-dialog-status");
     try {
-      field.value = publicURL($("share-kind").value);
+      field.value = publicURL(kind());
       status.textContent = "";
     } catch {
       field.value = "";
@@ -169,7 +175,7 @@ export function mountSharing({
     if (lockedShare) {
       ms = lockedShare.instant;
       ids = lockedShare.ids;
-      kind = "time";
+      kind = kind === "image" ? "image" : "time";
       duration = lockedShare.duration;
       metadata = lockedShare;
     }
@@ -178,11 +184,13 @@ export function mountSharing({
     sharedDuration = duration;
     sharedMetadata = Q.meetingMetadata(metadata);
     shareFixedDuration = !!lockedShare || duration !== null;
-    $("share-kind").disabled = !!lockedShare;
+    for (const input of kindInputs()) {
+      input.disabled = !!lockedShare && !["time", "image"].includes(input.value);
+      input.checked = input.value === kind;
+    }
     $("share-duration").querySelector<HTMLInputElement>(
       'input[value="none"]',
     )!.checked = true;
-    $("share-kind").value = kind;
     refreshShare();
     openDialog("share-dialog");
   }
@@ -207,6 +215,30 @@ export function mountSharing({
     else openShare(current, [state.home, ...state.others], "tool", null);
   };
   $("share-kind").onchange = refreshShare;
+  $("share-export-png").onclick = async () => {
+    const button = $("share-export-png"), status = $("share-dialog-status");
+    if (button.disabled) return;
+    button.disabled = true;
+    status.textContent = t("Preparing image…", "正在生成图片…");
+    try {
+      const duration = Q.shareOptions("image", sharedDuration, shareFixedDuration).duration;
+      const snapshot = {
+        instant: shareInstant, clocks: shareIds.map(clock), home: state.home,
+        duration, metadata: { ...sharedMetadata }, dst: state.dst, format: state.format,
+        chinese: document.documentElement.lang === "zh-CN",
+        url: publicURL("time"), artwork,
+      };
+      const { exportSharePng } = await import("./share-image");
+      await exportSharePng(snapshot);
+      status.textContent = t("PNG ready.", "PNG 已生成。");
+    } catch (error) {
+      status.textContent = error instanceof RangeError
+        ? t("Too many cities or too much text for one PNG / QR code. Reduce the selection or meeting description.", "城市或文字过多，超出单张图片或二维码容量，请减少城市或会议描述。")
+        : t("Unable to export PNG. Try again.", "无法导出 PNG，请重试。");
+    } finally {
+      button.disabled = false;
+    }
+  };
   $("share-duration").onchange = () => {
     if (shareFixedDuration) return;
     const value =
@@ -225,7 +257,7 @@ export function mountSharing({
       try {
         await navigator.share({
           title:
-            $("share-kind").value === "time"
+            kind() === "time"
               ? sharedMetadata.title || "TimeAtlas"
               : "TimeAtlas",
           url,
@@ -239,7 +271,7 @@ export function mountSharing({
   };
   $("share-copy-times").onclick = () => {
     const d = Q.shareOptions(
-      $("share-kind").value,
+      kind(),
       sharedDuration,
       shareFixedDuration,
     ).duration;
@@ -254,7 +286,7 @@ export function mountSharing({
   };
   $("share-calendar").onclick = () => {
     const duration = Q.shareOptions(
-      $("share-kind").value,
+      kind(),
       sharedDuration,
       shareFixedDuration,
     ).duration;

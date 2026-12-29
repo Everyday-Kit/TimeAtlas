@@ -39,7 +39,7 @@ with sync_playwright() as pw:
  p.wait_for_selector('#backup-dialog[open]')
  click('backup-confirm')
  assert export()==data
- click('settings-close');click('share');p.select_option('#share-kind','group')
+ click('settings-close');click('share');p.locator('#share-kind input[value=group]').check()
  link=p.input_value('#share-url')
  assert 'private' not in link and '?atlas=' in link
  print('schema 2 export, invalid import, confirmation, exact round trip and privacy passed')
