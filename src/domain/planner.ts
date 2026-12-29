@@ -288,7 +288,7 @@ function dayAllowed(p: Wall, profile: Profile) {
 function inside(m: number, start: number, end: number) {
   return start < end ? m >= start && m < end : m >= start || m < end;
 }
-function status(p: Wall, pr: Profile):"work"|"contact"|"rest"|"off" {
+function status(p: Wall, pr: Profile): "work" | "contact" | "rest" | "off" {
   const m = p.hour * 60 + p.minute,
     workingDay = dayAllowed(p, pr),
     overnight = pr.start > pr.end && m < pr.end;

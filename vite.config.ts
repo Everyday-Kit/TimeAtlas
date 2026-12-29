@@ -1,5 +1,5 @@
-import {version} from "./scripts/version.mjs"
-process.env.VITE_VERSION=version
+import { version } from "./scripts/version.mjs";
+process.env.VITE_VERSION = version;
 import { defineConfig } from "vite";
 export default defineConfig({
   base: "./",

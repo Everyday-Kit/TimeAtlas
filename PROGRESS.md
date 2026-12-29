@@ -28,3 +28,7 @@ src/data/artwork and zone-art, domain/astronomy and sky, ui/sky, original local 
 ## D • offline and release (92)
 
 Typed worker and registration, version from first-parent Git history, scripts/release.mjs, verify.mjs, font subsetting, tests/browser, CI. The worker URL stays stable for browser update discovery. Its bytes, embedded release and complete asset inventory change with every release. All 22 bodies including HTML use versioned cache keys. npm run check, npm run build twice and sha256sum --check on both outputs. At this checkpoint 776793 raw bytes excluding worker. Python Playwright interaction, ui and acceptance passed. Recovery checks both engines. Tested failed preparation, 112 cities offline, groups, corrupted/evicted data, failed upgrade, full verified re-download and explicit activation. No cutover. Next • extended browser matrix, measurements, production workflow and live audit.
+
+## E1 • harden recovery and broaden acceptance
+
+The first remote run at 222a2b3 passed check, tests, inventory, interaction and offline sharing. Its recovery test reported 20/22 after reconnect. Queue another repair after a failed in-flight scan and retry incomplete caches sooner. Local solar.py passed both engines for 320/390/720/1280 layouts, locale/theme identity, DST fold, cursor, pointer cancellation and locked shares. Added deterministic playback coverage, isolated city and share views, and abortable listeners. Next • rerun all CI checks before publishing.
