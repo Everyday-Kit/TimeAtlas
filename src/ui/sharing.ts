@@ -3,6 +3,7 @@ import * as Q from "../domain/meeting";
 import { type Clock, type Metadata } from "../domain/types";
 import { $, t } from "./dom";
 import type { Ports, Selection } from "./ports";
+import { exportSharePng } from "./share-image";
 export function mountSharing({
   state,
   instant,
@@ -228,7 +229,6 @@ export function mountSharing({
         chinese: document.documentElement.lang === "zh-CN",
         url: publicURL("time"), artwork,
       };
-      const { exportSharePng } = await import("./share-image");
       await exportSharePng(snapshot);
       status.textContent = t("PNG ready.", "PNG 已生成。");
     } catch (error) {

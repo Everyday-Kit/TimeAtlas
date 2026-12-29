@@ -107,3 +107,11 @@ test("PNG uses fixed-time duration rules without a new link protocol", () => {
   assert.deepEqual(Q.shareOptions("image", 75, true), Q.shareOptions("time", 75, true));
   assert.equal(Q.shareOptions("image", null, false).duration, null);
 });
+
+test("QR code encodes a fixed-time share locally", async () => {
+  const { qrcodegen } = await import("../../src/vendor/qrcodegen");
+  const qr = qrcodegen.QrCode.encodeText("https://everyday-kit.github.io/TimeAtlas/?atlas=%7B%7D", qrcodegen.QrCode.Ecc.LOW);
+  assert.ok(qr.size >= 21 && qr.size <= 177);
+  assert.equal(qr.getModule(0, 0), true);
+  assert.equal(qr.getModule(1, 1), false);
+});

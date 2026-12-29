@@ -1,7 +1,7 @@
 """Compare the actual browser cache, requests and navigation with the built worker."""
 
 import json,sys
-from urllib.parse import urljoin,quote
+from urllib.parse import urljoin,quote,urlparse,parse_qs
 from playwright.sync_api import sync_playwright
 import bench as h
 
@@ -41,7 +41,18 @@ with sync_playwright() as pw:
  h.poll(p,'document.querySelectorAll("[data-art=ready]").length===2 && !!document.querySelector("[data-solar]")')
  assert saved==p.evaluate('JSON.stringify(localStorage)')
  assert p.reload().from_service_worker
- print('offline fixed share and reload passed')
+ h.poll(p,'document.querySelectorAll(".atlas-card").length===2')
+ p.eval_on_selector('#shared-reshare','e=>e.click()')
+ assert p.locator('#share-kind input[value=tool]').is_disabled()
+ p.locator('#share-kind input[value=image]').check()
+ assert parse_qs(urlparse(p.input_value('#share-url')).query)==parse_qs(urlparse(share).query)
+ with p.expect_download(timeout=30000) as png:
+  p.eval_on_selector('#share-export-png','e=>e.click()')
+ assert png.value.suggested_filename=='TimeAtlas-share.png'
+ assert png.value.path().read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
+ assert saved==p.evaluate('JSON.stringify(localStorage)')
+ p.eval_on_selector('#share-close','e=>e.click()')
+ print('offline fixed share, PNG export, and reload passed')
  if base==h.url:
   ctx.set_offline(False)
   p.evaluate("""async()=>{for(const k of await caches.keys())await caches.delete(k);await caches.open('sibling-app')}""")

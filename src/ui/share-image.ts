@@ -58,7 +58,6 @@ function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
   ctx.closePath();
 }
 async function skyline(svg: SVGSVGElement, color: string, tone: string) {
-  svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   svg.setAttribute("width", "720");
   svg.setAttribute("height", "210");
   svg.setAttribute("color", color);
