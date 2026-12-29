@@ -26,7 +26,8 @@ with sync_playwright() as pw:
   p.locator('#share-kind input[value=group]').check()
   assert p.input_value('#share-url').startswith(url+'?atlas=')
   p.locator('#share-kind input[value=time]').check()
-  p.locator('#share-duration input[value="30"]').check()
+  p.locator('#share-duration label:has(input[value="30"])').click()
+  assert p.locator('#share-duration input[value="30"]').is_checked()
   fixed_link=p.input_value('#share-url')
   p.locator('#share-kind input[value=image]').check()
   assert p.input_value('#share-url')==fixed_link
