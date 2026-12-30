@@ -26,6 +26,16 @@ with sync_playwright() as pw:
      const r=b.getBoundingClientRect();
      return Math.abs(r.width-r.height)<1 && [28,34,40].some(h=>Math.abs(r.height-h)<1);
    })"""),width
+  click('groups-toggle')
+  for width in (320,390,430,1280):
+   p.set_viewport_size({'width':width,'height':844})
+   assert p.locator('.atlas-group-label').is_visible()
+   assert p.locator('#group-manage').bounding_box()['height']==28
+   assert p.locator('.atlas-group-tab[aria-pressed=true]').bounding_box()['height']==28
+   assert p.evaluate("""()=>['#add','#now','.atlas-group-tab[aria-pressed=true]'].every(s=>{
+     const el=document.querySelector(s);return getComputedStyle(el).backgroundColor==='rgb(22, 60, 96)';
+   })"""),width
+  click('groups-toggle')
   p.set_viewport_size(original_viewport)
   assert p.locator('#settings').evaluate("e=>getComputedStyle(e).boxShadow!=='none'")
   assert p.locator('.atlas-card').first.evaluate("e=>getComputedStyle(e).boxShadow!=='none'")

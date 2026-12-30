@@ -73,21 +73,25 @@ textarea,
   max-width: 45%;
   min-width: 90px;
   box-sizing: border-box;
-  height: var(--button-height-normal);
-  padding: 0 10px;
+  height: var(--button-height-small);
+  padding: 0 8px;
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
 .atlas-group-bar .atlas-btn {
+  min-height: var(--button-height-small);
   font-size: 12px;
-  padding: 4px 10px;
+  padding: 2px 10px;
 }
 .atlas-group-label {
-  font-size: 12px;
-  color: var(--muted);
+  flex: none;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
 }
+#group-manage { flex: none; }
 .atlas-city-note {
   font-size: 12px;
   font-weight: 500;
@@ -166,9 +170,6 @@ textarea,
   }
   .atlas-group-bar .atlas-btn {
     padding-inline: 7px;
-  }
-  .atlas-group-label {
-    display: none;
   }
 }
 

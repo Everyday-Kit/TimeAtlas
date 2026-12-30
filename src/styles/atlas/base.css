@@ -4,17 +4,24 @@
   --button-height-normal: 34px;
   --button-height-toolbar: 40px;
   --button-height-footer: 40px;
+  --button-fill-primary: #163c60;
+  --button-fill-primary-hover: #1b476f;
+  --button-fill-primary-pressed: #12324f;
+  --button-fill-primary-text: #fff;
+  --button-fill-primary-border: var(--button-fill-primary);
   --atlas-toolbar-shadow: 1px 1px 1px #19354d0d, 2px 3px 3px #19354d2e;
   --atlas-toolbar-pressed-shadow: 0 1px 1px #19354d0d, 1px 2px 2px #19354d24;
   --atlas-card-shadow: 2px 2px 2px #19354d29, 5px 6px 5px #19354d59;
 }
 :root[data-theme="dark"] {
+  --button-fill-primary-border: #6589aa;
   --atlas-toolbar-shadow: 1px 1px 1px #0002, 2px 3px 3px #0005;
   --atlas-toolbar-pressed-shadow: 0 1px 1px #0002, 1px 2px 2px #0004;
   --atlas-card-shadow: 2px 2px 2px #0005, 5px 6px 5px #000a;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
+    --button-fill-primary-border: #6589aa;
     --atlas-toolbar-shadow: 1px 1px 1px #0002, 2px 3px 3px #0005;
     --atlas-toolbar-pressed-shadow: 0 1px 1px #0002, 1px 2px 2px #0004;
     --atlas-card-shadow: 2px 2px 2px #0005, 5px 6px 5px #000a;
@@ -65,10 +72,20 @@ html {
   font-weight: 600;
   white-space: nowrap;
 }
-.atlas-btn.primary {
-  background: #174bd1;
-  color: white;
-  border-color: #174bd1;
+.atlas-btn.primary,
+.atlas-group-tab[aria-pressed="true"],
+.atlas-clock-category .atlas-btn[aria-pressed="true"] {
+  background: var(--button-fill-primary);
+  color: var(--button-fill-primary-text);
+  border-color: var(--button-fill-primary-border);
+}
+@media (hover: hover) {
+  :is(.atlas-btn.primary, .atlas-group-tab[aria-pressed="true"], .atlas-clock-category .atlas-btn[aria-pressed="true"]):enabled:hover {
+    background: var(--button-fill-primary-hover);
+  }
+}
+:is(.atlas-btn.primary, .atlas-group-tab[aria-pressed="true"], .atlas-clock-category .atlas-btn[aria-pressed="true"]):enabled:active {
+  background: var(--button-fill-primary-pressed);
 }
 .atlas-cards {
   display: grid;

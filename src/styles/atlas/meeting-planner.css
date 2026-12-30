@@ -41,8 +41,8 @@
   border-radius: 0 10px 10px 0;
 }
 .atlas-duration-options label:has(input:checked) {
-  background: #174bd1;
-  border-color: #174bd1;
+  background: var(--button-fill-primary);
+  border-color: var(--button-fill-primary-border);
   z-index: 1;
 }
 .atlas-duration-options input[type="radio"] {
@@ -64,7 +64,7 @@
 }
 .atlas-duration-options input:checked + span {
   background: transparent;
-  color: #fff;
+  color: var(--button-fill-primary-text);
 }
 .atlas-duration-options input:focus-visible + span {
   outline: 2px solid var(--brand);

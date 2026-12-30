@@ -9,11 +9,6 @@
   font-size: 12px;
   min-width: 0;
 }
-.atlas-clock-category .atlas-btn[aria-pressed="true"] {
-  background: #174bd1;
-  border-color: #174bd1;
-  color: #fff;
-}
 .atlas-card[data-clock-type="zone"] .atlas-city,
 .atlas-card[data-clock-type="fixed"] .atlas-city {
   min-width: 0;
