@@ -169,3 +169,41 @@ textarea,
     display: none;
   }
 }
+
+.atlas-profile-clock,
+#profile-dialog .atlas-fixed-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.atlas-profile-clock {
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+#profile-source {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+#profile-dialog .atlas-fixed-footer > div {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+#profile-delete,
+#remove-confirm {
+  background: #bc2836;
+  border-color: transparent;
+  color: white;
+}
+#remove-message {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 380px) {
+  #profile-dialog .atlas-fixed-footer .atlas-btn {
+    min-width: 0;
+    padding-inline: 10px;
+  }
+}

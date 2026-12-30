@@ -172,7 +172,6 @@ export async function exportSharePng(data: ShareImage) {
       const abbr = Z.abbreviation(c, instant, dst);
       q(".atlas-offset").textContent = (abbr ? abbr + " · " : "") + "UTC" + E.offsetLabel(E.effective(instant, c, dst));
       renderLandmark(q(".atlas-landmark"), chinese ? c.landmarkZh || "当地城市景观" : c.landmark);
-      q(".atlas-action-group").remove();
       q(".atlas-home").remove(); // No relative-to-home or relative-to-now offset.
       if (duration !== null) {
         const end = E.local(instant + duration * E.MIN, c, dst);

@@ -18,7 +18,11 @@ with sync_playwright() as pw:
    p.locator("#sky-events dd").first.wait_for()
   details()
   print('details',p.inner_text('#sky-dialog'))
-  assert p.locator('#sky-events dd').count()==6
+  assert p.locator('#sky-events dd').count()==4
+  assert p.locator('#sky-twilight tbody tr').count()==3
+  assert p.locator('#sky-photo tbody tr').count()==2
+  assert p.locator('#sky-moon-events dd').count()==2
+  assert p.locator('#sky-events').evaluate('e=>e.children[0].offsetHeight===e.children[1].offsetHeight')
   if not mobile:
    click('#sky-locate');h.poll(p,'document.querySelector("#sky-context").textContent.includes("device")')
    assert not p.evaluate('JSON.stringify(localStorage).includes("23.123456")')
@@ -33,7 +37,7 @@ with sync_playwright() as pw:
   click('#sort');p.locator('[data-city-id=new-york]').press('ArrowDown');click('#sort')
   ids=lambda:p.evaluate('[...document.querySelectorAll(".atlas-card")].map(c=>c.dataset.cityId)')
   assert ids()[1]=='london'
-  click('[data-city-id=london] .modify');p.wait_for_timeout(600)
+  click('[data-city-id=london] .atlas-city-details-trigger');click('#profile-delete');click('#remove-confirm');p.wait_for_timeout(600)
   assert 'london' not in ids()
   h.load(p,h.url);h.poll(p,'!!window.Astronomy')
   assert 'london' not in ids() and p.input_value('#hour-format')=='12'

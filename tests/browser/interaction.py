@@ -98,9 +98,9 @@ with sync_playwright() as pw:
   p.wait_for_selector('#meeting-results .atlas-meeting-slot',state='attached')
   p.evaluate("document.querySelector('#meeting-dialog').close()")
   click('sort')
-  assert p.locator('#cards .modify').first.is_disabled()
+  assert p.locator('#cards .atlas-time').first.is_disabled()
   p.locator('[data-city-id=new-york]').press('ArrowDown');click('sort')
-  assert p.locator('#cards .modify').first.is_enabled()
+  assert p.locator('#cards .atlas-time').first.is_enabled()
   assert p.locator('.atlas-card').nth(1).get_attribute('data-city-id')=='london'
   saved=p.evaluate('JSON.stringify(localStorage)')
   p.evaluate("(hash)=>location.hash=hash", '#QWLT2ZPWI')
@@ -127,7 +127,7 @@ with sync_playwright() as pw:
    const note = () => home.querySelector('.atlas-city-note').textContent
    const contacts = () => home.querySelector('.atlas-city-contacts').textContent
    click('settings'); click('show-work'); click('settings-close')
-   click('profiles-open')
+   home.querySelector('.atlas-city-details-trigger').click()
    document.getElementById('profile-note').value='Team A'
    document.getElementById('profile-contacts').value='Alice'
    document.querySelectorAll('#profile-days input').forEach(el=>el.checked=false)
@@ -156,14 +156,18 @@ with sync_playwright() as pw:
    check(note()==='Team A' && contacts()==='Alice' && grid.firstElementChild===home, 'Lost original profile')
    const london = grid.querySelector('[data-city-id=london]')
    const tokyo = grid.querySelector('[data-city-id=tokyo]')
-   home.querySelector('.modify').click()
+   home.querySelector('.atlas-city-details-trigger').click(); click('profile-change')
    document.querySelector('#home-source [data-source=manual]').click()
    choose('London')
+   check(london.isConnected && home.isConnected, 'Picker applied draft early')
+   click('profile-save')
    check(!london.isConnected && grid.firstElementChild.dataset.cityId==='london','Home role did not change')
    check(grid.querySelectorAll('.atlas-phase-slot').length===1 && tokyo.isConnected, 'Unexpected home controls')
-   grid.firstElementChild.querySelector('.modify').click()
+   grid.firstElementChild.querySelector('.atlas-city-details-trigger').click()
+   check(document.getElementById('profile-delete').hidden, 'Removable home')
+   click('profile-change')
    check(document.getElementById('city-dialog').open, 'New home still has a remove action')
-   click('city-close')
+   click('city-close'); click('profile-cancel')
   }""")
   click('daylight-toggle')
   p.wait_for_selector('#daylight .day-pins button[data-city=london]',state='attached')

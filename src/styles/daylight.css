@@ -1,23 +1,7 @@
-#daylight-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font: inherit;
-  font-weight: 600;
-}
 #daylight-toggle[aria-expanded="true"] {
   background: var(--soft);
   color: var(--brand);
   border-color: currentColor;
-}
-@media (max-width: 580px) {
-  #daylight-toggle span {
-    display: none !important;
-  }
-  #daylight-toggle.control {
-    padding: 0;
-  }
 }
 @media (max-width: 380px) {
   .atlas-standalone #atlas-preferences {

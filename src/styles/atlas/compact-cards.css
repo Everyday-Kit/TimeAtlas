@@ -88,17 +88,18 @@
   }
   .atlas-card-top {
     transition:
+      translate var(--swipe-motion, 0s),
       column-gap var(--view-motion),
       text-shadow var(--period-motion);
   }
-  .atlas-action-group {
-    transition: font-size var(--view-motion);
-  }
   .atlas-card-actions {
-    transition: column-gap var(--view-motion);
+    transition:
+      translate var(--swipe-motion, 0s),
+      column-gap var(--view-motion);
   }
   .atlas-solar {
     transition:
+      translate var(--swipe-motion, 0s),
       height var(--view-motion),
       padding-top var(--view-motion);
   }
@@ -116,6 +117,7 @@
   .atlas-sky {
     transition:
       opacity var(--view-motion),
+      translate var(--swipe-motion, 0s),
       bottom var(--view-motion);
   }
   #compact {

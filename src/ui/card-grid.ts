@@ -14,38 +14,17 @@ type CardPorts = Pick<
   Pick<ReturnType<typeof mountSky>, "addSolarRows" | "openSky" | "diskIcon"> & {
     sorting: () => boolean;
     openProfile: (id: string) => void;
-    openHome: () => void;
-    removeCityCard: (id: string, card: HTMLElement) => void;
   };
 
 export function nonGeo(c: Clock) {
   return c.type === "zone" || c.type === "fixed";
 }
-const cardIcons = {
-  calendar:
-    "M8 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v3M7 2v4m9-4v4M3 9h12M22 16.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 1 1 11 0M16.5 14v2.8l1.9 1.1",
-  pencil:
-    "M4 15.5 16 3.5a2.1 2.1 0 0 1 3 0L20.5 5a2.1 2.1 0 0 1 0 3l-12 12L3 21zM14 5.5l4.5 4.5",
-  remove: "M6 6l12 12M18 6 6 18",
-};
-function setCardIcon(
-  button: HTMLElement,
-  icon: keyof typeof cardIcons,
-  label: string,
-) {
-  const graphic = svg("svg", {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    "stroke-width": 1.8,
-    "stroke-linejoin": "round",
-    "stroke-linecap": "round",
-    "aria-hidden": "true",
-  });
-  graphic.append(svg("path", { d: cardIcons[icon] }));
-  button.append(graphic);
-  button.title = label;
-  button.setAttribute("aria-label", label);
+function labelTime(button: HTMLElement, city: string) {
+  button.title = t(
+    "Set Date and Time for " + city,
+    "设置" + city + "的日期时间",
+  );
+  button.setAttribute("aria-description", button.title);
 }
 
 export function createCardGrid(
@@ -63,8 +42,6 @@ export function createCardGrid(
     diskIcon,
     sorting,
     openProfile,
-    openHome,
-    removeCityCard,
   }: CardPorts,
 ) {
   function localizeLandmark(landmark: HTMLElement, c: Clock) {
@@ -103,21 +80,8 @@ export function createCardGrid(
           );
       }
       localizeLandmark(q(".atlas-landmark"), c);
-      for (const [button, label] of [
-        [
-          q(".edit"),
-          t("Set Date And Time For " + city, "设置" + city + "的日期时间"),
-        ],
-        [
-          q(".modify"),
-          isHome
-            ? t("Change Home City", "修改当前城市")
-            : t("Remove " + city, "移除" + city),
-        ],
-      ] as const) {
-        button.title = label;
-        button.setAttribute("aria-label", label);
-      }
+      labelTime(q(".atlas-time"), city);
+      setText(a.querySelector(".atlas-swipe-delete"), t("Delete", "删除"));
     }
   }
 
@@ -173,6 +137,7 @@ export function createCardGrid(
         "aria-label",
         t("City Details: ", "城市详情：") + name(c),
       );
+      button.setAttribute("aria-haspopup", "dialog");
       button.append(...title.childNodes);
       title.append(button);
       button.onclick = (e) => {
@@ -213,27 +178,10 @@ export function createCardGrid(
       q(".atlas-clock-line").append(homeOffset);
     }
     localizeLandmark(q(".atlas-landmark"), c);
-    const edit = q(".edit"),
-      modify = q(".modify"),
-      city = name(c);
-    setCardIcon(
-      edit,
-      "calendar",
-      t("Set Date And Time For " + city, "设置" + city + "的日期时间"),
-    );
-    setCardIcon(
-      modify,
-      isHome ? "pencil" : "remove",
-      isHome
-        ? t("Change Home City", "修改当前城市")
-        : t("Remove " + city, "移除" + city),
-    );
-    if (lockedShare) q(".atlas-action-group").hidden = true;
-    edit.onclick = () => openDate(c);
-    modify.onclick = () => {
-      if (lockedShare) return;
-      if (isHome) openHome();
-      else removeCityCard(id, a);
+    const time = q(".atlas-time");
+    labelTime(time, name(c));
+    time.onclick = () => {
+      if (!lockedShare && !sorting()) openDate(c);
     };
     const solar = document.createElement("div");
     solar.className = "atlas-solar";
@@ -251,6 +199,16 @@ export function createCardGrid(
       phase.className = "atlas-phase-slot";
       phase.append(diskIcon(), document.createTextNode(""));
       solar.append(phase);
+    }
+    if (!isHome && !lockedShare) {
+      a.classList.add("atlas-swipeable");
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "atlas-swipe-delete";
+      action.textContent = t("Delete", "删除");
+      action.tabIndex = -1;
+      action.inert = true;
+      a.append(action);
     }
     syncControls(a);
     return {
