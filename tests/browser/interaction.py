@@ -65,7 +65,22 @@ with sync_playwright() as pw:
   click('theme');click('lang')
   click('next-step');click('play-time');click('compact')
   assert p.get_attribute('#play-time','aria-pressed')=='true'
-  click('play-time')
+  assert not p.locator('#collapsed-play-time').is_visible()
+  click('dock-toggle')
+  assert p.locator('#collapsed-play-time').is_visible()
+  assert p.get_attribute('#collapsed-play-time','aria-pressed')=='true'
+  before_time=p.inner_text('#collapsed-time')
+  p.wait_for_function("(before)=>document.querySelector('#collapsed-time').textContent!==before",arg=before_time)
+  p.locator('#collapsed-play-time').click()
+  assert p.get_attribute('#collapsed-play-time','aria-pressed')=='false'
+  assert p.get_attribute('#play-time','aria-pressed')=='false'
+  p.locator('#collapsed-play-time').click()
+  assert p.get_attribute('#collapsed-play-time','aria-pressed')=='true'
+  click('dock-toggle')
+  assert not p.locator('#collapsed-play-time').is_visible()
+  assert p.get_attribute('#play-time','aria-pressed')=='true'
+  p.locator('#play-time').click()
+  assert p.get_attribute('#play-time','aria-pressed')=='false'
   assert p.evaluate("first===document.querySelector('.atlas-card') && document.documentElement.scrollWidth<=innerWidth")
   click('lang');click('meeting-open')
   p.wait_for_selector('.atlas-preferred-slot',state='attached')

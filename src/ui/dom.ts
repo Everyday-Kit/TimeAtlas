@@ -45,6 +45,7 @@ const tags = {
   "prev-day": "button",
   "prev-step": "button",
   "play-time": "button",
+  "collapsed-play-time": "button",
   "next-step": "button",
   "next-day": "button",
   "share-status": "div",

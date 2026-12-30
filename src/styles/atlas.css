@@ -3666,12 +3666,12 @@ dialog::backdrop {
   padding: 4px;
 }
 /* Playback changes the icon, not the button palette. */
-#play-time[aria-pressed="false"] .atlas-pause-icon,
-#play-time[aria-pressed="true"] .atlas-play-icon {
+.atlas-play-btn[aria-pressed="false"] .atlas-pause-icon,
+.atlas-play-btn[aria-pressed="true"] .atlas-play-icon {
   display: none !important;
 }
-#play-time[aria-pressed="true"] .atlas-pause-icon,
-#play-time[aria-pressed="false"] .atlas-play-icon {
+.atlas-play-btn[aria-pressed="true"] .atlas-pause-icon,
+.atlas-play-btn[aria-pressed="false"] .atlas-play-icon {
   display: inline;
 }
 #sky-moon-events {
@@ -3926,3 +3926,10 @@ dialog::backdrop {
   .atlas-dialog .dialog-actions .atlas-btn, .atlas-dialog .atlas-fixed-footer .atlas-btn { min-width: 76px; padding-inline: 12px; }
   #share-dialog .atlas-settings-buttons .atlas-btn { padding-inline: 5px; font-size: 11px; }
 }
+
+/* The collapsed dock keeps a separate, synchronized playback control outside its inert panel. */
+#collapsed-play-time[hidden] { display: none !important; }
+.atlas-dock-head #collapsed-play-time { display: grid; place-items: center; padding: 0; width: var(--atlas-dock-control-height); flex: none; }
+.atlas-dock-collapsed .atlas-dock-head { flex-wrap: nowrap; }
+.atlas-dock-collapsed .atlas-dock-head #dock-date { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 390px) { .atlas-dock-head #collapsed-play-time { width: 32px; } }

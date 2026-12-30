@@ -30,10 +30,13 @@ with sync_playwright() as pw:
     for(const n of [1,5,10,15,30,60,120,240,360,720,1440]){
      step.value=String(n);step.dispatchEvent(new Event('change'))
      const before=stored().instant
-     click('play-time');click('compact')
+     click('play-time');click('compact');click('dock-toggle')
+     if(document.getElementById('collapsed-play-time').getAttribute('aria-pressed')!=='true')throw Error('Collapse paused playback')
      tick+=1000
      for(const [id,f] of [...callbacks]){callbacks.delete(id);f(tick)}
-     click('play-time')
+     click('collapsed-play-time')
+     if(document.getElementById('play-time').getAttribute('aria-pressed')!=='false')throw Error('Collapsed pause not synced')
+     click('dock-toggle')
      if(stored().instant-before!==60000*n)throw Error('Playback step '+n)
      if(n===1&&!document.getElementById('dock-date').textContent.includes('27'))throw Error('Year')
     }

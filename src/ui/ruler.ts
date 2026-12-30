@@ -98,6 +98,7 @@ export function mountRuler(
     dockPanel.inert = state.dockCollapsed;
     dockPanel.setAttribute("aria-hidden", String(state.dockCollapsed));
     $("collapsed-time").hidden = !state.dockCollapsed;
+    $("collapsed-play-time").hidden = !state.dockCollapsed;
     dockToggle.setAttribute("aria-expanded", String(!state.dockCollapsed));
     const label = state.dockCollapsed
       ? t("Expand Time Ruler", "展开时间刻度")
@@ -119,7 +120,8 @@ export function mountRuler(
   observer?.observe(dock);
   window.addEventListener("resize", measureDock, { signal });
   dockToggle.onclick = () => {
-    finishMotion();
+    // Folding is a layout change, not a time-navigation command.
+    if (!playTimer) finishMotion();
     lastTap = null;
     dock.classList.add("atlas-dock-animated");
     state.dockCollapsed = !state.dockCollapsed;
@@ -496,18 +498,19 @@ export function mountRuler(
     }
   }
   function syncPlaybackButton() {
-    const b = $("play-time"),
-      playing = !!playTimer,
+    const playing = !!playTimer,
       label = playing
         ? t("Pause Time Playback", "暂停时间播放")
         : t("Play Time", "播放时间");
-    if (b.getAttribute("aria-pressed") !== String(playing))
-      b.setAttribute("aria-pressed", String(playing));
-    if (b.title !== label) {
-      b.title = label;
-      b.setAttribute("aria-label", label);
+    for (const b of [$("play-time"), $("collapsed-play-time")]) {
+      if (b.getAttribute("aria-pressed") !== String(playing))
+        b.setAttribute("aria-pressed", String(playing));
+      if (b.title !== label) {
+        b.title = label;
+        b.setAttribute("aria-label", label);
+      }
+      b.disabled = !!lockedShare;
     }
-    b.disabled = !!lockedShare;
     $("cards").classList.toggle("atlas-playing", playing);
     // SVG icon visibility follows aria-pressed in CSS.
   }
@@ -559,6 +562,7 @@ export function mountRuler(
     update();
   }
   $("play-time").onclick = togglePlayback;
+  $("collapsed-play-time").onclick = togglePlayback;
   function goNow() {
     if (lockedShare) return;
     lastTap = null;
