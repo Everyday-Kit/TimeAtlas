@@ -60,6 +60,11 @@ with sync_playwright() as pw:
         page.set_viewport_size({'width':width,'height':840})
         h.poll(page,"document.querySelector('.day-sub').textContent.includes('直射')")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+        assert page.evaluate("""()=>{
+          const tabs=document.querySelector('.map-bar .astro-tabs').getBoundingClientRect();
+          const tools=document.querySelector('.map-tools').getBoundingClientRect();
+          return Math.abs(tabs.top-tools.top)<1 && tools.left>=tabs.right;
+        }"""),width
         capture(str(width))
     click('#play-time')
     h.poll(page,"!document.querySelector('#daylight time').textContent.includes('12:00 UTC')")

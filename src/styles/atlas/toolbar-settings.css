@@ -25,11 +25,6 @@
   .atlas-actions {
     width: 100%;
   }
-  .atlas-actions .atlas-btn {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-  }
   .atlas-actions .atlas-button-icon {
     width: 20px;
     height: 20px;
@@ -43,19 +38,9 @@
     white-space: nowrap;
   }
 }
-@media (max-width: 460px) {
-  .atlas-actions {
-    gap: 5px;
-  }
-  .atlas-actions .atlas-btn {
-    flex: 0 0 38px;
-    width: 38px;
-    height: 38px;
-  }
-}
 /* Pack equal square buttons from the left; unused width stays empty. */
 .atlas-actions {
-  --toolbar-size: 44px;
+  --toolbar-size: 42px;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
@@ -69,13 +54,14 @@
 }
 @media (max-width: 460px) {
   .atlas-actions {
-    --toolbar-size: 36px;
+    --toolbar-size: 34px;
+    gap: 5px;
   }
 }
 @media (max-width: 365px) {
   .atlas-actions {
-    --toolbar-size: 40px;
-    gap: 6px;
+    --toolbar-size: 32px;
+    gap: 4px;
   }
 }
 .atlas-settings-fold > summary {

@@ -37,7 +37,7 @@ export function stateLabel(s: keyof typeof palette) {
   return {
     dst: t("DST", "夏令时"),
     standard: t("Standard", "标准时"),
-    constant: t("No seasonal switch", "无季节切换"),
+    constant: t("No Switch", "无切换"),
     unknown: t("Unknown", "未知"),
   }[s];
 }

@@ -19,6 +19,14 @@ with sync_playwright() as pw:
   p.goto(url)
   def click(id):p.eval_on_selector('#'+id,'e=>e.click()')
   assert p.locator('.atlas-card').count()==6
+  original_viewport=p.viewport_size
+  for width in (320,390,430,1280):
+   p.set_viewport_size({'width':width,'height':844})
+   assert p.evaluate("""[...document.querySelectorAll('.atlas-actions .atlas-btn:not([hidden])')].every(b=>{
+     const r=b.getBoundingClientRect();
+     return Math.abs(r.width-r.height)<1;
+   })"""),width
+  p.set_viewport_size(original_viewport)
   assert p.locator('#settings').evaluate("e=>getComputedStyle(e).boxShadow!=='none'")
   assert p.locator('.atlas-card').first.evaluate("e=>getComputedStyle(e).boxShadow!=='none'")
   if not mobile:

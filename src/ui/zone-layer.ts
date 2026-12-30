@@ -111,6 +111,7 @@ export function zoneLayer(
     }
     scale.prepend("UTC ");
     select.value = selectedArea ?? "";
+    scale.classList.toggle("clock-key", changes);
     if (changes) civil?.legend(scale);
     foot.textContent = t(
       "Approximate modern boundaries, including some coastal waters. Local civil rules at the selected time, independent of card DST settings. ",

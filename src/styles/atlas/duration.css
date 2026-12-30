@@ -152,16 +152,6 @@
   font-size: 13px;
   line-height: 1.45;
 }
-@media (max-width: 410px) and (min-width: 366px) {
-  .atlas-actions {
-    gap: 3px;
-  }
-  .atlas-actions .atlas-btn {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0;
-  }
-}
 #duration-body .duration-reorder .atlas-btn {
   font: 500 18px system-ui;
   min-width: 34px;

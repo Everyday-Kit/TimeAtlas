@@ -285,7 +285,8 @@
 }
 .map-bar {
   justify-content: flex-start;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 6px;
   margin-bottom: 8px;
 }
 .map-bar .astro-tabs {
@@ -438,36 +439,56 @@
   background: var(--soft);
 }
 #daylight .map-bar .astro-tabs {
-  width: min(300px, 100%);
-  flex: 0 1 300px;
-  max-width: 100%;
+  flex: 0 1 210px;
+  min-width: 0;
   flex-wrap: nowrap;
 }
+#daylight .map-bar .astro-tabs button {
+  min-height: 28px;
+  padding: 2px 1px;
+  font-size: 12px;
+}
 .map-tools {
+  flex: none;
   flex-wrap: nowrap;
   justify-content: flex-start;
 }
 .map-tools button {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
   min-width: 0;
   min-height: 0;
   padding: 0;
-  font-size: 13px;
+  font-size: 12px;
   white-space: nowrap;
 }
-@media (max-width: 490px) {
-  #daylight .map-bar .astro-tabs {
-    width: min(258px, 100%);
-    flex-basis: 258px;
+@media (max-width: 365px) {
+  #daylight .map-bar .astro-tabs button {
+    font-size: 10px;
+    min-height: 24px;
+  }
+  .map-tools {
+    gap: 3px;
+  }
+  .map-tools button {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
   }
 }
-@media (max-width: 490px) {
-  #daylight .map-bar .astro-tabs button {
-    padding: 6px;
-    font-size: 12px;
-  }
+.offset-key.clock-key {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 8px;
+  align-items: start;
+}
+.clock-key span {
+  max-width: none;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.clock-key small {
+  grid-column: 1 / -1;
 }
 .forecast-base {
   position: sticky;
