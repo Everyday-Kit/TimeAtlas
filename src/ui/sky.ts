@@ -1,4 +1,4 @@
-import { mountSkyDialog, type SkyDialogPorts } from "./sky-dialog";
+import type { SkyDialogPorts } from "./sky-dialog";
 import { diskIcon, drawDisk, civilTimeNote, solarTime } from "./sky-labels";
 import type { RenderScheduler } from "../services/render-scheduler";
 import * as E from "../domain/engine";
@@ -53,10 +53,30 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
     getPoint,
     getCards,
   } = ports;
-  const { openSky, skyDetails, disposeDialog } = mountSkyDialog(signal, {
-    ...ports,
-    point,
-  });
+  let dialog:
+    | ReturnType<typeof import("./sky-dialog").mountSkyDialog>
+    | undefined;
+  const skyDetails = () => dialog?.skyDetails();
+  async function openSky(c: Clock) {
+    if (!dialog) {
+      ports.finishMotion();
+      $("sky-title").textContent = name(c);
+      $("sky-context").textContent = t("Loading…", "正在加载…");
+      ports.openDialog("sky-dialog");
+      try {
+        const module = await import("./sky-dialog");
+        if (signal.aborted || !$("sky-dialog").open) return;
+        dialog ??= module.mountSkyDialog(signal, { ...ports, point });
+      } catch {
+        $("sky-context").textContent = t(
+          "Close and retry when online.",
+          "联网后请关闭并重试。",
+        );
+        return;
+      }
+    }
+    dialog.openSky(c);
+  }
   const cardGrid = $("cards");
 
   const darkSky = matchMedia("(prefers-color-scheme: dark)");
@@ -367,7 +387,7 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       visibleSky?.disconnect();
       observed.clear();
       unsubscribe();
-      disposeDialog();
+      dialog?.disposeDialog();
     },
   };
 }

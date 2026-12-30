@@ -25,6 +25,7 @@ for mobile in [False,True]:
    assert p.evaluate("""card===document.querySelector('.atlas-card')&&art===card.querySelector('.atlas-sky')&&sun===card.querySelector('.atlas-day-art')&&card.dataset.solar==='true'&&card.querySelectorAll('.atlas-sky-moon,.atlas-day-art').length===2""")
   click('.atlas-sky-details')
   chart=p.locator('#sky-altitude-chart')
+  chart.wait_for()
   assert chart.get_attribute('aria-valuemax')=='1499'
   assert '01:30' in p.inner_text('#sky-altitude-time') and '04:00' in p.inner_text('#sky-altitude-time')
   chart.press('PageUp')
@@ -37,6 +38,7 @@ for mobile in [False,True]:
   assert p.locator('.atlas-time span').first.inner_text()=='00:00'
   click('#settings');click('#show-phase');click('#dst');click('#settings-close')
   click('.atlas-sky-details')
+  chart.wait_for()
   assert chart.get_attribute('aria-valuemax')=='1499'
   assert 'DST' in p.inner_text('#sky-context')
   click('#sky-dialog [data-dialog-close]')
@@ -60,6 +62,7 @@ for mobile in [False,True]:
   h.load(p,h.url+'?atlas='+quote(json.dumps(payload)))
   h.poll(p,"document.querySelector('[data-solar]')")
   click('.atlas-sky-details')
+  chart.wait_for()
   assert chart.is_visible() and p.locator('#sky-altitude-use').is_hidden()
   click('#sky-dialog [data-dialog-close]');click('#lang');click('#theme')
   assert saved==p.evaluate('JSON.stringify(localStorage)')

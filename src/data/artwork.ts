@@ -203,6 +203,7 @@ export function createArtwork(
     (resolve) =>
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
+          performance.mark("atlas-interactive");
           painted = true;
           resolve({ selected: loadSelected() });
         }),
@@ -243,7 +244,7 @@ export function createArtwork(
   document.addEventListener(
     "visibilitychange",
     () => {
-      if (!document.hidden && !window.Astronomy) initAstronomy();
+      if (painted && !document.hidden && !window.Astronomy) initAstronomy();
     },
     { signal },
   );

@@ -26,7 +26,7 @@ async function verified(response: Response | undefined, url: string) {
     ).join("") === assets.get(url)
   );
 }
-async function resource(cache: Cache, url: string, mode: Mode) {
+async function resource(cache: Cache, url: string, mode: Mode, demand = false) {
   // Only the first install can use this release's already downloaded HTTP responses.
   if (mode !== "update" && mode !== "first") {
     const cached = await cache.match(url);
@@ -37,6 +37,7 @@ async function resource(cache: Cache, url: string, mode: Mode) {
   if (!pending.has(url)) {
     const task = (async () => {
       let response = await fetch(url, {
+        priority: demand ? "high" : "low",
         cache: ["first", "fill"].includes(mode) ? "default" : "reload",
       });
       if (!(await verified(response, url))) {
@@ -72,8 +73,9 @@ async function report(count: number, state: string) {
         urls: state === "ready" ? [...assets.keys()] : undefined,
       });
 }
+// Only the document, entry, stylesheet and fonts are essential for first install.
 const isDeferred = (url: string) =>
-  /(?:\/assets\/(?:daylight|share-export)-|\/art\/|\/vendor\/|\/(astronomy|sky)\.js\?)/.test(url);
+  !/\/(?:index\.html|assets\/index-[^/]+\.(?:css|js)|fonts\/[^/]+)\?/.test(url);
 let scan: Promise<void> | null = null;
 function prepare(mode: Mode): Promise<void> {
   if (scan) {
@@ -165,7 +167,7 @@ worker.addEventListener("fetch", (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       try {
-        return await resource(cache, key, "repair");
+        return await resource(cache, key, "repair", true);
       } catch {
         await report(0, "incomplete");
         // A newer deployment can replace an evicted shell only as a whole navigation.

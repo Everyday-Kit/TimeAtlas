@@ -17,7 +17,7 @@ export function checkPerformance(html, files, read, total) {
     `Entry JS grew to ${bytes} bytes (${gzip} gzip)`,
   );
   assert.ok(total <= 1000000, `Offline package grew to ${total} bytes`);
-  for (const name of ["daylight", "share-export"]) {
+  for (const name of ["daylight", "share-export", "sky-dialog"]) {
     const chunk = files.find(
       (file) => file.startsWith("assets/" + name + "-") && file.endsWith(".js"),
     );
@@ -32,6 +32,6 @@ export function checkPerformance(html, files, read, total) {
     bytes,
     "bytes,",
     gzip,
-    "gzip. Both optional chunks deferred.",
+    "gzip. All optional chunks deferred.",
   );
 }

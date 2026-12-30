@@ -41,3 +41,9 @@ python tests/browser/distribution.py .
 ```
 
 The initial budgets in scripts/performance.mjs cap entry JS at 210,000 bytes raw and 82,000 bytes gzip, with a 1,000,000 byte offline package. Every build checks the two deferred module boundaries. Full validation checks card reuse, scrolling and sorting, plus offline first use. Timing is diagnostic and has no hard threshold.
+
+## Expansion reference
+
+Baseline main 6152efa (261230-115). Node 24.24.0 on Linux x86_64, Python Playwright 1.62.0 with headless Chromium 158.0.8127.0 and WebKit 26.5. Run `node scripts/size.mjs ../baseline/dist` for independent gzip per response. The original inventory excluding sw.js was 907,740 bytes raw / 432,310 gzip. The original five initial requests were HTML, Manrope, Inter, CSS and entry JS (455,649 raw / 226,886 gzip in bench.py). Only after paint were four selected art bundles and the local 46,706 gzip byte ephemeris requested, then the worker and remaining files including the map (27,016 gzip) and export (8,013 gzip).
+
+An initial startup.py run (six fresh contexts) gave 629 ms first clock and 1,947 ms full preparation. frames.py over three seconds with six clocks measured 33.4 / 66.7 ms p50/p95 and 3,341,176 used JS heap bytes; with 32 clocks, 50 / 100 ms and 4,111,176 bytes. Recheck with the paired benchmark below before attributing differences to code. These browser measurements include scheduling noise on a shared host.

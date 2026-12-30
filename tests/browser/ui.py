@@ -15,6 +15,7 @@ with sync_playwright() as pw:
   def details():
    p.locator('.atlas-sky-details').first.press('Enter')
    h.poll(p,'document.querySelector("#sky-dialog").open')
+   p.locator("#sky-events dd").first.wait_for()
   details()
   print('details',p.inner_text('#sky-dialog'))
   assert p.locator('#sky-events dd').count()==6

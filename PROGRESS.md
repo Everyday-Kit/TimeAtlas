@@ -1,0 +1,4 @@
+# Recovery log
+Start at main 6152efa, release 261230-115. P0 baseline in progress. Resume by fetching main, checking git status and this log against TODO.md, then npm ci, npm run check, npm test and npm run build. Rebuild after each commit (version comes from first-parent history). Do not publish partial builds.
+
+P0. Baseline and method in PERFORMANCE.md. Extracted the dialog, sunlight raster, projection, chart input, cache and ref-counted cancellable request lifetime. Kept the existing one-frame scheduler and post-paint PWA handshake, reduced first install to core and assigned demand/background fetch priorities. Card ephemeris loads after paint, optional modules are cached as bytes. Entry 201345/78427 → 193620/75299 bytes raw/gzip before version advance. 34 unit tests. Chromium 158, WebKit 26.5. Re-run order.py and the full regression list from ci.yml before P1. Use the production build, not Vite dev.

@@ -1,3 +1,4 @@
+import { chartInput } from "./chart-input";
 import type { Ports } from "./ports";
 import * as E from "../domain/engine";
 import type { Clock } from "../domain/types";
@@ -31,8 +32,7 @@ export function mountAltitudeChart(
     chartRight = 330,
     chartTop = 10,
     chartBottom = 140;
-  let altitudeView: View | null = null,
-    altitudePointer: number | null = null;
+  let altitudeView: View | null = null;
   const altitudeY = (angle: number) =>
     chartTop + ((90 - angle) / 180) * (chartBottom - chartTop);
   function chartX(at: number, series: AtlasAstro.Series) {
@@ -240,65 +240,13 @@ export function mountAltitudeChart(
         f * (altitudeView.series.end - altitudeView.series.start),
     );
   }
-  altitudeChart.addEventListener(
-    "pointerdown",
-    (event) => {
-      if (!altitudeView || event.button !== 0 || event.isPrimary === false)
-        return;
-      altitudePointer = event.pointerId;
-      try {
-        altitudeChart.setPointerCapture(event.pointerId);
-      } catch {}
-      altitudeFromPointer(event);
+  const cancelDrag = chartInput(
+    altitudeChart,
+    signal,
+    altitudeFromPointer,
+    (delta) => {
+      if (altitudeView) showAltitudeAt(altitudeView.at + delta * 5 * M);
     },
-    { signal },
-  );
-  altitudeChart.addEventListener(
-    "pointermove",
-    (event) => {
-      if (altitudePointer === event.pointerId) altitudeFromPointer(event);
-    },
-    { signal },
-  );
-  for (const type of [
-    "pointerup",
-    "pointercancel",
-    "lostpointercapture",
-  ] as const)
-    altitudeChart.addEventListener(
-      type,
-      (event) => {
-        if (altitudePointer === event.pointerId) {
-          if (type === "pointerup") altitudeFromPointer(event);
-          altitudePointer = null;
-        }
-      },
-      { signal },
-    );
-  altitudeChart.addEventListener(
-    "keydown",
-    (event) => {
-      const v = altitudeView;
-      if (!v) return;
-      const offsets: Record<string, number> = {
-        ArrowLeft: -5,
-        ArrowDown: -5,
-        ArrowRight: 5,
-        ArrowUp: 5,
-        PageDown: -60,
-        PageUp: 60,
-      };
-      if (event.key in offsets) {
-        event.preventDefault();
-        showAltitudeAt(v.at + offsets[event.key]! * M);
-      } else if (event.key === "Home" || event.key === "End") {
-        event.preventDefault();
-        showAltitudeAt(
-          event.key === "Home" ? v.series.start : v.series.end - 1,
-        );
-      }
-    },
-    { signal },
   );
   $("sky-altitude-use").onclick = () => {
     if (!altitudeView || lockedShare) return;
@@ -309,7 +257,7 @@ export function mountAltitudeChart(
 
   function resetChart() {
     altitudeView = null;
-    altitudePointer = null;
+    cancelDrag();
     altitudeBox.hidden = true;
   }
   return { renderAltitudeChart, resetChart };

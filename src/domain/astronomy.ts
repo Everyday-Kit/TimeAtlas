@@ -1,4 +1,5 @@
 // Astronomy Engine 2.1.19 is a deferred, unmodified browser UMD.
+import { cache } from "./astro-cache";
 import type { Site, Zone, Bounds, Degrees, UTCMillis } from "./types";
 type Time = Date | { date: Date };
 type Observer = { latitude: number; longitude: number; height: number };
@@ -84,7 +85,13 @@ export interface Solar extends Crossings, Bounds {
   noon: number | null;
 }
 export interface Series extends Bounds {
-  samples: { at: UTCMillis; sun: Degrees; moon: Degrees }[];
+  samples: {
+    at: UTCMillis;
+    sun: Degrees;
+    moon: Degrees;
+    sunAz: Degrees;
+    moonAz: Degrees;
+  }[];
 }
 const model = "AE-2.1.19",
   day = 86400000,
@@ -112,18 +119,6 @@ function hasPoint(c: ObserverInput): c is Location {
 function observer(c: Location) {
   if (!hasPoint(c)) throw RangeError("Invalid observer");
   return new globalThis.Astronomy.Observer(c.lat, c.lon, 0);
-}
-const caches: { clear(): void }[] = [];
-function cache<K, T>(limit: number) {
-  const m = new Map<K, T>();
-  caches.push(m);
-  return (key: K, compute: () => T) => {
-    const value = m.has(key) ? m.get(key)! : compute();
-    m.delete(key);
-    m.set(key, value);
-    if (m.size > limit) m.delete(m.keys().next().value!);
-    return value;
-  };
 }
 const dates = cache<string, Intl.DateTimeFormat>(128),
   events = cache<string, Solar>(256),
@@ -313,10 +308,14 @@ function altitudeSeries(date: string, c: Location) {
       samples = [];
     function sample(at: number) {
       const time = globalThis.Astronomy.MakeTime(utcDate(at));
+      const sun = horizontal("Sun", time, o),
+        moon = horizontal("Moon", time, o);
       return {
         at,
-        sun: horizontal("Sun", time, o).alt,
-        moon: horizontal("Moon", time, o).alt,
+        sun: sun.alt,
+        moon: moon.alt,
+        sunAz: sun.az,
+        moonAz: moon.az,
       };
     }
     for (let at = start; at < end; at += 300000) samples.push(sample(at));
@@ -336,7 +335,7 @@ export {
   altitudeSeries,
   valid,
 };
-export const clear = () => caches.forEach((c) => c.clear());
+export { clear } from "./astro-cache";
 
 // Apparent geocentric equatorial coordinates of date. Right ascension and
 // Greenwich apparent sidereal time are both in hours.
