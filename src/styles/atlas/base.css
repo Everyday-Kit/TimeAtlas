@@ -1,3 +1,21 @@
+/* Directional elevation shared by the toolbar and city cards. */
+:root {
+  --atlas-toolbar-shadow: 1px 1px 1px #19354d0d, 2px 3px 3px #19354d2e;
+  --atlas-toolbar-pressed-shadow: 0 1px 1px #19354d0d, 1px 2px 2px #19354d24;
+  --atlas-card-shadow: 1px 2px 2px #19354d0d, 3px 5px 5px #19354d29;
+}
+:root[data-theme="dark"] {
+  --atlas-toolbar-shadow: 1px 1px 1px #0002, 2px 3px 3px #0005;
+  --atlas-toolbar-pressed-shadow: 0 1px 1px #0002, 1px 2px 2px #0004;
+  --atlas-card-shadow: 1px 2px 2px #0002, 3px 5px 5px #0005;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --atlas-toolbar-shadow: 1px 1px 1px #0002, 2px 3px 3px #0005;
+    --atlas-toolbar-pressed-shadow: 0 1px 1px #0002, 1px 2px 2px #0004;
+    --atlas-card-shadow: 1px 2px 2px #0002, 3px 5px 5px #0005;
+  }
+}
 /* Keep touch scrolling and gestures, but disable page pinch zoom. */
 html {
   touch-action: pan-x pan-y;
@@ -61,7 +79,7 @@ html {
   --atlas-card-rgb: 228, 240, 255;
   background: rgb(var(--atlas-card-rgb));
   color: #16395c;
-  box-shadow: var(--shadow);
+  box-shadow: var(--atlas-card-shadow);
   padding: 18px 20px;
   display: flex;
   flex-direction: column;

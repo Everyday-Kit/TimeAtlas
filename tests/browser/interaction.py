@@ -19,6 +19,20 @@ with sync_playwright() as pw:
   p.goto(url)
   def click(id):p.eval_on_selector('#'+id,'e=>e.click()')
   assert p.locator('.atlas-card').count()==6
+  assert p.locator('#settings').evaluate("e=>getComputedStyle(e).boxShadow!=='none'")
+  assert p.locator('.atlas-card').first.evaluate("e=>getComputedStyle(e).boxShadow!=='none'")
+  if not mobile:
+   button=p.locator('#settings')
+   resting=button.evaluate("e=>getComputedStyle(e).boxShadow")
+   button.hover()
+   p.mouse.down()
+   expect(button).to_have_css('transform','matrix(1, 0, 0, 1, 1, 1)')
+   assert button.evaluate("e=>getComputedStyle(e).boxShadow")!=resting
+   p.mouse.up()
+   expect(p.locator('#settings-dialog')).to_be_visible()
+   click('settings-close')
+   expect(button).to_have_css('transform','none')
+   expect(button).to_have_css('box-shadow',resting)
   p.evaluate('window.first=document.querySelector(".atlas-card")')
   assert p.title()=='TimeAtlas' and not p.locator('body>header,.atlas-back').count()
   assert re.fullmatch(r'[0-9]{6}-[1-9][0-9]*',p.inner_text('#atlas-footer-version'))

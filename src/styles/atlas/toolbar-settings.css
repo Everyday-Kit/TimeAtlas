@@ -189,3 +189,19 @@
   margin-inline-start: auto;
   flex: none;
 }
+
+/* Press only actual toolbar buttons, not the card or its swipe/drag layers.
+   Transform preserves the layout and the original button dimensions. */
+.atlas-actions .atlas-btn {
+  box-shadow: var(--atlas-toolbar-shadow);
+}
+.atlas-actions .atlas-btn:enabled:active {
+  transform: translate(1px, 1px);
+  box-shadow: var(--atlas-toolbar-pressed-shadow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-actions .atlas-btn {
+    transition: transform 100ms ease-out, box-shadow 100ms ease-out,
+      color 160ms, background-color 160ms, border-color 160ms;
+  }
+}
