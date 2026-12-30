@@ -31,7 +31,29 @@ with sync_playwright() as pw:
         p.mouse.move(*end)
         expect(cards.nth(1)).to_have_attribute("data-city-id", "london")
 
+    def swipe(index, dx, dy=0):
+        x, y = center(index)
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(x+dx,y+dy,steps=5)
+        p.mouse.up()
+
+    revealed = p.locator(".atlas-revealed")
+    swipe(0, -90)
+    expect(revealed).to_have_count(0)
+    swipe(1, -80)
+    expect(revealed).to_have_attribute("data-city-id", "new-york")
+    swipe(1, 70)
+    expect(revealed).to_have_count(0)
+    swipe(1, -100)
+    swipe(2, -100)
+    expect(revealed).to_have_attribute("data-city-id", "london")
+    swipe(2, -12, 65)
+    expect(revealed).to_have_count(0)
+    swipe(1, -80)
+    expect(p.locator("dialog[open]")).to_have_count(0)
     p.locator("#sort").click()
+    expect(revealed).to_have_count(0)
     assert city(1) == "new-york"
     p.evaluate("""document.getElementById("cards").addEventListener('pointerdown',
         e=>window.dragPointer=e.pointerId,{once:true})""")
@@ -55,6 +77,15 @@ with sync_playwright() as pw:
     p.locator("#overlap-choice").select_option(index=1)
     p.locator("#date-apply").click()
     assert saved()["instant"] == 1793514600000
+    swipe(2, -120)
+    revealed.locator(".atlas-swipe-delete").click()
+    p.locator("#remove-cancel").click()
+    assert city(2) == "new-york"
+    swipe(2, -120)
+    revealed.locator(".atlas-swipe-delete").click()
+    p.locator("#remove-confirm").click()
+    expect(cards).to_have_count(5)
+    assert "new-york" not in saved()["others"] and city(1) == "london"
     assert not errors, errors
     print("Pointer cancellation, saved order, DST gap and second occurrence passed")
     browser.close()

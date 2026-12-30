@@ -81,6 +81,7 @@ export function createCardGrid(
       }
       localizeLandmark(q(".atlas-landmark"), c);
       labelTime(q(".atlas-time"), city);
+      setText(a.querySelector(".atlas-swipe-delete"), t("Delete", "删除"));
     }
   }
 
@@ -198,6 +199,16 @@ export function createCardGrid(
       phase.className = "atlas-phase-slot";
       phase.append(diskIcon(), document.createTextNode(""));
       solar.append(phase);
+    }
+    if (!isHome && !lockedShare) {
+      a.classList.add("atlas-swipeable");
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "atlas-swipe-delete";
+      action.textContent = t("Delete", "删除");
+      action.tabIndex = -1;
+      action.inert = true;
+      a.append(action);
     }
     syncControls(a);
     return {

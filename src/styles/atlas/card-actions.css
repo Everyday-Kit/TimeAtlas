@@ -28,3 +28,43 @@ button.atlas-time {
   :is(.atlas-time, .atlas-city-details-trigger):enabled:is(:hover, :active) {
   background: color-mix(in srgb, currentColor 8%, transparent);
 }
+
+/* Move the card contents and trailing action together inside the same clip.
+   Sorting/reflow own the article transform. The clock renderer owns its colors. */
+.atlas-cards:not(.atlas-sort-mode) .atlas-swipeable {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: clip;
+}
+.atlas-swipeable > * {
+  translate: var(--swipe-x, 0px);
+}
+.atlas-revealed {
+  --swipe-x: calc(-1 * var(--delete-width));
+}
+.atlas-swipe-delete {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  bottom: 0;
+  width: var(--delete-width);
+  padding: 0;
+  background: #bc2836;
+  border: 0;
+  color: white;
+  font-weight: 600;
+  z-index: 2;
+  pointer-events: none;
+}
+.atlas-revealed .atlas-swipe-delete {
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-swipeable:not(.atlas-swiping) {
+    --swipe-motion: 170ms ease-out;
+  }
+  .atlas-swipe-delete {
+    transition: translate var(--swipe-motion, 0s);
+  }
+}

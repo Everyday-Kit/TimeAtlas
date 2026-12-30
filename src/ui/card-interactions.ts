@@ -1,3 +1,4 @@
+import { mountCardSwipe } from "./card-swipe";
 import type { Ports, Commands } from "./ports";
 import { $, t, targetOf } from "./dom";
 type CardDrag = {
@@ -55,6 +56,12 @@ export function mountCardInteractions(
 ) {
   let cardDrag: CardDrag | null = null,
     sortMode = false;
+  const closeSwipe = mountCardSwipe(
+    cardGrid,
+    signal,
+    () => sortMode,
+    requestRemoval,
+  );
   let pendingRemoval: Removal | null = null;
   const reflowAnimations = new Set<Animation>();
   function cancelCardReflow() {
@@ -110,6 +117,7 @@ export function mountCardInteractions(
     reflowCards(before);
   }
   function finishCardRemovals() {
+    closeSwipe();
     if (pendingRemoval) completeCardRemoval(pendingRemoval);
     cancelCardReflow();
   }
