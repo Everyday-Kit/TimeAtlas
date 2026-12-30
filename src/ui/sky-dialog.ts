@@ -135,6 +135,7 @@ export function mountSkyDialog(
                   preview = at;
                   tab = 0;
                   skyDetails();
+                  $("sky-dialog").querySelector<HTMLElement>(".atlas-dialog-body")!.scrollTop = 0;
                 },
                 token,
               );

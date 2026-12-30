@@ -225,6 +225,27 @@
   padding: 6px;
 }
 
+#astro-panel .annual-options {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+#astro-panel #annual-year {
+  width: 100px;
+  min-width: 0;
+  flex: 0 1 100px;
+}
+.annual-options label {
+  flex: none;
+  white-space: nowrap;
+}
+#astro-panel .annual-actions .atlas-btn {
+  box-sizing: border-box;
+  height: 34px;
+  min-height: 0;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
 /* Keep the chart in flow; calculation status overlays its fixed plot area. */
 .annual-plot {
   position: relative;

@@ -23,7 +23,7 @@ export function annualChart(
   openDay: (at: number) => void,
   signal: AbortSignal,
 ) {
-  box.innerHTML = `<div class="astro-controls"><select id="annual-year" aria-label="${t("Year", "年份")}"></select>
+  box.innerHTML = `<div class="astro-controls annual-options"><select id="annual-year" aria-label="${t("Year", "年份")}"></select>
  <label><input type="checkbox">${t("Civil twilight", "民用晨昏")}</label></div>
  <div class="annual-plot"><div class="annual-status" role="status" aria-live="polite"></div></div>
  <div class="hint annual-chart-key"><div class="annual-key-items">
@@ -35,7 +35,7 @@ export function annualChart(
  <div class="astro-values"></div><div class="annual-legend"></div>
  <div class="astro-controls"><select id="compare-city" aria-label="${t("Compare city", "对比城市")}"></select></div>
  <div class="hint annual-extremes"></div><div class="hint annual-seasons"></div>
- <div class="astro-controls"><button class="atlas-btn">${t("Daily details", "当日详情")}</button><button class="atlas-btn">${t("Use time", "使用此时间")}</button></div>`;
+ <div class="astro-controls annual-actions"><button class="atlas-btn">${t("Daily details", "当日详情")}</button><button class="atlas-btn">${t("Use time", "使用此时间")}</button></div>`;
   const yearBox = box.querySelector("select")!,
     compare = box.querySelector<HTMLSelectElement>("#compare-city")!,
     twilight = box.querySelector("input")!;

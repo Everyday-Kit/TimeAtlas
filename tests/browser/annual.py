@@ -47,6 +47,13 @@ with sync_playwright() as pw:
         assert workers and all("?v=" in w for w in workers)
         year = p.locator("#annual-year")
         original = year.input_value()
+        assert p.evaluate("""()=>{
+          const row=document.querySelector('.annual-options').getBoundingClientRect();
+          const year=document.querySelector('#annual-year').getBoundingClientRect();
+          const label=document.querySelector('.annual-options label').getBoundingClientRect();
+          return year.width<=105 && label.left>=year.right && Math.abs((year.top+year.bottom-label.top-label.bottom)/2)<1 &&
+            label.right<=row.right+1 && [...document.querySelectorAll('.annual-actions button:not([hidden])')].every(b=>b.getBoundingClientRect().height<=35);
+        }""")
         assert p.locator(".annual-key-items > span:not([hidden])").count() == 3
         assert p.locator(".annual-status").evaluate("e=>getComputedStyle(e).position==='absolute'")
         assert p.evaluate("""()=>{
@@ -76,8 +83,10 @@ with sync_playwright() as pw:
         done()
         assert p.locator(".annual-legend button").count() == 1
         click(".annual-legend button")
+        p.locator("#sky-dialog .atlas-dialog-body").evaluate("e=>e.scrollTop=e.scrollHeight")
         click("#astro-panel .astro-controls:last-child button")
         p.locator("#sky-altitude-chart").wait_for()
+        assert p.locator("#sky-dialog .atlas-dialog-body").evaluate("e=>e.scrollTop===0")
         click("#tab-annual")
         year.select_option("1990")
         click("#sky-dialog [data-dialog-close]")

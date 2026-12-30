@@ -65,6 +65,11 @@ with sync_playwright() as pw:
           const tools=document.querySelector('.map-tools').getBoundingClientRect();
           return Math.abs(tabs.top-tools.top)<1 && tools.left>=tabs.right;
         }"""),width
+        assert page.evaluate("""()=>{
+          const a=document.querySelector('.day-info select').getBoundingClientRect();
+          const b=document.querySelector('.day-more').getBoundingClientRect();
+          return Math.abs(a.height-b.height)<1 && a.height<=37;
+        }"""),width
         capture(str(width))
     click('#play-time')
     h.poll(page,"!document.querySelector('#daylight time').textContent.includes('12:00 UTC')")
