@@ -81,10 +81,26 @@ export function createCardGrid(
       }
       localizeLandmark(q(".atlas-landmark"), c);
       labelTime(q(".atlas-time"), city);
+      syncOrder(a);
       setText(a.querySelector(".atlas-swipe-delete"), t("Delete", "删除"));
     }
   }
 
+  function syncOrder(card: HTMLElement) {
+    const i = state.others.indexOf(card.dataset.cityId!);
+    for (const b of card.querySelectorAll<HTMLButtonElement>("[data-edge]")) {
+      const last = b.dataset.edge === "last";
+      b.disabled = sorting() || i === (last ? state.others.length - 1 : 0);
+      b.setAttribute(
+        "aria-label",
+        last ? t("Move to Bottom", "移到底部") : t("Move to Top", "移到顶部"),
+      );
+      setText(
+        b.querySelector("span"),
+        last ? t("Bottom", "移到底部") : t("Top", "移到顶部"),
+      );
+    }
+  }
   function syncControls(card: HTMLElement) {
     const on = sorting();
     const movable = on && card.dataset.cityId !== state.home;
@@ -97,6 +113,7 @@ export function createCardGrid(
           !button.matches(".atlas-phase-slot,.atlas-sky-details"));
       if (button.disabled !== disabled) button.disabled = disabled;
     }
+    syncOrder(card);
   }
 
   function createCard(c: Clock, isHome: boolean, pinned: boolean): CardRef {
@@ -208,7 +225,12 @@ export function createCardGrid(
       action.textContent = t("Delete", "删除");
       action.tabIndex = -1;
       action.inert = true;
-      a.append(action);
+      const strip = document.createElement("div");
+      strip.className = "atlas-order";
+      strip.inert = true;
+      strip.innerHTML =
+        '<button type="button" data-edge="first"><b aria-hidden="true">⤒</b><span></span></button><button type="button" data-edge="last"><b aria-hidden="true">⤓</b><span></span></button>';
+      a.append(action, strip);
     }
     syncControls(a);
     return {
@@ -271,6 +293,7 @@ export function createCardGrid(
       } else {
         ref = createCard(clock(id), home, pinned);
       }
+      syncOrder(ref.a);
       syncProfile(ref);
       return ref;
     });

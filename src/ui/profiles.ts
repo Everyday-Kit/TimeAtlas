@@ -15,6 +15,7 @@ export function mountProfiles({
   chooseClock,
   commitSelection,
   device,
+  moveTo,
   requestRemoval,
   onSaved,
 }: Pick<
@@ -31,7 +32,11 @@ export function mountProfiles({
   Pick<
     ReturnType<typeof mountPicker>,
     "chooseClock" | "commitSelection" | "device"
-  > & { requestRemoval: (id: string) => void; onSaved: (id: string) => void }) {
+  > & {
+    moveTo: (id: string, to: number) => void;
+    requestRemoval: (id: string) => void;
+    onSaved: (id: string) => void;
+  }) {
   const timeField = (n: number) => pad(Math.floor(n / 60)) + ":" + pad(n % 60);
   function parseMinute(s: string) {
     return /^\d{2}:\d{2}$/.test(s)
@@ -134,7 +139,38 @@ export function mountProfiles({
           $("profile-change").focus({ preventScroll: true });
         },
       });
-    $("profile-save").onclick = () => save(group, original, draft, changed);
+    let pos = state.others.indexOf(original);
+    const row = document.createElement("div");
+    row.className = "atlas-position";
+    row.hidden = home;
+    document.querySelector(".atlas-position")?.remove();
+    $("profile-source").closest(".atlas-profile-clock")!.after(row);
+    const last = state.others.length - 1;
+    const label = document.createElement("small");
+    const buttons = [
+      t("Top", "置顶"),
+      t("Up", "上移"),
+      t("Down", "下移"),
+      t("Bottom", "置底"),
+    ].map((title, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "atlas-btn";
+      b.textContent = title;
+      b.onclick = () => {
+        pos = [0, pos - 1, pos + 1, last][i]!;
+        refresh();
+      };
+      return b;
+    });
+    function refresh() {
+      label.textContent = t("Order ", "排序 ") + (pos + 1) + "/" + (last + 1);
+      buttons.forEach((b, i) => (b.disabled = pos === (i < 2 ? 0 : last)));
+    }
+    row.append(label, ...buttons);
+    refresh();
+    $("profile-save").onclick = () =>
+      save(group, original, draft, changed, pos);
     openDialog("profile-dialog");
   }
   $("profile-cancel").onclick = () => $("profile-dialog").close();
@@ -143,6 +179,7 @@ export function mountProfiles({
     original: string,
     draft: ClockDraft,
     changed: boolean,
+    pos: number,
   ) {
     try {
       const pr = G.validateProfile({
@@ -175,6 +212,7 @@ export function mountProfiles({
     if (changed) commitSelection(draft);
     $("profile-dialog").close();
     onSaved(draft.id);
+    if (pos >= 0) moveTo(draft.id, pos);
   }
   return { openProfile };
 }

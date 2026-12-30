@@ -264,6 +264,7 @@ export function mount(signal: AbortSignal) {
     chooseClock,
     commitSelection,
     device,
+    moveTo: (id, to) => moveTo(id, to),
     requestRemoval: (id) => requestRemoval(id),
     onSaved(id) {
       renderCards();
@@ -279,6 +280,7 @@ export function mount(signal: AbortSignal) {
     syncCompactView,
     finishCardRemovals,
     requestRemoval,
+    moveTo,
     stopCardDrag,
   } = mountCardInteractions(signal, {
     state,

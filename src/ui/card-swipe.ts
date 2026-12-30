@@ -13,19 +13,27 @@ export function mountCardSwipe(
   grid: HTMLElement,
   signal: AbortSignal,
   sorting: () => boolean,
+  hold: (card: HTMLElement, e: PointerEvent) => void,
+  move: (id: string, last: boolean) => void,
   remove: (id: string) => void,
 ) {
   let gesture: Swipe | null = null;
   let revealed: HTMLElement | null = null;
+  let timer = 0,
+    side = 0;
   let suppressClick = false;
   grid.style.setProperty("--delete-width", width + "px");
 
   function reveal(card: HTMLElement | null, show: boolean) {
     if (!card) return;
     card.classList.toggle("atlas-revealed", show);
-    card.querySelector<HTMLElement>(".atlas-swipe-delete")!.inert = !show;
+    card.classList.toggle("atlas-order-open", show && side > 0);
+    card.querySelector<HTMLElement>(".atlas-swipe-delete")!.inert =
+      !show || side > 0;
+    card.querySelector<HTMLElement>(".atlas-order")!.inert = !show || side < 0;
   }
   function settle(open: HTMLElement | null) {
+    clearTimeout(timer);
     const current = gesture;
     gesture = null;
     if (current) {
@@ -53,6 +61,24 @@ export function mountCardSwipe(
       const card = target.closest<HTMLElement>(".atlas-swipeable");
       if (gesture || card !== revealed) close();
       if (card?.parentElement !== grid) return;
+      if (
+        target.closest(".atlas-order,.atlas-swipe-delete") ||
+        (e.pointerType === "touch" && e.clientX < 16)
+      )
+        return;
+      if (!revealed)
+        timer = window.setTimeout(() => {
+          if (
+            !gesture ||
+            gesture.active ||
+            !card.isConnected ||
+            document.querySelector("dialog[open]")
+          )
+            return;
+          close();
+          suppressClick = true;
+          hold(card, e);
+        }, 420);
       gesture = {
         card,
         pointer: e.pointerId,
@@ -74,16 +100,18 @@ export function mountCardSwipe(
         dy = e.clientY - d.y;
       if (!d.active) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+        clearTimeout(timer);
         suppressClick = true;
         if (Math.abs(dx) < Math.abs(dy) * 1.3) return close();
         d.active = true;
         d.card.classList.add("atlas-swiping");
         grid.setPointerCapture(e.pointerId);
       }
-      const distance = (revealed ? width : 0) - dx;
+      if (!revealed) side = Math.sign(dx);
+      const distance = (revealed ? width : 0) + dx * side;
       d.card.style.setProperty(
         "--swipe-x",
-        -Math.min(width, Math.max(0, distance)) + "px",
+        side * Math.min(width, Math.max(0, distance)) + "px",
       );
     },
     { signal, passive: true },
@@ -95,7 +123,7 @@ export function mountCardSwipe(
       if (!d || d.pointer !== e.pointerId) return;
       if (!d.active) return settle(revealed);
       const dx = e.clientX - d.x;
-      settle((revealed ? dx < 34 : dx <= -34) ? d.card : null);
+      settle((revealed ? dx * side > -34 : Math.abs(dx) >= 34) ? d.card : null);
     },
     capture,
   );
@@ -123,17 +151,28 @@ export function mountCardSwipe(
         return;
       }
       if (!revealed) return;
-      const action = targetOf(e).closest(".atlas-swipe-delete");
+      const action = targetOf(e).closest<HTMLElement>(
+        ".atlas-swipe-delete,[data-edge]",
+      );
       const card = revealed;
       close();
       if (action && card.contains(action)) {
         card
           .querySelector<HTMLElement>(".atlas-city-details-trigger")
           ?.focus({ preventScroll: true });
-        remove(card.dataset.cityId!);
+        if (action.dataset.edge)
+          move(card.dataset.cityId!, action.dataset.edge === "last");
+        else remove(card.dataset.cityId!);
       }
     },
     capture,
+  );
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape") close();
+    },
+    { signal },
   );
   window.addEventListener("scroll", close, { signal, passive: true });
   window.addEventListener("blur", close, { signal });

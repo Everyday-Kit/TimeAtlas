@@ -3,3 +3,5 @@ Baseline main da72f003eb6ba8e1abef3315b95ab0cf0b465e50 (261231-138), previous TO
 P0 in progress. P1–P9 pending in order. Next: fix relative step and shared format. No blockers.
 
 P0 • elapsed.ts, ruler, time-display, typography and tests. Reproduced by the old floor(wall/step)+1 calculation (23:43 → 00:00). Relative arrows now take one instant plus elapsed minutes. Absolute snapping unchanged. Zero minute remainder still omitted except standalone zero and itineraries. Run npm run check, npm test, npm run build per stage. Next P1.
+
+P0 passed check, 44 tests, build 139 (2f3df5f). P1 • card-swipe, card-grid, card-interactions, profiles, application, CSS and footer. Sort-only pointer handling now also starts on a 420ms hold. Details order is a Save/Cancel draft. npm run check/build and Chromium card_interactions.py + additional swipe-to-bottom, reload, hold/cancel/commit passed. Recovery branch duration-261231. Next P2.

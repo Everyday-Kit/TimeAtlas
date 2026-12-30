@@ -1,4 +1,4 @@
-import {elapsedText} from "../domain/elapsed";
+import { elapsedText } from "../domain/elapsed";
 import type { Ports } from "./ports";
 import * as E from "../domain/engine";
 import * as P from "../domain/preferences";
@@ -131,8 +131,10 @@ export function createTimeDisplay({
     if (homeOffset) homeOffset.hidden = hide;
     if (hide) return;
     const delta = Q.elapsedOffset(ms, Date.now());
-    const short = elapsedText(delta.minutes,zh()).replace(/ (?= *\d)/g, (space,i,str) =>
-      !zh() && /[ydh]/.test(str[i-1]) ? space : "\u2007");
+    const short = elapsedText(delta.minutes, zh()).replace(
+      / (?= *\d)/g,
+      (space, i, str) => (!zh() && /[ydh]/.test(str[i - 1]) ? space : "\u2007"),
+    );
     const value =
       delta.minutes === 0
         ? t("Current minute", "当前分钟")

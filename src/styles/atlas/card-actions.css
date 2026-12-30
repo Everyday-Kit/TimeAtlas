@@ -68,3 +68,54 @@ button.atlas-time {
     transition: translate var(--swipe-motion, 0s);
   }
 }
+.atlas-order-open {
+  --swipe-x: var(--delete-width);
+}
+.atlas-order {
+  position: absolute;
+  right: 100%;
+  inset-block: 0;
+  width: var(--delete-width);
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  z-index: 3;
+  transition: translate var(--swipe-motion, 0s);
+}
+.atlas-order button {
+  background: #245579;
+  border: 0;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+}
+.atlas-order button + button {
+  background: #30688e;
+}
+.atlas-order b {
+  font-size: 19px;
+  line-height: 1;
+}
+.atlas-order button:disabled {
+  color: #c2ced9;
+}
+.atlas-position:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-block: 10px;
+}
+.atlas-position .atlas-btn {
+  padding: 5px 8px;
+  min-width: 0;
+}
+.atlas-position small {
+  margin-right: auto;
+}
+.atlas-swipeable {
+  -webkit-touch-callout: none;
+}
