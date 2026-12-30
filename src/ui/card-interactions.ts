@@ -235,7 +235,7 @@ export function mountCardInteractions(
       "group-select",
       "group-manage",
       "daylight-toggle",
-      "meeting-open",
+      "meeting-open","duration-open",
     ] as const)
       $(id).disabled = on;
     for (const b of $("group-tabs").querySelectorAll<HTMLButtonElement>(

@@ -173,6 +173,18 @@ export function mount(signal: AbortSignal) {
     openDialog,
     selectTime,
   });
+  let calculator:ReturnType<typeof import("./calculator").calculator>|undefined
+  const duration=$("duration-open")
+  function labelDuration(){duration.title=t("Duration Calculator","时长计算");duration.setAttribute("aria-label",duration.title)}
+  labelDuration();window.addEventListener("dwk-language",labelDuration,{signal})
+  duration.onclick=async()=>{
+    if(lockedShare)return
+    openDialog("duration-dialog")
+    try{
+      calculator??=(await import("./calculator")).calculator({byId,home,instant,clockLabel,chooseClock,openDate})
+      if(!signal.aborted&&$("duration-dialog").open)calculator()
+    }catch(err){console.error(err);$("duration-body").textContent=t("Close and retry.","请关闭后重试。")}
+  }
   function finishMotion() {
     endMotion();
   }
