@@ -10,5 +10,28 @@
    "periods":[["0101","0103","New Year's Day","元旦"],["0205","0213","Spring Festival","春节"],["0403","0405","Qingming Festival","清明节"],["0501","0505","Labour Day","劳动节"],["0609","0609","Dragon Boat Festival","端午节"],["0915","0915","Mid-Autumn Festival","中秋节"],["1001","1007","National Day","国庆节"]],
    "work":["0131","0214","0508","0926","1009"]
   }
+ },
+ "HK": {
+  "2027": {
+   "source":"https://www.labour.gov.hk/eng/news/latest_holidays2027.htm",
+   "periods":[
+    ["0101", "0101", "New Year's Day", "一月一日"],
+    ["0206", "0206", "Chinese New Year", "农历年初一"],
+    ["0208", "0208", "The third day of Chinese New Year", "农历年初三"],
+    ["0209", "0209", "The fourth day of Chinese New Year", "农历年初四"],
+    ["0329", "0329", "Easter Monday", "复活节星期一"],
+    ["0405", "0405", "Tomb-Sweeping Day", "清明节"],
+    ["0501", "0501", "Labor Day", "劳动节"],
+    ["0513", "0513", "The Buddha's Birthday", "佛诞"],
+    ["0609", "0609", "Dragon Boat Festival", "端午节"],
+    ["0701", "0701", "Hong Kong S.A.R. Establishment Day", "香港特别行政区成立纪念日"],
+    ["0916", "0916", "The Day following Mid-Autumn Festival", "中秋节翌日"],
+    ["1001", "1001", "National Day", "国庆日"],
+    ["1008", "1008", "Double Ninth Festival", "重阳节"],
+    ["1225", "1225", "Christmas Day", "圣诞节"],
+    ["1227", "1227", "The first weekday after Christmas Day", "圣诞节后首个非星期日"]],
+   "observed":["0209"],
+   "work":[]
+  }
  }
 }
