@@ -106,6 +106,7 @@ export function createActions(state: State, options: SessionOptions) {
       id: string,
       mode: Config["homeMode"] | null,
       profile: Profile,
+      calendar?: import("../domain/calendar").Calendar,
     ) {
       if (locked || state.activeGroup !== group || !hasCity(id)) return false;
       if (mode !== null) {
@@ -129,6 +130,7 @@ export function createActions(state: State, options: SessionOptions) {
         state.others[index] = id;
       }
       state.profiles[id] = profile;
+      if (calendar) (state.calendars ??= {})[id] = calendar;
       persist();
       return true;
     },

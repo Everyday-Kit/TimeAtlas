@@ -39,21 +39,59 @@ export function checkPerformance(html, files, read, total) {
   // Allow bounded offline feature-growth headroom; keep startup and independent data limits.
   // Chinese region names are a separately bounded, deferred CLDR data asset.
   const localeFile = files.find((p) => /^assets\/zone-names-.*\.js$/.test(p));
-  assert.ok(localeFile && !entry.includes(localeFile.slice(7)) && !html.includes(localeFile));
+  assert.ok(
+    localeFile &&
+      !entry.includes(localeFile.slice(7)) &&
+      !html.includes(localeFile),
+  );
   const locale = [read(localeFile, true), read("zone-names-LICENSE.txt", true)];
   const localeBytes = locale.reduce((n, b) => n + b.length, 0);
   const localeGzip = locale.reduce((n, b) => n + gzipSync(b).length, 0);
-  assert.ok(localeBytes <= 19000 && localeGzip <= 11000, "Region translation budget");
-  const appBytes = total - geometry.length - data.length - localeBytes;
   assert.ok(
-    appBytes <= 1100000 && total - data.length - localeBytes <= 1430000,
+    localeBytes <= 19000 && localeGzip <= 11000,
+    "Region translation budget",
+  );
+  const holidays = files.filter((p) => p.startsWith("holidays/"));
+  const holidayBytes = holidays.reduce((n, p) => n + read(p, true).length, 0);
+  const holidayGzip = holidays.reduce(
+    (n, p) => n + gzipSync(read(p, true)).length,
+    0,
+  );
+  assert.ok(
+    holidays.includes("holidays/index.json") &&
+      holidayBytes <= 600000 &&
+      holidayGzip <= 150000,
+    "Holiday data budget",
+  );
+  console.log(
+    "Holidays",
+    holidayBytes,
+    holidayGzip,
+    "geometry",
+    geometry.length,
+    gzipSync(geometry).length,
+    "civil",
+    data.length,
+    dataGzip,
+    "names",
+    localeBytes,
+    localeGzip,
+  );
+  const appBytes =
+    total - geometry.length - data.length - localeBytes - holidayBytes;
+  assert.ok(
+    appBytes <= 1100000 &&
+      total - data.length - localeBytes - holidayBytes <= 1430000,
     `Offline package grew to ${total} bytes (application: ${appBytes}, geography: ${geometry.length}, civil rules: ${data.length})`,
   );
   const compressed = files.reduce(
     (sum, path) => sum + gzipSync(read(path, true)).length,
     0,
   );
-  assert.ok(compressed - dataGzip - localeGzip <= 840000, "Full offline gzip budget");
+  assert.ok(
+    compressed - dataGzip - localeGzip - holidayGzip <= 840000,
+    "Full offline gzip budget",
+  );
   const deferred = (name) => {
     const chunk = files.find(
       (f) => f.startsWith("assets/" + name + "-") && f.endsWith(".js"),

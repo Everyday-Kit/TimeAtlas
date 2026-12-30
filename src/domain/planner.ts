@@ -1,3 +1,5 @@
+import { resolveDay, weekdays, shiftDate, type Schedule } from "./calendar";
+import { calendarData } from "../services/calendars";
 import * as E from "../domain/engine";
 import { typography } from "./preferences";
 import {
@@ -254,7 +256,9 @@ function resetItems(
   if (selected.has("notes") || selected.has("schedule")) {
     const profiles: Record<string, Profile> = Object.create(null);
     for (const [id, old] of Object.entries(s.profiles)) {
-      const p = selected.has("schedule") ? defaultProfile() : clone(old);
+      const p = selected.has("schedule")
+        ? { ...defaultProfile(), days: weekdays(id) }
+        : clone(old);
       if (!selected.has("notes")) {
         p.note = old.note;
         p.contacts = [...old.contacts];
@@ -273,8 +277,17 @@ function resetItems(
   if (selected.has("groups"))
     s.groups = s.groups.filter((g) => g.id === s.activeGroup);
 }
-function profile(s: ReadView<State>, id: string) {
-  return own(s.profiles, id) ? s.profiles[id]! : defaultProfile();
+function profile(s: ReadView<State>, id: string): Schedule {
+  const saved = s.profiles[id],
+    data = calendarData(id);
+  return {
+    ...(saved ?? { ...defaultProfile(), days: weekdays(id) }),
+    defaultDays: !saved,
+    city: id,
+    calendar: s.calendars?.[id],
+    data: data ?? undefined,
+    pending: data === undefined,
+  };
 }
 const dateKey = (p: CalendarDate) =>
   String(p.year).padStart(4, "0") +
@@ -282,23 +295,22 @@ const dateKey = (p: CalendarDate) =>
   String(p.month).padStart(2, "0") +
   "-" +
   String(p.day).padStart(2, "0");
-function dayAllowed(p: Wall, profile: ReadView<Profile>) {
-  const day = new Date(E.utc(p)).getUTCDay();
-  return profile.days.includes(day) && !profile.restDates.includes(dateKey(p));
-}
 function inside(m: number, start: number, end: number) {
   return start < end ? m >= start && m < end : m >= start || m < end;
 }
-function status(
-  p: Wall,
-  pr: ReadView<Profile>,
-): "work" | "contact" | "rest" | "off" {
+function status(p: Wall, pr: Schedule): "work" | "contact" | "rest" | "off" {
   const m = p.hour * 60 + p.minute,
-    workingDay = dayAllowed(p, pr),
+    key = dateKey(p),
+    today = resolveDay(key, pr),
     overnight = pr.start > pr.end && m < pr.end;
-  const owner = overnight ? E.parts(E.utc(p) - E.DAY, "UTC") : p;
-  if (inside(m, pr.start, pr.end) && dayAllowed(owner, pr)) return "work";
-  if (!workingDay) return "off";
+  // A holiday stops an overnight shift at midnight. Otherwise its start date owns the shift.
+  if (today.forced === "off") return "off";
+  if (
+    inside(m, pr.start, pr.end) &&
+    (overnight ? resolveDay(shiftDate(key, -1), pr) : today).working
+  )
+    return "work";
+  if (!today.working) return "off";
   return inside(m, pr.contactStart, pr.contactEnd) ? "contact" : "rest";
 }
 export {

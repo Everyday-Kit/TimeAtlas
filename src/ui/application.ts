@@ -12,7 +12,7 @@ import { mountPicker } from "./city-picker";
 import { mountSharing } from "./sharing";
 import { createCardGrid } from "./card-grid";
 import { qrShareParam } from "../domain/qr-codec";
-import { mountMeeting } from "./meeting";
+import { loadCalendars } from "../services/calendars";
 import { mountRuler } from "./ruler";
 import * as E from "../domain/engine";
 
@@ -204,24 +204,54 @@ export function mount(signal: AbortSignal) {
   function finishMotion() {
     endMotion();
   }
-  const { disposeMeeting } = mountMeeting(signal, {
-    state,
-    instant,
-    lockedShare,
-    clock,
-    home,
-    name,
-    pad,
-    dateText,
-    clockLabel,
-    localLabel,
-    selectTime,
-    finishMotion,
-    openDialog,
-    openShare,
-    downloadCalendar,
-    choose,
-  });
+  let meeting: ReturnType<typeof import("./meeting").mountMeeting> | undefined;
+  const visibleCalendars = () =>
+    loadCalendars(
+      [state.home, ...state.others].filter((id) => clock(id).type === "city"),
+    );
+  async function refreshCalendars() {
+    if ((await visibleCalendars()) && !signal.aborted) {
+      update();
+      meeting?.refreshCalendar();
+    }
+  }
+  window.addEventListener("online", refreshCalendars, { signal });
+  window.addEventListener("atlas-cached", refreshCalendars, { signal });
+  $("meeting-open").onclick = async () => {
+    if (lockedShare) return;
+    finishMotion();
+    try {
+      const [mod] = await Promise.all([
+        import("./meeting"),
+        refreshCalendars(),
+      ]);
+      if (signal.aborted || document.querySelector("dialog[open]")) return;
+      meeting ??= mod.mountMeeting(signal, {
+        state,
+        instant,
+        lockedShare,
+        clock,
+        home,
+        name,
+        pad,
+        dateText,
+        clockLabel,
+        localLabel,
+        selectTime,
+        finishMotion,
+        openDialog,
+        openShare,
+        downloadCalendar,
+        choose,
+      });
+      meeting.open();
+    } catch {
+      $("storage-status").textContent = t(
+        "Could not load the planner. Try again.",
+        "会议规划加载失败，请重试。",
+      );
+    }
+  };
   const { bundles, sky, loadSelected, exportSky, initAstronomy } =
     createArtwork(signal, () => cardRefs);
   let cardRefs: CardRef[] = [];
@@ -353,6 +383,7 @@ export function mount(signal: AbortSignal) {
     cardRefs = cards.reconcile(cardRefs, !!device.point && !sharedView);
     observeCards();
     loadSelected();
+    void window.atlasPainted.then(refreshCalendars);
     syncSky();
   }
   const { syncTimeOffset, updateClockChanges, renderTime } = createTimeDisplay({
@@ -490,7 +521,7 @@ export function mount(signal: AbortSignal) {
     dispose() {
       clearInterval(ticker);
       disposeRuler();
-      disposeMeeting();
+      meeting?.disposeMeeting();
       disposeSky();
       clearLocation();
       finishCardRemovals();

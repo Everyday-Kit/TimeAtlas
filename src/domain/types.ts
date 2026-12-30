@@ -94,6 +94,8 @@ export interface Group {
   config: Config;
 }
 export interface Groups {
+  calendars?: import("./calendar").Calendars;
+  calendarVersion?: 1;
   groups: Group[];
   activeGroup: string;
 }

@@ -155,11 +155,18 @@ export function mountMeeting(
       const duration = meetingDuration();
       const expanded = duration === 45 || duration === 90;
       const absolute = Math.abs(base);
-      const delta = Math.sign(base) * (expanded && absolute === 30 ? 45 : expanded && absolute === 60 ? 90 : absolute);
+      const delta =
+        Math.sign(base) *
+        (expanded && absolute === 30
+          ? 45
+          : expanded && absolute === 60
+            ? 90
+            : absolute);
       if (Number(button.dataset.minutes) !== delta) {
         button.dataset.minutes = String(delta);
         const n = Math.abs(delta);
-        button.textContent = (delta < 0 ? "−" : "+") + (n % 60 === 0 ? n / 60 + "h" : n + "m");
+        button.textContent =
+          (delta < 0 ? "−" : "+") + (n % 60 === 0 ? n / 60 + "h" : n + "m");
       }
       button.disabled =
         !valid ||
@@ -512,7 +519,7 @@ export function mountMeeting(
       );
     }
   }
-  $("meeting-open").onclick = () => {
+  function open() {
     if (lockedShare) return;
     finishMotion();
     meetingGeneration++;
@@ -563,7 +570,7 @@ export function mountMeeting(
     syncMeetingSlider(target);
     openDialog("meeting-dialog");
     renderPreferredPreview();
-  };
+  }
   $("meeting-close").onclick = () => $("meeting-dialog").close();
   $("meeting-dialog").addEventListener(
     "close",
@@ -887,6 +894,18 @@ export function mountMeeting(
   };
 
   return {
+    open,
+    refreshCalendar() {
+      if (!$("meeting-dialog").open) return;
+      meetingGeneration++;
+      meetingPreviewCache.clear();
+      meetingTrackCache.clear();
+      clearChart();
+      $("meeting-results").replaceChildren();
+      $("meeting-status").textContent = "";
+      $("meeting-run").disabled = false;
+      renderPreferredPreview();
+    },
     disposeMeeting: () => {
       clearInterval(timer);
       meetingGeneration++;
