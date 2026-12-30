@@ -40,19 +40,81 @@ Status: queued, not started. Target: Everyday-Kit/TimeAtlas, latest main after t
 ## P3 — State, sharing, offline and performance
 
 - [ ] Maintain separate drafts for both modes and restore last mode and calculator data locally using versioned, validated existing persistence mechanisms; opening/closing or switching mode must not discard the other draft. Keep calculator state isolated from world clock cards, groups, profiles and selected time (initial values may come from them; edits must not alter them). Handle corrupt/older saved data gracefully. Reset only calculator data, not the rest of TimeAtlas.
-- [ ] Mandatory lossless human-readable plain-text export/import in both modes. Provide Export / 导出 and Import / 导入 actions; export preview with Copy / 复制 and Download .txt, import via paste or UTF-8 .txt file. The exact exported text, unchanged, must reconstruct the exported mode's points/intervals, order, city/zone identity, optional labels, categories/custom labels, absolute anchors, relative elapsed values and DST disambiguation; never flatten relative inputs into absolute times. Default export scope is the active mode's draft; clearly label this and never overwrite the other mode on import. Keep a separate simple summary copy if useful; distinguish it from importable export text. No opaque Base64, JSON-only export or hidden metadata required for round-trip. Format independent of app UI language and date display preferences. Use a documented versioned line-oriented grammar with stable English keywords, ISO local dates/times, explicit IANA zone IDs or canonical fixed offsets, stable city IDs where needed for exact identity, quoted/escaped labels, and signed numeric UTC offset on absolute records to preserve fold selection. Define exact grammar, examples and required fields in README or help before implementation. A possible v1 syntax (illustrative; finalize consistently with existing city identifiers and supported date precision):
+- [ ] Mandatory lossless human-readable plain-text export/import in both modes. Provide Export / 导出 and Import / 导入 actions; export preview with Copy / 复制 and Download .txt, import via paste or UTF-8 .txt file. Export in the current UI language (Chinese or English); both languages must be importable regardless of the current UI language. The exact exported text, unchanged, must reconstruct the exported mode's points/intervals, order, city/zone identity, optional labels, categories/custom labels, absolute anchors, relative elapsed values and DST disambiguation; never flatten relative inputs into absolute times. Default export scope is the active mode's draft; clearly label this and never overwrite the other mode on import. Keep separate simple summary copy if useful; distinguish it from importable export text. No opaque Base64, JSON-only export, hidden metadata, or code-like Point/Segment/After pipe-delimited syntax. Use the approved compact itinerary format below as the normative human-facing layout; document exact grammar and edge-case markers in README/help. Keep English date month abbreviations (DD-MMM-YYYY), 24-hour HH:mm, IANA zone identifiers in square brackets, localized categories/summary headings, a downward arrow for intervals, and a versioned localized header. In Chinese use 天/时/分, in English d/h/m; minutes always have two digits, smaller non-minute numeric fields use the same space-alignment policy as P0 where appropriate. A leading + marks user-entered relative elapsed time; no + marks a duration computed from the next absolute anchor. In independent mode numbered blocks start with #N and the category; each has its own start and end zones. Blank lines shown below separate logical sections. Optional point names use a trailing “ · name” after the zone; define unambiguous escaping for custom category/point labels, including delimiters, quotes, and newline characters. Include stable city identifiers only when needed to distinguish otherwise ambiguous city identities; for fixed-offset clocks use a canonical fixed-offset identifier. For ambiguous absolute local times append an explicit actual UTC offset (e.g. [Europe/London] (UTC+01:00)) to retain the selected DST fold. Also preserve seconds or finer precision if the model supports them (optional explicit precision; do not silently truncate). Design these edge markers consistently across languages without making normal examples more technical.
+
+  Chinese continuous:
   ```text
-  TimeAtlas Duration v1
-  Mode: Continuous
-  Point: "起飞" | "广州" | Asia/Shanghai | 2027-01-02 23:30 | +08:00
-  Segment: flight
-  After: 9h 00m | "抵达" | "多哈" | Asia/Qatar
-  Segment: layover
-  After: 3h 30m | "起飞" | "多哈" | Asia/Qatar
-  Segment: flight
-  Point: "抵达" | "伦敦" | Europe/London | 2027-01-03 11:30 | +00:00
+  TimeAtlas · 连续时间轴 (v1)
+
+  02-Jan-2027 23:30 广州 [Asia/Shanghai]
+    ↓ 航班 +9时00分
+  03-Jan-2027 03:30 多哈 [Asia/Qatar]
+    ↓ 转机 +3时30分
+  03-Jan-2027 07:00 多哈 [Asia/Qatar]
+    ↓ 航班 7时30分
+  03-Jan-2027 11:30 伦敦 [Europe/London]
+
+  总耗时：20时00分
+  航班：16时30分
+  转机：3时30分
   ```
-  Independent mode uses explicit interval boundaries, type, start and absolute/relative end, so intervals cannot be confused with linked points. If including a readable calculated total or relative endpoint timestamp, label it as derived and validate it or recompute it according to documented rules; never use derived text as authoritative input. Prefer omitting redundant computed values in the importable grammar, with a separate readable summary if needed.
+
+  English continuous:
+  ```text
+  TimeAtlas · Continuous Timeline (v1)
+
+  02-Jan-2027 23:30 Guangzhou [Asia/Shanghai]
+    ↓ Flight +9h00m
+  03-Jan-2027 03:30 Doha [Asia/Qatar]
+    ↓ Layover +3h30m
+  03-Jan-2027 07:00 Doha [Asia/Qatar]
+    ↓ Flight 7h30m
+  03-Jan-2027 11:30 London [Europe/London]
+
+  Total: 20h00m
+  Flight: 16h30m
+  Layover: 3h30m
+  ```
+
+  Chinese independent:
+  ```text
+  TimeAtlas · 独立时段 (v1)
+
+  #1 航班
+  02-Jan-2027 23:30 广州 [Asia/Shanghai]
+    ↓ +9时00分
+  03-Jan-2027 03:30 多哈 [Asia/Qatar]
+
+  #2 航班
+  05-Jan-2027 07:00 多哈 [Asia/Qatar]
+    ↓ 7时30分
+  05-Jan-2027 11:30 伦敦 [Europe/London]
+
+  累计时长：16时30分
+  完整跨度：2天20时00分
+  空闲时间：2天 3时30分
+  ```
+
+  English independent:
+  ```text
+  TimeAtlas · Independent Intervals (v1)
+
+  #1 Flight
+  02-Jan-2027 23:30 Guangzhou [Asia/Shanghai]
+    ↓ +9h00m
+  03-Jan-2027 03:30 Doha [Asia/Qatar]
+
+  #2 Flight
+  05-Jan-2027 07:00 Doha [Asia/Qatar]
+    ↓ 7h30m
+  05-Jan-2027 11:30 London [Europe/London]
+
+  Total: 16h30m
+  Overall span: 2d20h00m
+  Idle time: 2d 3h30m
+  ```
+
+- [ ] Import semantics for redundant readable results: absolute endpoint date/time and zone, +duration, labels and categories are authoritative. The local timestamp shown for a relative-derived endpoint, unsigned computed interval durations, and summary totals are derived: validate their syntax but recompute their values from authoritative inputs; never reinterpret them as anchors or override a +duration. Accept valid manual edits even when a derived value is stale; show the recalculated preview before confirmation, with a concise notice if displayed derived values changed. Reject syntactically malformed derived lines as well as invalid authoritative data. Localized labels must resolve to stable internal type keys. Distinguish a custom category from a preset with explicit localized custom marker. Do not allow negative relative durations, and require the first continuous point and every independent start to be absolute.
 - [ ] Strict parser: accept valid manual edits, reject malformed syntax, missing/duplicate or unknown fields, unsupported versions/modes, invalid dates/times/zones/offsets, unknown category, missing custom label, bad escapes, negative/overflowing durations, inconsistent absolute UTC offsets or DST folds/gaps, dangling segments, incorrect interval counts, and invalid chronological ordering. Tolerate only explicitly documented harmless transport variations (UTF-8 BOM, LF/CRLF, final newline; optional blank lines if grammar permits). Never silently guess or partially import. Use bounded input size/record count, safe text rendering, no eval/HTML injection, and pure deterministic serialization/parsing. Report localized line number and actionable reason for errors (and field if practical). Validate entire text into temporary state, show mode/count/summary preview, require confirmation before replacing existing target-mode draft, commit atomically; failures/cancel leave both drafts unchanged. Support offline clipboard fallback and file reading/download, do not depend on cloud storage.
 - [ ] Calculator-specific share link/QR remains optional if compatible with existing compact sharing architecture; never substitute a link for mandatory readable text import/export. Preserve existing city/profile links and privacy; no URL updates on edits. Avoid oversized payloads and unnecessary dependencies.
 - [ ] Keep main page startup lightweight; calculator UI/module loads on demand, using existing build/asset strategy. After main app is interactive, cache required lazy assets with the existing background full-cache process. Calculator, city chooser, timezone calculations, local storage and supported sharing/copy must function offline after the normal initial cache preparation. No remote API calls for calculations, no duplicate large timezone datasets, no unnecessary background computation. Preserve existing Service Worker update and offline behavior.
@@ -60,7 +122,7 @@ Status: queued, not started. Target: Everyday-Kit/TimeAtlas, latest main after t
 ## P4 — Focused acceptance checks, release and cleanup
 
 - [ ] Start from latest main after active TODO completion. Create/update PROGRESS-DURATION.md before code changes. Record baseline SHA/version, working branch, P0–P4 status, changed files, decisions, actual test commands/results, commits, blockers and immediate next action. Resume by reading this document and progress, inspecting current HEAD and working tree, preserving concurrent edits, and continuing unfinished stages without destructive resets.
-- [ ] Run repository type-check, existing unit tests and production build. Add targeted tests for duration arithmetic, overlap union/idle, DST gap/fold, cross-date-line example, fractional offsets, invalid/reversed/zero inputs, mode-draft isolation, relative input/anchor propagation, absolute/relative switching, destination-zone changes preserving a relative-derived instant, versioned text round-trip in both modes (including mixed absolute/relative points, custom Unicode labels/escaping, DST fold and fixed offsets), valid manual edits, invalid text with line-specific errors and atomic preservation of both drafts, BOM/CRLF handling, bounded inputs, and P0 formatting/step boundaries. Example: Guangzhou 02-Jan-2027 23:30 → Doha 03-Jan 03:30 = 9h; Doha 07:00 departure = 3h30m wait; London 03-Jan 11:30 arrival = 7h30m flight; total 20h, flight 16h30m. Independent 09:00–12:30 and 14:00–19:00 same zone = 8h30m sum, 10h span, 1h30m idle. Overlap 09:00–12:00 and 11:00–13:00 = 5h sum, 4h span/union, 0 idle.
+- [ ] Run repository type-check, existing unit tests and production build. Add targeted tests for duration arithmetic, overlap union/idle, DST gap/fold, cross-date-line example, fractional offsets, invalid/reversed/zero inputs, mode-draft isolation, relative input/anchor propagation, absolute/relative switching, destination-zone changes preserving a relative-derived instant, versioned compact itinerary text round-trip in both modes and both languages (including mixed absolute/relative points, cross-language import, custom Unicode labels/escaping, DST fold and fixed offsets), recomputation of stale derived timestamps/durations/summary after valid manual edits, valid manual edits, invalid text with line-specific errors and atomic preservation of both drafts, BOM/CRLF handling, bounded inputs, and P0 formatting/step boundaries. Example: Guangzhou 02-Jan-2027 23:30 → Doha 03-Jan 03:30 = 9h; Doha 07:00 departure = 3h30m wait; London 03-Jan 11:30 arrival = 7h30m flight; total 20h, flight 16h30m. Independent 09:00–12:30 and 14:00–19:00 same zone = 8h30m sum, 10h span, 1h30m idle. Overlap 09:00–12:00 and 11:00–13:00 = 5h sum, 4h span/union, 0 idle.
 - [ ] Focused browser smoke test: narrow mobile and basic desktop/keyboard, both languages/modes, point and interval add/delete/reorder, date/time and city changes, invalid/DST states, persistence and mode switching, text export/copy/paste import, .txt download/upload, invalid import and cancel, share where implemented, relative-time formatting and playback stability. One offline smoke check after normal cache preparation: reload, open calculator for first time offline, edit zones and compute both modes, export and import text offline. Check no console errors or unnecessary main-page load. Avoid exhaustive unrelated cross-browser, astronomy or mapping retests.
 - [ ] Commit in coherent tested stages. Each application-code commit increments app version and updates displayed/meta/resource versions and Service Worker version/cache resource URLs or manifest/hash pipeline as applicable; refresh all resources after version change. Documentation-only planning/progress commits need no app version bump. Avoid broken intermediate deployments and verify latest HEAD before pushing/merging.
 - [ ] Verify GitHub Pages action success and live version plus basic calculator entry/formatting. If verification unavailable, record as unverified. Report completed scope, tests, version, deployment, remaining caveats. After successful completion, remove completed items/this backlog and PROGRESS-DURATION.md only when nothing remains; leave active TODO.md/PROGRESS.md and unrelated files alone.
