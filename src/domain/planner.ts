@@ -105,6 +105,7 @@ function snapshot(s: Legacy): Config {
     animateSky,
     profiles,
     typography: typography(s.typography),
+    ...(s.minimalCards ? { minimalCards: true } : {}),
   });
 }
 function validateConfig(s: unknown, hasCity: HasCity): Config {
@@ -156,6 +157,7 @@ function validateConfig(s: unknown, hasCity: HasCity): Config {
     typography: typography(s.typography),
     dst: flag("dst"),
     compact: flag("compact"),
+    minimalCards: flag("minimalCards", false),
     dockCollapsed: flag("dockCollapsed"),
     showWork: flag("showWork"),
     showDst: flag("showDst"),
@@ -207,7 +209,7 @@ function syncGroup(s: State) {
 function applyGroup(s: State, id: string) {
   const g = s.groups.find((g) => g.id === id);
   if (!g) throw Error("unknown group");
-  Object.assign(s, clone(g.config));
+  Object.assign(s, { minimalCards: false }, clone(g.config));
   s.activeGroup = id;
 }
 function applyVisualDefaults(s: State, version: unknown) {
@@ -242,6 +244,7 @@ function resetItems(
   if (selected.has("appearance"))
     copy([
       "compact",
+      "minimalCards",
       "showWork",
       "showDst",
       "showSolar",

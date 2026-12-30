@@ -79,6 +79,7 @@ export interface Config {
   dst: boolean;
   offsetMode: "home" | "utc";
   compact: boolean;
+  minimalCards?: boolean;
   dockCollapsed: boolean;
   showWork: boolean;
   showDst: boolean;

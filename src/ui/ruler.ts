@@ -1,4 +1,4 @@
-import {stepInstant} from "../domain/elapsed";
+import { stepInstant } from "../domain/elapsed";
 import { clampTime } from "../services/time-controller";
 import * as E from "../domain/engine";
 import * as P from "../domain/preferences";
@@ -497,6 +497,7 @@ export function mountRuler(
     // SVG icon visibility follows aria-pressed in CSS.
   }
   function onPause() {
+    update();
     syncPlaybackButton();
     const label = $("live-label");
     label.textContent = t("Fixed", "固定");

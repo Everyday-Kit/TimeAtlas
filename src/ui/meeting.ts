@@ -1,4 +1,5 @@
 import * as E from "../domain/engine";
+import { resolveDay } from "../domain/calendar";
 import * as G from "../domain/planner";
 import * as Q from "../domain/meeting";
 import { createMeetingChart, type RunCache } from "./meeting-chart";
@@ -486,6 +487,18 @@ export function mountMeeting(
       })
       .catch(() => {});
     try {
+      calendarNote.textContent = ids.some((id) => {
+        const pr = G.profile(state, id),
+          c = clock(id);
+        return [meetingSliderBounds!.start, meetingSliderBounds!.end - 1].some(
+          (ms) => !resolveDay(G.dateKey(E.local(ms, c, state.dst)), pr).known,
+        );
+      })
+        ? t(
+            "Holiday coverage is incomplete. Unlisted dates use normal schedules.",
+            "部分假日数据不完整，未收录日期按常规排班计算。",
+          )
+        : "";
       const b = meetingSliderBounds;
       if (meetingTrackCache.size > Math.max(64, ids.length * 3))
         meetingTrackCache.clear();
@@ -519,7 +532,20 @@ export function mountMeeting(
       );
     }
   }
+  const allow = document.createElement("input"),
+    option = document.createElement("label"),
+    calendarNote = document.createElement("small");
+  allow.type = "checkbox";
+  allow.id = "meeting-allow-off";
+  allow.onchange = invalidateMeeting;
+  option.className = "holiday-check";
+  $("meeting-run").before(calendarNote, option);
   function open() {
+    option.replaceChildren(
+      allow,
+      t("Allow Days Off Except Personal Leave", "允许休息日（个人休假除外）"),
+    );
+    allow.checked = false;
     if (lockedShare) return;
     finishMotion();
     meetingGeneration++;
@@ -832,6 +858,7 @@ export function mountMeeting(
             clock(ids[i]!),
             G.profile(state, ids[i]!),
             state.dst,
+            allow.checked,
           ),
         );
         await new Promise((resolve) => setTimeout(resolve, 0));

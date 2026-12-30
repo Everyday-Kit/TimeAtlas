@@ -1,3 +1,6 @@
+import * as E from "../domain/engine";
+import { compactDateText } from "../domain/preferences";
+import type { Wall } from "../domain/types";
 import type { Clock } from "../domain/types";
 import { bounds, changes, first, last, rule } from "../domain/civil";
 import { offsetLabel } from "../domain/engine";
@@ -5,15 +8,7 @@ import { difference, forecast, type Step } from "../domain/forecast";
 import { el } from "./elements";
 import { t, svg, zh } from "./dom";
 import type { MapPorts } from "./daylight-panel";
-import {
-  eventRow,
-  dataNote,
-  note,
-  stamp,
-  status,
-  upcoming,
-  yearNav,
-} from "./clock-labels";
+import { dataNote, note, stamp, status, yearNav } from "./clock-labels";
 const yearOf = (ms: number) =>
   Math.max(first, Math.min(last, new Date(ms).getUTCFullYear()));
 const diff = (n?: number) =>
@@ -23,8 +18,13 @@ function axis() {
   for (let m = 1; m <= 12; m++) axis.append(el("span", String(m)));
   return axis;
 }
-function chart(year: number, initial: number, steps: Step[]) {
-  const [start, end] = bounds(year);
+function chart(
+  year: number,
+  initial: number,
+  steps: Step[],
+  [start, end]: readonly number[] = bounds(year),
+) {
+  if (start === undefined || end === undefined) throw Error("year");
   const plot = svg("svg", {
     viewBox: "0 0 600 34",
     preserveAspectRatio: "none",
@@ -68,27 +68,102 @@ function cursor(host: HTMLElement, year: number, ms: number) {
     ms >= a && ms < b ? (100 * (ms - a)) / (b - a) + "%" : "-5px",
   );
 }
-export function cityYear(box: HTMLElement, c: Clock, ms: number) {
-  function draw(year: number) {
-    const items = changes(c, ...bounds(year), true),
-      initial = rule(c, Date.UTC(year, 0));
-    box.replaceChildren(status(c, ms), upcoming(c, ms));
-    const hasChanges = changes(c, Date.UTC(first, 0), Date.UTC(last + 1, 0), true).length > 0;
-    if (hasChanges) {
-      box.append(yearNav(year, draw));
-      if (initial) {
-        box.append(axis(), chart(year, initial.offset, items.map((e) => ({
-          at: e.at, from: e.before.offset, to: e.after.offset,
-        }))));
-        for (const e of items) box.append(eventRow(e));
-        if (!items.length) box.append(el("p", t("No change this year", "本年度无变更"), "hint"));
-      } else box.append(el("p", t("Unknown", "未知"), "hint"));
+export function cityYear(
+  box: HTMLElement,
+  c: Clock,
+  ms: number,
+  year: number,
+  clockLabel: (p: Wall) => string,
+) {
+  const boundary = (y: number) => {
+    const nominal = Date.UTC(y, 0);
+    const r = rule(c, nominal - E.DAY);
+    if (!r) return;
+    let start = nominal - r.offset * E.MIN;
+    for (const change of changes(c, nominal - E.DAY, nominal + E.DAY, true)) {
+      if (change.at >= start) break;
+      start = Math.max(change.at, nominal - change.after.offset * E.MIN);
     }
-    box.append(dataNote(t("Local times · UTC year · ignores simulated DST · ",
-      "当地时间 · UTC 年度 · 不受模拟夏令时设置影响 · ")));
-    cursor(box, year, ms);
+    return start;
+  };
+  const a = boundary(year),
+    b = boundary(year + 1);
+  box.replaceChildren(status(c, ms));
+  const initial = a === undefined ? undefined : rule(c, a);
+  if (
+    a === undefined ||
+    b === undefined ||
+    !initial ||
+    !rule(c, b - 1) ||
+    year < first ||
+    year > last
+  ) {
+    box.append(
+      el("p", t("Outside rule coverage", "超出规则覆盖范围")),
+      dataNote(),
+    );
+    return;
   }
-  draw(yearOf(ms));
+  const items = changes(c, a, b, true);
+  const plot = chart(
+    year,
+    initial.offset,
+    items.map((e) => ({ at: e.at, from: e.before.offset, to: e.after.offset })),
+    [a, b],
+  );
+  plot.style.setProperty(
+    "--selected",
+    ms >= a && ms < b ? ((ms - a) * 100) / (b - a) + "%" : "-5px",
+  );
+  box.append(
+    el(
+      "strong",
+      t("Start of Year · UTC", "年初 · UTC") + offsetLabel(initial.offset),
+    ),
+    axis(),
+    plot,
+  );
+  for (const e of items) {
+    const stampLocal = (offset: number, at: number) => {
+      const wall = E.parts(e.at + offset * E.MIN, "UTC");
+      let abbr = "";
+      if (c.fixedOffset === undefined && E.offset(at, c.zone) === offset) {
+        const name = new Intl.DateTimeFormat("en-US", {
+          timeZone: c.zone,
+          timeZoneName: "short",
+        })
+          .formatToParts(at)
+          .find((x) => x.type === "timeZoneName")?.value;
+        if (name && !name.startsWith("GMT")) abbr = name + " ";
+      }
+      return (
+        compactDateText(wall, year, zh()) +
+        " " +
+        clockLabel(wall) +
+        " · " +
+        abbr +
+        "UTC" +
+        offsetLabel(offset)
+      );
+    };
+    const d = Math.abs(e.delta);
+    const delta =
+      (e.delta < 0 ? "−" : e.delta > 0 ? "+" : "") +
+      (d >= 60 ? Math.floor(d / 60) + t("h", "时") : "") +
+      (d % 60 || !d ? (d % 60) + t("m", "分") : "");
+    const row = el("div", "", "holiday-row");
+    row.append(
+      el("strong", delta),
+      el("span", stampLocal(e.before.offset, e.at - 1)),
+      el("span", "→ " + stampLocal(e.after.offset, e.at)),
+    );
+    box.append(row);
+  }
+  if (!items.length)
+    box.append(el("p", t("No change this year.", "本年度无变更。"), "hint"));
+  box.append(
+    dataNote(t("Local year · actual rules · ", "当地年度 · 实际规则 · ")),
+  );
 }
 export function groupForecast(ports: MapPorts) {
   const { state, clock, name } = ports;

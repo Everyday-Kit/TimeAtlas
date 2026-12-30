@@ -1,8 +1,9 @@
 // Control IDs correspond to the bilingual template.
 const tags = {
-  "duration-open":"button","duration-dialog":"dialog",
-  "daylight-toggle":"button",
-  daylight:"section",
+  "duration-open": "button",
+  "duration-dialog": "dialog",
+  "daylight-toggle": "button",
+  daylight: "section",
   "atlas-icon": "link",
   lang: "button",
   theme: "button",
@@ -101,6 +102,7 @@ const tags = {
   "offset-mode": "select",
   dst: "input",
   "city-cards-section": "details",
+  "minimal-cards": "input",
   "show-work": "input",
   "show-dst": "input",
   "animate-sky": "input",

@@ -59,6 +59,7 @@ export function mountSettings(
     syncDock();
     localizeOptions();
     syncSky();
+    $("minimal-cards").checked = !!state.minimalCards;
     $("show-work").checked = state.showWork;
     $("show-solar").checked = state.showSolar;
     $("show-phase").checked = state.showPhase;
@@ -120,6 +121,7 @@ export function mountSettings(
     "dst",
     "offset-mode",
     "show-work",
+    "minimal-cards",
     "show-solar",
     "show-phase",
     "show-dst",
@@ -131,6 +133,7 @@ export function mountSettings(
         format: $("hour-format").value === "12" ? 12 : 24,
         offsetMode: $("offset-mode").value === "utc" ? "utc" : "home",
         dst: $("dst").checked,
+        minimalCards: $("minimal-cards").checked,
         showWork: $("show-work").checked,
         showSolar: $("show-solar").checked,
         showPhase: $("show-phase").checked,

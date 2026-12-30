@@ -1,4 +1,5 @@
 import * as E from "../domain/engine";
+import { resolveDay } from "./calendar";
 import * as G from "./planner";
 import {
   integer,
@@ -47,11 +48,13 @@ function timeline(
   c: Zone,
   pr: ReadView<Profile>,
   dst: boolean,
+  allowDaysOff = false,
 ) {
   const n = Math.round((bounds.end - bounds.start) / M),
     cost = new Int32Array(n + 1),
     outside = new Int32Array(n + 1),
     hard = new Int32Array(n + 1),
+    excluded = new Int32Array(n + 1),
     codes = new Uint8Array(n),
     before = new Int32Array(n + 1),
     after = new Int32Array(n + 1);
@@ -60,6 +63,11 @@ function timeline(
       s = G.status(p, pr),
       code = s === "work" ? 0 : s === "contact" ? 1 : s === "rest" ? 2 : 3;
     codes[i] = code;
+    excluded[i + 1] =
+      excluded[i]! +
+      Number(
+        code === 3 && (!allowDaysOff || !!resolveDay(G.dateKey(p), pr).manual),
+      );
     cost[i + 1] = cost[i]! + (code === 0 ? 0 : code === 1 ? 1 : 4);
     outside[i + 1] = outside[i]! + (code > 0 ? 1 : 0);
     hard[i + 1] = hard[i]! + (code >= 2 ? 1 : 0);
@@ -71,7 +79,7 @@ function timeline(
     after[i + 1] =
       after[i]! + (code > 0 && code !== 3 && untilStart > sinceEnd ? 1 : 0);
   }
-  return { cost, outside, hard, codes, before, after };
+  return { cost, outside, hard, excluded, codes, before, after };
 }
 function rank(bounds: Bounds, tracks: Track[], duration: number, limit = 5) {
   if (
@@ -304,6 +312,12 @@ function recommend(
   if (!bounds) return { preferred: null, earlier: [], later: [] };
   function slot(start: number) {
     if (!isFuture(start, now) || (accept && !accept(start))) return null;
+    const i = (start - bounds!.start) / M;
+    if (
+      start !== target &&
+      tracks.some((t) => t.excluded[i + duration] !== t.excluded[i])
+    )
+      return null;
     const scored = scoreSlot(bounds!, tracks, start, duration);
     return scored ? { ...scored, delta: (start - target) / M } : null;
   }

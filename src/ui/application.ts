@@ -257,6 +257,7 @@ export function mount(signal: AbortSignal) {
   let cardRefs: CardRef[] = [];
   const cardGrid = $("cards");
   function syncSky() {
+    cardGrid.classList.toggle("atlas-minimal", !!state.minimalCards);
     cardGrid.classList.toggle("atlas-show-solar", state.showSolar);
     cardGrid.classList.toggle("atlas-show-phase", state.showPhase);
     cardGrid.classList.toggle("atlas-animate-sky", state.animateSky);
@@ -312,6 +313,9 @@ export function mount(signal: AbortSignal) {
     openSky,
   });
   const { openProfile } = mountProfiles({
+    selectTime,
+    clockLabel,
+    update,
     instant,
     state,
     lockedShare,
@@ -375,6 +379,7 @@ export function mount(signal: AbortSignal) {
     diskIcon,
     sorting,
     openProfile,
+    playing,
   });
   function renderCards() {
     if (device.point && device.point.id !== state.home) device.point = null;

@@ -1,3 +1,4 @@
+import { countdown, resolveDay } from "../domain/calendar";
 import type { Clock, Wall } from "../domain/types";
 import type { createArtwork } from "../data/artwork";
 import * as G from "../domain/planner";
@@ -13,7 +14,8 @@ type CardPorts = Pick<
   Pick<ReturnType<typeof createArtwork>, "sky" | "bundles"> &
   Pick<ReturnType<typeof mountSky>, "addSolarRows" | "openSky" | "diskIcon"> & {
     sorting: () => boolean;
-    openProfile: (id: string) => void;
+    playing: () => boolean;
+    openProfile: (id: string, holidays?: boolean) => void;
   };
 
 export function nonGeo(c: Clock) {
@@ -42,6 +44,7 @@ export function createCardGrid(
     diskIcon,
     sorting,
     openProfile,
+    playing,
   }: CardPorts,
 ) {
   function localizeLandmark(landmark: HTMLElement, c: Clock) {
@@ -232,6 +235,17 @@ export function createCardGrid(
         '<button type="button" data-edge="first"><b aria-hidden="true">⤒</b><span></span></button><button type="button" data-edge="last"><b aria-hidden="true">⤓</b><span></span></button>';
       a.append(action, strip);
     }
+    const next = document.createElement("button");
+    next.className = "atlas-countdown";
+    next.hidden = true;
+    next.type = "button";
+    next.innerHTML =
+      '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v3M7 2v4m9-4v4M3 10h12"/><circle cx="16.5" cy="16.5" r="5.5"/><path d="M16.5 13.5v3l2 1"/></svg><span></span>';
+    next.onclick = (e) => {
+      e.stopPropagation();
+      if (!sorting() && !lockedShare) openProfile(id, true);
+    };
+    q(".atlas-city").append(next);
     syncControls(a);
     return {
       c,
@@ -259,19 +273,82 @@ export function createCardGrid(
     );
   }
 
-  function syncWork({ work, c }: CardRef, p: Wall) {
+  const previous = new WeakMap<
+    CardRef,
+    {
+      date: string;
+      profile: unknown;
+      calendar: unknown;
+      data: unknown;
+      zh: boolean;
+    }
+  >();
+  function syncWork(ref: CardRef, p: Wall) {
+    const { work, c, a } = ref;
+    const next = a.querySelector<HTMLButtonElement>(".atlas-countdown")!;
     if (work.hidden !== !state.showWork) work.hidden = !state.showWork;
-    if (state.showWork) {
-      const status = G.status(p, G.profile(state, c.id));
-      if (work.dataset.status !== status) work.dataset.status = status;
-      setText(
-        work,
-        {
-          work: t("Working", "工作中"),
-          contact: t("Available", "可联系"),
-          rest: t("Rest", "休息"),
-          off: t("Day Off", "休息日"),
-        }[status],
+    if (!state.showWork) {
+      next.hidden = true;
+      previous.delete(ref);
+      return;
+    }
+    const date = G.dateKey(p),
+      pr = G.profile(state, c.id),
+      status = G.status(p, pr),
+      day = resolveDay(date, pr);
+    if (work.dataset.status !== status) work.dataset.status = status;
+    const label =
+      day.forced === "off"
+        ? day.custom?.map((x) => x.name).join(" / ") ||
+          (!day.manual && day.label && ((zh() && day.label[1]) || day.label[0]))
+        : "";
+    const base =
+      label ||
+      {
+        work: t("Working", "工作中"),
+        contact: t("Available", "可联系"),
+        rest: t("Rest", "休息"),
+        off: t("Day Off", "休息日"),
+      }[status];
+    const unknown = c.type === "city" && !day.known;
+    const message = base + (unknown ? (pr.pending ? " …" : " ?") : "");
+    setText(work, message);
+    const title = unknown
+      ? base +
+        t(" · Holiday data pending or incomplete", " · 假日数据加载中或不完整")
+      : base;
+    if (work.title !== title) work.title = title;
+    if (state.minimalCards || playing() || lockedShare || c.type !== "city")
+      return;
+    const prior = previous.get(ref);
+    if (
+      prior?.date === date &&
+      prior.profile === state.profiles[c.id] &&
+      prior.calendar === pr.calendar &&
+      prior.data === pr.data &&
+      prior.zh === zh()
+    )
+      return;
+    previous.set(ref, {
+      date,
+      profile: state.profiles[c.id],
+      calendar: pr.calendar,
+      data: pr.data,
+      zh: zh(),
+    });
+    const result = countdown(date, pr);
+    next.hidden = !result;
+    if (result) {
+      const { days, work } = result;
+      const text = t(
+        (work ? "Work" : "Off") +
+          (days === 1 ? " tomorrow" : " in " + days + "d"),
+        (days === 1 ? "明天" : days + "天后") + (work ? "上班" : "休息"),
+      );
+      setText(next.lastElementChild, text);
+      next.setAttribute(
+        "aria-label",
+        name(c) + " · " + text + t(" · Holidays", " · 节假日"),
       );
     }
   }

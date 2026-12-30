@@ -28,7 +28,7 @@ with sync_playwright() as pw:
  click('profile-save')
  click('settings');click('show-phase')
  data=export()
- assert data['schemaVersion']==2 and data['groups'][0]['config']['profiles']['shanghai']['note']=='private note'
+ assert data['schemaVersion'] in (2,3) and data['groups'][0]['config']['profiles']['shanghai']['note']=='private note'
  h.load(p,h.url)
  click('settings')
  initial=export()
@@ -39,6 +39,7 @@ with sync_playwright() as pw:
  upload(data)
  p.wait_for_selector('#backup-dialog[open]')
  click('backup-confirm')
+ if data["schemaVersion"]==2:data.update(schemaVersion=3,calendars={})
  assert export()==data
  click('settings-close');click('share');p.locator('#share-kind input[value=group]').check()
  link=p.input_value('#share-url')

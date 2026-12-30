@@ -146,6 +146,7 @@ with sync_playwright() as pw:
   assert p.evaluate("first===document.querySelector('.atlas-card') && document.documentElement.scrollWidth<=innerWidth")
   click('lang');click('meeting-open')
   p.wait_for_selector('.atlas-preferred-slot',state='attached')
+  p.locator('#meeting-allow-off').check()
   click('meeting-run')
   p.wait_for_selector('#meeting-results .atlas-meeting-slot',state='attached')
   p.evaluate("document.querySelector('#meeting-dialog').close()")

@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     expect(page.locator(".forecast-strip")).to_have_count(5)
     click(".day-close")
     click(".atlas-city-details-trigger")
-    click("#city-clock-changes summary")
+    click("#changes-tab")
     expect(page.locator(".forecast-strip")).to_have_count(1)
     page.keyboard.press("Escape")
     click("#lang")

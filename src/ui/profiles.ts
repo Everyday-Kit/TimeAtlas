@@ -1,3 +1,8 @@
+import { emptyCalendar, type Calendar } from "../domain/calendar";
+import { loadCalendars } from "../services/calendars";
+import * as E from "../domain/engine";
+import { dateText } from "../domain/preferences";
+import { button, el } from "./elements";
 import type { ClockDraft, mountPicker } from "./city-picker";
 import type { Ports, Commands } from "./ports";
 import { $, t, zh } from "./dom";
@@ -19,9 +24,15 @@ export function mountProfiles({
   instant,
   requestRemoval,
   onSaved,
+  update: calendarReady,
+  selectTime,
+  clockLabel,
 }: Pick<
   Ports,
   | "instant"
+  | "update"
+  | "selectTime"
+  | "clockLabel"
   | "state"
   | "lockedShare"
   | "name"
@@ -83,24 +94,6 @@ export function mountProfiles({
   }
   function showClock(draft: ClockDraft) {
     const c = clock(draft.id);
-    document.querySelector("#city-clock-changes")?.remove();
-    const details = document.createElement("details"),
-      summary = document.createElement("summary"),
-      body = document.createElement("div");
-    details.id = "city-clock-changes";
-    details.className = "clock-tools";
-    summary.textContent = t("Clock Changes", "时钟变更");
-    details.append(summary, body);
-    $("profile-source").closest(".atlas-profile-clock")!.after(details);
-    details.ontoggle = async () => {
-      if (!details.open) return;
-      try {
-        const mod = await import("./forecast");
-        if (details.isConnected) mod.cityYear(body, c, instant());
-      } catch {
-        body.textContent = t("Reopen to retry", "请重新打开重试");
-      }
-    };
     $("profile-city").textContent = name(c);
     const source =
       draft.mode === "browser"
@@ -125,7 +118,16 @@ export function mountProfiles({
       .filter(Boolean)
       .join(" · ");
   }
-  function openProfile(original: string) {
+  const dialog = $("profile-dialog"),
+    tabs = Array.from(dialog.querySelectorAll<HTMLButtonElement>("[role=tab]")),
+    basic = dialog.querySelector<HTMLElement>("#details-panel")!,
+    annual = dialog.querySelector<HTMLElement>("#year-panel")!,
+    nav = annual.querySelector<HTMLElement>(".city-year")!,
+    view = annual.querySelector<HTMLElement>(".year-view")!,
+    include = dialog.querySelector<HTMLInputElement>("#include-holidays")!,
+    adjust = dialog.querySelector<HTMLInputElement>("#include-adjustments")!;
+  let generation = 0;
+  function openProfile(original: string, holidays = false) {
     const home = original === state.home,
       group = state.activeGroup;
     if (lockedShare || (!home && !state.others.includes(original))) return;
@@ -139,7 +141,155 @@ export function mountProfiles({
           : null,
     };
     let changed = false;
-    fillProfile(original);
+    let calendar: Calendar,
+      year: number,
+      tab = 0;
+    const body = dialog.querySelector<HTMLElement>(".atlas-dialog-body")!;
+    function reset() {
+      const c = clock(draft.id);
+      calendar = state.calendars?.[c.id]
+        ? (structuredClone(state.calendars[c.id]) as Calendar)
+        : emptyCalendar();
+      include.checked = calendar.holidays;
+      adjust.checked = calendar.adjustments;
+      include.onchange = () => (calendar.holidays = include.checked);
+      adjust.onchange = () => (calendar.adjustments = adjust.checked);
+      dialog.querySelector<HTMLElement>("#calendar-options")!.hidden =
+        c.type !== "city";
+      year = E.local(instant(), c, state.dst).year;
+      view.replaceChildren();
+      fillProfile(draft.id);
+    }
+    function jump(key: string) {
+      const c = clock(draft.id);
+      const choices = E.fromWall(E.parseInput(key + "T12:00")!, c, state.dst);
+      if (choices.length !== 1) {
+        $("profile-status").textContent = t(
+          "Local noon is skipped or repeated.",
+          "当地正午不存在或重复。",
+        );
+        return;
+      }
+      if (
+        confirm(
+          t(
+            "Save changes and go to local noon on ",
+            "保存修改并跳转到当地正午 ",
+          ) +
+            dateText(E.parseInput(key + "T12:00")!, zh()) +
+            "?",
+        )
+      ) {
+        save(group, original, draft, changed, pos, calendar);
+        if (!dialog.open) selectTime(choices[0]!);
+      }
+    }
+    function setYear(n: number) {
+      if (view.querySelector("#holiday-name")) {
+        nav.querySelector("select")!.value = String(year);
+        return;
+      }
+      year = n;
+      show(tab);
+    }
+    async function show(i: number) {
+      if (i === 1 && view.querySelector("#holiday-name")) {
+        $("profile-status").textContent = t(
+          "Apply or cancel the calendar edit first.",
+          "请先应用或取消日历编辑。",
+        );
+        return;
+      }
+      const ticket = ++generation,
+        c = clock(draft.id);
+      tab = i;
+      tabs.forEach((b, j) => {
+        b.setAttribute("aria-selected", String(i === j));
+        b.tabIndex = i === j ? 0 : -1;
+      });
+      basic.hidden = i !== 0;
+      annual.hidden = i === 0;
+      body.scrollTop = 0;
+      annual.setAttribute("aria-labelledby", tabs[i]!.id);
+      if (!i) return;
+      if (i === 2 && view.querySelector("#holiday-name")) return;
+      const select = el("select");
+      select.setAttribute("aria-label", t("Year", "年份"));
+      for (let n = 1900; n <= 2100; n++)
+        select.add(new Option(String(n), String(n), false, n === year));
+      select.onchange = () => setYear(+select.value);
+      nav.replaceChildren(
+        el("strong", name(c)),
+        button(
+          "‹",
+          () => setYear(year - 1),
+          t("Previous Year", "上一年"),
+          year <= 1900,
+        ),
+        select,
+        button(
+          "›",
+          () => setYear(year + 1),
+          t("Next Year", "下一年"),
+          year >= 2100,
+        ),
+      );
+      view.textContent = t("Loading…", "加载中…");
+      try {
+        if (i === 1) {
+          const mod = await import("./forecast");
+          if (ticket === generation)
+            mod.cityYear(view, c, instant(), year, clockLabel);
+        } else if (c.type === "city") {
+          const [mod, loaded] = await Promise.all([
+            import("./holidays"),
+            loadCalendars([c.id]),
+          ]);
+          if (loaded) calendarReady();
+          if (ticket === generation)
+            mod.holidays(
+              view,
+              year,
+              G.dateKey(E.local(instant(), c, state.dst)),
+              {
+                ...G.profile(state, c.id),
+                restDates: lines($("profile-rest").value),
+                calendar,
+              },
+              calendar,
+              jump,
+              setYear,
+            );
+        } else
+          view.textContent = t(
+            "No city jurisdiction. Select a city to use a calendar.",
+            "该时钟无明确城市归属，请选择具体城市使用日历。",
+          );
+      } catch {
+        if (ticket === generation)
+          view.replaceChildren(button(t("Retry", "重试"), () => show(i)));
+      }
+    }
+    tabs.forEach((b, i) => {
+      b.onclick = () => show(i);
+      b.onkeydown = (e) => {
+        const j = (
+          {
+            ArrowRight: (i + 1) % 3,
+            ArrowLeft: (i + 2) % 3,
+            Home: 0,
+            End: 2,
+          } as Record<string, number>
+        )[e.key];
+        if (j !== undefined) {
+          e.preventDefault();
+          tabs[j]!.focus();
+          void show(j);
+        }
+      };
+    });
+    reset();
+    void show(holidays ? 2 : 0);
     showClock(draft);
     $("profile-delete").hidden = home;
     $("profile-delete").onclick = () => {
@@ -150,13 +300,9 @@ export function mountProfiles({
         original,
         draft,
         accept(next) {
-          // Profiles belong to clock IDs. Do not overwrite a returning city's saved settings.
-          if (
-            next.id !== draft.id &&
-            (state.profiles[next.id] || next.id === original)
-          )
-            fillProfile(next.id);
+          const switched = draft.id !== next.id;
           draft = next;
+          if (switched) reset();
           changed = true;
           showClock(draft);
           $("profile-change").focus({ preventScroll: true });
@@ -192,8 +338,21 @@ export function mountProfiles({
     }
     row.append(label, ...buttons);
     refresh();
-    $("profile-save").onclick = () =>
-      save(group, original, draft, changed, pos);
+    $("profile-save").onclick = () => {
+      if (view.querySelector("#holiday-name")) {
+        void show(2);
+        $("profile-status").textContent = t(
+          "Apply or cancel the calendar edit first.",
+          "请先应用或取消日历编辑。",
+        );
+        return;
+      }
+      save(group, original, draft, changed, pos, calendar);
+      if (dialog.open) {
+        void show(0);
+        $("profile-status").scrollIntoView({ block: "nearest" });
+      }
+    };
     openDialog("profile-dialog");
   }
   $("profile-cancel").onclick = () => $("profile-dialog").close();
@@ -203,6 +362,7 @@ export function mountProfiles({
     draft: ClockDraft,
     changed: boolean,
     pos: number,
+    calendar: Calendar,
   ) {
     try {
       const pr = G.validateProfile({
@@ -218,7 +378,16 @@ export function mountProfiles({
         ),
         restDates: [...new Set(lines($("profile-rest").value))],
       });
-      if (!actions.saveCard(group, original, draft.id, draft.mode, pr)) {
+      if (
+        !actions.saveCard(
+          group,
+          original,
+          draft.id,
+          draft.mode,
+          pr,
+          clock(draft.id).type === "city" ? calendar : undefined,
+        )
+      ) {
         $("profile-status").textContent = t(
           "Clock unavailable or already listed.",
           "时钟不可用或已在列表中。",
