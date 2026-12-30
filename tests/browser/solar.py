@@ -53,6 +53,17 @@ for mobile in [False,True]:
       assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(lang,fmt,w)
       assert p.locator('.atlas-phase-slot').count()==1
       assert p.locator('.atlas-solar[data-ready]').count()>0
+      assert p.evaluate("""[...document.querySelectorAll('.atlas-solar[data-ready]')].every(s=>{
+        const [rise,set]=s.querySelectorAll('.atlas-sky-details');
+        const phase=s.querySelector('.atlas-phase-slot');
+        const a=rise.getBoundingClientRect(),b=set.getBoundingClientRect();
+        return !a.width || (Math.abs(a.top-b.top)<1 && b.left>=a.right &&
+          (!phase || !phase.getBoundingClientRect().width || phase.getBoundingClientRect().top>=a.bottom));
+      })"""),(lang,fmt,w)
+      assert p.evaluate("""[...document.querySelectorAll('.atlas-landmark')].every(e=>
+        getComputedStyle(e).whiteSpace==='nowrap' && e.childElementCount===0 &&
+        getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)')"""),(lang,fmt,w)
+      assert p.evaluate("""document.querySelector('.atlas-card .atlas-home > .atlas-work-status') !== null""")
       label=p.locator('.atlas-sky-details').first.inner_text().strip()
       if fmt=='12':assert label.startswith('上午') if lang!='en' else label.endswith('AM'),label
       else:assert len(label)==5,label

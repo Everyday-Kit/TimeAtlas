@@ -170,20 +170,20 @@
   padding-top: 12px;
 }
 
-/* Keep the expanded astronomy area stable while data loads. On the home
-   clock the optional phase follows sunset; compact cards use a single row. */
+/* Sunrise and sunset occupy row one; the optional moon phase occupies row two.
+   Auto margin keeps this block immediately below the top of the card. */
 .atlas-solar {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 3px;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  align-items: start;
+  justify-items: start;
+  align-content: start;
+  gap: 3px 12px;
   position: relative;
   z-index: 1;
   align-self: flex-start;
+  margin-bottom: auto;
   max-width: 100%;
-  height: 85px;
-  min-height: 44px;
   padding-top: 9px;
   box-sizing: border-box;
   font-size: 12px;
@@ -197,9 +197,8 @@
   display: none;
   align-items: center;
   gap: 5px;
-  border-radius: 4px;
-  background: rgba(var(--atlas-card-rgb), 0.92);
-  box-shadow: 0 0 4px 2px rgba(var(--atlas-card-rgb), 0.9);
+  background: transparent;
+  box-shadow: none;
   appearance: none;
   border: 0;
   padding: 0;
@@ -207,6 +206,9 @@
   color: inherit;
   cursor: pointer;
   text-align: left;
+}
+.atlas-solar > .atlas-phase-slot {
+  grid-column: 1 / -1;
 }
 .atlas-show-solar .atlas-solar[data-ready] > .atlas-sky-details,
 .atlas-show-phase .atlas-solar-home[data-phase-ready] > .atlas-phase-slot {
@@ -217,7 +219,8 @@
   outline-offset: 2px;
 }
 .atlas-solar > button:hover {
-  box-shadow: 0 0 0 1px currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
 }
 .atlas-solar svg {
   display: block;
@@ -225,23 +228,13 @@
   height: 16px;
   flex: none;
 }
-@media (max-width: 360px) {
-  .atlas-solar {
-    height: 76px;
-  }
-}
 .atlas-compact:not(.atlas-show-solar) .atlas-solar:not(.atlas-solar-home),
 .atlas-compact:not(.atlas-show-solar):not(.atlas-show-phase) .atlas-solar {
   display: none;
 }
 .atlas-compact .atlas-solar {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  height: auto;
-  min-height: 19px;
-  padding-top: 1px;
-  gap: 3px 12px;
+  padding-top: 2px;
+  gap: 3px 10px;
   font-size: 11px;
 }
 .atlas-compact .atlas-solar > button {
@@ -250,6 +243,27 @@
 .atlas-compact .atlas-solar svg {
   width: 14px;
   height: 14px;
+}
+/* A sharp one-pixel outline follows each glyph, not the whole landmark row.
+   It also follows the continuously sampled sky background. */
+.atlas-card :is(.atlas-solar button, .atlas-landmark) {
+  background: transparent;
+  text-shadow:
+    -1px -1px 0 rgb(var(--atlas-card-rgb)),
+    0 -1px 0 rgb(var(--atlas-card-rgb)),
+    1px -1px 0 rgb(var(--atlas-card-rgb)),
+    -1px 0 0 rgb(var(--atlas-card-rgb)),
+    1px 0 0 rgb(var(--atlas-card-rgb)),
+    -1px 1px 0 rgb(var(--atlas-card-rgb)),
+    0 1px 0 rgb(var(--atlas-card-rgb)),
+    1px 1px 0 rgb(var(--atlas-card-rgb));
+}
+.atlas-solar button svg {
+  filter:
+    drop-shadow(1px 0 0 rgb(var(--atlas-card-rgb)))
+    drop-shadow(-1px 0 0 rgb(var(--atlas-card-rgb)))
+    drop-shadow(0 1px 0 rgb(var(--atlas-card-rgb)))
+    drop-shadow(0 -1px 0 rgb(var(--atlas-card-rgb)));
 }
 .atlas-cards {
   position: relative;
@@ -274,15 +288,11 @@
   opacity: 1;
 }
 .atlas-card[data-colored]
-  :is(.atlas-solar button, .atlas-landmark, .atlas-card-top > div) {
+  .atlas-card-top > div {
   text-shadow:
     0 0 2px rgb(var(--atlas-card-rgb)),
     0 0 3px rgb(var(--atlas-card-rgb)),
     0 0 4px rgb(var(--atlas-card-rgb));
-}
-.atlas-card[data-colored] :is(.atlas-solar button, .atlas-landmark) {
-  background-color: rgb(var(--atlas-card-rgb));
-  border-radius: 4px;
 }
 /* The sampled sky already changes continuously as time moves. Do not
    crossfade opposite foreground polarities on a jump: intermediate ink

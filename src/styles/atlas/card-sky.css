@@ -43,18 +43,6 @@
   }
 }
 
-/* Landmark separators are preferred line breaks, never visible punctuation. */
-.atlas-landmark-part {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.atlas-landmark.has-parts {
-  display: block;
-  overflow: visible;
-}
-
 /* Outline skylines have separate, mutually exclusive local-time sky layers. */
 .atlas-outline .atlas-dusk-art {
   color: #b56d37;

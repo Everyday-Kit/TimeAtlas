@@ -6,15 +6,7 @@ export function renderLandmark(landmark: HTMLElement, landmarkText: string) {
     .split(/\s*[·•]\s*|\s+\.\s+/)
     .map((v) => v.trim())
     .filter(Boolean);
-  landmark.title = landmarkText;
-  landmark.classList.toggle("has-parts", parts.length > 1);
-  if (parts.length > 1) {
-    const children = parts.slice(0, 2).map((part) => {
-      const line = document.createElement("span");
-      line.className = "atlas-landmark-part";
-      line.textContent = part;
-      return line;
-    });
-    landmark.replaceChildren(...children);
-  } else landmark.textContent = landmarkText;
+  const label = parts.join(" · ");
+  landmark.title = label;
+  landmark.textContent = label;
 }

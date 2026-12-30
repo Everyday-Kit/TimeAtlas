@@ -12,13 +12,7 @@
 
 /* Export uses the live card grid and its typography. */
 .atlas-png-stage .atlas-card { transition: none !important; }
-.atlas-png-stage:not(.atlas-compact) .atlas-solar { height: auto; min-height: 85px; }
-.atlas-png-stage.atlas-compact .atlas-solar { min-height: 0; height: auto; flex-wrap: wrap; gap: 3px 8px; }
 .atlas-png-stage.atlas-compact .atlas-solar:not([data-ready]):not([data-phase-ready]) { display: none; }
-.atlas-png-stage.atlas-compact .atlas-solar[data-ready] > .atlas-sky-details { flex: 0 0 auto; }
-.atlas-png-stage.atlas-compact .atlas-phase-slot { max-width: 100%; }
-.atlas-png-stage .atlas-landmark-part { white-space: normal; overflow: visible; text-overflow: clip; }
-.atlas-png-stage .atlas-landmark.has-parts .atlas-landmark-part { display: block; }
 
 /* Two compact, single-card visual choices; visible only for PNG export. */
 .atlas-png-layout { border: 0; margin: 0 0 10px; padding: 0; min-width: 0; }

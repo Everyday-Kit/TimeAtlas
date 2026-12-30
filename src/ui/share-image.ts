@@ -104,7 +104,13 @@ function drawText(ctx: CanvasRenderingContext2D, el: HTMLElement, base: DOMRect)
       const asc = metrics.fontBoundingBoxAscent ?? parseFloat(style.fontSize) * .8;
       const desc = metrics.fontBoundingBoxDescent ?? parseFloat(style.fontSize) * .2;
       const x = left - base.left, y = top - base.top + (height - asc - desc) / 2 + asc;
-      if (parent.closest(".atlas-landmark") || (el.parentElement?.classList.contains("atlas-compact") && parent.closest(".atlas-card-top"))) {
+      const landmark = parent.closest<HTMLElement>(".atlas-landmark");
+      if (landmark && ctx.measureText(line).width > landmark.clientWidth) {
+        const chars = Array.from(line);
+        while (chars.length && ctx.measureText(chars.join("") + "…").width > landmark.clientWidth) chars.pop();
+        line = chars.join("") + "…";
+      }
+      if (landmark || parent.closest(".atlas-solar button") || (el.parentElement?.classList.contains("atlas-compact") && parent.closest(".atlas-card-top"))) {
         ctx.save();
         ctx.strokeStyle = getComputedStyle(el).backgroundColor;
         ctx.lineWidth = 2;
@@ -234,7 +240,6 @@ export async function exportSharePng(data: ShareImage) {
       background(ctx, card, r); ctx.clip();
       const skyline = card.querySelector<SVGSVGElement>(".atlas-sky");
       if (skyline) await drawSvg(ctx, skyline, r);
-      for (const row of card.querySelectorAll<HTMLElement>(".atlas-solar button")) background(ctx, row, r);
       for (const icon of card.querySelectorAll<SVGSVGElement>(".atlas-solar svg")) await drawSvg(ctx, icon, r);
       drawText(ctx, card, r);
       ctx.strokeStyle = style.borderColor; ctx.lineWidth = 1;

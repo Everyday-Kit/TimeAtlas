@@ -181,7 +181,7 @@ export function createCardGrid(
       label.textContent = nonGeo(c)
         ? t("HOME CLOCK", "当前时钟")
         : t("HOME CITY", "当前城市");
-      mark.append(house, label);
+      mark.append(house, label, q(".atlas-work-status"));
     }
     const homeOffset = isHome ? document.createElement("span") : null;
     if (homeOffset) {
