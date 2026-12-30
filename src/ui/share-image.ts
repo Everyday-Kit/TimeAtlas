@@ -194,10 +194,10 @@ export async function exportSharePng(data: ShareImage) {
         solar.classList.add("atlas-solar-home");
         phase = document.createElement("button");
         phase.className = "atlas-phase-slot";
-        phase.append(data.diskIcon(), document.createTextNode(""));
+        phase.append(data.diskIcon(), document.createElement("span"));
         solar.append(phase);
       }
-      q(".atlas-card-actions").before(solar);
+      q(".atlas-solar-anchor").append(solar);
       a.append(await data.artwork(c));
       stage.append(a);
       data.prepareCard({ c, a, phase, solar, time: tm, ampm: ap, date: q(".atlas-date-text"),

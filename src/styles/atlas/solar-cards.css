@@ -170,8 +170,14 @@
   padding-top: 12px;
 }
 
-/* Sunrise and sunset occupy row one; the optional moon phase occupies row two.
-   Auto margin keeps this block immediately below the top of the card. */
+/* Keep astronomy directly under the clock/home/work label, independent of
+   the height of the right-hand city details. */
+.atlas-solar-anchor {
+  min-width: 0;
+}
+.atlas-home:empty {
+  display: none;
+}
 .atlas-solar {
   display: grid;
   grid-template-columns: repeat(2, max-content);
@@ -181,10 +187,8 @@
   gap: 3px 12px;
   position: relative;
   z-index: 1;
-  align-self: flex-start;
-  margin-bottom: auto;
   max-width: 100%;
-  padding-top: 9px;
+  padding-top: 2px;
   box-sizing: border-box;
   font-size: 12px;
   font-weight: 600;
@@ -209,6 +213,8 @@
 }
 .atlas-solar > .atlas-phase-slot {
   grid-column: 1 / -1;
+  font-size: 11px;
+  line-height: 1.25;
 }
 .atlas-show-solar .atlas-solar[data-ready] > .atlas-sky-details,
 .atlas-show-phase .atlas-solar-home[data-phase-ready] > .atlas-phase-slot {
@@ -228,14 +234,49 @@
   height: 16px;
   flex: none;
 }
-.atlas-compact:not(.atlas-show-solar) .atlas-solar:not(.atlas-solar-home),
-.atlas-compact:not(.atlas-show-solar):not(.atlas-show-phase) .atlas-solar {
+/* Hide the astronomy block entirely if neither enabled item is ready. */
+.atlas-solar:not([data-ready]):not([data-phase-ready]),
+.atlas-cards:not(.atlas-show-solar) .atlas-solar:not(.atlas-solar-home),
+.atlas-cards:not(.atlas-show-solar):not(.atlas-show-phase) .atlas-solar,
+.atlas-cards:not(.atlas-show-solar) .atlas-solar:not([data-phase-ready]),
+.atlas-cards:not(.atlas-show-phase) .atlas-solar:not([data-ready]) {
   display: none;
 }
+.atlas-solar .atlas-phase-slot svg {
+  width: 14px;
+  height: 14px;
+}
+/* Compact mode uses the card's available width without enlarging the left
+   clock column and pushing the city name out of its usual position. */
+.atlas-compact .atlas-solar-anchor {
+  width: 0;
+}
 .atlas-compact .atlas-solar {
-  padding-top: 2px;
-  gap: 3px 10px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: 100cqi;
+  max-width: none;
+  gap: 8px;
   font-size: 11px;
+}
+.atlas-compact .atlas-solar > .atlas-sky-details {
+  flex: none;
+}
+.atlas-compact .atlas-solar > .atlas-phase-slot {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.atlas-compact .atlas-phase-slot > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container (max-width: 280px) {
+  .atlas-compact .atlas-solar {
+    gap: 5px;
+  }
 }
 .atlas-compact .atlas-solar > button {
   gap: 3px;
@@ -243,6 +284,10 @@
 .atlas-compact .atlas-solar svg {
   width: 14px;
   height: 14px;
+}
+.atlas-compact .atlas-solar .atlas-phase-slot svg {
+  width: 12px;
+  height: 12px;
 }
 /* A sharp one-pixel outline follows each glyph, not the whole landmark row.
    It also follows the continuously sampled sky background. */

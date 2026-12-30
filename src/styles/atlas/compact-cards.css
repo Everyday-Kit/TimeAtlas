@@ -98,8 +98,6 @@
   }
   .atlas-solar {
     transition:
-      translate var(--swipe-motion, 0s),
-      height var(--view-motion),
       padding-top var(--view-motion);
   }
   .atlas-time,

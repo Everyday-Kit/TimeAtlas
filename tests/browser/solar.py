@@ -58,8 +58,21 @@ for mobile in [False,True]:
         const phase=s.querySelector('.atlas-phase-slot');
         const a=rise.getBoundingClientRect(),b=set.getBoundingClientRect();
         return !a.width || (Math.abs(a.top-b.top)<1 && b.left>=a.right &&
-          (!phase || !phase.getBoundingClientRect().width || phase.getBoundingClientRect().top>=a.bottom));
+          (!phase || !phase.getBoundingClientRect().width ||
+            (s.closest('.atlas-compact')
+              ? Math.abs(phase.getBoundingClientRect().top-a.top)<4 && phase.getBoundingClientRect().left>=b.right
+              : phase.getBoundingClientRect().top>=a.bottom)));
       })"""),(lang,fmt,w)
+      assert p.evaluate("""[...document.querySelectorAll('.atlas-solar')].every(s=>
+        s.parentElement.classList.contains('atlas-solar-anchor') && s.closest('.atlas-card-top'))""")
+      assert p.evaluate("""(()=>{
+        const s=document.querySelector('.atlas-card .atlas-solar');
+        const home=document.querySelector('.atlas-card .atlas-home');
+        const phase=s.querySelector('.atlas-phase-slot');
+        if (!s.getBoundingClientRect().height) return true;
+        return Math.abs(s.getBoundingClientRect().top-home.getBoundingClientRect().bottom)<4 &&
+          getComputedStyle(phase).fontSize===getComputedStyle(home).fontSize;
+      })()"""),(lang,fmt,w)
       assert p.evaluate("""[...document.querySelectorAll('.atlas-landmark')].every(e=>
         getComputedStyle(e).whiteSpace==='nowrap' && e.childElementCount===0 &&
         getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)')"""),(lang,fmt,w)

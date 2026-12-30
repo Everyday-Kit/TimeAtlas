@@ -204,7 +204,7 @@ export function createCardGrid(
     solar.className = "atlas-solar";
     solar.classList.toggle("atlas-solar-home", isHome);
     addSolarRows(solar, c);
-    q(".atlas-card-actions").before(solar);
+    q(".atlas-solar-anchor").append(solar);
     const phase = isHome ? document.createElement("button") : null;
     if (phase) {
       phase.type = "button";
@@ -214,7 +214,7 @@ export function createCardGrid(
         name(c) + t(" · Sun & Moon", " · 日月详情"),
       );
       phase.className = "atlas-phase-slot";
-      phase.append(diskIcon(), document.createTextNode(""));
+      phase.append(diskIcon(), document.createElement("span"));
       solar.append(phase);
     }
     if (!isHome && !lockedShare) {
