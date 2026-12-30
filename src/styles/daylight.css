@@ -394,3 +394,11 @@
     padding-bottom: 4px;
   }
 }
+.clock-tools{margin-top:12px;font-size:14px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
+.clock-tools summary{padding:10px 0;cursor:pointer;font-weight:650}
+.clock-tools select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);padding:7px;border-radius:8px;max-width:100%}
+.clock-event{display:block;width:100%;font:inherit;color:inherit;text-align:left;background:transparent;padding:10px 0;border:0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.clock-event small{display:block;color:var(--muted)}
+.clock-event:hover{background:var(--soft)}
+#daylight .map-bar .astro-tabs{max-width:100%;flex-wrap:wrap}
+@media(max-width:490px){#daylight .map-bar .astro-tabs button{padding:6px;font-size:12px}}

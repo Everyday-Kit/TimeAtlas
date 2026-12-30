@@ -39,12 +39,10 @@ export function mountDaylight(signal: AbortSignal, ports: MapPorts) {
     button.setAttribute("aria-expanded", "true");
     panel.textContent = t("Loading world map…", "正在加载全球地图…");
     try {
-      const [map] = await Promise.all([
-        import("./daylight"),
-        window.Astronomy ? undefined : ports.initAstronomy(),
-      ]);
+      if(!window.Astronomy)void ports.initAstronomy().then(ports.scheduler.request).catch(()=>{})
+      const map=await import("./daylight")
       if (request !== generation) return;
-      if (!window.Astronomy) throw Error("Ephemeris unavailable");
+
       dispose = map.showMap(panel, ports, () => {
         close();
         button.focus({ preventScroll: true });

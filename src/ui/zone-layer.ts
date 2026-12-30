@@ -73,9 +73,20 @@ export function zoneLayer(
   details.setAttribute("role", "status");
   foot.className = "hint";
   box.replaceChildren(scale, select, details, foot);
+  let civil:ReturnType<typeof import("./clock-map").changeMap>|undefined,changes=false;
+  function mode(on:boolean,module?:typeof import("./clock-map")){
+    if(on&&module&&!civil){
+      civil=module.changeMap(names,ports,zone=>{area=zone;selected=true;scheduler.request();canvasFocus()})
+      box.append(civil.tools)
+    }
+    if(civil)civil.tools.hidden=!on
+    changes=on;lastLanguage=undefined;lastInfo="";last="";scheduler.request()
+  }
+  function canvasFocus(){ctx.canvas.scrollIntoView({block:"nearest"})}
   function labels() {
     if (lastLanguage === zh()) return;
     lastLanguage = zh();
+    const selectedArea=area;
     select.setAttribute("aria-label", t("IANA region", "IANA 区域"));
     select.replaceChildren(new Option(t("Choose a region", "选择区域"), ""));
     select.append(...names.map((zone) => new Option(zone, zone)));
@@ -86,7 +97,8 @@ export function zoneLayer(
       item.style.borderTopColor = color(h * 60);
       scale.append(item);
     }
-    scale.prepend("UTC ");
+    scale.prepend("UTC ");select.value=selectedArea??"";
+    if(changes)civil?.legend(scale)
     foot.textContent = t(
       "Approximate modern boundaries, including some coastal waters. Local civil rules at the selected time, independent of card DST settings. ",
       "当代近似边界，含部分近海水域。按所选时刻的实际民用时间显示，不受卡片夏令时设置影响。",
@@ -124,6 +136,8 @@ export function zoneLayer(
         : t("Select land or an IANA region.", "点按陆地或选择 IANA 区域。");
       return;
     }
+    if(changes&&civil)details.textContent=civil.info(area)
+    else {
     const offset = offsets.get(area);
     if (offset === undefined) {
       details.textContent =
@@ -159,6 +173,7 @@ export function zoneLayer(
         offsetLabel(delta),
       t("Next change · ", "下次变更 · ") + change,
     ].join("\n");
+    }
     if (!representatives.has(area)) {
       const id = canonical(area);
       representatives.set(
@@ -196,14 +211,16 @@ export function zoneLayer(
       )
         continue;
       const off = offsets.get(zone);
-      target.fillStyle = off === undefined ? "#9ba3ab" : color(off);
+      const style=changes?civil?.styles.get(zone):undefined;
+      target.fillStyle=style?.fill??(off===undefined?"#9ba3ab":color(off))
+      target.strokeStyle=style?.soon?"#381938":"#233d5488";target.lineWidth=(style?.soon?2.2:0.7)/width
       target.fill(path, "evenodd");
       target.stroke(path);
     }
   }
   function render(ms: number, force: boolean) {
     const width = ctx.canvas.width * view.zoom;
-    const sourceKey = [update(ms), width].join("/");
+    const sourceKey = [changes,changes&&civil?civil.update(ms):update(ms), width].join("/");
     const key = [sourceKey, view.revision, area].join("/");
     if (force || last !== key) {
       last = key;
@@ -235,7 +252,7 @@ export function zoneLayer(
   }
   labels();
   return {
-    render,
+    mode,render,
     choose,
     dispose() {
       bitmap.width = bitmap.height = 0;
