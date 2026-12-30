@@ -28,11 +28,23 @@ export function mountCardInteractions(
     update,
     finishMotion,
     cardGrid,
+    name,
+    clock,
+    openDialog,
     playing,
     reducedMotion,
     forgetCard,
     syncControls,
-  }: Pick<Ports, "state" | "lockedShare" | "update" | "finishMotion"> &
+  }: Pick<
+    Ports,
+    | "state"
+    | "name"
+    | "clock"
+    | "openDialog"
+    | "lockedShare"
+    | "update"
+    | "finishMotion"
+  > &
     Commands<"preferences" | "reorder" | "setCities"> & {
       cardGrid: HTMLElement;
       playing: () => boolean;
@@ -101,6 +113,31 @@ export function mountCardInteractions(
     if (pendingRemoval) completeCardRemoval(pendingRemoval);
     cancelCardReflow();
   }
+  function requestRemoval(id: string) {
+    if (
+      lockedShare ||
+      sortMode ||
+      id === state.home ||
+      !state.others.includes(id)
+    )
+      return;
+    const group = state.activeGroup;
+    $("remove-message").textContent = t(
+      "Remove " + name(clock(id)) + " from this group?",
+      "从当前分组删除“" + name(clock(id)) + "”？",
+    );
+    $("remove-confirm").onclick = () => {
+      $("remove-dialog").close();
+      if (state.activeGroup !== group) return;
+      const card = Array.from(cardGrid.children).find(
+        (el) => el instanceof HTMLElement && el.dataset.cityId === id,
+      );
+      if (!(card instanceof HTMLElement)) return;
+      $("profile-dialog").close();
+      removeCityCard(id, card);
+    };
+    openDialog("remove-dialog");
+  }
   function removeCityCard(id: string, card: HTMLElement) {
     if (
       lockedShare ||
@@ -113,9 +150,12 @@ export function mountCardInteractions(
     // Persist immediately; animation is only presentation, never the deletion itself.
     actions.setCities(state.others.filter((v) => v !== id));
     forgetCard(card);
-    if (card.contains(document.activeElement)) {
+    {
       const next = card.nextElementSibling || card.previousElementSibling;
-      (next?.querySelector<HTMLElement>(".edit") || $("add")).focus({
+      (
+        next?.querySelector<HTMLElement>(".atlas-city-details-trigger") ||
+        $("add")
+      ).focus({
         preventScroll: true,
       });
     }
@@ -181,7 +221,7 @@ export function mountCardInteractions(
       "groups-toggle",
       "group-select",
       "group-manage",
-      "profiles-open",
+      "daylight-toggle",
       "meeting-open",
     ] as const)
       $(id).disabled = on;
@@ -378,7 +418,7 @@ export function mountCardInteractions(
     sorting: () => sortMode,
     syncCompactView,
     finishCardRemovals,
-    removeCityCard,
+    requestRemoval,
     stopCardDrag,
   };
 }

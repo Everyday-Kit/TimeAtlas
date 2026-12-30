@@ -105,7 +105,8 @@ export function mount(signal: AbortSignal) {
     diskIcon: () => diskIcon(),
   });
   const {
-    openCity,
+    chooseClock,
+    commitSelection,
     localizePicker,
     refreshHomeLocation,
     saveLocationAnchor,
@@ -260,20 +261,24 @@ export function mount(signal: AbortSignal) {
     actions,
     openDialog,
     finishMotion,
+    chooseClock,
+    commitSelection,
+    device,
+    requestRemoval: (id) => requestRemoval(id),
     onSaved(id) {
+      renderCards();
+      update();
       const ref = cardRefs.find((card) => card.c.id === id);
-      if (ref) {
-        cards.syncProfile(ref);
-        if (state.showWork)
-          cards.syncWork(ref, E.local(instant(), ref.c, state.dst));
-      }
+      ref?.a
+        .querySelector<HTMLElement>(".atlas-city-details-trigger")
+        ?.focus({ preventScroll: true });
     },
   });
   const {
     sorting,
     syncCompactView,
     finishCardRemovals,
-    removeCityCard,
+    requestRemoval,
     stopCardDrag,
   } = mountCardInteractions(signal, {
     state,
@@ -282,6 +287,9 @@ export function mount(signal: AbortSignal) {
     update,
     finishMotion,
     cardGrid,
+    name,
+    clock,
+    openDialog,
     playing,
     reducedMotion,
     forgetCard(card) {
@@ -305,8 +313,6 @@ export function mount(signal: AbortSignal) {
     diskIcon,
     sorting,
     openProfile,
-    openHome: () => openCity("home"),
-    removeCityCard,
   });
   function renderCards() {
     if (device.point && device.point.id !== state.home) device.point = null;

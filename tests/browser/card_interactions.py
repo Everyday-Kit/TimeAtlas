@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     assert saved()["others"][:2] == ["london", "new-york"]
     p.reload()
     expect(cards.nth(2)).to_have_attribute("data-city-id","new-york")
-    cards.nth(2).locator(".edit").click()
+    cards.nth(2).locator(".atlas-time").click()
     date = p.locator("#date-value")
     date.fill("2026-03-08T02:30")
     expect(p.locator("#date-apply")).to_be_disabled()

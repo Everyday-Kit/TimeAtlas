@@ -91,9 +91,6 @@
       column-gap var(--view-motion),
       text-shadow var(--period-motion);
   }
-  .atlas-action-group {
-    transition: font-size var(--view-motion);
-  }
   .atlas-card-actions {
     transition: column-gap var(--view-motion);
   }

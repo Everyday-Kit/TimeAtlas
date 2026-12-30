@@ -20,7 +20,7 @@ export function mountDaylight(signal: AbortSignal, ports: MapPorts) {
   let generation = 0,
     dispose: (() => void) | undefined;
   function label() {
-    button.title = t("World Map", "全球地图");
+    button.title = t("World Maps", "全球地图");
     button.setAttribute("aria-label", button.title);
   }
   label();

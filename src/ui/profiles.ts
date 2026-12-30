@@ -1,3 +1,4 @@
+import type { ClockDraft, mountPicker } from "./city-picker";
 import type { Ports, Commands } from "./ports";
 import { $, t, zh } from "./dom";
 import * as G from "../domain/planner";
@@ -11,6 +12,10 @@ export function mountProfiles({
   actions,
   openDialog,
   finishMotion,
+  chooseClock,
+  commitSelection,
+  device,
+  requestRemoval,
   onSaved,
 }: Pick<
   Ports,
@@ -22,7 +27,11 @@ export function mountProfiles({
   | "openDialog"
   | "finishMotion"
 > &
-  Commands<"profile"> & { onSaved: (id: string) => void }) {
+  Commands<"saveCard"> &
+  Pick<
+    ReturnType<typeof mountPicker>,
+    "chooseClock" | "commitSelection" | "device"
+  > & { requestRemoval: (id: string) => void; onSaved: (id: string) => void }) {
   const timeField = (n: number) => pad(Math.floor(n / 60)) + ":" + pad(n % 60);
   function parseMinute(s: string) {
     return /^\d{2}:\d{2}$/.test(s)
@@ -34,8 +43,8 @@ export function mountProfiles({
       .split(/\r?\n/)
       .map((v) => v.trim())
       .filter(Boolean);
-  function fillProfile() {
-    const pr = G.profile(state, $("profile-city").value);
+  function fillProfile(id: string) {
+    const pr = G.profile(state, id);
     $("profile-note").value = pr.note;
     $("profile-contacts").value = pr.contacts.join("\n");
     for (const [id, n] of [
@@ -65,28 +74,76 @@ export function mountProfiles({
     $("profile-rest").value = pr.restDates.join("\n");
     $("profile-status").textContent = "";
   }
-  function openProfile(fixedId: string | null = null) {
-    if (lockedShare) return;
-    const ids = [state.home, ...state.others];
-    if (fixedId !== null && !ids.includes(fixedId)) return;
+  function showClock(draft: ClockDraft) {
+    const c = clock(draft.id);
+    $("profile-city").textContent = name(c);
+    const source =
+      draft.mode === "browser"
+        ? t("Browser", "浏览器")
+        : draft.mode === "location"
+          ? t("Location", "定位")
+          : draft.mode === "manual"
+            ? t("Manual", "手动")
+            : "";
+    const zone =
+      c.type === "fixed"
+        ? t("Fixed offset · No DST", "固定偏移 · 无夏令时")
+        : c.zone;
+    $("profile-source").textContent = [
+      source,
+      zh() ? c.regionZh : c.region,
+      zone,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+  function openProfile(original: string) {
+    const home = original === state.home,
+      group = state.activeGroup;
+    if (lockedShare || (!home && !state.others.includes(original))) return;
     finishMotion();
-    const select = $("profile-city");
-    select.replaceChildren();
-    select.disabled = fixedId !== null;
-    for (const id of ids) {
-      const o = document.createElement("option");
-      o.value = id;
-      o.textContent = name(clock(id));
-      select.append(o);
-    }
-    if (fixedId !== null) select.value = fixedId;
-    fillProfile();
+    let draft: ClockDraft = {
+      id: original,
+      mode: home ? state.homeMode : null,
+      point:
+        home && state.homeMode === "location" && device.point?.id === original
+          ? device.point
+          : null,
+    };
+    let changed = false;
+    fillProfile(original);
+    showClock(draft);
+    $("profile-delete").hidden = home;
+    $("profile-delete").onclick = () => {
+      if (!home && group === state.activeGroup) requestRemoval(original);
+    };
+    $("profile-change").onclick = () =>
+      chooseClock({
+        original,
+        draft,
+        accept(next) {
+          // Profiles belong to clock IDs. Do not overwrite a returning city's saved settings.
+          if (
+            next.id !== draft.id &&
+            (state.profiles[next.id] || next.id === original)
+          )
+            fillProfile(next.id);
+          draft = next;
+          changed = true;
+          showClock(draft);
+          $("profile-change").focus({ preventScroll: true });
+        },
+      });
+    $("profile-save").onclick = () => save(group, original, draft, changed);
     openDialog("profile-dialog");
   }
-  $("profiles-open").onclick = () => openProfile();
-  $("profile-city").onchange = fillProfile;
   $("profile-cancel").onclick = () => $("profile-dialog").close();
-  $("profile-save").onclick = () => {
+  function save(
+    group: string,
+    original: string,
+    draft: ClockDraft,
+    changed: boolean,
+  ) {
     try {
       const pr = G.validateProfile({
         note: $("profile-note").value.trim(),
@@ -101,16 +158,23 @@ export function mountProfiles({
         ),
         restDates: [...new Set(lines($("profile-rest").value))],
       });
-      const id = $("profile-city").value;
-      actions.profile(id, pr);
-      onSaved(id);
-      $("profile-dialog").close();
+      if (!actions.saveCard(group, original, draft.id, draft.mode, pr)) {
+        $("profile-status").textContent = t(
+          "Clock unavailable or already listed.",
+          "时钟不可用或已在列表中。",
+        );
+        return;
+      }
     } catch {
       $("profile-status").textContent = t(
         "Check the time ranges, contact lengths and dates.",
         "请检查时间范围、联系人长度和日期格式。",
       );
+      return;
     }
-  };
+    if (changed) commitSelection(draft);
+    $("profile-dialog").close();
+    onSaved(draft.id);
+  }
   return { openProfile };
 }

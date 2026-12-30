@@ -21,7 +21,8 @@ with sync_playwright() as pw:
  def upload(data):
   p.set_input_files('#backup-file',dict(name='portable.json',mimeType='application/json',buffer=json.dumps(data).encode()))
  h.load(p,source)
- click('profiles-open')
+ if p.locator('#profiles-open').count():click('profiles-open')
+ else:p.locator('.atlas-city-details-trigger').first.click()
  p.fill('#profile-note','private note')
  p.fill('#profile-contacts','private contact')
  click('profile-save')

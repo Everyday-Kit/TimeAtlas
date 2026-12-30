@@ -52,7 +52,7 @@ def run(browser, url, count):
             }
             const samples = []
             for(let i=0; i<4; i++) {
-                click('profiles-open')
+                grid.querySelector('.atlas-city-details-trigger').click()
                 document.getElementById('profile-note').value = 'Note ' + i
                 const profile = await save('profile-save')
                 if(grid.querySelector('.atlas-city-note').textContent !== 'Note '+i) throw Error('profile')
@@ -61,7 +61,7 @@ def run(browser, url, count):
                     .find(b => b.textContent.includes('Almaty'))
                 option.click()
                 const add = await save('city-save')
-                grid.querySelector('[data-city-id="almaty"] .modify').click()
+                grid.querySelector('[data-city-id="almaty"] .atlas-city-details-trigger').click(); click('profile-delete'); click('remove-confirm')
                 await frames()
                 if(i) samples.push({profile,add})
             }

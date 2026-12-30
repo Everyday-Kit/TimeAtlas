@@ -33,7 +33,7 @@ with sync_playwright() as pw:
   click('#sort');p.locator('[data-city-id=new-york]').press('ArrowDown');click('#sort')
   ids=lambda:p.evaluate('[...document.querySelectorAll(".atlas-card")].map(c=>c.dataset.cityId)')
   assert ids()[1]=='london'
-  click('[data-city-id=london] .modify');p.wait_for_timeout(600)
+  click('[data-city-id=london] .atlas-city-details-trigger');click('#profile-delete');click('#remove-confirm');p.wait_for_timeout(600)
   assert 'london' not in ids()
   h.load(p,h.url);h.poll(p,'!!window.Astronomy')
   assert 'london' not in ids() and p.input_value('#hour-format')=='12'
