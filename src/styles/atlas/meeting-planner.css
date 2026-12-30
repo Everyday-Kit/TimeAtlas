@@ -12,11 +12,14 @@
 }
 .atlas-duration-options {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   border: 0;
   border-radius: 10px;
   background: var(--bg);
   isolation: isolate;
+}
+#share-duration {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .atlas-duration-options label {
   position: relative;

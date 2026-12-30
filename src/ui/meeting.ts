@@ -150,6 +150,17 @@ export function mountMeeting(
     for (const button of $("meeting-quick").querySelectorAll<HTMLButtonElement>(
       "[data-minutes]",
     )) {
+      const base = Number(button.dataset.baseMinutes ?? button.dataset.minutes);
+      button.dataset.baseMinutes = String(base);
+      const duration = meetingDuration();
+      const expanded = duration === 45 || duration === 90;
+      const absolute = Math.abs(base);
+      const delta = Math.sign(base) * (expanded && absolute === 30 ? 45 : expanded && absolute === 60 ? 90 : absolute);
+      if (Number(button.dataset.minutes) !== delta) {
+        button.dataset.minutes = String(delta);
+        const n = Math.abs(delta);
+        button.textContent = (delta < 0 ? "−" : "+") + (n % 60 === 0 ? n / 60 + "h" : n + "m");
+      }
       button.disabled =
         !valid ||
         Q.quickStart(
@@ -422,7 +433,7 @@ export function mountMeeting(
     $("meeting-preview-status").textContent = "";
     if (
       !meetingChoices.includes(target) ||
-      ![15, 30, 60, 120].includes(duration) ||
+      !Q.MEETING_DURATIONS.includes(duration) ||
       !meetingSliderBounds
     ) {
       $("meeting-preview-status").textContent = t(
@@ -779,7 +790,7 @@ export function mountMeeting(
     result.replaceChildren();
     const target = meetingTarget();
     if (
-      ![15, 30, 60, 120].includes(duration) ||
+      !Q.MEETING_DURATIONS.includes(duration) ||
       !meetingChoices.includes(target) ||
       !Q.isFuture(target, Date.now()) ||
       $("meeting-date").value > "2100-12-30T23:59"

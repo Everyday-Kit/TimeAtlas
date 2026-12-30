@@ -254,7 +254,7 @@ export function mountSharing({
           "input:checked",
         )?.value,
       d = Number(value);
-    sharedDuration = [15, 30, 60, 120].includes(d) ? d : null;
+    sharedDuration = Q.MEETING_DURATIONS.includes(d) ? d : null;
     refreshShare();
   };
   $("share-send").onclick = async () => {

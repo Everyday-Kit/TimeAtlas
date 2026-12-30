@@ -20,6 +20,7 @@ export type Run = Bounds & { code: string };
 /* UTC minute-resolution meeting search, private shared views and RFC 5545 export. */
 
 const M = E.MIN;
+export const MEETING_DURATIONS: readonly number[] = [15, 30, 45, 60, 90, 120];
 function boundary(date: string, c: Zone, dst: boolean) {
   const p = E.parseInput(date + "T00:00");
   if (!p) throw Error("date");
@@ -225,7 +226,7 @@ function alignStart(
   min = -Infinity,
   max = Infinity,
 ) {
-  if (![15, 30, 60, 120].includes(duration) || !Number.isFinite(target))
+  if (!MEETING_DURATIONS.includes(duration) || !Number.isFinite(target))
     throw Error("alignment");
   const lo = Math.max(earliest(now), Math.ceil(min / M) * M),
     hi = Math.floor(max / M) * M;
@@ -271,7 +272,7 @@ function quickStart(
 ) {
   if (
     !Number.isFinite(start) ||
-    ![-120, -60, -30, -15, 15, 30, 60, 120].includes(delta)
+    ![-120, -90, -60, -45, -30, -15, 15, 30, 45, 60, 90, 120].includes(delta)
   )
     return null;
   const target = start + delta * M;

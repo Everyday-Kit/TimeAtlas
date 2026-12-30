@@ -61,6 +61,16 @@ test("alignment, minimum lead, timeline and alternative costs", () => {
   assert.equal(rec.later[0].total, 0);
   assert.equal(rec.earlier.length, 0);
 });
+test("45- and 90-minute meetings support alignment and exact quick adjustment", () => {
+  assert.deepEqual(Q.MEETING_DURATIONS, [15, 30, 45, 60, 90, 120]);
+  const now = Date.UTC(2026, 2, 9, 12), start = Date.UTC(2026, 2, 9, 13);
+  for (const duration of [45, 90]) {
+    assert.equal(Q.alignStart(start, ny, true, duration, now), start);
+    assert.equal(Q.quickStart(start, duration, ny, true, duration, true, now), start + duration * E.MIN);
+    assert.equal(Q.quickStart(start, 15, ny, true, duration, true, now), null);
+    assert.equal(Q.shareOptions("time", duration, true).duration, duration);
+  }
+});
 test("public allowlist and UTF-8 calendar folding", () => {
   const state = {
     home: "a",
