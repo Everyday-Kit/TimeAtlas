@@ -92,7 +92,7 @@ with sync_playwright() as pw:
   assert p.locator('#share-png-layout input[value=compact]').is_checked()==before
   p.locator('#share-png-layout input[value=compact]').check()
   assert p.locator('#share-export-png').is_visible() and not p.locator('#share-send').is_visible()
-  assert p.locator('#share-export-qr').is_visible()
+  assert p.locator('#share-export-qr').is_hidden()
   with p.expect_download(timeout=30000) as png:
    click('share-export-png')
   assert png.value.suggested_filename=='TimeAtlas-meeting.png'
@@ -104,6 +104,8 @@ with sync_playwright() as pw:
   expanded=expanded_png.value.path().read_bytes()
   assert expanded[:8]==compact[:8]
   assert int.from_bytes(compact[20:24],'big') < int.from_bytes(expanded[20:24],'big')
+  p.locator('#share-kind input[value=time]').check()
+  assert p.locator('#share-export-qr').is_visible()
   assert p.locator('#cards').evaluate("e=>e.classList.contains('atlas-compact')")==before
   click('share-close')
   click('settings')

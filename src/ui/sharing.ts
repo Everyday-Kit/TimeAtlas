@@ -75,6 +75,7 @@ export function mountSharing({
     $("share-png-layout").hidden = kind() !== "image";
     $("share-export-png").hidden = kind() !== "image";
     $("share-send").hidden = kind() === "image";
+    $("share-export-qr").hidden = kind() === "image";
     return config;
   }
   function refreshShare() {
