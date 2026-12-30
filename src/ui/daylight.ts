@@ -133,7 +133,8 @@ export function showMap(
     if (e.key === "Escape") close();
   };
   let selected: City | undefined,
-    group = "",
+    ids: string[] = [],
+    chinese = false,
     painted = NaN,
     details = "";
   let draw: ReturnType<typeof terrain> | undefined;
@@ -150,10 +151,15 @@ export function showMap(
     if (selected) openSky(selected);
   };
   function syncCities() {
-    const ids = [state.home, ...state.others],
-      key = JSON.stringify([ids, zh()]);
-    if (group === key) return;
-    group = key;
+    if (
+      ids[0] === state.home &&
+      chinese === zh() &&
+      ids.length === state.others.length + 1 &&
+      state.others.every((id, i) => ids[i + 1] === id)
+    )
+      return;
+    ids = [state.home, ...state.others];
+    chinese = zh();
     const cities = ids.map(clock).filter((c): c is City => c.type === "city");
     pins.replaceChildren();
     selector.replaceChildren();

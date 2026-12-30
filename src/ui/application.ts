@@ -1,3 +1,7 @@
+import { mountProfiles } from "./profiles";
+import { mountBackup } from "./backup";
+import { mountGroups } from "./groups";
+import { mountSettings } from "./settings";
 import { mountDaylight } from "./daylight-panel";
 import { createRenderScheduler } from "../services/render-scheduler";
 import { mountPicker } from "./city-picker";
@@ -11,12 +15,7 @@ import * as G from "../domain/planner";
 import * as P from "../domain/preferences";
 import * as Q from "../domain/meeting";
 import * as Z from "../data/zones";
-import {
-  type Clock,
-  type Groups,
-  type Group,
-  type Wall,
-} from "../domain/types";
+import { type Clock, type Wall } from "../domain/types";
 import * as C from "../domain/clock-change";
 import { createSession } from "../state/session";
 import { mountDialogs } from "./dialogs";
@@ -85,11 +84,18 @@ export function mount(signal: AbortSignal) {
     if (qrShareParam(url.hash) !== null) url.hash = "";
     location.replace(url.href);
   };
-  window.addEventListener("hashchange", event => {
-    // Scanning another QR in an already open tab can be a same-document navigation.
-    if (qrShareParam(new URL(event.oldURL).hash) !== null ||
-        qrShareParam(new URL(event.newURL).hash) !== null) location.reload();
-  }, { signal });
+  window.addEventListener(
+    "hashchange",
+    (event) => {
+      // Scanning another QR in an already open tab can be a same-document navigation.
+      if (
+        qrShareParam(new URL(event.oldURL).hash) !== null ||
+        qrShareParam(new URL(event.newURL).hash) !== null
+      )
+        location.reload();
+    },
+    { signal },
+  );
   let storageFailed = false;
   function persist() {
     G.syncGroup(state);
@@ -256,7 +262,8 @@ export function mount(signal: AbortSignal) {
     downloadCalendar,
     choose,
   });
-  const { bundles, sky, loadSelected, exportSky, initAstronomy } = createArtwork(signal, () => cardRefs);
+  const { bundles, sky, loadSelected, exportSky, initAstronomy } =
+    createArtwork(signal, () => cardRefs);
   let cardRefs: CardRef[] = [],
     cardDrag: CardDrag | null = null,
     sortMode = false;
@@ -694,11 +701,49 @@ export function mount(signal: AbortSignal) {
       device.point = p;
     },
   });
-  mountDaylight(signal, {scheduler, state, clock, name, clockLabel, dateText, initAstronomy, openSky});
+  mountDaylight(signal, {
+    scheduler,
+    state,
+    clock,
+    name,
+    clockLabel,
+    dateText,
+    initAstronomy,
+    openSky,
+  });
+  const { openProfile } = mountProfiles({
+    state,
+    lockedShare,
+    name,
+    clock,
+    pad,
+    persist,
+    openDialog,
+    finishMotion,
+    onSaved(id) {
+      const ref = cardRefs.find((card) => card.c.id === id);
+      if (ref) {
+        cards.syncProfile(ref);
+        if (state.showWork)
+          cards.syncWork(ref, E.local(instant(), ref.c, state.dst));
+      }
+    },
+  });
   const cards = createCardGrid(cardGrid, {
-    state, clock, lockedShare, name, openDate, sky, bundles,
-    addSolarRows, openSky, diskIcon, sorting: () => sortMode, openProfile,
-    openHome: () => openCity("home"), removeCityCard,
+    state,
+    clock,
+    lockedShare,
+    name,
+    openDate,
+    sky,
+    bundles,
+    addSolarRows,
+    openSky,
+    diskIcon,
+    sorting: () => sortMode,
+    openProfile,
+    openHome: () => openCity("home"),
+    removeCityCard,
   });
   function renderCards() {
     if (device.point && device.point.id !== state.home) device.point = null;
@@ -791,8 +836,7 @@ export function mount(signal: AbortSignal) {
         // Only defer high-frequency previews. A settled selection always updates every clock.
         ref.pendingTime = !force && !state.live && ref.visible === false;
         if (ref.pendingTime) continue;
-        const { c, a, time, ampm, date, relation, offset, meetingEnd } =
-          ref;
+        const { c, a, time, ampm, date, relation, offset, meetingEnd } = ref;
         const o = E.effective(ms, c, state.dst),
           p = E.parts(ms + o * M, "UTC");
         // Keep visual and screen reader order in sync when switching clock formats.
@@ -881,662 +925,69 @@ export function mount(signal: AbortSignal) {
     if (!lockedShare && !state.dockCollapsed) drawRuler(ms);
     if (lockedShare) renderLockedShare();
   }
-  function localizeOptions() {
-    $("sort-label").textContent = sortMode ? t("Done", "完成") : t("Sort", "排序");
-    $("step").setAttribute("aria-label", t("Ruler Step", "刻度步长"));
-    for (const option of document.querySelectorAll<HTMLOptionElement>(
-      "#settings-dialog option[data-en], #step option[data-en]",
-    ))
-      option.textContent = zh() ? option.dataset.zh! : option.dataset.en!;
-  }
-  function syncTypography() {
-    const mode = P.typography(state.typography);
-    document.documentElement.dataset.atlasTypography = mode;
-    for (const radio of $(
-      "typography-options",
-    ).querySelectorAll<HTMLInputElement>('input[name="atlas-typography"]'))
-      radio.checked = radio.value === mode;
-  }
-  function syncSettings() {
-    syncTypography();
-    syncCompactView();
-    syncDock();
-    localizeOptions();
-    syncGroups();
-    syncSky();
-    $("show-work").checked = state.showWork;
-    $("show-solar").checked = state.showSolar;
-    $("show-phase").checked = state.showPhase;
-    $("show-dst").checked = state.showDst;
-    $("animate-sky").checked = state.animateSky;
-    $("step").value = String(state.step);
-    $("hour-format").value = String(state.format);
-    $("dst").checked = state.dst;
-    $("offset-mode").value = state.offsetMode;
-  }
-  function openSettings() {
-    if (lockedShare) return;
-    finishMotion();
-    syncSettings();
-    for (const section of $(
-      "settings-dialog",
-    ).querySelectorAll<HTMLDetailsElement>(".atlas-settings-fold"))
-      section.open = false;
-    openDialog("settings-dialog");
-  }
-  $("sky-show-phase").onchange = () => {
-    state.showPhase = $("sky-show-phase").checked;
-    $("show-phase").checked = state.showPhase;
-    syncSky();
-    persist();
-    update();
-  };
-  $("sky-show-solar").onchange = () => {
-    state.showSolar = $("sky-show-solar").checked;
-    $("show-solar").checked = state.showSolar;
-    syncSky();
-    persist();
-    update();
-  };
-  for (const section of $(
-    "settings-dialog",
-  ).querySelectorAll<HTMLDetailsElement>(".atlas-settings-fold"))
-    section.addEventListener(
-      "toggle",
-      () => {
-        if (!section.open || !$("settings-dialog").open) return;
-        requestAnimationFrame(() => {
-          if (!section.open || !$("settings-dialog").open) return;
-          const body =
-              $("settings-dialog").querySelector(".atlas-dialog-body")!,
-            b = body.getBoundingClientRect(),
-            s = section.getBoundingClientRect();
-          if (s.height > b.height - 16) body.scrollTop += s.top - b.top - 8;
-          else if (s.bottom > b.bottom - 8)
-            body.scrollTop += s.bottom - b.bottom + 8;
-          else if (s.top < b.top + 8) body.scrollTop += s.top - b.top - 8;
-        });
-      },
-      { signal },
-    );
-  $("settings").onclick = openSettings;
-  $("settings-close").onclick = () => $("settings-dialog").close();
-  for (const id of [
-    "step",
-    "hour-format",
-    "dst",
-    "offset-mode",
-    "show-work",
-    "show-solar",
-    "show-phase",
-    "show-dst",
-    "animate-sky",
-  ] as const) {
-    $(id).onchange = () => {
-      state.step = Number($("step").value);
-      state.format = $("hour-format").value === "12" ? 12 : 24;
-      state.offsetMode = $("offset-mode").value === "utc" ? "utc" : "home";
-      state.dst = $("dst").checked;
-      state.showWork = $("show-work").checked;
-      state.showSolar = $("show-solar").checked;
-      state.showPhase = $("show-phase").checked;
-      state.showDst = $("show-dst").checked;
-      state.animateSky = $("animate-sky").checked;
-      syncSky();
-      persist();
-      update();
-    };
-  }
-
-  $("typography-options").addEventListener(
-    "change",
-    (event) => {
-      const input = event.target;
-      if (
-        !(input instanceof HTMLInputElement) ||
-        input.name !== "atlas-typography" ||
-        !input.checked ||
-        !P.typographyModes.includes(input.value)
-      )
-        return;
-      state.typography = input.value;
-      syncTypography();
-      persist();
-      update();
-      // Re-measure after the selected local font has finished loading.
-      if (document.fonts?.ready)
-        document.fonts.ready.then(() => {
-          measureDock();
-          update();
-        });
-    },
-    { signal },
-  );
-  let pendingBackup: Groups | null = null;
-  const backupStatus = $("backup-status");
-  $("backup-export").onclick = () => {
-    try {
-      G.syncGroup(state);
-      const data = {
-        app: "TimeAtlas",
-        schemaVersion: 2,
-        groups: state.groups,
-        activeGroup: state.activeGroup,
-      };
-      const url = URL.createObjectURL(
-        new Blob([JSON.stringify(data, null, 2) + "\n"], {
-          type: "application/json",
-        }),
-      );
-      const a = document.createElement("a");
-      a.href = url;
-      a.download =
-        "TimeAtlas-settings-" + new Date().toISOString().slice(0, 10) + ".json";
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      backupStatus.textContent = t(
-        "Settings export requested.",
-        "已发起设置文件导出。",
-      );
-    } catch {
-      backupStatus.textContent = t(
-        "Could not export settings.",
-        "无法导出设置。",
-      );
-    }
-  };
-  $("backup-import").disabled = sharedView;
-  $("backup-import").onclick = () => {
-    if (sharedView) return;
-    $("backup-file").value = "";
-    $("backup-file").click();
-  };
-  $("backup-file").onchange = async () => {
-    const file = $("backup-file").files?.[0];
-    if (!file) return;
-    pendingBackup = null;
-    backupStatus.textContent = "";
-    try {
-      if (file.size > 8 * 1024 * 1024) throw new Error("size");
-      const raw = JSON.parse(await file.text()),
-        has = (id: string) => byId.has(id);
-      if (raw?.app !== "TimeAtlas" || raw.schemaVersion !== 2)
-        throw Error("schema");
-      const validated = G.validateGroups(raw, has);
-      pendingBackup = validated;
-      $("backup-summary").textContent =
-        t("Groups: ", "分组：") +
-        validated.groups.length +
-        t(" · Active: ", " · 当前：") +
-        validated.groups.find((g) => g.id === validated.activeGroup)!.name;
-      openDialog("backup-dialog");
-    } catch {
-      backupStatus.textContent = t(
-        "Invalid or unsupported TimeAtlas backup. Existing settings were not changed.",
-        "无效或不受支持的 TimeAtlas 备份，现有设置未改变。",
-      );
-    }
-  };
-  $("backup-cancel").onclick = () => $("backup-dialog").close();
-  $("backup-dialog").addEventListener(
-    "close",
-    () => {
-      pendingBackup = null;
-    },
-    { signal },
-  );
-  $("backup-confirm").onclick = () => {
-    if (!pendingBackup || sharedView) return;
-    finishMotion();
-    const next = { ...state, ...pendingBackup };
-    G.applyGroup(next, next.activeGroup);
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      backupStatus.textContent = t(
-        "Browser storage is unavailable. Settings were not restored.",
-        "浏览器存储不可用，设置未恢复。",
-      );
-      $("backup-dialog").close();
-      return;
-    }
+  function resetLocation() {
+    saveLocationAnchor(null);
     clearLocation();
-    Object.assign(state, next);
+  }
+  function resetSelection() {
+    choose(null);
+    resetTap();
+  }
+  function refreshGroup() {
+    syncSettings();
+    syncGroups();
+    renderCards();
+    update();
+  }
+  function onRestored() {
     storageFailed = false;
     showStorage();
-    syncSettings();
-    renderCards();
-    update();
-    $("backup-dialog").close();
-    refreshHomeLocation();
-    backupStatus.textContent = t("Settings restored.", "设置已恢复。");
-  };
-  let groupBarOpen = false,
-    renamingGroup: string | null = null;
-  function syncGroupBar() {
-    $("group-bar").hidden = !groupBarOpen;
-    $("groups-toggle").setAttribute("aria-expanded", String(groupBarOpen));
-    const label = groupBarOpen
-      ? t("Hide Groups", "隐藏分组")
-      : t("Show Groups", "显示分组");
-    $("groups-toggle").title = label;
-    $("groups-toggle").setAttribute("aria-label", label);
-    for (const [id, en, cn] of [
-      ["profiles-open", "City Details", "城市设置"],
-      ["meeting-open", "Plan Meeting", "会议规划"],
-    ] as const) {
-      $(id).title = t(en, cn);
-      $(id).setAttribute("aria-label", t(en, cn));
-    }
   }
-  $("groups-toggle").onclick = () => {
-    if (lockedShare) return;
-    groupBarOpen = !groupBarOpen;
-    syncGroupBar();
-  };
-  function syncGroups() {
-    const select = $("group-select"),
-      tabs = $("group-tabs");
-    select.replaceChildren();
-    tabs.replaceChildren();
-    const quick = state.groups.length <= 5;
-    select.hidden = quick;
-    tabs.hidden = !quick;
-    tabs.setAttribute("aria-label", t("City Group", "城市分组"));
-    for (const g of state.groups) {
-      const o = document.createElement("option");
-      o.value = g.id;
-      o.textContent = g.name;
-      select.append(o);
-      if (quick) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "atlas-btn atlas-group-tab";
-        b.textContent = g.name;
-        b.title = g.name;
-        b.setAttribute("aria-pressed", String(g.id === state.activeGroup));
-        b.disabled = select.disabled;
-        b.onclick = () => {
-          if (!select.disabled && !lockedShare) switchGroup(g.id);
-        };
-        tabs.append(b);
-      }
-    }
-    select.value = state.activeGroup;
-    select.setAttribute("aria-label", t("City Group", "城市分组"));
-    syncGroupBar();
-  }
-  function switchGroup(id: string) {
-    if (id === state.activeGroup) return;
-    finishMotion();
-    finishCardRemovals();
-    G.syncGroup(state);
-    G.applyGroup(state, id);
-    device.point = null;
-    if (state.homeMode === "browser") {
-      state.home = browserHomeId(state.home);
-      clean();
-    }
-    persist();
-    syncSettings();
-    renderCards();
-    update();
-    refreshHomeLocation();
-  }
-  $("group-select").onchange = () => switchGroup($("group-select").value);
-  function groupError(message: string) {
-    $("group-status").textContent = message;
-  }
-  function groupButton(
-    parent: HTMLElement,
-    label: string,
-    action: () => void,
-    { danger = false, disabled = false, primary = false } = {},
-  ) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className =
-      "atlas-btn" +
-      (danger ? " atlas-danger" : "") +
-      (primary ? " primary" : "");
-    b.textContent = label;
-    b.disabled = disabled;
-    b.onclick = action;
-    parent.append(b);
-    return b;
-  }
-  function groupForm() {
-    G.syncGroup(state);
-    const list = $("group-list");
-    list.replaceChildren();
-    $("group-new").disabled = state.groups.length >= 30;
-    for (const g of state.groups) {
-      const active = g.id === state.activeGroup,
-        row = document.createElement("article"),
-        head = document.createElement("div"),
-        actions = document.createElement("div");
-      row.className = "atlas-group-row";
-      row.classList.toggle("is-active", active);
-      head.className = "atlas-group-row-head";
-      actions.className = "atlas-group-row-actions";
-      if (renamingGroup === g.id) {
-        const input = document.createElement("input");
-        input.type = "text";
-        input.maxLength = 60;
-        input.value = g.name;
-        input.setAttribute("aria-label", t("Group Name", "分组名称"));
-        head.append(input);
-        const save = () => {
-          const label = input.value.trim();
-          if (!label) {
-            groupError(t("Enter a group name.", "请输入分组名称。"));
-            return;
-          }
-          g.name = label;
-          renamingGroup = null;
-          persist();
-          syncGroups();
-          groupError("");
-          groupForm();
-        };
-        groupButton(actions, t("Save", "保存"), save, { primary: true });
-        groupButton(actions, t("Cancel", "取消"), () => {
-          renamingGroup = null;
-          groupError("");
-          groupForm();
-        });
-        input.addEventListener(
-          "keydown",
-          (e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              save();
-            }
-          },
-          { signal },
-        );
-      } else {
-        const label = document.createElement("div");
-        label.className = "atlas-group-row-name";
-        const title = document.createElement("strong");
-        title.textContent = g.name;
-        const count = document.createElement("small");
-        count.textContent =
-          1 +
-          g.config.others.length +
-          t(1 + g.config.others.length === 1 ? " city" : " cities", " 个城市");
-        label.append(title, count);
-        head.append(label);
-        if (active) {
-          const current = document.createElement("span");
-          current.className = "atlas-group-current";
-          current.textContent = t("Current", "当前");
-          head.append(current);
-        } else
-          groupButton(head, t("Switch", "切换"), () => {
-            switchGroup(g.id);
-            renamingGroup = null;
-            groupError("");
-            groupForm();
-          });
-        groupButton(actions, t("Rename", "重命名"), () => {
-          renamingGroup = g.id;
-          groupError("");
-          groupForm();
-          list.querySelector<HTMLInputElement>("input")?.focus();
-        });
-        groupButton(actions, t("Duplicate", "复制"), () => addGroup(g), {
-          disabled: state.groups.length >= 30,
-        });
-        groupButton(actions, t("Delete", "删除"), () => deleteGroup(g), {
-          danger: true,
-          disabled: state.groups.length < 2,
-        });
-      }
-      row.append(head, actions);
-      list.append(row);
-    }
-  }
-  $("group-manage").onclick = () => {
-    finishMotion();
-    renamingGroup = null;
-    $("group-name").value = "";
-    groupError("");
-    groupForm();
-    openDialog("group-dialog");
-  };
-  $("group-close").onclick = () => $("group-dialog").close();
-  function addGroup(source: Group | null = null) {
-    if (state.groups.length >= 30) return;
-    const suffix = t(" copy", " 副本"),
-      label = source
-        ? source.name.slice(0, 60 - suffix.length) + suffix
-        : $("group-name").value.trim();
-    if (!label) {
-      groupError(t("Enter a group name.", "请输入分组名称。"));
-      return;
-    }
-    G.syncGroup(state);
-    const config = source ? G.snapshot(source.config) : G.snapshot(state);
-    if (!source) {
-      config.others = [];
-      config.profiles = {};
-      config.showDst = true;
-      config.showSolar = true;
-      config.showPhase = false;
-      config.animateSky = true;
-    }
-    const id =
-      "g-" +
-      Date.now().toString(36) +
-      "-" +
-      Math.random().toString(36).slice(2, 9);
-    state.groups.push({ id, name: label, config });
-    switchGroup(id);
-    renamingGroup = null;
-    $("group-name").value = "";
-    groupError("");
-    groupForm();
-  }
-  $("group-new").onclick = () => addGroup();
-  $("group-name").addEventListener(
-    "keydown",
-    (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        addGroup();
-      }
-    },
-    { signal },
-  );
-  function deleteGroup(g: Group) {
-    if (
-      state.groups.length < 2 ||
-      !window.confirm(
-        t(
-          "Delete group " + g.name + " and its city settings?",
-          "删除分组「" + g.name + "」及其城市设置？",
-        ),
-      )
-    )
-      return;
-    finishMotion();
-    G.syncGroup(state);
-    state.groups = state.groups.filter((item) => item.id !== g.id);
-    if (state.activeGroup === g.id) {
-      saveLocationAnchor(null);
-      clearLocation();
-      G.applyGroup(state, state.groups[0]!.id);
-      if (state.homeMode === "browser") {
-        state.home = browserHomeId(state.home);
-        clean();
-      }
-      refreshHomeLocation();
-    }
-    persist();
-    syncSettings();
-    renderCards();
-    update();
-    renamingGroup = null;
-    groupError("");
-    groupForm();
-  }
-  const timeField = (n: number) => pad(Math.floor(n / 60)) + ":" + pad(n % 60);
-  function parseMinute(s: string) {
-    return /^\d{2}:\d{2}$/.test(s)
-      ? Number(s.slice(0, 2)) * 60 + Number(s.slice(3))
-      : NaN;
-  }
-  const lines = (s: string) =>
-    s
-      .split(/\r?\n/)
-      .map((v) => v.trim())
-      .filter(Boolean);
-  function fillProfile() {
-    const pr = G.profile(state, $("profile-city").value);
-    $("profile-note").value = pr.note;
-    $("profile-contacts").value = pr.contacts.join("\n");
-    for (const [id, n] of [
-      ["work-start", pr.start],
-      ["work-end", pr.end],
-      ["contact-start", pr.contactStart],
-      ["contact-end", pr.contactEnd],
-    ] as const)
-      $(id).value = timeField(n);
-    $("profile-days").replaceChildren();
-    for (const day of [1, 2, 3, 4, 5, 6, 0] as const) {
-      const l = document.createElement("label"),
-        b = document.createElement("input");
-      b.type = "checkbox";
-      b.value = String(day);
-      b.checked = pr.days.includes(day);
-      l.append(
-        b,
-        document.createTextNode(
-          (zh()
-            ? ["日", "一", "二", "三", "四", "五", "六"]
-            : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"])[day]!,
-        ),
-      );
-      $("profile-days").append(l);
-    }
-    $("profile-rest").value = pr.restDates.join("\n");
-    $("profile-status").textContent = "";
-  }
-  function openProfile(fixedId: string | null = null) {
-    if (lockedShare) return;
-    const ids = [state.home, ...state.others];
-    if (fixedId !== null && !ids.includes(fixedId)) return;
-    finishMotion();
-    const select = $("profile-city");
-    select.replaceChildren();
-    select.disabled = fixedId !== null;
-    for (const id of ids) {
-      const o = document.createElement("option");
-      o.value = id;
-      o.textContent = name(clock(id));
-      select.append(o);
-    }
-    if (fixedId !== null) select.value = fixedId;
-    fillProfile();
-    openDialog("profile-dialog");
-  }
-  $("profiles-open").onclick = () => openProfile();
-  $("profile-city").onchange = fillProfile;
-  $("profile-cancel").onclick = () => $("profile-dialog").close();
-  $("profile-save").onclick = () => {
-    try {
-      const pr = G.validateProfile({
-        note: $("profile-note").value.trim(),
-        contacts: lines($("profile-contacts").value),
-        start: parseMinute($("work-start").value),
-        end: parseMinute($("work-end").value),
-        contactStart: parseMinute($("contact-start").value),
-        contactEnd: parseMinute($("contact-end").value),
-        days: Array.from(
-          $("profile-days").querySelectorAll<HTMLInputElement>("input:checked"),
-          (b) => +b.value,
-        ),
-        restDates: [...new Set(lines($("profile-rest").value))],
-      });
-      const id = $("profile-city").value;
-      state.profiles[id] = pr;
-      persist();
-      const ref = cardRefs.find((card) => card.c.id === id);
-      if (ref) {
-        cards.syncProfile(ref);
-        if (state.showWork) cards.syncWork(ref, E.local(instant(), ref.c, state.dst));
-      }
-      $("profile-dialog").close();
-    } catch {
-      $("profile-status").textContent = t(
-        "Check the time ranges, contact lengths and dates.",
-        "请检查时间范围、联系人长度和日期格式。",
-      );
-    }
-  };
-  const resetInputs = () =>
-    Array.from(
-      $("reset-options").querySelectorAll<HTMLInputElement>(
-        'input[type="checkbox"]',
-      ),
-    );
-  function syncReset() {
-    $("reset-confirm").disabled = !resetInputs().some((b) => b.checked);
-  }
-  $("reset-cities").onclick = () => {
-    for (const b of resetInputs()) b.checked = false;
-    $("reset-groups-choice").disabled = state.groups.length < 2;
-    syncReset();
-    openDialog("reset-dialog");
-  };
-  $("reset-options").addEventListener("change", syncReset, { signal });
-  $("reset-select-all").onclick = () => {
-    const boxes = resetInputs().filter(
-        (b) => b.value !== "groups" && !b.disabled,
-      ),
-      all = boxes.every((b) => b.checked);
-    for (const b of boxes) b.checked = !all;
-    syncReset();
-  };
-  $("reset-cancel").onclick = () => $("reset-dialog").close();
-  $("reset-confirm").onclick = () => {
-    const selected = new Set(
-      resetInputs()
-        .filter((b) => b.checked && !b.disabled)
-        .map((b) => b.value),
-    );
-    if (!selected.size) return;
-    if (
-      selected.has("groups") &&
-      !window.confirm(
-        t(
-          "Permanently delete every other group?",
-          "永久删除当前分组以外的所有分组？",
-        ),
-      )
-    )
-      return;
-    finishMotion();
-    finishCardRemovals();
-    if (selected.has("home")) {
-      saveLocationAnchor(null);
-      clearLocation();
-    }
-    G.resetItems(state, defaults, selected, Date.now());
-    clean();
-    if (selected.has("time")) {
-      choose(null);
-      resetTap();
-    }
-    persist();
-    syncSettings();
-    renderCards();
-    update();
-    $("reset-dialog").close();
-  };
+  const { syncSettings, localizeOptions } = mountSettings(signal, {
+    state,
+    defaults,
+    clean,
+    lockedShare,
+    openDialog,
+    persist,
+    update,
+    finishMotion,
+    syncCompactView,
+    syncDock,
+    syncSky,
+    measureDock,
+    finishCardRemovals,
+    resetLocation,
+    resetSelection,
+    refreshGroup,
+    sorting: () => sortMode,
+  });
+  const { syncGroups } = mountGroups(signal, {
+    state,
+    lockedShare,
+    finishMotion,
+    browserHomeId,
+    clean,
+    persist,
+    openDialog,
+    finishCardRemovals,
+    clearLocation,
+    resetLocation,
+    refreshGroup,
+    refreshHomeLocation,
+  });
+  mountBackup(signal, {
+    state,
+    byId,
+    sharedView,
+    openDialog,
+    finishMotion,
+    key,
+    clearLocation,
+    onRestored,
+    refreshGroup,
+    refreshHomeLocation,
+  });
   let dateCity: Clock | null = null,
     dateChoices: number[] = [];
   function openDate(c: Clock) {
@@ -1637,6 +1088,7 @@ export function mount(signal: AbortSignal) {
   );
   window.addEventListener("pagehide", finishMotion, { signal });
   syncSettings();
+  syncGroups();
   renderCards();
   persist();
   update();

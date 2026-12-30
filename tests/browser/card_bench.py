@@ -34,7 +34,7 @@ def run(browser, url, count):
         bench.load(page, url)
         assert page.locator("#cards > article").count() == count
         bench.ready(page)
-        page.wait_for_function("""() => window.Astronomy &&
+        bench.poll(page, """!!window.Astronomy &&
             !document.querySelector('#cards > article:not([data-art=ready])')""")
         return page.evaluate("""async () => {
             const grid = document.getElementById('cards')
@@ -65,6 +65,16 @@ def run(browser, url, count):
                 await frames()
                 if(i) samples.push({profile,add})
             }
+            const tail = grid.lastElementChild
+            tail.scrollIntoView({block:'center'})
+            await frames()
+            const box = tail.getBoundingClientRect()
+            if(box.top >= innerHeight || box.bottom <= 0 || !tail.querySelector('.atlas-time span').offsetHeight)
+                throw Error('Clock did not render after scrolling')
+            click('sort')
+            if([...grid.children].some(el => !el.offsetHeight || getComputedStyle(el).contentVisibility==='auto'))
+                throw Error('Unmeasured row during sorting')
+            click('sort')
             return samples
         }""")
     finally:
@@ -80,6 +90,8 @@ with sync_playwright() as pw:
             trials[url].extend(run(browser, url, count))
         for url, results in trials.items():
             for name in ("profile", "add"):
+                if url == urls[0]:
+                    assert all(s[name][2] == count for s in results), (count, name, results)
                 print(count, urls.index(url), name, "ms, two frames ms, reused SVGs",
                       *(round(median(col), 1) for col in zip(*(s[name] for s in results))), flush=True)
     browser.close()

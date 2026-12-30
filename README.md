@@ -6,11 +6,14 @@ A standalone, bilingual world clock and meeting planner. The root URL opens the 
 
 - Compare 112 cities, 25 regional clocks and 105 fixed UTC offsets. IANA rules come from the browser. The default group uses your browser location plus New York, London, Sydney, Tokyo and Hong Kong, skipping duplicates.
 - Drag the ruler or use its keyboard controls, select a date in any city or play through time at one step per second. A step is between one minute and one day. Now resumes real time.
+- Open **Daylight** with the globe beside the title. Scrub the ruler, play time or return to Now. Select a marker or choose a city from the list for its local time, UTC offset, solar altitude and Sun & Moon details. The globe also works in a shared view.
 - Set working days, overnight hours, contact hours, days off and notes per group. Plan a meeting with a preferred time, optional alignment and nearby alternatives. A meeting must start at least 30 minutes in the future. Calendar exports use UTC.
 - Tap sunrise, sunset or the optional home moon phase for local Sun & Moon details. Drag the altitude chart to preview a minute. Use Time applies it. Regional and fixed clocks have no invented observer.
 - Keep private settings in a local schema-2 backup. Public shares use the versioned short `s` query with stable clock codes, display rules, optional instant and meeting metadata; legacy `atlas` JSON links remain readable. Shared sessions leave saved groups unchanged. Meeting titles and descriptions are public in the link.
 - Device location is optional. Exact coordinates remain in memory. Location-based home mode can save a rounded review anchor locally. Settings, notes and contacts remain on the device unless exported.
 - Wait for offline readiness before disconnecting. Select the footer version to check and apply updates or use Settings for manual activation. Package size is the sum of uncompressed cached bodies, excluding sw.js.
+
+点击标题旁的地球图标打开全球昼夜地图。拖动时间轴、播放时间或回到现在，地图会同步变化。点击城市标记或从列表选择城市，可查看当地日期、时间、时差和太阳高度。离线准备完成后，即使从未打开过地图，也能断网使用。
 
 ## Development
 
@@ -31,7 +34,11 @@ Development uses Vite watch mode. The worker is enabled in production builds onl
 
 src/main.ts owns the page lifetime. src/state/session.ts validates and hydrates the current group, selected instant and shared view. Pure domain modules handle civil time, schedules, public data and ephemeris calculations. src/data contains the catalog, zone geometry and deferred artwork queue. UI modules coordinate dialogs, card updates, city selection, sharing, meetings, the ruler and the sky. The worker has its own strict compilation target.
 
-scripts/version.mjs uses the maximum first-parent commit date in UTC+8 (YYMMDD) and a strictly increasing count from the pinned migration baseline. Keep main history append-only. Each commit after the inventory gets a fresh release. Re-running the same commit reproduces the same bytes. The release script stamps HTML, CSS and manifest URLs, counts the final package with a fixed-width byte field, hashes the complete directory, then compiles the worker. Verification re-reads the files and checks references. Browser acceptance checks the served requests and cached responses independently.
+The [time controller](src/services/time-controller.ts) owns time commands and playback. The [render scheduler](src/services/render-scheduler.ts) refreshes interactive controls synchronously and shares one animation frame across visual subscribers. Sky and map use the [astronomy adapter](src/domain/astronomy.ts). The app wires independent settings, group, backup and profile controllers. The meeting chart owns its aggregate cache and exposes a reset for the planner. The map and PNG/QR generator load through dynamic imports, with all chunks included in the verified offline cache.
+
+See [performance measurements](PERFORMANCE.md), the [checklist](TODO.md) and [restart instructions](PROGRESS.md). The [coastline converter](scripts/coastline.cjs) is only needed to regenerate the checked-in outlines.
+
+scripts/version.mjs uses the maximum first-parent commit date in UTC+8 (YYMMDD) and a strictly increasing count from the pinned migration baseline. Keep main history append-only. Each commit after the inventory gets a fresh release. Re-running the same commit reproduces the same bytes. The release script stamps HTML, CSS, module and manifest URLs, counts the final package with a fixed-width byte field, hashes the complete directory, then compiles the worker. Verification re-reads the files and checks references. Browser acceptance checks the served requests and cached responses independently.
 
 Pull requests run quick checks without deployment. Every push to main defaults to **quick publish**: TypeScript checks, unit tests, production build (including release-version, resource SHA-256 and service-worker inventory verification), and the Chromium interaction smoke test. The hosted runner's installed Chrome is reused when available. The tested artifact is published only if main has not advanced. Obsolete verification jobs in the same mode are cancelled. Actual Pages deployments remain serialized.
 

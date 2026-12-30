@@ -3953,3 +3953,12 @@ dialog::backdrop {
 #atlas-install-native { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 12px auto 0; padding-inline: 18px; }
 @media (max-width: 370px) { .atlas-install-steps { gap: 5px; } .atlas-install-steps li { font-size: 11px; } .atlas-install-content { padding: 10px 8px; } }
 @media (prefers-reduced-motion: reduce) { .atlas-install-chevron svg { transition: none; } }
+
+/* Long groups can skip offscreen layout. Keep measured sizes for scrolling
+   and measure every row during sort so pointer hit testing stays exact. */
+@media screen {
+  #cards:not(.atlas-sort-mode) > .atlas-card:nth-child(n + 9) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 0px;
+  }
+}

@@ -1,3 +1,4 @@
+import { checkPerformance } from "./performance.mjs";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
@@ -75,3 +76,4 @@ console.log(
   urls.size,
   "resources plus 20 baseline hashes",
 );
+checkPerformance(html, files, read, total);

@@ -1,7 +1,7 @@
 import os,sys,threading,re
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright,expect
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
  def translate_path(self,path):
@@ -80,7 +80,7 @@ with sync_playwright() as pw:
   assert p.locator('#collapsed-play-time').is_visible()
   assert p.get_attribute('#collapsed-play-time','aria-pressed')=='true'
   before_time=p.inner_text('#collapsed-time')
-  p.wait_for_function("(before)=>document.querySelector('#collapsed-time').textContent!==before",arg=before_time)
+  expect(p.locator('#collapsed-time')).not_to_have_text(before_time)
   p.locator('#collapsed-play-time').click()
   assert p.get_attribute('#collapsed-play-time','aria-pressed')=='false'
   assert p.get_attribute('#play-time','aria-pressed')=='false'
@@ -104,13 +104,16 @@ with sync_playwright() as pw:
   assert p.locator('.atlas-card').nth(1).get_attribute('data-city-id')=='london'
   saved=p.evaluate('JSON.stringify(localStorage)')
   p.evaluate("(hash)=>location.hash=hash", '#QWLT2ZPWI')
-  p.wait_for_function("document.querySelectorAll('.atlas-card').length===2 && document.querySelector('.atlas-card').dataset.cityId==='london'")
+  expect(p.locator('.atlas-card')).to_have_count(2)
+  expect(p.locator('.atlas-card').first).to_have_attribute('data-city-id','london')
   assert p.locator('.atlas-card').nth(1).get_attribute('data-city-id')=='sydney'
   assert p.evaluate('JSON.stringify(localStorage)')==saved
   click('shared-exit')
-  p.wait_for_function("!location.hash && document.querySelectorAll('.atlas-card').length===6 && document.querySelector('#shared-notice').hidden")
+  expect(p).to_have_url(url)
+  expect(p.locator('.atlas-card')).to_have_count(6)
+  expect(p.locator('#shared-notice')).to_be_hidden()
   # Keep the SVG and its astronomical layer alive across profile and city changes.
-  p.wait_for_function("document.querySelectorAll('#cards > [data-art=ready]').length===6")
+  expect(p.locator('#cards > [data-art=ready]')).to_have_count(6)
   p.evaluate("""() => {
    const grid = document.getElementById('cards')
    const previous = [...grid.children]
@@ -162,6 +165,11 @@ with sync_playwright() as pw:
    check(document.getElementById('city-dialog').open, 'New home still has a remove action')
    click('city-close')
   }""")
+  click('daylight-toggle')
+  p.wait_for_selector('#daylight .day-pins button[data-city=london]',state='attached')
+  assert p.locator('#daylight select').input_value()=='london'
+  click('daylight-toggle')
+  assert not p.locator('#daylight canvas').count()
   assert not errors,errors
   print(b.version,'passed')
   b.close()

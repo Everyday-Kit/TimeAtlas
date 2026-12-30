@@ -14,7 +14,7 @@ Baseline [261230-108](https://github.com/Everyday-Kit/TimeAtlas/tree/988ba23). [
 - [x] Verify solstices, equinoxes, polar and date-line cases, mobile layout, interaction and first offline opening.
 
 ## 3. Maintainability and regression
-- [ ] Extract meeting chart, settings, groups and backup management from application code.
-- [ ] Defer PNG and QR generation until requested. Preserve offline sharing.
-- [ ] Record reproducible performance baselines and add automated regression checks.
-- [ ] Verify production release and document architecture, attribution, limitations and recovery.
+- [x] Extract meeting chart, settings, groups and backup management from application code.
+- [x] Defer PNG and QR generation until requested. Preserve offline sharing.
+- [x] Record reproducible performance baselines and add automated regression checks.
+- [x] Verify production release and document architecture, attribution, limitations and recovery.

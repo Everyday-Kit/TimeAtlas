@@ -1,11 +1,10 @@
 import * as E from "../domain/engine";
 import * as Q from "../domain/meeting";
 import { encodeShare } from "../domain/share-codec";
-import { selectShareQr } from "../domain/share-qr";
 import { type Metadata } from "../domain/types";
 import { $, t } from "./dom";
 import type { Ports, Selection } from "./ports";
-import { exportSharePng, type ShareImage } from "./share-image";
+import type { ShareImage } from "./share-image";
 export function mountSharing({
   state,
   instant,
@@ -229,14 +228,16 @@ export function mountSharing({
       const duration = Q.shareOptions("image", sharedDuration, shareFixedDuration).duration;
       const payload = Q.sharePayload(state, shareInstant, clock("browser-local"), "time", shareIds, duration, sharedMetadata);
       if (lockedShare) payload.instant = lockedShare.instant;
-      const { qr } = selectShareQr(new URL("./", location.href).href, publicURL("time"), payload);
+      const root = new URL("./", location.href).href, link = publicURL("time");
       const snapshot = {
         instant: shareInstant, clocks: shareIds.map(clock), home: state.home,
         duration, metadata: { ...sharedMetadata }, dst: state.dst, format: state.format, showPhase: state.showPhase, compact: $("share-png-layout").querySelector<HTMLInputElement>("input:checked")?.value === "compact",
         chinese: document.documentElement.lang === "zh-CN",
-        qr, artwork, prepareAstronomy, prepareCard, addSolarRows, diskIcon,
+        artwork, prepareAstronomy, prepareCard, addSolarRows, diskIcon,
       };
-      await exportSharePng(snapshot);
+      const { selectShareQr, exportSharePng } = await import("./share-export");
+      const { qr } = selectShareQr(root, link, payload);
+      await exportSharePng({ ...snapshot, qr });
       status.textContent = t("PNG ready.", "PNG 已生成。");
     } catch (error) {
       status.textContent = error instanceof RangeError

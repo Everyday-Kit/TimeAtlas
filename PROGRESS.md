@@ -15,3 +15,10 @@ Shared TimeController handles selection and playback, including pause on backgro
 
 ## Checkpoint 2
 Added offline world daylight, city selection and Sun & Moon details. Type checks, 26 unit tests, production manifest checks, interaction, playback and tests/browser/daylight.py passed locally in Chromium. Verified first open offline, summer solstice UTC and London DST, raster brightness, 320/390/768/1280 layouts, language and theme, playback after closing, Now and a locked share containing only abstract zones. Next are feature boundaries, lazy export and performance budgets.
+
+Published milestones on main are [plan](https://github.com/Everyday-Kit/TimeAtlas/commit/71670e7), [time controller](https://github.com/Everyday-Kit/TimeAtlas/commit/bfeab60) and [daylight map](https://github.com/Everyday-Kit/TimeAtlas/commit/1f852ee). [Map deployment](https://github.com/Everyday-Kit/TimeAtlas/actions/runs/52655930822) passed, and the live HTML showed 261230-111 and the map toggle.
+
+## Checkpoint 3
+Separated settings, groups, backups, profile editing and the meeting chart. The chart owns its bounded aggregate cache. Added lazy PNG and QR export, offscreen layout deferral for long lists, and [performance measurements and budgets](PERFORMANCE.md). Verified the production build, versioned chunk imports, 25 cached bodies, 28 unit tests, quick Chromium interaction, playback, daylight, migration, distribution and 6/32-card benchmarks. First offline PNG and map use, group switching, QR reload, cache repair, scroll and sort passed. The navigation smoke test now uses Playwright locator assertions to avoid intermittent string evaluation under CSP.
+
+All planned implementation items are checked. On resume, check the [publication record for this commit](https://github.com/Everyday-Kit/TimeAtlas/actions/workflows/deploy.yml) and match the footer and worker version to the current main build. If the publish step failed, inspect its logs before retrying. Full WebKit validation is still an optional manual workflow. Keep this log and add future work as new unchecked items.
