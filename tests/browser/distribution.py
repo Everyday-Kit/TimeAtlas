@@ -57,7 +57,14 @@ with sync_playwright() as pw:
  h.poll(p,'document.querySelectorAll(".atlas-card").length===2')
  assert p.locator('.atlas-card').first.get_attribute('data-city-id')=='london'
  assert saved==p.evaluate('JSON.stringify(localStorage)')
- print('offline fixed share, PNG export, and reload passed')
+ qr_link=base+'#QWLT2ZPWI'
+ assert p.goto(qr_link).from_service_worker
+ h.poll(p,'document.querySelectorAll(".atlas-card").length===2 && document.querySelector(".atlas-card").dataset.cityId==="london"')
+ assert p.locator('.atlas-card').nth(1).get_attribute('data-city-id')=='sydney'
+ assert saved==p.evaluate('JSON.stringify(localStorage)')
+ assert p.reload().from_service_worker
+ h.poll(p,'document.querySelectorAll(".atlas-card").length===2')
+ print('offline fixed share, compact QR fragment, PNG export, and reload passed')
  if base==h.url:
   ctx.set_offline(False)
   p.evaluate("""async()=>{for(const k of await caches.keys())await caches.delete(k);await caches.open('sibling-app')}""")

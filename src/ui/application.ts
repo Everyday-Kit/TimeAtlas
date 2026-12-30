@@ -1,6 +1,7 @@
 import { mountPicker } from "./city-picker";
 import { mountSharing } from "./sharing";
 import { CARD_MARKUP, renderLandmark } from "./card-layout";
+import { qrShareParam } from "../domain/qr-codec";
 import { mountMeeting } from "./meeting";
 import { mountRuler } from "./ruler";
 import * as E from "../domain/engine";
@@ -77,8 +78,14 @@ export function mount(signal: AbortSignal) {
     const url = new URL(location.href);
     url.searchParams.delete("atlas");
     url.searchParams.delete("s");
+    if (qrShareParam(url.hash) !== null) url.hash = "";
     location.replace(url.href);
   };
+  window.addEventListener("hashchange", event => {
+    // Scanning another QR in an already open tab can be a same-document navigation.
+    if (qrShareParam(new URL(event.oldURL).hash) !== null ||
+        qrShareParam(new URL(event.newURL).hash) !== null) location.reload();
+  }, { signal });
   let storageFailed = false;
   function persist() {
     G.syncGroup(state);

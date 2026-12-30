@@ -17,7 +17,7 @@ export interface ShareImage {
   chinese: boolean;
   showPhase: boolean;
   compact: boolean;
-  url: string;
+  qr: ReturnType<typeof qrcodegen.QrCode.encodeText>;
   artwork: (clock: Clock) => Promise<SVGSVGElement>;
   prepareAstronomy: () => Promise<void>;
   prepareCard: (ref: CardRef, instant: number) => void;
@@ -50,11 +50,6 @@ function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
   ctx.arcTo(x, y, x + w, y, radius);
   ctx.closePath();
 }
-export function shareQr(url: string) {
-  try { return qrcodegen.QrCode.encodeText(url, qrcodegen.QrCode.Ecc.LOW); }
-  catch { throw new RangeError("QR code capacity exceeded"); }
-}
-
 // Rasterize the actual SVG artwork, including the shared Sun/Moon positions.
 // Do not use SVG foreignObject (unreliable on iOS), external screenshots or
 // a second set of card positioning constants.
@@ -143,7 +138,7 @@ export async function exportSharePng(data: ShareImage) {
   const { clocks, instant, duration, dst, chinese } = data;
   const t = (en: string, zh: string) => chinese ? zh : en;
   if (!clocks.length) throw Error("No clocks");
-  const qr = shareQr(data.url), module = Math.max(1, Math.floor(124 / (qr.size + 8)));
+  const qr = data.qr, module = Math.max(1, Math.floor(124 / (qr.size + 8)));
   const qrSize = (qr.size + 8) * module;
   const time = (p: Wall) => pad(data.format === 12 ? p.hour % 12 || 12 : p.hour) + ":" + pad(p.minute);
   const ampm = (p: Wall) => data.format === 12 ? (p.hour < 12 ? t("AM", "上午") : t("PM", "下午")) : "";

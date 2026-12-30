@@ -1,3 +1,5 @@
+import { qrShareParam } from "../domain/qr-codec";
+
 export function initTheme(signal: AbortSignal) {
   const root = document.documentElement;
   const read = (k: string) => {
@@ -9,7 +11,7 @@ export function initTheme(signal: AbortSignal) {
     },
     save = (k: string, v: string) => {
       const params = new URLSearchParams(location.search);
-      if (params.has("atlas") || params.has("s")) return;
+      if (params.has("atlas") || params.has("s") || qrShareParam(location.hash) !== null) return;
       try {
         localStorage.setItem(k, v);
       } catch {}

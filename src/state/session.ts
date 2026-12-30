@@ -3,6 +3,7 @@ import * as G from "../domain/planner";
 import * as P from "../domain/preferences";
 import * as Q from "../domain/meeting";
 import { decodeShare } from "../domain/share-codec";
+import { decodeQrShare, qrShareParam } from "../domain/qr-codec";
 import * as Z from "../data/zones";
 import {
   plain,
@@ -157,13 +158,15 @@ export function createSession() {
     lockedShare: Locked | null = null;
   const params = new URLSearchParams(location.search);
   const shortShare = params.get("s");
-  const shareParam = shortShare ?? params.get("atlas");
+  const qrParam = qrShareParam(location.hash);
+  const shareParam = qrParam ?? shortShare ?? params.get("atlas");
   if (shareParam !== null) {
     try {
       if (shareParam.length > 16000) throw Error("size");
       const hasCity = (id: string) => byId.has(id);
       let x;
-      if (shortShare !== null) {
+      if (qrParam !== null) x = decodeQrShare(qrParam, hasCity);
+      else if (shortShare !== null) {
         try { x = decodeShare(shortShare, hasCity); }
         catch (error) {
           const legacy = params.get("atlas");

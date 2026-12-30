@@ -7,7 +7,7 @@ The legacy app remains at [Doc-Weave-Kit](https://doc-weave-kit.github.io/tools/
 3. Verify home clock, groups and schedules. Set language and theme again. Schema 2 excludes language, theme, recent clocks, selected instant, location permissions and device coordinates.
 4. Wait for the offline status to say ready. Reopen the installed app without network access. An old icon continues to run the original app. Remove it only after checking the new one.
 
-For a public link, keep the s or legacy atlas query value and fragment on the new project URL. A plain app link needs no query. The new app uses its own title and icon everywhere. Never paste a settings backup into a URL.
+For a public link, keep the s or legacy atlas query value and QR fragment on the new project URL. A plain app link needs no query. The new app uses its own title and icon everywhere. Never paste a settings backup into a URL.
 
 ## 迁移到独立版 TimeAtlas
 

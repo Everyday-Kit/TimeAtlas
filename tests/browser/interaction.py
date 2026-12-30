@@ -74,6 +74,13 @@ with sync_playwright() as pw:
   p.evaluate("document.querySelector('#meeting-dialog').close()")
   click('sort');p.locator('[data-city-id=new-york]').press('ArrowDown');click('sort')
   assert p.locator('.atlas-card').nth(1).get_attribute('data-city-id')=='london'
+  saved=p.evaluate('JSON.stringify(localStorage)')
+  p.evaluate("(hash)=>location.hash=hash", '#QWLT2ZPWI')
+  p.wait_for_function("document.querySelectorAll('.atlas-card').length===2 && document.querySelector('.atlas-card').dataset.cityId==='london'")
+  assert p.locator('.atlas-card').nth(1).get_attribute('data-city-id')=='sydney'
+  assert p.evaluate('JSON.stringify(localStorage)')==saved
+  click('shared-exit')
+  p.wait_for_function("!location.hash && document.querySelectorAll('.atlas-card').length===6 && document.querySelector('#shared-notice').hidden")
   assert not errors,errors
   print(b.version,'passed')
   b.close()

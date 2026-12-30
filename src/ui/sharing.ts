@@ -1,6 +1,7 @@
 import * as E from "../domain/engine";
 import * as Q from "../domain/meeting";
 import { encodeShare } from "../domain/share-codec";
+import { selectShareQr } from "../domain/share-qr";
 import { type Metadata } from "../domain/types";
 import { $, t } from "./dom";
 import type { Ports, Selection } from "./ports";
@@ -226,11 +227,14 @@ export function mountSharing({
     status.textContent = t("Preparing image…", "正在生成图片…");
     try {
       const duration = Q.shareOptions("image", sharedDuration, shareFixedDuration).duration;
+      const payload = Q.sharePayload(state, shareInstant, clock("browser-local"), "time", shareIds, duration, sharedMetadata);
+      if (lockedShare) payload.instant = lockedShare.instant;
+      const { qr } = selectShareQr(new URL("./", location.href).href, publicURL("time"), payload);
       const snapshot = {
         instant: shareInstant, clocks: shareIds.map(clock), home: state.home,
         duration, metadata: { ...sharedMetadata }, dst: state.dst, format: state.format, showPhase: state.showPhase, compact: $("share-png-layout").querySelector<HTMLInputElement>("input:checked")?.value === "compact",
         chinese: document.documentElement.lang === "zh-CN",
-        url: publicURL("time"), artwork, prepareAstronomy, prepareCard, addSolarRows, diskIcon,
+        qr, artwork, prepareAstronomy, prepareCard, addSolarRows, diskIcon,
       };
       await exportSharePng(snapshot);
       status.textContent = t("PNG ready.", "PNG 已生成。");
