@@ -56,6 +56,7 @@ const tags = {
   "share-title": "h2",
   "share-kind": "fieldset",
   "share-export-png": "button",
+  "share-export-qr": "button",
   "share-duration-field": "fieldset",
   "share-duration": "div",
   "share-duration-summary": "p",

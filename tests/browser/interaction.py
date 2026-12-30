@@ -57,14 +57,28 @@ with sync_playwright() as pw:
   assert not guide.evaluate('e=>e.open')
   click('share')
   assert p.input_value('#share-url')==url
+  def verify_qr_download():
+   actions=p.locator('#share-dialog .atlas-share-actions .atlas-btn:visible')
+   widths=[b.bounding_box()['width'] for b in actions.all()]
+   assert max(widths)-min(widths)<1,widths
+   assert actions.count()==p.locator('#share-dialog .atlas-share-actions .atlas-btn:visible svg').count()
+   with p.expect_download(timeout=30000) as qr:
+    click('share-export-qr')
+   assert qr.value.suggested_filename=='TimeAtlas-qr.png'
+   data=qr.value.path().read_bytes()
+   assert data[:8]==bytes([137,80,78,71,13,10,26,10])
+   assert (int.from_bytes(data[16:20],'big'),int.from_bytes(data[20:24],'big'))==(1024,1024)
+  verify_qr_download()
   assert not p.locator('#share-png-layout').is_visible()
   assert p.locator('#share-close').bounding_box()['height']>=44
   p.locator('#share-kind input[value=group]').check()
   assert p.input_value('#share-url').startswith(url+'?s=1.')
+  verify_qr_download()
   p.locator('#share-kind input[value=time]').check()
   p.locator('#share-duration label:has(input[value="30"])').click()
   assert p.locator('#share-duration input[value="30"]').is_checked()
   fixed_link=p.input_value('#share-url')
+  verify_qr_download()
   p.evaluate("Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText:async value=>{window.copiedTimes=value}}})")
   click('share-copy-times')
   copied=p.evaluate('window.copiedTimes')
@@ -78,6 +92,7 @@ with sync_playwright() as pw:
   assert p.locator('#share-png-layout input[value=compact]').is_checked()==before
   p.locator('#share-png-layout input[value=compact]').check()
   assert p.locator('#share-export-png').is_visible() and not p.locator('#share-send').is_visible()
+  assert p.locator('#share-export-qr').is_visible()
   with p.expect_download(timeout=30000) as png:
    click('share-export-png')
   assert png.value.suggested_filename=='TimeAtlas-meeting.png'

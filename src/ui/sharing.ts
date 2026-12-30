@@ -247,6 +247,40 @@ export function mountSharing({
       button.disabled = false;
     }
   };
+  $("share-export-qr").onclick = async () => {
+    const button = $("share-export-qr"), status = $("share-dialog-status");
+    if (button.disabled) return;
+    button.disabled = true;
+    status.textContent = t("Preparing QR code…", "正在生成二维码…");
+    try {
+      // Snapshot the share selection before loading export modules. Do not use
+      // the textarea: Copy City Times may have replaced its contents.
+      const selectedKind = kind(), link = publicURL(selectedKind);
+      const root = new URL("./", location.href).href;
+      const fixed = !!lockedShare || selectedKind === "time" || selectedKind === "image";
+      const payload = fixed ? Q.sharePayload(
+        state, shareInstant, clock("browser-local"), "time", shareIds,
+        Q.shareOptions(selectedKind, sharedDuration, shareFixedDuration).duration,
+        sharedMetadata,
+      ) : null;
+      if (payload && lockedShare) payload.instant = lockedShare.instant;
+      const [{ selectShareQr, shareQr }, { exportQrPng }] = await Promise.all([
+        import("../domain/share-qr"),
+        import("./qr-image"),
+      ]);
+      // Only fixed-time shares use the compact fragment protocol; live city
+      // groups and the application link must preserve their original meaning.
+      const qr = payload ? selectShareQr(root, link, payload).qr : shareQr(link);
+      await exportQrPng(qr);
+      status.textContent = t("QR code ready.", "二维码已生成。");
+    } catch (error) {
+      status.textContent = error instanceof RangeError
+        ? t("Link too long for a QR code. Reduce the selection or meeting description.", "链接过长，超出二维码容量，请减少城市或会议描述。")
+        : t("Unable to export QR code. Try again.", "无法导出二维码，请重试。");
+    } finally {
+      button.disabled = false;
+    }
+  };
   $("share-duration").onchange = () => {
     if (shareFixedDuration) return;
     const value =

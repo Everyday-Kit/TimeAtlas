@@ -4,7 +4,8 @@ import * as Z from "../data/zones";
 import type { Clock, Metadata, Wall } from "../domain/types";
 import type { CardRef } from "./sky";
 import { CARD_MARKUP, renderLandmark } from "./card-layout";
-import { qrcodegen } from "../vendor/qrcodegen";
+import type { qrcodegen } from "../vendor/qrcodegen";
+import { drawShareQr, downloadPng } from "./qr-image";
 
 export interface ShareImage {
   instant: number;
@@ -228,11 +229,7 @@ export async function exportSharePng(data: ShareImage) {
     font(ctx, 12); for (const line of description) { ctx.fillText(line, margin, y); y += 17; }
     ctx.fillText(new Date(instant).toISOString().slice(0,16).replace("T"," ") + " UTC" + (duration ? " · " + duration + t(" min", " 分钟") : ""), margin, y + 4, titleWidth);
     const qrX = width - margin - qrSize, qrY = margin;
-    ctx.fillStyle = "#e4f0ff"; ctx.fillRect(qrX, qrY, qrSize, qrSize);
-    ctx.fillStyle = "#163c60";
-    for (let y = 0; y < qr.size; y++) for (let x = 0; x < qr.size; x++) {
-      if (qr.getModule(x,y)) ctx.fillRect(qrX + (x+4)*module, qrY + (y+4)*module, module, module);
-    }
+    drawShareQr(ctx, qr, qrX, qrY, module);
     for (const card of stage.querySelectorAll<HTMLElement>(".atlas-card")) {
       const r = card.getBoundingClientRect(), style = getComputedStyle(card);
       ctx.save();
@@ -246,10 +243,6 @@ export async function exportSharePng(data: ShareImage) {
       rounded(ctx, .5, .5, r.width-1, r.height-1, parseFloat(style.borderRadius)); ctx.stroke();
       ctx.restore();
     }
-    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(Error("PNG encoding failed")), "image/png"));
-    const url = URL.createObjectURL(blob), link = document.createElement("a");
-    link.href = url; link.download = duration ? "TimeAtlas-meeting.png" : "TimeAtlas-share.png";
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    await downloadPng(canvas, duration ? "TimeAtlas-meeting.png" : "TimeAtlas-share.png");
   } finally { stage.remove(); }
 }
