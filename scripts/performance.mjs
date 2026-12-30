@@ -36,7 +36,7 @@ export function checkPerformance(html, files, read, total) {
     data.length <= 28000 && dataGzip <= 12000,
     "Offline civil rules budget",
   );
-  // Allow 5 KB of raw application headroom for the toolbar and annual-chart UI.
+  // Allow 5 KB each for the toolbar/annual-chart UI and standalone QR export.
   // Keep the combined raw, compressed, startup and independent data limits.
   // Chinese region names are a separately bounded, deferred CLDR data asset.
   const localeFile = files.find((p) => /^assets\/zone-names-.*\.js$/.test(p));
@@ -47,7 +47,7 @@ export function checkPerformance(html, files, read, total) {
   assert.ok(localeBytes <= 19000 && localeGzip <= 11000, "Region translation budget");
   const appBytes = total - geometry.length - data.length - localeBytes;
   assert.ok(
-    appBytes <= 1005000 && total - data.length - localeBytes <= 1330000,
+    appBytes <= 1010000 && total - data.length - localeBytes <= 1330000,
     `Offline package grew to ${total} bytes (application: ${appBytes}, geography: ${geometry.length}, civil rules: ${data.length})`,
   );
   const compressed = files.reduce(
@@ -65,6 +65,8 @@ export function checkPerformance(html, files, read, total) {
   for (const [name, source] of [
     ["daylight", entry],
     ["share-export", entry],
+    ["share-qr", entry],
+    ["qr-image", entry],
     ["sky-dialog", entry],
     ["annual-chart", read(deferred("sky-dialog"))],
     ["zone-layer", read(deferred("daylight"))],

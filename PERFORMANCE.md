@@ -121,3 +121,8 @@ An earlier trial before deferring offscreen layout showed a slowdown for large g
 ## Duration and clock changes
 
 Compared with da72f00, the production entry changed from 76,638 to about 79,280 gzip bytes. The full offline inventory changed from 30 to 36 files (749,712 to about 777,650 gzip bytes). This includes the new IANA table in a separately bounded deferred chunk. No increase to the startup JS limit. These are local production build sizes, not wall-time benchmarks. Run `CHROMIUM=/path/to/chrome python tests/browser/duration.py .` after building to check first offline use, rollover, itinerary transfer and the forecast.
+
+
+### Standalone QR export budget (31-Dec-2026)
+
+The standalone QR export and share action layout measured 1,008,179 application bytes (1,368,012 bytes across the full offline inventory, including separate geography, civil-rule and region-name assets). Increase the raw application-only ceiling from 1,005,000 to 1,010,000 bytes to accommodate this feature. Keep the combined raw ceiling excluding civil rules and region names at 1,330,000 bytes, the existing gzip ceiling at 780,000 bytes on the same basis, and startup JS ceilings at 210,000 raw / 82,000 gzip. QR encoding and QR image rendering remain independently deferred and are verified as versioned dynamic imports. No runtime dependency or initial preload is added.
