@@ -22,6 +22,15 @@ with sync_playwright() as pw:
   p.evaluate('window.first=document.querySelector(".atlas-card")')
   assert p.title()=='TimeAtlas' and not p.locator('body>header,.atlas-back').count()
   assert re.fullmatch(r'[0-9]{6}-[1-9][0-9]*',p.inner_text('#atlas-footer-version'))
+  guide=p.locator('#atlas-install-guide')
+  assert guide.is_visible() and not guide.evaluate('e=>e.open')
+  guide.locator('summary').click()
+  assert guide.evaluate('e=>e.open') and p.locator('#atlas-install-steps li').count()>=3
+  click('lang')
+  assert '安装 TimeAtlas' in guide.locator('summary').inner_text()
+  click('lang')
+  guide.locator('summary').click()
+  assert not guide.evaluate('e=>e.open')
   click('share')
   assert p.input_value('#share-url')==url
   assert not p.locator('#share-png-layout').is_visible()
