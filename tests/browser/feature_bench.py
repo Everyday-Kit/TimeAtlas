@@ -79,7 +79,19 @@ with sync_playwright() as pw:
             action(".map-zones", ".region-picker option"),
         )
         if not i:
-            p.locator("#daylight canvas").press("+")
+            # Include redraw and a second frame after each zoom change.
+            print("zoom 2/4/8/4/2 ms", p.evaluate("""async () => {
+                const buttons=document.querySelectorAll(".map-tools button");
+                const results=[];
+                for (const i of [0,0,0,1,1]) {
+                    const start=performance.now();
+                    buttons[i].click();
+                    await new Promise(requestAnimationFrame);
+                    await new Promise(requestAnimationFrame);
+                    results.push(+(performance.now()-start).toFixed(1));
+                }
+                return results;
+            }"""))
             print("map pan frames", frames("#daylight canvas"))
         close(".day-close")
         print("heap", heap(), flush=True)

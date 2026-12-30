@@ -150,3 +150,34 @@ test("polar chart orientation, geometric crossings, polar seasons and repeated-t
  const line=t=>[{x:0,y:0,at:t},{x:2,y:0,at:t+10}];
  assert.equal(nearest([line(5),line(100)],1,0,110),105)
 })
+
+test("the polar chart recovers a daylight arc shorter than one sampling step", () => {
+  const { arcs } = require("../../src/domain/paths.ts");
+  const date = "2026-12-21", site = { lat: 66.56, lon: 0, zone: "UTC" };
+  const { samples } = A.altitudeSeries(date, site);
+  assert.ok(samples.every((p) => p.sun < 0));
+  const paths = arcs(date, site, "sun");
+  assert.equal(paths.length, 1);
+  const arc = paths[0];
+  const duration = arc.at(-1).at - arc[0].at;
+  assert.ok(duration > 0 && duration < 5 * 60000);
+  assert.ok(arc.some((p) => p.alt > 0));
+  for (const p of [arc[0], arc.at(-1)])
+    assert.ok(Math.abs(A.position(p.at, site).sun.alt) < 0.00001);
+});
+
+test("lunar events belong to the civil day even when an arc crosses midnight", () => {
+  const { arcs } = require("../../src/domain/paths.ts");
+  const site = { lat: 51.5, lon: 0, zone: "Europe/London" };
+  const first = A.lunar("2026-01-25", site);
+  const second = A.lunar("2026-01-26", site);
+  const boundary = Date.UTC(2026, 0, 26);
+  assert.ok(first.rise && first.rise < boundary);
+  assert.equal(first.set, null);
+  assert.ok(second.set >= boundary && second.set < boundary + 86400000);
+  assert.equal(A.lunar("2026-01-09", site).rise, null);
+  const end = arcs("2026-01-25", site, "moon").at(-1).at(-1);
+  const start = arcs("2026-01-26", site, "moon")[0][0];
+  assert.ok(end.alt > 0 && end.at === boundary && start.at === boundary);
+  assert.equal(end.alt, start.alt);
+});
