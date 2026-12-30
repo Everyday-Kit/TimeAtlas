@@ -117,3 +117,7 @@ Each measurement forces layout after the save action. The comparison alternates 
 | 32 | Add city | 87.1 | 29.9 | 32 |
 
 An earlier trial before deferring offscreen layout showed a slowdown for large groups. Rows past the first eight now allow browsers to skip offscreen work. Sorting always enables full measurement. Wall times varied considerably between runs. For six clocks the two-frame times actually increased in the comparison (77 to 108 ms for editing and 99 to 125 ms for adding). Use repeated device tests before drawing conclusions about animation smoothness.
+
+## Duration and clock changes
+
+Compared with da72f00, the production entry changed from 76,638 to about 79,280 gzip bytes. The full offline inventory changed from 30 to 36 files (749,712 to about 777,650 gzip bytes). This includes the new IANA table in a separately bounded deferred chunk. No increase to the startup JS limit. These are local production build sizes, not wall-time benchmarks. Run `CHROMIUM=/path/to/chrome python tests/browser/duration.py .` after building to check first offline use, rollover, itinerary transfer and the forecast.

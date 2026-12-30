@@ -27,7 +27,7 @@ export function anchors(days: Cycle[]): Stop[] {
     const next = crossings[i + 1]?.[0];
     if (!i) out.push([at - hour, k === 1 ? 0 : 2]);
     out.push([at, k]);
-    if (!next) {
+    if (next === undefined) {
       out.push([at + hour, k === 1 ? 2 : 0]);
       break;
     }
@@ -39,8 +39,12 @@ export function anchors(days: Cycle[]): Stop[] {
     }
     const a = dusk.find((n) => n > at && n < next),
       b = dawn.find((n) => n > at && n < next);
-    if (a && b && a < b) out.push([a, 0], [b, 0]);
-    else out.push([mid, 0]);
+    if (a !== undefined && b !== undefined && a < b) out.push([a, 0], [b, 0]);
+    else {
+      if (a !== undefined && a < mid) out.push([a, 0]);
+      out.push([mid, 0]);
+      if (b !== undefined && b > mid) out.push([b, 0]);
+    }
   }
   return out;
 }
@@ -61,6 +65,7 @@ const memo = cache<string, Stop[]>(128);
 export function cardColor(ms: number, site: A.ObserverInput) {
   const wall = E.local(ms, site, true),
     date = E.inputValue(wall).slice(0, 10);
+  if (date < "1900-01-01" || date > "2100-12-31") return undefined;
   const key = [site.zone, site.fixedOffset, site.lat, site.lon, date].join("/");
   const stops = memo(key, () => {
     if (!A.hasPoint(site)) {
@@ -74,8 +79,9 @@ export function cardColor(ms: number, site: A.ObserverInput) {
     const days: Cycle[] = [];
     for (const t of [today.start - 1, ms, today.end]) {
       if (!A.valid(t)) continue;
-      const d = A.dateKey(t, site.zone),
-        ev = A.solar(d, site),
+      const d = A.dateKey(t, site.zone);
+      if (d < "1900-01-01" || d > "2100-12-31") continue;
+      const ev = A.solar(d, site),
         tw = A.nautical(d, site);
       days.push({ rise: ev.rise, set: ev.set, dawn: tw.rise, dusk: tw.set });
     }

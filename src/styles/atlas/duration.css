@@ -162,3 +162,28 @@
     padding: 0;
   }
 }
+#duration-body .duration-reorder .atlas-btn {
+  font: 500 18px system-ui;
+  min-width: 34px;
+  min-height: 38px;
+  padding: 3px;
+  color: var(--ink);
+}
+#duration-body .duration-reorder {
+  gap: 1px;
+}
+#duration-body .duration-tabs + .hint {
+  margin: 9px 0;
+}
+#duration-body .duration-link button {
+  white-space: pre-wrap;
+}
+#duration-body .duration-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+#duration-body .duration-point .duration-panel textarea {
+  font-size: 16px;
+}
+#duration-body .duration-total {
+  white-space: pre-wrap;
+}

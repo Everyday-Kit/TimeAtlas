@@ -374,6 +374,7 @@ export function calculator({
     function controls(i: number) {
       const bar = row(),
         n = ind ? d.blocks.length : list.length;
+      bar.classList.add("duration-reorder");
       function move(delta: number) {
         const dest = i + delta;
         if (ind) {
@@ -385,7 +386,15 @@ export function calculator({
           const a = [...list];
           const [item] = a.splice(i, 1);
           if (delta) a.splice(dest, 0, item!);
-          if (!D.rearrange(d, a, byId)) return;
+          if (!D.rearrange(d, a, byId)) {
+            panel(
+              t(
+                "Resolve the linked time before moving it to the start.",
+                "请先修正关联时刻，再将它移到首位。",
+              ),
+            );
+            return;
+          }
         }
         commit();
       }
@@ -480,7 +489,7 @@ export function calculator({
           data,
           el(
             "small",
-            c.zone +
+            (c.type === "fixed" ? t("Fixed", "固定偏移") : c.zone) +
               (at === undefined
                 ? ""
                 : " · UTC" + E.offsetLabel(D.offset(c, at))),

@@ -251,9 +251,41 @@
   width: 14px;
   height: 14px;
 }
-.atlas-cards{position:relative}
-.atlas-card[data-colored]{--period-motion:0s}
-.atlas-card[data-colored] .atlas-card-top :is(.atlas-offset,.atlas-home-time-offset,.atlas-home-offset-amount,.atlas-home-offset-caption,.atlas-city-note,.atlas-city-contacts,.atlas-time small,.atlas-date,.atlas-home,.atlas-date-text){opacity:1}
-.atlas-card[data-colored] :is(.atlas-solar button,.atlas-landmark,.atlas-card-top>div){text-shadow:0 0 2px rgb(var(--atlas-card-rgb)),0 0 3px rgb(var(--atlas-card-rgb)),0 0 4px rgb(var(--atlas-card-rgb))}
-.atlas-card[data-colored] :is(.atlas-solar button,.atlas-landmark){background-color:rgb(var(--atlas-card-rgb));border-radius:4px}
-@media(prefers-reduced-motion:no-preference){.blend-colors .atlas-card[data-colored]{--period-motion:350ms ease}}
+.atlas-cards {
+  position: relative;
+}
+.atlas-card[data-colored] {
+  --period-motion: 0s;
+}
+.atlas-card[data-colored]
+  .atlas-card-top
+  :is(
+    .atlas-offset,
+    .atlas-home-time-offset,
+    .atlas-home-offset-amount,
+    .atlas-home-offset-caption,
+    .atlas-city-note,
+    .atlas-city-contacts,
+    .atlas-time small,
+    .atlas-date,
+    .atlas-home,
+    .atlas-date-text
+  ) {
+  opacity: 1;
+}
+.atlas-card[data-colored]
+  :is(.atlas-solar button, .atlas-landmark, .atlas-card-top > div) {
+  text-shadow:
+    0 0 2px rgb(var(--atlas-card-rgb)),
+    0 0 3px rgb(var(--atlas-card-rgb)),
+    0 0 4px rgb(var(--atlas-card-rgb));
+}
+.atlas-card[data-colored] :is(.atlas-solar button, .atlas-landmark) {
+  background-color: rgb(var(--atlas-card-rgb));
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blend-colors .atlas-card[data-colored] {
+    --period-motion: 350ms ease;
+  }
+}

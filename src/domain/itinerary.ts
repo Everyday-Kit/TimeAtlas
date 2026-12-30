@@ -64,7 +64,11 @@ export function serialize(d: D.Draft, catalog: D.Catalog, cn: boolean) {
         wall.slice(11) +
         " " +
         key;
-      if (names.get(key)!.length > 1) line += " {#" + p.city + "}";
+      if (
+        c.type === "browser" ||
+        names.get(key)!.filter((item) => item.type !== "browser").length > 1
+      )
+        line += " {#" + p.city + "}";
       if (D.choices(c, wall).length > 1)
         line += " (" + utc(D.offset(c, at!)) + ")";
       if (p.name) line += " · " + JSON.stringify(p.name);
@@ -177,8 +181,8 @@ export function parse(text: string, catalog: D.Catalog, localChinese = false) {
     const list = names.get(m[5]!) ?? [],
       c = m[6]
         ? list.find((v) => v.id === m[6])
-        : list.length === 1
-          ? list[0]
+        : list.filter((item) => item.type !== "browser").length === 1
+          ? list.find((item) => item.type !== "browser")
           : undefined;
     if (!c)
       fail("Unknown or ambiguous city and zone", "城市与时区不匹配或有歧义");

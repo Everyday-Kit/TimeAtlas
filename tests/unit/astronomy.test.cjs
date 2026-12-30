@@ -123,37 +123,70 @@ test("altitude series evicts the least recently used day after 16 entries", () =
 });
 
 test("subsolar point, date line, geometric horizon and polar seasons", () => {
-  for (const [date, declination] of [["2026-03-20",0],["2026-06-21",23.44],["2026-12-21",-23.44]]) {
-    const at=Date.parse(date+"T12:00Z"),sun=A.subsolar(at);
-    assert.equal(A.subsolar(at),sun);
-    assert.ok(Math.abs(sun.lat-declination)<0.3 && Math.abs(sun.lon)<3);
-    assert.ok(A.sunElevation(sun,sun)>89.999);
-    assert.ok(Math.abs(A.sunElevation({lat:0,lon:sun.lon+90},sun))<1e-8);
-    assert.ok(Math.abs(A.sunElevation({lat:90,lon:0},sun)-sun.lat)<1e-8);
-    for (const c of TimeAtlasCities.filter((_,i)=>i%9===0))
-      assert.ok(Math.abs(A.position(at,c).sun.alt-A.sunElevation(c,sun))<0.004);
-    assert.ok(Math.abs(A.subsolar(at-43200000).lon)>177);
+  for (const [date, declination] of [
+    ["2026-03-20", 0],
+    ["2026-06-21", 23.44],
+    ["2026-12-21", -23.44],
+  ]) {
+    const at = Date.parse(date + "T12:00Z"),
+      sun = A.subsolar(at);
+    assert.equal(A.subsolar(at), sun);
+    assert.ok(Math.abs(sun.lat - declination) < 0.3 && Math.abs(sun.lon) < 3);
+    assert.ok(A.sunElevation(sun, sun) > 89.999);
+    assert.ok(
+      Math.abs(A.sunElevation({ lat: 0, lon: sun.lon + 90 }, sun)) < 1e-8,
+    );
+    assert.ok(
+      Math.abs(A.sunElevation({ lat: 90, lon: 0 }, sun) - sun.lat) < 1e-8,
+    );
+    for (const c of TimeAtlasCities.filter((_, i) => i % 9 === 0))
+      assert.ok(
+        Math.abs(A.position(at, c).sun.alt - A.sunElevation(c, sun)) < 0.004,
+      );
+    assert.ok(Math.abs(A.subsolar(at - 43200000).lon) > 177);
   }
 });
-test("polar chart orientation, geometric crossings, polar seasons and repeated-time disambiguation",()=>{
- const {polar,arcs,seasons,nearest}=require("../../src/domain/paths.ts");
- assert.equal(polar(-1,0,0),null);assert.equal(polar(0,0,0).y,24);assert.equal(polar(0,90,0).x,276);assert.equal(polar(90,180,0).y,150);
- const site=refs.find(r=>r.name==="tromso");
- assert.equal(arcs("2026-12-21",site,"sun").length,0);
- assert.equal(arcs("2026-06-21",site,"sun").length,1);
- assert.deepEqual(seasons(2026,"UTC"),["2026-03-20","2026-06-21","2026-09-23","2026-12-21"]);
- for(const r of refs.slice(0,8))for(const body of ["sun","moon"]){
-  for(const arc of arcs(r.date,r,body))for(const p of arc){
-    assert.ok(p.alt>=0&&Math.abs(A.position(p.at,r)[body].alt-p.alt)<.00001)
-  }
- }
- const line=t=>[{x:0,y:0,at:t},{x:2,y:0,at:t+10}];
- assert.equal(nearest([line(5),line(100)],1,0,110),105)
-})
+test("polar chart orientation, geometric crossings, polar seasons and repeated-time disambiguation", () => {
+  const {
+    polar,
+    arcs,
+    seasons,
+    nearest,
+  } = require("../../src/domain/paths.ts");
+  assert.equal(polar(-1, 0, 0), null);
+  assert.equal(polar(0, 0, 0).y, 24);
+  assert.equal(polar(0, 90, 0).x, 276);
+  assert.equal(polar(90, 180, 0).y, 150);
+  const site = refs.find((r) => r.name === "tromso");
+  assert.equal(arcs("2026-12-21", site, "sun").length, 0);
+  assert.equal(arcs("2026-06-21", site, "sun").length, 1);
+  assert.deepEqual(seasons(2026, "UTC"), [
+    "2026-03-20",
+    "2026-06-21",
+    "2026-09-23",
+    "2026-12-21",
+  ]);
+  for (const r of refs.slice(0, 8))
+    for (const body of ["sun", "moon"]) {
+      for (const arc of arcs(r.date, r, body))
+        for (const p of arc) {
+          assert.ok(
+            p.alt >= 0 &&
+              Math.abs(A.position(p.at, r)[body].alt - p.alt) < 0.00001,
+          );
+        }
+    }
+  const line = (t) => [
+    { x: 0, y: 0, at: t },
+    { x: 2, y: 0, at: t + 10 },
+  ];
+  assert.equal(nearest([line(5), line(100)], 1, 0, 110), 105);
+});
 
 test("the polar chart recovers a daylight arc shorter than one sampling step", () => {
   const { arcs } = require("../../src/domain/paths.ts");
-  const date = "2026-12-21", site = { lat: 66.56, lon: 0, zone: "UTC" };
+  const date = "2026-12-21",
+    site = { lat: 66.56, lon: 0, zone: "UTC" };
   const { samples } = A.altitudeSeries(date, site);
   assert.ok(samples.every((p) => p.sun < 0));
   const paths = arcs(date, site, "sun");
@@ -201,4 +234,30 @@ test("overview uses geometric solar crossings for one local date and preserves p
   const pole = A.lightTimes("2026-06-21", { lat: 80, lon: 0, zone: "UTC" });
   assert.equal(pole.astronomical.rise, null);
   assert.equal(pole.blue.set, null);
+});
+test("card color at nautical crossings, civil midnight, polar days and DST", () => {
+  const { cardColor } = require("../../src/domain/card-color.ts");
+  const cases = [
+    ["new-york", "2026-03-08"],
+    ["london", "2026-10-25"],
+    ["singapore", "2026-06-21"],
+  ];
+  for (const [id, date] of cases) {
+    const c = TimeAtlasCities.find((city) => city.id === id);
+    const ev = A.solar(date, c),
+      tw = A.nautical(date, c);
+    assert.deepEqual(cardColor(ev.rise, c), [107, 78, 113]);
+    assert.deepEqual(cardColor(ev.set, c), [138, 79, 74]);
+    assert.deepEqual(cardColor(tw.rise, c), [23, 35, 63]);
+    assert.deepEqual(cardColor(ev.start - 1, c), cardColor(ev.start, c));
+  }
+  const site = { zone: "Europe/Oslo", lat: 69.65, lon: 18.96 };
+  assert.deepEqual(cardColor(Date.UTC(2026, 5, 21), site), [47, 102, 144]);
+  assert.deepEqual(cardColor(Date.UTC(2026, 11, 21), site), [23, 35, 63]);
+  assert.deepEqual(
+    cardColor(Date.UTC(2026, 5, 21), { ...site, lat: 0 }),
+    [23, 35, 63],
+  );
+  for (const at of [Date.UTC(1900, 0, 1, 12), Date.UTC(2100, 11, 31, 12)])
+    assert.ok(cardColor(at, site));
 });

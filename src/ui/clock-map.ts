@@ -34,6 +34,7 @@ export function changeMap(
     until = -Infinity,
     since = Infinity,
     year = 0,
+    manual = false,
     scope = "all",
     filter = "all",
     key = "",
@@ -70,6 +71,7 @@ export function changeMap(
       .sort((a, b) => a.e.at - b.e.at);
     const nav = yearNav(year, (y) => {
       year = y;
+      manual = true;
       draw();
     });
     function picker(
@@ -166,14 +168,15 @@ export function changeMap(
   function update(ms: number) {
     selected = ms;
     forecast.update(ms);
-    const y = new Date(ms).getUTCFullYear(),
-      id = [zh(), state.home, ...state.others].join("/");
+    const y = new Date(ms).getUTCFullYear();
+    if (!manual) year = Math.min(C.last, Math.max(C.first, y));
+    const id = [zh(), year, state.home, ...state.others].join("/");
     if (id !== key) {
       key = id;
       heading.textContent = t("Clock Change Calendar", "时钟变更日历");
       if (calendar.open) draw();
     }
-    if (!year) year = Math.min(C.last, Math.max(C.first, y));
+
     if (ms < since || ms >= until) {
       since = Math.floor(ms / DAY) * DAY;
       until = since + DAY;
@@ -229,13 +232,17 @@ export function changeMap(
     legend,
     info: (zone: string) => {
       const city = cities.find(
-        (c) => C.canonical(c.zone) === C.canonical(zone),
+        (c) =>
+          c.zone === zone && zone.endsWith("/" + c.en.replaceAll(" ", "_")),
       );
       return (
         (city ? name(city) + " · " : "") +
         zone +
         " · " +
         status({ zone }, selected) +
+        (styles.get(zone)?.soon
+          ? t(" · Within 14 days", " · 14 天内变更")
+          : "") +
         "\n" +
         upcoming({ zone }, selected)
       );

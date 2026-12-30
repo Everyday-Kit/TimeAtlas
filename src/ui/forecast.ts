@@ -144,7 +144,13 @@ export function groupForecast(ports: MapPorts) {
       draw();
     });
     nav.append(
-      el("small", t("UTC year · actual rules", "UTC 年度 · 实际规则")),
+      el(
+        "small",
+        t(
+          "UTC year · differences at selected time",
+          "UTC 年度 · 数值为所选时刻的实际时差",
+        ),
+      ),
     );
     const head = el("div", "", "forecast-base");
     head.append(el("strong", t("Home · ", "当前城市 · ") + name(base)), axis());
