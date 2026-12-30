@@ -19,6 +19,7 @@ export function mountSettings(
     resetLocation,
     resetSelection,
     refreshGroup,
+    ensureTools,
   }: Pick<
     Ports,
     "state" | "lockedShare" | "openDialog" | "update" | "finishMotion"
@@ -32,6 +33,7 @@ export function mountSettings(
       resetLocation: () => void;
       resetSelection: () => void;
       refreshGroup: () => void;
+      ensureTools: () => Promise<void>;
       sorting: () => boolean;
     },
 ) {
@@ -168,6 +170,24 @@ export function mountSettings(
     },
     { signal },
   );
+  let resetBound = false;
+  $("reset-cities").onclick = async () => {
+    try {
+      await ensureTools();
+    } catch {
+      $("reset-cities").textContent = t("Retry Reset", "重试重置");
+      return;
+    }
+    if (signal.aborted || !$("settings-dialog").open) return;
+    if (!resetBound) {
+      bindReset();
+      resetBound = true;
+    }
+    for (const b of resetInputs()) b.checked = false;
+    $("reset-groups-choice").disabled = state.groups.length < 2;
+    syncReset();
+    openDialog("reset-dialog");
+  };
   const resetInputs = () =>
     Array.from(
       $("reset-options").querySelectorAll<HTMLInputElement>(
@@ -177,50 +197,46 @@ export function mountSettings(
   function syncReset() {
     $("reset-confirm").disabled = !resetInputs().some((b) => b.checked);
   }
-  $("reset-cities").onclick = () => {
-    for (const b of resetInputs()) b.checked = false;
-    $("reset-groups-choice").disabled = state.groups.length < 2;
-    syncReset();
-    openDialog("reset-dialog");
-  };
-  $("reset-options").addEventListener("change", syncReset, { signal });
-  $("reset-select-all").onclick = () => {
-    const boxes = resetInputs().filter(
-        (b) => b.value !== "groups" && !b.disabled,
-      ),
-      all = boxes.every((b) => b.checked);
-    for (const b of boxes) b.checked = !all;
-    syncReset();
-  };
-  $("reset-cancel").onclick = () => $("reset-dialog").close();
-  $("reset-confirm").onclick = () => {
-    const selected = new Set(
-      resetInputs()
-        .filter((b) => b.checked && !b.disabled)
-        .map((b) => b.value),
-    );
-    if (!selected.size) return;
-    if (
-      selected.has("groups") &&
-      !window.confirm(
-        t(
-          "Permanently delete every other group?",
-          "永久删除当前分组以外的所有分组？",
+  function bindReset() {
+    $("reset-options").addEventListener("change", syncReset, { signal });
+    $("reset-select-all").onclick = () => {
+      const boxes = resetInputs().filter(
+          (b) => b.value !== "groups" && !b.disabled,
         ),
+        all = boxes.every((b) => b.checked);
+      for (const b of boxes) b.checked = !all;
+      syncReset();
+    };
+    $("reset-cancel").onclick = () => $("reset-dialog").close();
+    $("reset-confirm").onclick = () => {
+      const selected = new Set(
+        resetInputs()
+          .filter((b) => b.checked && !b.disabled)
+          .map((b) => b.value),
+      );
+      if (!selected.size) return;
+      if (
+        selected.has("groups") &&
+        !window.confirm(
+          t(
+            "Permanently delete every other group?",
+            "永久删除当前分组以外的所有分组？",
+          ),
+        )
       )
-    )
-      return;
-    finishMotion();
-    finishCardRemovals();
-    if (selected.has("home")) {
-      resetLocation();
-    }
-    actions.reset(selected);
-    if (selected.has("time")) {
-      resetSelection();
-    }
-    refreshGroup();
-    $("reset-dialog").close();
-  };
+        return;
+      finishMotion();
+      finishCardRemovals();
+      if (selected.has("home")) {
+        resetLocation();
+      }
+      actions.reset(selected);
+      if (selected.has("time")) {
+        resetSelection();
+      }
+      refreshGroup();
+      $("reset-dialog").close();
+    };
+  }
   return { syncSettings, localizeOptions };
 }

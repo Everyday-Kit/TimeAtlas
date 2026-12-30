@@ -1,5 +1,30 @@
 # TimeAtlas performance and release gates
 
+## Holiday calendars and deferred tools
+
+Production measurements on Chromium 158, six default clocks in Asia/Shanghai. Three fresh contexts per variant with tests/browser/bench.py, 55 ms plus gzip bytes / 420,000 seconds per request. Cold and warm use the second animation frame after clock text. The network column sums encoded HTTP bodies completed by then, including fonts, excluding headers. Long tasks are observed from navigation through offline readiness. Numbers describe these builds, with small gzip variations expected after release metadata changes.
+
+| Metric | Main 172 | After P2 | Optimized P3 |
+|---|---:|---:|---:|
+| Entry JS raw / gzip | 207,242 / 79,950 | 196,196 / 76,465 | 176,197 / 67,017 |
+| Initial HTML raw | 54,010 | 55,315 | 34,268 |
+| Initial CSS raw | 101,828 | 104,985 | 76,168 |
+| Initial network bytes (5 requests) | 233,203 | 230,414 | 212,433 |
+| Median cold / warm cards (ms) | 578 / 146 | 546 / 168 | 514 / 162 |
+| Median offline ready (ms) | 2,395 | 4,638 | 3,012 |
+| Median long task count / worst observed (ms) | 3 / 274 | 3 / 207 | 2 / 169 |
+| Application raw / gzip | 1,012,339 / 475,675 | 1,031,889 / 484,080 | 1,033,686 / 489,337 |
+| Holidays raw / gzip | 0 | 526,111 / 129,855 | 527,920 / 98,627 |
+| Offline resources | 40 | 146 | 68 |
+| Full inventory raw / summed gzip | 1,372,172 / 789,223 | 1,917,833 / 927,483 | 1,921,439 / 901,512 |
+| Cold server requests / gzip including worker and duplicate URLs | 42 / 804,365 | 148 / 947,424 | 70 / 914,752 |
+
+Geometry (320,164 / 297,692), IANA rules (26,710 / 8,230) and region names (12,959 / 7,626) were unchanged. Warm cards used cached responses, with zero or one background worker script request. The cold waterfall is HTML then the two preloaded fonts, entry and stylesheet in parallel. After paint, artwork, ephemeris and calendar index start. Only selected area files are parsed. The worker verifies the entire inventory. Each update still reloads every resource. Offline totals exclude the worker. Wall times are noisy and do not establish a warm-start speedup.
+
+The 600,000 raw / 150,000 gzip holiday gate includes index, names, official replacements and attribution. It allows roughly two extra annual cycles over the original 16-year per-area output. The release packer leaves six common areas separate and batches the rest at roughly 48 KB raw per request. Verification compares shipped records to unbundled inputs. Existing core and accuracy budgets remain in place.
+
+Regional artwork, meeting logic, the city, reset, share and meeting templates and tool styles are deferred. External CSS loads with each tool under the existing content security policy. The shared close icon is created once per control. Essential settings remain available for the dock, appearance and offline status. The initial stylesheet exceeds the aspirational target by 1,168 bytes. Retaining shared layout and clock rules avoids fragmenting the cascade. The existing two subset fonts account for 122,898 network bytes. Further cuts risk missing characters. City outlines are already compressed and deferred. No geometry, astronomy or civil ranges were reduced.
+
 ## Sky Path, Annual Daylight and World Map
 
 Paired production builds of [main 261230-116](https://github.com/Everyday-Kit/TimeAtlas/tree/054fd64) and [P4 261230-121](https://github.com/Everyday-Kit/TimeAtlas/tree/18a33dc) with identical dependencies. Development began at 6152efa (115). Main added a standalone SVG during the work. It does not enter the build. Later documentation and validation releases advance the version and change hashes and a few compressed bytes.

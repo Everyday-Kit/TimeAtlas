@@ -21,11 +21,22 @@ export const calendarData = (id: string) => loaded.get(id);
 export async function loadCalendars(ids: string[]) {
   const needed = ids.filter((id) => !loaded.get(id));
   if (!needed.length) return false;
-  const index = await get<Record<string, string>>("index").catch(() => null);
+  const index = await get<Record<string, string | [string, string]>>(
+    "index",
+  ).catch(() => null);
   await Promise.all(
     needed.map(async (id) => {
       const area = index?.[id];
-      loaded.set(id, area ? await get<Dataset>(area).catch(() => null) : null);
+      try {
+        const value = Array.isArray(area)
+          ? (await get<Record<string, Dataset>>(area[0]))[area[1]]
+          : area
+            ? await get<Dataset>(area)
+            : null;
+        loaded.set(id, value ?? null);
+      } catch {
+        loaded.set(id, null);
+      }
     }),
   );
   return true;

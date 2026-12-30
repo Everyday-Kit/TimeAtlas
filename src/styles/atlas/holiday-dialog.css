@@ -1,0 +1,123 @@
+#profile-dialog {
+  height: min(700px, 85dvh, calc(100dvh - 28px));
+}
+#profile-dialog .atlas-dialog-body {
+  flex: 1;
+  padding-block: 10px;
+}
+#profile-dialog [hidden] {
+  display: none !important;
+}
+
+.calendar-tabs,
+.holiday-tools,
+.city-year {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.calendar-tabs {
+  padding: 10px 14px 4px;
+  align-items: stretch;
+}
+.calendar-tabs .atlas-btn,
+.holiday-tools .atlas-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.calendar-tabs [aria-selected="true"],
+.holiday-tools [aria-pressed="true"] {
+  background: var(--button-fill-primary);
+  color: var(--button-fill-primary-text);
+  border-color: var(--button-fill-primary);
+}
+.city-year strong {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.city-year select,
+.city-year button {
+  font: inherit;
+  min-height: var(--button-height-normal);
+  padding: 4px 8px;
+}
+.city-year select {
+  max-width: 6em;
+  width: auto;
+}
+#calendar-options label,
+.holiday-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--button-height-normal);
+  font-size: 14px;
+}
+#calendar-options input,
+.holiday-check input {
+  width: auto;
+  flex: none;
+}
+.year-view,
+.holiday-row,
+.holiday-info,
+.holiday-editor:not(:empty) {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.year-view {
+  padding-top: 12px;
+}
+.year-view small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.holiday-info {
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 10px;
+}
+.holiday-row {
+  border-top: 1px solid var(--line);
+  padding-block: 10px;
+  gap: 3px;
+}
+.holiday-tools .atlas-btn,
+.holiday-row .atlas-btn {
+  min-height: var(--button-height-small);
+  padding: 3px 5px;
+}
+.holiday-row .holiday-jump,
+.holiday-info .next-holiday {
+  text-align: left;
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.holiday-row .holiday-jump {
+  border: none;
+  box-shadow: none;
+  background: none;
+  padding: 0;
+  color: var(--brand);
+  justify-content: flex-start;
+}
+.holiday-editor .field {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.holiday-editor [role="alert"] {
+  color: var(--danger);
+}

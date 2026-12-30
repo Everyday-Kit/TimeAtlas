@@ -34,8 +34,6 @@
 .atlas-png-preview.is-compact .atlas-png-preview-solar { flex-direction: row; gap: 5px; bottom: 4px; }
 
 /* Modal footer actions stay on one line; share actions use equal-width columns. */
-.atlas-dialog .dialog-actions, .atlas-dialog .atlas-fixed-footer, #share-dialog .atlas-settings-buttons { flex-wrap: nowrap; gap: 5px; }
-.atlas-dialog .dialog-actions .atlas-btn, .atlas-dialog .atlas-fixed-footer .atlas-btn { box-sizing: border-box; min-height: var(--button-height-footer); min-width: 88px; flex: 0 1 auto; padding: 6px 14px; font-size: 14px; white-space: nowrap; }
 #share-dialog .atlas-share-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -61,6 +59,5 @@
 #share-dialog .atlas-share-actions .atlas-btn[hidden] { display: none !important; }
 .atlas-share-action-icon { width: 17px; height: 17px; flex: none; }
 @media (max-width: 380px) {
-  .atlas-dialog .dialog-actions .atlas-btn, .atlas-dialog .atlas-fixed-footer .atlas-btn { min-width: 76px; padding-inline: 12px; }
   #share-dialog .atlas-share-actions .atlas-btn { padding-inline: 8px; gap: 5px; font-size: 12px; }
 }

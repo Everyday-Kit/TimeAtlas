@@ -1,8 +1,11 @@
+import calculatorCSS from "../styles/atlas/duration.css?url";
+import toolsCSS from "../styles/tools.css?url";
+import { toolStyle } from "../services/tool-style";
 import { mountCardInteractions } from "./card-interactions";
 import { mountDatePicker } from "./date-picker";
 import { createTimeDisplay } from "./time-display";
 import { createTimeFormats } from "./time-formats";
-import { mountProfiles } from "./profiles";
+
 import { mountBackup } from "./backup";
 import { mountGroups } from "./groups";
 import { mountSettings } from "./settings";
@@ -49,7 +52,7 @@ export function mount(signal: AbortSignal) {
   });
   const scheduler = createRenderScheduler(signal, instant);
   const { update } = scheduler;
-  const { openDialog } = mountDialogs(signal);
+  const { openDialog, insertDialogs } = mountDialogs(signal);
   const M = E.MIN,
     name = (c: Clock) => (zh() ? c.zh : c.en);
   $("shared-notice").hidden = shareParam === null;
@@ -88,22 +91,24 @@ export function mount(signal: AbortSignal) {
   }
   const formats = createTimeFormats(state);
   const { locale, pad, clockLabel, dateText, dayDelta } = formats;
-  const { localLabel, downloadCalendar, openShare, choose } = mountSharing({
-    state,
-    instant,
-    lockedShare,
-    clock,
-    openDialog,
-    finishMotion,
-    clockLabel,
-    dateText,
-    name,
-    artwork: (c) => exportSky(c),
-    prepareAstronomy: () => initAstronomy(),
-    prepareCard: (ref, ms) => paintExport(ref, ms),
-    addSolarRows: (slot, c) => addSolarRows(slot, c),
-    diskIcon: () => diskIcon(),
-  });
+  const { localLabel, downloadCalendar, openShare, choose, bindShare } =
+    mountSharing({
+      withTools,
+      state,
+      instant,
+      lockedShare,
+      clock,
+      openDialog,
+      finishMotion,
+      clockLabel,
+      dateText,
+      name,
+      artwork: (c) => exportSky(c),
+      prepareAstronomy: () => initAstronomy(),
+      prepareCard: (ref, ms) => paintExport(ref, ms),
+      addSolarRows: (slot, c) => addSolarRows(slot, c),
+      diskIcon: () => diskIcon(),
+    });
   const {
     chooseClock,
     commitSelection,
@@ -187,7 +192,9 @@ export function mount(signal: AbortSignal) {
     if (lockedShare) return;
     openDialog("duration-dialog");
     try {
-      calculator ??= (await import("./calculator")).calculator({
+      calculator ??= (
+        await Promise.all([import("./calculator"), toolStyle(calculatorCSS)])
+      )[0].calculator({
         byId,
         home,
         instant,
@@ -220,12 +227,19 @@ export function mount(signal: AbortSignal) {
   $("meeting-open").onclick = async () => {
     if (lockedShare) return;
     finishMotion();
+    const ticket = ++pending;
     try {
       const [mod] = await Promise.all([
         import("./meeting"),
         refreshCalendars(),
+        ensureTools(),
       ]);
-      if (signal.aborted || document.querySelector("dialog[open]")) return;
+      if (
+        ticket !== pending ||
+        signal.aborted ||
+        document.querySelector("dialog[open]")
+      )
+        return;
       meeting ??= mod.mountMeeting(signal, {
         state,
         instant,
@@ -312,33 +326,71 @@ export function mount(signal: AbortSignal) {
     initAstronomy,
     openSky,
   });
-  const { openProfile } = mountProfiles({
-    selectTime,
-    clockLabel,
-    update,
-    instant,
-    state,
-    lockedShare,
-    name,
-    clock,
-    pad,
-    actions,
-    openDialog,
-    finishMotion,
-    chooseClock,
-    commitSelection,
-    device,
-    moveTo: (id, to) => moveTo(id, to),
-    requestRemoval: (id) => requestRemoval(id),
-    onSaved(id) {
-      renderCards();
-      update();
-      const ref = cardRefs.find((card) => card.c.id === id);
-      ref?.a
-        .querySelector<HTMLElement>(".atlas-city-details-trigger")
-        ?.focus({ preventScroll: true });
-    },
-  });
+  let profiles:
+    | ReturnType<typeof import("./profiles").mountProfiles>
+    | undefined;
+  async function ensureTools() {
+    if (profiles) return;
+    const tools = (
+      await Promise.all([import("./tools"), toolStyle(toolsCSS)])
+    )[0];
+    if (profiles || signal.aborted) return;
+    insertDialogs(tools.html);
+    bindShare();
+    profiles = tools.mountProfiles({
+      selectTime,
+      clockLabel,
+      update,
+      instant,
+      state,
+      lockedShare,
+      name,
+      clock,
+      pad,
+      actions,
+      openDialog,
+      finishMotion,
+      chooseClock,
+      commitSelection,
+      device,
+      moveTo: (id, to) => moveTo(id, to),
+      requestRemoval: (id) => requestRemoval(id),
+      onSaved(id) {
+        renderCards();
+        update();
+        const ref = cardRefs.find((card) => card.c.id === id);
+        ref?.a
+          .querySelector<HTMLElement>(".atlas-city-details-trigger")
+          ?.focus({ preventScroll: true });
+      },
+    });
+  }
+  let pending = 0;
+  function withTools(run: () => void) {
+    const ticket = ++pending;
+    if (profiles) {
+      run();
+      return;
+    }
+    finishMotion();
+    ensureTools()
+      .then(() => {
+        if (
+          ticket === pending &&
+          !signal.aborted &&
+          !document.querySelector("dialog[open]")
+        )
+          run();
+      })
+      .catch(() => {
+        $("storage-status").textContent = t(
+          "Close and retry when online.",
+          "请联网后重试。",
+        );
+      });
+  }
+  const openProfile = (id: string, holidays?: boolean) =>
+    withTools(() => profiles!.openProfile(id, holidays));
   const {
     sorting,
     syncCompactView,
@@ -422,6 +474,7 @@ export function mount(signal: AbortSignal) {
     update();
   }
   const { syncSettings, localizeOptions } = mountSettings(signal, {
+    ensureTools,
     state,
     lockedShare,
     openDialog,

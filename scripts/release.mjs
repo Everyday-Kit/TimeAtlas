@@ -1,8 +1,10 @@
+import {packCalendars} from "./pack-calendars.mjs";
 import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import ts from "typescript";
 import { version } from "./version.mjs";
 const dir = "dist/";
+packCalendars(dir);
 const files = readdirSync(dir, { recursive: true })
   .filter((p) => statSync(dir + p).isFile() && p !== "sw.js")
   .sort();

@@ -146,7 +146,7 @@ export function mountCardInteractions(
         (el) => el instanceof HTMLElement && el.dataset.cityId === id,
       );
       if (!(card instanceof HTMLElement)) return;
-      $("profile-dialog").close();
+      document.querySelector<HTMLDialogElement>("#profile-dialog")?.close();
       removeCityCard(id, card);
     };
     openDialog("remove-dialog");

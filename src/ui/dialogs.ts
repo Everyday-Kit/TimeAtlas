@@ -27,8 +27,10 @@ export function mountDialogs(signal: AbortSignal) {
     document.documentElement.classList.remove("atlas-modal-open");
     window.scrollTo({ left: saved.x, top: saved.y, behavior: "instant" });
   }
-  for (const dialog of document.querySelectorAll("dialog"))
-    dialog.addEventListener("close", unlockModalScroll, { signal });
+  document.addEventListener("close", unlockModalScroll, {
+    signal,
+    capture: true,
+  });
 
   /* Focus the static heading before any native input can receive modal autofocus. */
   function openDialog(id: DialogId) {
@@ -46,17 +48,28 @@ export function mountDialogs(signal: AbortSignal) {
     heading!.focus({ preventScroll: true });
   }
 
-  for (const b of document.querySelectorAll<HTMLElement>(
-    "[data-dialog-close]",
-  )) {
-    b.addEventListener("click", () => b.closest("dialog")!.close(), { signal });
-    const localize = () => {
-      b.setAttribute("aria-label", t("Close", "关闭"));
-      b.title = t("Close", "关闭");
-    };
-    localize();
-    window.addEventListener("dwk-language", localize, { signal });
+  function bindClose(root: ParentNode) {
+    for (const b of root.querySelectorAll<HTMLElement>("[data-dialog-close]")) {
+      if (!b.firstElementChild)
+        b.innerHTML =
+          '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+      b.addEventListener("click", () => b.closest("dialog")!.close(), {
+        signal,
+      });
+      const localize = () => {
+        b.setAttribute("aria-label", t("Close", "关闭"));
+        b.title = t("Close", "关闭");
+      };
+      localize();
+      window.addEventListener("dwk-language", localize, { signal });
+    }
   }
-
-  return { openDialog };
+  bindClose(document);
+  function insertDialogs(html: string) {
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    bindClose(template.content);
+    document.body.append(template.content);
+  }
+  return { openDialog, insertDialogs };
 }

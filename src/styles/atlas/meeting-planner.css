@@ -161,26 +161,6 @@
 #meeting-run {
   width: 100%;
 }
-@media (max-width: 360px) {
-  .atlas-dialog-header {
-    padding: 12px 14px 10px;
-  }
-  .atlas-dialog-body {
-    padding: 0 16px 16px;
-  }
-}
-@media (max-height: 480px) {
-  .atlas-dialog-header {
-    padding: 9px 14px;
-  }
-  .atlas-dialog .atlas-dialog-header h2 {
-    font-size: 19px;
-  }
-  .atlas-dialog-body {
-    padding-bottom: 14px;
-  }
-}
-
 /* Optional single-line metadata and start-time shortcuts. */
 .atlas-meta-label {
   display: flex;
@@ -221,15 +201,6 @@
   font-variant-numeric: tabular-nums;
   border-radius: 7px;
 }
-#shared-meeting-title,
-#shared-meeting-description {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-#shared-meeting-description[hidden] {
-  display: none !important;
-}
-
 /* Keep every meeting row at a stable height while the slider moves. */
 .atlas-meeting-graph-head {
   display: grid;

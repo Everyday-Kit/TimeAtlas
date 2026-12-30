@@ -1,0 +1,35 @@
+import { readFileSync, writeFileSync, unlinkSync, readdirSync } from "node:fs";
+
+// Keep default cities independently addressable. Amortize round trips for
+// other jurisdictions across bounded groups without changing source records.
+export function packCalendars(dir) {
+  const folder = dir + "holidays/";
+  const index = JSON.parse(readFileSync(folder + "index.json", "utf8"));
+  const standalone = new Set(["CN", "US-NY", "GB-ENG", "AU-NSW", "JP", "HK"]);
+  const groups = {},
+    routes = {};
+  let bytes = 0,
+    part = 0;
+  for (const file of readdirSync(folder).sort()) {
+    if (file === "index.json" || !file.endsWith(".json")) continue;
+    const data = readFileSync(folder + file);
+    const value = JSON.parse(data);
+    if (value.area + ".json" !== file) throw Error(file);
+    if (standalone.has(value.area)) continue;
+    if (bytes + data.length > 48000) {
+      bytes = 0;
+      part++;
+    }
+    const name = "batch-" + part;
+    (groups[name] ??= {})[value.area] = value;
+    routes[value.area] = name;
+    bytes += data.length;
+    unlinkSync(folder + file);
+  }
+  for (const [name, data] of Object.entries(groups))
+    writeFileSync(folder + name + ".json", JSON.stringify(data));
+  for (const [id, area] of Object.entries(index)) {
+    if (routes[area]) index[id] = [routes[area], area];
+  }
+  writeFileSync(folder + "index.json", JSON.stringify(index));
+}

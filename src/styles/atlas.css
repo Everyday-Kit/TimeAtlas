@@ -8,16 +8,12 @@
 @import "./atlas/standalone.css";
 @import "./atlas/time-dock.css";
 @import "./atlas/groups-profiles.css";
-@import "./atlas/meeting-slots.css";
 @import "./atlas/sky-motion.css";
 @import "./atlas/toolbar-settings.css";
 @import "./atlas/dialog-fields.css";
 @import "./atlas/shared-view.css";
-@import "./atlas/meeting-chart.css";
 @import "./atlas/dialog-layout.css";
-@import "./atlas/meeting-planner.css";
 @import "./atlas/group-navigation.css";
-@import "./atlas/meeting-summary.css";
 @import "./atlas/clock-line.css";
 @import "./atlas/zone-clocks.css";
 @import "./atlas/typography.css";
@@ -27,8 +23,6 @@
 @import "./atlas/city-settings.css";
 @import "./atlas/sky-overflow.css";
 @import "./atlas/playback.css";
-@import "./atlas/altitude-chart.css";
-@import "./atlas/sharing.css";
 @import "./atlas/install-and-dock.css";
-@import "./atlas/duration.css";
+
 @import "./atlas/calendar.css";

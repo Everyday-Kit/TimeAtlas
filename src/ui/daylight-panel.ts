@@ -1,3 +1,5 @@
+import daylightCSS from "../styles/map.css?url";
+import { toolStyle } from "../services/tool-style";
 import { $, t } from "./dom";
 import type { Ports } from "./ports";
 import type { Clock } from "../domain/types";
@@ -44,7 +46,9 @@ export function mountDaylight(signal: AbortSignal, ports: MapPorts) {
           .initAstronomy()
           .then(ports.scheduler.request)
           .catch(() => {});
-      const map = await import("./daylight");
+      const map = (
+        await Promise.all([import("./daylight"), toolStyle(daylightCSS)])
+      )[0];
       if (request !== generation) return;
 
       dispose = map.showMap(panel, ports, () => {

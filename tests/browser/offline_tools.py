@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     click("#settings")
     click("#settings-close")
     click("#meeting-open")
-    assert p.locator("#meeting-dialog").is_visible()
+    expect(p.locator("#meeting-dialog")).to_be_visible()
     p.eval_on_selector("#meeting-dialog", "d=>d.close()")
     click("#atlas-install-guide summary")
     assert p.locator("#atlas-install-steps li").count() >= 3

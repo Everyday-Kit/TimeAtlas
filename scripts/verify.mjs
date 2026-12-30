@@ -69,6 +69,29 @@ for (const line of readFileSync("tests/fixtures/legacy.sha256", "utf8")
     file,
   );
 }
+const calendarIndex = JSON.parse(read("holidays/index.json"));
+const sourceIndex = JSON.parse(
+  readFileSync("public/holidays/index.json", "utf8"),
+);
+assert.deepEqual(Object.keys(calendarIndex), Object.keys(sourceIndex));
+for (const [city, area] of Object.entries(sourceIndex)) {
+  const route = calendarIndex[city];
+  const file = Array.isArray(route) ? route[0] : route;
+  const data = JSON.parse(read("holidays/" + file + ".json"));
+  assert.deepEqual(
+    Array.isArray(route) ? data[area] : data,
+    JSON.parse(readFileSync("public/holidays/" + area + ".json", "utf8")),
+  );
+}
+const entry = read(files.find((f) => /^assets\/index-.*\.js$/.test(f)));
+for (const path of files.filter(
+  (p) => p.endsWith(".css") && !html.includes(p),
+)) {
+  assert.ok(
+    entry.includes(path.slice(7)) && entry.includes("?v=" + version),
+    "Missing deferred CSS " + path,
+  );
+}
 console.log(
   "Verified",
   version,

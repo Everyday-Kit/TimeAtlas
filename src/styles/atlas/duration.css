@@ -9,8 +9,7 @@
   font-variant-numeric: tabular-nums;
   font-size: 14px;
 }
-#duration-tools,
-.duration-actions {
+#duration-tools {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -24,8 +23,7 @@
 #duration-tools > :first-child {
   margin-right: auto;
 }
-#duration-body .atlas-btn,
-.duration-actions .atlas-btn {
+#duration-body .atlas-btn {
   min-height: var(--button-height-normal);
   padding: 4px 9px;
   max-width: 100%;

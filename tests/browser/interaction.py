@@ -171,6 +171,8 @@ with sync_playwright() as pw:
   expect(p).to_have_url(url)
   expect(p.locator('.atlas-card')).to_have_count(6)
   expect(p.locator('#shared-notice')).to_be_hidden()
+  p.locator(".atlas-city-details-trigger").first.click()
+  p.locator("#profile-cancel").click()
   # Keep the SVG and its astronomical layer alive across profile and city changes.
   expect(p.locator('#cards > [data-art=ready]')).to_have_count(6)
   p.evaluate("""() => {

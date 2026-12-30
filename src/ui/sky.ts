@@ -1,3 +1,5 @@
+import skyCSS from "../styles/atlas/altitude-chart.css?url";
+import { toolStyle } from "../services/tool-style";
 import { cardColor, cardInk } from "../domain/card-color";
 import type { SkyDialogPorts } from "./sky-dialog";
 import { diskIcon, drawDisk, civilTimeNote, solarTime } from "./sky-labels";
@@ -66,7 +68,9 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       $("sky-context").textContent = t("Loading…", "正在加载…");
       ports.openDialog("sky-dialog");
       try {
-        const module = await import("./sky-dialog");
+        const module = (
+          await Promise.all([import("./sky-dialog"), toolStyle(skyCSS)])
+        )[0];
         if (signal.aborted || !$("sky-dialog").open) return;
         dialog ??= module.mountSkyDialog(signal, { ...ports, point });
       } catch {
