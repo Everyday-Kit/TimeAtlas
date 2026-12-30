@@ -5,11 +5,12 @@
 A standalone, bilingual world clock and meeting planner. The root URL opens the full app with the TimeAtlas icon, language and theme controls. No account, server API, remote font or analytics is required.
 
 - Compare 112 cities, 25 regional clocks and 105 fixed UTC offsets. IANA rules come from the browser. The default group uses your browser location plus New York, London, Sydney, Tokyo and Hong Kong, skipping duplicates.
-- Drag the ruler or use its keyboard controls, select a date in any city or play through time at one step per second. A step is between one minute and one day. Now resumes real time.
-- Open **World Map** with the globe. **Daylight** shows the subsolar point and city markers. **Time Zones** lets you select any mapped land region, inspect its civil time, difference from home and next detected offset change, and add a matching catalog clock. Switch layers without losing playback, zoom or selection. Pan with arrow keys, zoom with +/−, reset with Home and select the center with Enter.
+- Drag the ruler or use its keyboard controls, tap a clock’s time to set its local date and time or play through time at one step per second. A step is between one minute and one day. Now resumes real time.
+- Select a clock’s name to open **City Details**. Choose **Change** to pick a replacement, then save in **City Details** to apply it. To remove a clock, swipe left or use **Delete** in its details and confirm. The home clock can be changed but cannot be deleted.
+- Open **World Maps** between **Plan Meeting** and **Add Clock**. **Daylight** shows the subsolar point and city markers. **Time Zones** lets you select any mapped land region, inspect its civil time, difference from home and next detected offset change, and add a matching catalog clock. Switch layers without losing playback, zoom or selection. Pan with arrow keys, zoom with +/−, reset with Home and select the center with Enter.
 - The 419 IANA regions use simplified modern boundaries, including on historical dates. Browser time-zone rules supply offsets even when cards use standard time. Empty ocean has no inferred time zone. Border hits are approximate. See [Geography](GEOGRAPHY.md) for the downloadable Open Database License data, derived from Timezone Boundary Builder and © OpenStreetMap contributors.
 - Set working days, overnight hours, contact hours, days off and notes per group. Plan a meeting with a preferred time, optional alignment and nearby alternatives. A meeting must start at least 30 minutes in the future. Calendar exports use UTC.
-- Open **Sun & Moon** from a city's sunrise, sunset or the home moon phase. Drag **Altitude** or **Sky Path** to preview the selected instant. Sky Path shows the visible arcs of both bodies with an optional seasonal comparison. **Annual Daylight** covers 1900–2100 and compares up to four locations. Select a date to inspect its daily chart. Use Time applies a preview only when the share permits it. Regional and fixed clocks have no observer.
+- Open **Sun & Moon** from a city's sunrise, sunset or the home moon phase. The overview groups sunrise, sunset, twilight and photography times above the Moon section. Drag **Altitude** or **Sky Path** to preview the selected instant. Sky Path shows the visible arcs of both bodies with an optional seasonal comparison. **Annual Daylight** covers 1900–2100 and compares up to four locations. Select a date to inspect its daily chart. Use Time applies a preview only when the share permits it. Regional and fixed clocks have no observer.
 - Keep private settings in a local schema-2 backup. Public shares use the versioned short `s` query with stable clock codes, display rules, optional instant and meeting metadata; legacy `atlas` JSON links remain readable. Shared sessions leave saved groups unchanged. Meeting titles and descriptions are public in the link.
 - Device location is optional. Exact coordinates remain in memory. Location-based home mode can save a rounded review anchor locally. Settings, notes and contacts remain on the device unless exported.
 - Wait for offline readiness before disconnecting. Select the footer version to check and apply updates or use Settings for manual activation. Package size is the sum of uncompressed cached bodies, excluding sw.js.
@@ -20,9 +21,10 @@ On the first connected visit, keep the page open until offline readiness is conf
 
 TimeAtlas 是中英文世界时钟和会议规划工具。默认组包括浏览器所在地、纽约、伦敦、悉尼、东京和香港，自动去重。支持 112 座城市、25 个区域时钟和 105 个固定偏移。
 
-- 拖动时间轴、输入任意城市的日期时间或播放时间，点击「现在」恢复实时模式。按组设置工作日、跨夜时段和休假，选择会议时间并导出日历。
-- 点击日出、日落或主城市月相打开「日月详情」。在高度图、天空轨迹上拖动预览，可叠加二分二至的太阳轨迹。全年日照支持 1900–2100 年、民用晨昏和最多四地比较。选中日期可返回当天详情。锁定分享仅允许预览。
-- 点击地球图标打开「全球地图」。在昼夜和时区之间切换时，保留时间、播放状态、城市和视野。选择陆地区域可查看当地时间、与主城市的时差、未来偏移变化和可添加的城市。使用方向键平移，+/− 缩放，Home 复位，Enter 选择中心点。
+- 点击卡片上的时间可设置当地日期和时间。拖动时间轴或播放时间后，点击「现在」恢复实时模式。按组设置工作日、跨夜时段和休假，选择会议时间并导出日历。
+- 点击城市名或旁边的箭头打开「城市详情」。点击「修改」选择新时钟，回到详情页保存后生效。左滑卡片或在详情页点击「删除」，确认后即可从当前分组移除。当前城市可以修改，不能删除。
+- 点击日出、日落或当前城市月相打开「日月详情」。太阳部分列出日出日落、三种晨昏和摄影时段，下方是月相、亮面比例和月升月落。在高度图、天空轨迹上拖动预览，可叠加二分二至的太阳轨迹。全年日照支持 1900–2100 年、民用晨昏和最多四地比较。选中日期可返回当天详情。锁定分享仅允许预览。
+- 点击「会议规划」和「添加时钟」之间的「全球地图」按钮。在昼夜和时区之间切换时，保留时间、播放状态、城市和视野。选择陆地区域可查看当地时间、与主城市的时差、未来偏移变化和可添加的城市。使用方向键平移，+/− 缩放，Home 复位，Enter 选择中心点。
 - 419 个时区以简化的现代边界展示，历史时差由浏览器的时区规则计算。边界附近的命中有误差，未覆盖的海域不推算时区。数据来源、授权和复现方法见[地理说明](GEOGRAPHY.md)。
 - 首次联网请等待页面提示离线就绪。此后即使从未在线打开过，也能断网首次使用地图、天文图表和带二维码的 PNG 导出。点击页脚版本号可检查更新。浏览器清除存储后需联网恢复。定位、剪贴板和安装仍取决于系统支持和权限。
 - 精确定位只保留在内存中。分享链接会公开其中的会议标题和描述，私人设置、备注和联系方式留在本机，除非主动导出。开发、测试和发布命令见下文，性能对比见[性能报告](PERFORMANCE.md)。
