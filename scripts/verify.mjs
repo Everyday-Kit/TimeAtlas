@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { version } from "./version.mjs";
+assert.match(version, /^\d{6}-[1-9]\d*$/);
 const read = (p) => readFileSync("dist/" + p, "utf8");
 const sw = read("sw.js"),
   html = read("index.html"),

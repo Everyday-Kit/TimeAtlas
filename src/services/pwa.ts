@@ -43,6 +43,8 @@ export function mountPwa(signal: AbortSignal) {
   const footer = $("atlas-footer-version"),
     footerStatus = $("atlas-footer-update-status");
   let autoApply = false,
+    footerRequest = false,
+    downloading = false,
     footerTimer = 0;
   function footerMessage(en: string, zh: string) {
     clearTimeout(footerTimer);
@@ -53,13 +55,14 @@ export function mountPwa(signal: AbortSignal) {
   }
   function finishFooter() {
     if (!autoApply) return;
-    if (applying) return;
+    if (applying || footerRequest) return;
     if (registration?.waiting && sw?.controller) {
       apply();
       return;
     }
     if (checking || installing || registration?.installing) return;
     autoApply = false;
+    downloading = false;
     footerMessage(
       failed ? "Update failed" : "Up to date",
       failed ? "更新失败" : "已是最新版本",
@@ -94,6 +97,12 @@ export function mountPwa(signal: AbortSignal) {
     check.disabled =
       !sw || checking || installing || applying || !navigator.onLine;
     footer.disabled = autoApply || applying;
+    if (autoApply) {
+      clearTimeout(footerTimer);
+      footerStatus.textContent = downloading || installing || applying || registration?.installing || registration?.waiting
+        ? t("Downloading…", "正在下载…")
+        : t("Checking…", "正在检查…");
+    }
     footer.title = t(
       "Check for updates and apply automatically",
       "检查并自动应用更新",
@@ -164,6 +173,7 @@ export function mountPwa(signal: AbortSignal) {
     if (!worker) return;
     const onState = () => {
       installing = worker.state === "installing";
+      if (installing && autoApply) downloading = true;
       if (worker.state === "redundant" && !registration?.waiting) {
         failed = true;
         installing = false;
@@ -243,7 +253,7 @@ export function mountPwa(signal: AbortSignal) {
   function apply() {
     if (!registration?.waiting || applying) return;
     applying = true;
-    if (autoApply) footerMessage("Applying update…", "正在更新…");
+    if (autoApply) downloading = true;
     render();
     try {
       registration.waiting.postMessage({ type: "TIME_ATLAS_APPLY_UPDATE" });
@@ -277,23 +287,20 @@ export function mountPwa(signal: AbortSignal) {
       footerMessage("Offline", "当前离线");
       return;
     }
+    if (autoApply || applying) return;
     autoApply = true;
-    footerMessage("Checking…", "正在检查…");
+    footerRequest = true;
+    downloading = !!(registration?.installing || registration?.waiting);
     render();
-    if (!started) {
-      await window.atlasPainted;
-      autoApply = false;
-      footerMessage("Please try again shortly", "初始化中，请稍后重试");
+    try {
+      await startup;
+      if (!registration?.waiting && !checking && !installing && !registration?.installing)
+        await checkForUpdate(true);
+    } finally {
+      footerRequest = false;
+      finishFooter();
       render();
-      return;
     }
-    if (registration?.waiting && sw.controller) {
-      apply();
-      return;
-    }
-    if (!checking && !installing && !registration?.installing)
-      await checkForUpdate(true);
-    finishFooter();
   };
   if (sw)
     sw.addEventListener(
@@ -311,6 +318,7 @@ export function mountPwa(signal: AbortSignal) {
         failed = false;
         sw.controller?.postMessage({ type: "atlas-fill" });
         render();
+        finishFooter();
       },
       { signal },
     );
@@ -366,6 +374,10 @@ export function mountPwa(signal: AbortSignal) {
       let data = message;
       if (data?.type !== "atlas-cache") return;
       if (data.version !== VERSION) {
+        if (autoApply && (data.state === "preparing" || data.state === "ready")) {
+          downloading = true;
+          render();
+        }
         if (data.state === "invalid-update") {
           applying = false;
           failed = true;
@@ -430,7 +442,7 @@ export function mountPwa(signal: AbortSignal) {
     },
     { signal },
   );
-  window.atlasPainted.then(async ({ selected }) => {
+  const startup = window.atlasPainted.then(async ({ selected }) => {
     await Promise.race([
       selected,
       new Promise((done) => setTimeout(done, 1500)),
@@ -439,7 +451,7 @@ export function mountPwa(signal: AbortSignal) {
     started = true;
     lastCheck = Date.now();
     await init();
-    if (hadController && navigator.onLine) checkForUpdate(true);
+    if (hadController && navigator.onLine && !autoApply) checkForUpdate(true);
   });
   render();
   signal.addEventListener(

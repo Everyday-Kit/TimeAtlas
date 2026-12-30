@@ -17,6 +17,6 @@ const latest = timestamps.reduce(
 );
 const day = new Date((latest + 8 * 3600) * 1000)
   .toISOString()
-  .slice(0, 10)
+  .slice(2, 10)
   .replaceAll("-", "");
 export const version = day + "-" + (87 + timestamps.length);

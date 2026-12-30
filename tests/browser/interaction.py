@@ -1,4 +1,4 @@
-import os,sys,threading
+import os,sys,threading,re
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
@@ -21,9 +21,11 @@ with sync_playwright() as pw:
   assert p.locator('.atlas-card').count()==6
   p.evaluate('window.first=document.querySelector(".atlas-card")')
   assert p.title()=='TimeAtlas' and not p.locator('body>header,.atlas-back').count()
+  assert re.fullmatch(r'[0-9]{6}-[1-9][0-9]*',p.inner_text('#atlas-footer-version'))
   click('share')
   assert p.input_value('#share-url')==url
   assert not p.locator('#share-png-layout').is_visible()
+  assert p.locator('#share-close').bounding_box()['height']>=44
   p.locator('#share-kind input[value=group]').check()
   assert p.input_value('#share-url').startswith(url+'?s=1.')
   p.locator('#share-kind input[value=time]').check()
@@ -58,6 +60,7 @@ with sync_playwright() as pw:
   click('share-close')
   click('settings')
   assert p.evaluate("document.activeElement.tagName==='H2' && document.documentElement.classList.contains('atlas-modal-open')")
+  assert p.locator('#settings-close').bounding_box()['height']>=44
   p.select_option('#hour-format','12');click('settings-close')
   click('theme');click('lang')
   click('next-step');click('play-time');click('compact')
