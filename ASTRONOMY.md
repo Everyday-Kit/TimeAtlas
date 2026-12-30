@@ -21,3 +21,11 @@ The artwork is a decorative projection, never a compass. In a 360 × 105 SVG the
 ## Daily altitude
 
 The real civil day is sampled every five UTC minutes plus its end. The chart spans −90° to +90° with the geometric horizon at zero. A 16-entry LRU separates these series from the live cache. The cursor recomputes exact topocentric angles for the selected minute. UTC offsets distinguish repeated wall times. The selection stays in the dialog until Use Time. Locked shares allow preview only. Without coordinates the chart and local crossings stay hidden.
+
+## World daylight
+
+The map uses an equirectangular projection. Astronomy Engine supplies the apparent geocentric equatorial position of the Sun and sidereal time. The surface normal dotted with the solar direction gives the sine of geometric solar altitude, including polar day and night without a special case. The bright horizon marks 0°. The gradient includes civil, nautical and astronomical twilight down to −6°, −12° and −18°. Apparent rise and set on the cards include atmospheric and disk corrections, so they can differ near the boundary.
+
+Map time is rounded down to the minute. Selecting a geographic clock displays its reference location, local time and UTC offset. The selector also works for overlapping markers. Region aliases and fixed offsets have no unique point. Closing the map removes the frame subscription and releases its raster.
+
+Land outlines come from [Natural Earth](https://www.naturalearthdata.com/) via [world-atlas 2.0.2](https://github.com/topojson/world-atlas) land-110m, simplified to tenths of a degree for display. See [license](public/world-atlas-LICENSE.txt). These are illustrative coastlines. No map tiles or location data are sent to a map provider.

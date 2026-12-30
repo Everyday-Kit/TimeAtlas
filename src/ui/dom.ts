@@ -1,5 +1,7 @@
 // Control IDs correspond to the bilingual template.
 const tags = {
+  "daylight-toggle":"button",
+  daylight:"section",
   "atlas-icon": "link",
   lang: "button",
   theme: "button",

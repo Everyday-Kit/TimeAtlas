@@ -3,5 +3,5 @@ process.env.VITE_VERSION = version;
 import { defineConfig } from "vite";
 export default defineConfig({
   base: "./",
-  build: { target: "safari16", assetsInlineLimit: 0 },
+  build: { modulePreload: false, target: "safari16", assetsInlineLimit: 0 },
 });

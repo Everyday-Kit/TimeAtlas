@@ -49,6 +49,14 @@ for (const [, ref] of html.matchAll(
 for (const path of files.filter((p) => p.endsWith(".css")))
   for (const [, ref] of read(path).matchAll(/url\(["']?([^'")]+)/g))
     check(ref, base + path);
+for (const file of files.filter(
+  (p) => p.startsWith("assets/") && p.endsWith(".js"),
+)) {
+  for (const [, path] of read(file).matchAll(
+    /["'](\.\/[\w.-]+\.js(?:\?[^"']*)?)["']/g,
+  ))
+    if (path !== "./sw.js") check(path, base + file);
+}
 for (const line of readFileSync("tests/fixtures/legacy.sha256", "utf8")
   .trim()
   .split("\n")) {

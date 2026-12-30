@@ -21,6 +21,20 @@ for (const css of files.filter((p) => p.endsWith(".css"))) {
     ),
   );
 }
+// Rollup generates relative edges in both directions for lazy chunks that
+// import shared code. Every edge must use the same URL as the entry script.
+for (const js of files.filter(
+  (p) => p.startsWith("assets/") && p.endsWith(".js"),
+)) {
+  write(
+    js,
+    read(js).replace(
+      /(["'])(\.\/([\w.-]+\.js))\1/g,
+      (match, quote, url, name) =>
+        files.includes("assets/" + name) ? quote + url + suffix + quote : match,
+    ),
+  );
+}
 let html = read("index.html").replace(
   /(src|href)="(\.\/assets\/[^"?]+)"/g,
   '$1="$2' + suffix + '"',

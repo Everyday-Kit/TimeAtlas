@@ -73,7 +73,7 @@ async function report(count: number, state: string) {
       });
 }
 const isDeferred = (url: string) =>
-  /(?:\/art\/|\/vendor\/|\/(astronomy|sky)\.js\?)/.test(url);
+  /(?:\/assets\/(?:daylight|share-export)-|\/art\/|\/vendor\/|\/(astronomy|sky)\.js\?)/.test(url);
 let scan: Promise<void> | null = null;
 function prepare(mode: Mode): Promise<void> {
   if (scan) {

@@ -1,3 +1,4 @@
+import { mountDaylight } from "./daylight-panel";
 import { createRenderScheduler } from "../services/render-scheduler";
 import { mountPicker } from "./city-picker";
 import { mountSharing } from "./sharing";
@@ -693,6 +694,7 @@ export function mount(signal: AbortSignal) {
       device.point = p;
     },
   });
+  mountDaylight(signal, {scheduler, state, clock, name, clockLabel, dateText, initAstronomy, openSky});
   const cards = createCardGrid(cardGrid, {
     state, clock, lockedShare, name, openDate, sky, bundles,
     addSolarRows, openSky, diskIcon, sorting: () => sortMode, openProfile,

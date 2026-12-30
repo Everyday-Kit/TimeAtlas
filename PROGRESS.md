@@ -12,3 +12,6 @@ Plan saved. Next is the time controller and scheduler. Default quick publish rem
 
 ## Checkpoint 1
 Shared TimeController handles selection and playback, including pause on background and range limits. State changes synchronously refresh controls and schedule one shared visual frame. The astronomy adapter now computes cached apparent subsolar points. npm run check, npm test (26 passed), npm run build, quick Chromium interaction and playback tests passed including all 11 speeds, both dock states and rollover. Next is the offline map.
+
+## Checkpoint 2
+Added offline world daylight, city selection and Sun & Moon details. Type checks, 26 unit tests, production manifest checks, interaction, playback and tests/browser/daylight.py passed locally in Chromium. Verified first open offline, summer solstice UTC and London DST, raster brightness, 320/390/768/1280 layouts, language and theme, playback after closing, Now and a locked share containing only abstract zones. Next are feature boundaries, lazy export and performance budgets.
