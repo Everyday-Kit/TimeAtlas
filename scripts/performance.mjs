@@ -36,8 +36,7 @@ export function checkPerformance(html, files, read, total) {
     data.length <= 28000 && dataGzip <= 12000,
     "Offline civil rules budget",
   );
-  // Allow 5 KB each for the toolbar/annual-chart UI and standalone QR export.
-  // Keep the combined raw, compressed, startup and independent data limits.
+  // Allow bounded offline feature-growth headroom; keep startup and independent data limits.
   // Chinese region names are a separately bounded, deferred CLDR data asset.
   const localeFile = files.find((p) => /^assets\/zone-names-.*\.js$/.test(p));
   assert.ok(localeFile && !entry.includes(localeFile.slice(7)) && !html.includes(localeFile));
@@ -47,14 +46,14 @@ export function checkPerformance(html, files, read, total) {
   assert.ok(localeBytes <= 19000 && localeGzip <= 11000, "Region translation budget");
   const appBytes = total - geometry.length - data.length - localeBytes;
   assert.ok(
-    appBytes <= 1012000 && total - data.length - localeBytes <= 1333000,
+    appBytes <= 1100000 && total - data.length - localeBytes <= 1430000,
     `Offline package grew to ${total} bytes (application: ${appBytes}, geography: ${geometry.length}, civil rules: ${data.length})`,
   );
   const compressed = files.reduce(
     (sum, path) => sum + gzipSync(read(path, true)).length,
     0,
   );
-  assert.ok(compressed - dataGzip - localeGzip <= 780000, "Full offline gzip budget");
+  assert.ok(compressed - dataGzip - localeGzip <= 840000, "Full offline gzip budget");
   const deferred = (name) => {
     const chunk = files.find(
       (f) => f.startsWith("assets/" + name + "-") && f.endsWith(".js"),

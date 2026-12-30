@@ -20,8 +20,22 @@ for mobile in [False,True]:
   h.poll(p,'document.querySelectorAll("[data-art=ready]").length===4&&document.querySelector(".atlas-card .atlas-sky-moon")')
   p.evaluate("""window.card=document.querySelector('.atlas-card');window.art=card.querySelector('.atlas-sky');window.sun=card.querySelector('.atlas-day-art')""")
   assert p.evaluate("""[...document.querySelectorAll('[data-clock-type=zone],[data-clock-type=fixed]')].every(e=>!e.dataset.solar&&!e.querySelector('.atlas-day-art,.atlas-sky-moon'))""")
+  def check_card_borders():
+   assert p.evaluate("""()=>{
+    const ctx=document.createElement('canvas').getContext('2d');
+    function channels(color){
+     ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);
+     return [...ctx.getImageData(0,0,1,1).data].slice(0,3);
+    }
+    return [...document.querySelectorAll('.atlas-card')].every(card=>{
+     const s=getComputedStyle(card),bg=channels(s.backgroundColor),border=channels(s.borderTopColor);
+     return border.every((v,i)=>v<=bg[i]) && border.some((v,i)=>v<bg[i]);
+    });
+   }""")
+  check_card_borders()
   for _ in range(4):
    click('#lang');click('#theme');frames()
+   check_card_borders()
    assert p.evaluate("""card===document.querySelector('.atlas-card')&&art===card.querySelector('.atlas-sky')&&sun===card.querySelector('.atlas-day-art')&&card.dataset.solar==='true'&&card.querySelectorAll('.atlas-sky-moon,.atlas-day-art').length===2""")
   click('.atlas-sky-details')
   chart=p.locator('#sky-altitude-chart')
@@ -36,6 +50,7 @@ for mobile in [False,True]:
   chart.press('Home')
   click('#sky-altitude-use')
   assert p.locator('.atlas-time span').first.inner_text()=='00:00'
+  frames();check_card_borders()
   click('#settings');click('#show-phase');click('#dst');click('#settings-close')
   click('.atlas-sky-details')
   chart.wait_for()

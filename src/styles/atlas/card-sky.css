@@ -59,7 +59,6 @@
 .atlas-card[data-period="dawn"] {
   --atlas-card-rgb: 247, 233, 201;
   color: #624b2d;
-  border-color: #e5d4aa;
 }
 .atlas-card[data-period="dawn"] .atlas-sky {
   color: #947244;
@@ -86,7 +85,6 @@
 :root[data-theme="dark"] .atlas-card[data-period="dawn"] {
   --atlas-card-rgb: 77, 64, 43;
   color: #fff0cf;
-  border-color: #826c48;
 }
 :root[data-theme="dark"] .atlas-card[data-period="dawn"] .atlas-sky {
   color: #e5c68f;
@@ -95,7 +93,6 @@
   :root:not([data-theme]) .atlas-card[data-period="dawn"] {
     --atlas-card-rgb: 77, 64, 43;
     color: #fff0cf;
-    border-color: #826c48;
   }
   :root:not([data-theme]) .atlas-card[data-period="dawn"] .atlas-sky {
     color: #e5c68f;

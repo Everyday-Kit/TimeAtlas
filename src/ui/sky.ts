@@ -354,7 +354,6 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       a.style.setProperty("--atlas-card-rgb", tone.bg.join(","));
       a.style.color = color(tone.ink);
     }
-    a.style.borderColor = color(tone.line);
     a.style.setProperty("--sky-cloud", String(0.18 + 0.45 * tone.twilight));
   }
   window.addEventListener("atlas-astronomy", queueSky, { signal });

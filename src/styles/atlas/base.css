@@ -4,6 +4,7 @@
   --button-height-normal: 34px;
   --button-height-toolbar: 40px;
   --button-height-footer: 40px;
+  --card-border-background-weight: 82%;
   --button-fill-primary: #163c60;
   --button-fill-primary-hover: #1b476f;
   --button-fill-primary-pressed: #12324f;
@@ -99,7 +100,8 @@ html {
   min-height: var(--card-height);
   overflow: hidden;
   border-radius: 18px;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(0 0 0 / 18%);
+  border-color: color-mix(in srgb, rgb(var(--atlas-card-rgb)) var(--card-border-background-weight), black);
   --atlas-card-rgb: 228, 240, 255;
   background: rgb(var(--atlas-card-rgb));
   color: #16395c;
@@ -112,12 +114,10 @@ html {
 .atlas-card[data-period="night"] {
   --atlas-card-rgb: 22, 60, 96;
   color: #f1f7ff;
-  border-color: #2e5273;
 }
 .atlas-card[data-period="dusk"] {
   --atlas-card-rgb: 243, 228, 216;
   color: #623e31;
-  border-color: #e1ccba;
 }
 .atlas-card .atlas-card-top {
   display: flex;
@@ -437,12 +437,10 @@ html {
 :root[data-theme="dark"] .atlas-card[data-period="day"] {
   --atlas-card-rgb: 37, 59, 80;
   color: #e4f1ff;
-  border-color: #3b536d;
 }
 :root[data-theme="dark"] .atlas-card[data-period="dusk"] {
   --atlas-card-rgb: 80, 59, 54;
   color: #ffe8d7;
-  border-color: #73544b;
 }
 :root[data-theme="dark"] .atlas-card[data-period="day"] .atlas-sky {
   color: #a4c9e5;
@@ -454,12 +452,10 @@ html {
   :root:not([data-theme]) .atlas-card[data-period="day"] {
     --atlas-card-rgb: 37, 59, 80;
     color: #e4f1ff;
-    border-color: #3b536d;
   }
   :root:not([data-theme]) .atlas-card[data-period="dusk"] {
     --atlas-card-rgb: 80, 59, 54;
     color: #ffe8d7;
-    border-color: #73544b;
   }
   :root:not([data-theme]) .atlas-card[data-period="day"] .atlas-sky {
     color: #a4c9e5;
