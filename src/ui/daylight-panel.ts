@@ -8,6 +8,7 @@ export type MapPorts = Pick<
   Ports,
   "state" | "clock" | "name" | "clockLabel" | "dateText"
 > & {
+  addCity?: (id: string) => void;
   scheduler: RenderScheduler;
   initAstronomy: () => Promise<void>;
   openSky: (clock: Clock) => void;
@@ -19,7 +20,7 @@ export function mountDaylight(signal: AbortSignal, ports: MapPorts) {
   let generation = 0,
     dispose: (() => void) | undefined;
   function label() {
-    button.title = t("Daylight map", "全球昼夜地图");
+    button.title = t("World Map", "全球地图");
     button.setAttribute("aria-label", button.title);
   }
   label();
@@ -36,7 +37,7 @@ export function mountDaylight(signal: AbortSignal, ports: MapPorts) {
     const request = ++generation;
     panel.hidden = false;
     button.setAttribute("aria-expanded", "true");
-    panel.textContent = t("Loading daylight map…", "正在加载昼夜地图…");
+    panel.textContent = t("Loading world map…", "正在加载全球地图…");
     try {
       const [map] = await Promise.all([
         import("./daylight"),

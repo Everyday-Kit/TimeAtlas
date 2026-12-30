@@ -234,6 +234,14 @@ export function mount(signal: AbortSignal) {
     },
   });
   mountDaylight(signal, {
+    addCity: sharedView
+      ? undefined
+      : (id) => {
+          if (id === state.home || state.others.includes(id)) return;
+          actions.setCities([...state.others, id]);
+          renderCards();
+          update();
+        },
     scheduler,
     state,
     clock,

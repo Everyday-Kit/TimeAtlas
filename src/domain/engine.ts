@@ -28,7 +28,7 @@ function parts(ms: UTCMillis, zone: string) {
       second: "2-digit",
       hourCycle: "h23",
     });
-    if (formatters.size >= 300) formatters.clear();
+    if (formatters.size >= 640) formatters.clear();
     formatters.set(zone, f);
   }
   const p: Record<string, number> = {};

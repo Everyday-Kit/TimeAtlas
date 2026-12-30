@@ -74,7 +74,7 @@ export function pathChart(
         opacity: r === 126 ? 0.45 : 0.18,
       }),
     );
-    const text = svg("text", { x: 154, y: 147 - r });
+    const text = svg("text", { x: 165, y: 151 - r });
     text.textContent = Math.round(90 - r / 1.4) + "°";
     background.append(text);
   }

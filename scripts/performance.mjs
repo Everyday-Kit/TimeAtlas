@@ -16,7 +16,16 @@ export function checkPerformance(html, files, read, total) {
     bytes <= 210000 && gzip <= 82000,
     `Entry JS grew to ${bytes} bytes (${gzip} gzip)`,
   );
-  assert.ok(total <= 1000000, `Offline package grew to ${total} bytes`);
+  // Retain the original limit for the application; budget the ODbL database independently.
+  const geometry = read("zones.bin", true);
+  assert.ok(
+    geometry.length <= 330000 && gzipSync(geometry).length <= 305000,
+    "Geometry budget",
+  );
+  assert.ok(
+    total - geometry.length <= 1000000 && total <= 1330000,
+    `Offline package grew to ${total} bytes`,
+  );
   for (const name of ["daylight", "share-export", "sky-dialog"]) {
     const chunk = files.find(
       (file) => file.startsWith("assets/" + name + "-") && file.endsWith(".js"),

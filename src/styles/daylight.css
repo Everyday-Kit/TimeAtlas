@@ -258,12 +258,12 @@
   }
   .day-world {
     grid-column: 1;
-    grid-row: 2/4;
+    grid-row: 3/5;
   }
   .day-info,
   .day-empty {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 3;
     align-self: end;
     padding: 0 0 20px;
     border: 0;
@@ -277,7 +277,7 @@
   }
   .day-key {
     grid-column: 2;
-    grid-row: 3;
+    grid-row: 4;
     align-self: start;
     border-top: 1px solid var(--line);
     padding-top: 16px;
@@ -285,5 +285,128 @@
   }
   .day-key .day-sub {
     margin-left: 0;
+  }
+}
+.map-bar,
+.map-tools,
+.offset-key {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.map-bar,
+.zone-data {
+  grid-column: 1/-1;
+}
+.map-bar {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.map-bar .astro-tabs {
+  margin: 0;
+}
+.map-bar .astro-tabs button {
+  flex: auto;
+  padding: 4px 10px;
+}
+.map-tools button,
+.region-picker {
+  font: inherit;
+  background: var(--soft);
+  color: inherit;
+  border: 1px solid var(--line);
+  padding: 6px;
+  border-radius: 10px;
+  min-width: 36px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.map-tools button:disabled {
+  opacity: 0.45;
+}
+.day-world canvas {
+  cursor: grab;
+}
+.day-world canvas:active {
+  cursor: grabbing;
+}
+.day-world canvas:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: -4px;
+}
+.day-world:has(canvas:focus-visible)::after {
+  content: "+";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  text-shadow: 0 1px 3px #123;
+  font-size: 24px;
+  pointer-events: none;
+}
+.day-sun {
+  pointer-events: none;
+}
+.zone-data {
+  font-size: 13px;
+  margin-top: 10px;
+  line-height: 1.55;
+}
+.region-info {
+  white-space: pre-line;
+  margin: 6px 0;
+}
+.region-info button {
+  margin: 4px;
+  padding: 6px;
+}
+.region-picker {
+  max-width: 100%;
+}
+.offset-key {
+  gap: 3px;
+  margin: 4px 0 10px;
+}
+.offset-key span {
+  flex: 1;
+  max-width: 46px;
+  text-align: center;
+  border-top: 8px solid;
+  font-size: 12px;
+}
+.zone-data a {
+  color: var(--brand);
+}
+.region-info button:first-of-type {
+  display: block;
+  margin: 6px 0;
+}
+@media (min-width: 920px) and (max-height: 1000px) {
+  .zone-data {
+    grid-column: 2;
+    grid-row: 4;
+    align-self: start;
+    margin: 0;
+    min-width: 0;
+  }
+  .zone-data .hint {
+    font-size: 11px;
+    line-height: 1.35;
+    margin: 6px 0 0;
+  }
+  .zone-data select {
+    width: 100%;
+  }
+  .zone-data .offset-key {
+    gap: 2px;
+  }
+  .zone-data .offset-key span {
+    font-size: 11px;
+  }
+  #daylight:has(.zone-data:not([hidden])) .day-info {
+    gap: 6px;
+    padding-bottom: 4px;
   }
 }
