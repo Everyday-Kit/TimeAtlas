@@ -11,7 +11,7 @@ export type ClockDraft = {
   point: DevicePoint | null;
 };
 type Replacement = {
-  calculator?: (c:Clock)=>string;
+  calculator?: (c: Clock) => string;
   original: string;
   draft: ClockDraft;
   accept: (draft: ClockDraft) => void;
@@ -444,7 +444,7 @@ export function mountPicker(
   }
   function openCity(mode: "home" | "add" | "replace", change?: Replacement) {
     if (lockedShare) return;
-    if(!change?.calculator)finishMotion();
+    if (!change?.calculator) finishMotion();
     replacement = change;
     cityMode = mode;
     draftCities = [...state.others];
@@ -542,8 +542,12 @@ export function mountPicker(
         check.className = "atlas-city-check";
         check.textContent = "✓";
         check.setAttribute("aria-hidden", "true");
-        if(replacement?.calculator)info.textContent=replacement.calculator(c);
-        const fixed = !replacement?.calculator && cityMode !== "home" && c.id === state.home;
+        if (replacement?.calculator)
+          info.textContent = replacement.calculator(c);
+        const fixed =
+          !replacement?.calculator &&
+          cityMode !== "home" &&
+          c.id === state.home;
         const selected =
           cityMode === "add"
             ? fixed || draftCities.includes(c.id)
@@ -551,7 +555,8 @@ export function mountPicker(
         b.classList.toggle("city-selected", selected);
         b.disabled =
           fixed ||
-          (!replacement?.calculator && cityMode === "replace" &&
+          (!replacement?.calculator &&
+            cityMode === "replace" &&
             c.id !== replacement?.original &&
             state.others.includes(c.id));
         b.setAttribute("aria-pressed", String(selected));

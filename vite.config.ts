@@ -5,6 +5,7 @@ export default defineConfig({
   base: "./",
   build: {
     cssCodeSplit: false,
+    rollupOptions: {output:{manualChunks:{tzdb:["./src/data/civil.json"]}}},
     modulePreload: false,
     target: "safari16",
     assetsInlineLimit: 0,
