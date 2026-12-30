@@ -1,19 +1,31 @@
 # TimeAtlas
 
-[Open TimeAtlas](https://everyday-kit.github.io/TimeAtlas/) · [Migration / 迁移说明](MIGRATION.md) · [Astronomy](ASTRONOMY.md)
+[Open TimeAtlas](https://everyday-kit.github.io/TimeAtlas/) · [Migration / 迁移说明](MIGRATION.md) · [Astronomy](ASTRONOMY.md) · [Map data & license](GEOGRAPHY.md) · [Measurements](PERFORMANCE.md)
 
 A standalone, bilingual world clock and meeting planner. The root URL opens the full app with the TimeAtlas icon, language and theme controls. No account, server API, remote font or analytics is required.
 
 - Compare 112 cities, 25 regional clocks and 105 fixed UTC offsets. IANA rules come from the browser. The default group uses your browser location plus New York, London, Sydney, Tokyo and Hong Kong, skipping duplicates.
 - Drag the ruler or use its keyboard controls, select a date in any city or play through time at one step per second. A step is between one minute and one day. Now resumes real time.
-- Open **Daylight** with the globe beside the title. Scrub the ruler, play time or return to Now. Select a marker or choose a city from the list for its local time, UTC offset, solar altitude and Sun & Moon details. The globe also works in a shared view.
+- Open **World Map** with the globe. **Daylight** shows the subsolar point and city markers. **Time Zones** lets you select any mapped land region, inspect its civil time, difference from home and next detected offset change, and add a matching catalog clock. Switch layers without losing playback, zoom or selection. Pan with arrow keys, zoom with +/−, reset with Home and select the center with Enter.
+- The 419 IANA regions use simplified modern boundaries, including on historical dates. Browser time-zone rules supply offsets even when cards use standard time. Empty ocean has no inferred time zone. Border hits are approximate. See [Geography](GEOGRAPHY.md) for the downloadable Open Database License data, derived from Timezone Boundary Builder and © OpenStreetMap contributors.
 - Set working days, overnight hours, contact hours, days off and notes per group. Plan a meeting with a preferred time, optional alignment and nearby alternatives. A meeting must start at least 30 minutes in the future. Calendar exports use UTC.
-- Tap sunrise, sunset or the optional home moon phase for local Sun & Moon details. Drag the altitude chart to preview a minute. Use Time applies it. Regional and fixed clocks have no invented observer.
+- Open **Sun & Moon** from a city's sunrise, sunset or the home moon phase. Drag **Altitude** or **Sky Path** to preview the selected instant. Sky Path shows the visible arcs of both bodies with an optional seasonal comparison. **Annual Daylight** covers 1900–2100 and compares up to four locations. Select a date to inspect its daily chart. Use Time applies a preview only when the share permits it. Regional and fixed clocks have no observer.
 - Keep private settings in a local schema-2 backup. Public shares use the versioned short `s` query with stable clock codes, display rules, optional instant and meeting metadata; legacy `atlas` JSON links remain readable. Shared sessions leave saved groups unchanged. Meeting titles and descriptions are public in the link.
 - Device location is optional. Exact coordinates remain in memory. Location-based home mode can save a rounded review anchor locally. Settings, notes and contacts remain on the device unless exported.
 - Wait for offline readiness before disconnecting. Select the footer version to check and apply updates or use Settings for manual activation. Package size is the sum of uncompressed cached bodies, excluding sw.js.
 
-点击标题旁的地球图标打开全球昼夜地图。拖动时间轴、播放时间或回到现在，地图会同步变化。点击城市标记或从列表选择城市，可查看当地日期、时间、时差和太阳高度。离线准备完成后，即使从未打开过地图，也能断网使用。
+On the first connected visit, keep the page open until offline readiness is confirmed. You can then close it, disconnect and open any view for the first time. Browser storage eviction requires another connected repair. Location, clipboard and installation remain subject to platform support and permission.
+
+## 中文使用说明
+
+TimeAtlas 是中英文世界时钟和会议规划工具。默认组包括浏览器所在地、纽约、伦敦、悉尼、东京和香港，自动去重。支持 112 座城市、25 个区域时钟和 105 个固定偏移。
+
+- 拖动时间轴、输入任意城市的日期时间或播放时间，点击「现在」恢复实时模式。按组设置工作日、跨夜时段和休假，选择会议时间并导出日历。
+- 点击日出、日落或主城市月相打开「日月详情」。在高度图、天空轨迹上拖动预览，可叠加二分二至的太阳轨迹。全年日照支持 1900–2100 年、民用晨昏和最多四地比较。选中日期可返回当天详情。锁定分享仅允许预览。
+- 点击地球图标打开「全球地图」。在昼夜和时区之间切换时，保留时间、播放状态、城市和视野。选择陆地区域可查看当地时间、与主城市的时差、未来偏移变化和可添加的城市。使用方向键平移，+/− 缩放，Home 复位，Enter 选择中心点。
+- 419 个时区以简化的现代边界展示，历史时差由浏览器的时区规则计算。边界附近的命中有误差，未覆盖的海域不推算时区。数据来源、授权和复现方法见[地理说明](GEOGRAPHY.md)。
+- 首次联网请等待页面提示离线就绪。此后即使从未在线打开过，也能断网首次使用地图、天文图表和带二维码的 PNG 导出。点击页脚版本号可检查更新。浏览器清除存储后需联网恢复。定位、剪贴板和安装仍取决于系统支持和权限。
+- 精确定位只保留在内存中。分享链接会公开其中的会议标题和描述，私人设置、备注和联系方式留在本机，除非主动导出。开发、测试和发布命令见下文，性能对比见[性能报告](PERFORMANCE.md)。
 
 ## Development
 
@@ -30,11 +42,21 @@ npm run preview
 
 Development uses Vite watch mode. The worker is enabled in production builds only. For browser tests install Python 3.12 and Playwright 1.62.0, then install Chromium and WebKit with Playwright. See the [CI commands](.github/workflows/ci.yml). Run them from the project root. Set CHROMIUM only to select a custom executable.
 
+For full local regression use a production build. The optional argument must point to another release’s dist directory to exercise an actual version upgrade. A synthetic two-release update is always tested. Run the two live commands only against the corresponding deployed revision.
+
+```sh
+sh scripts/regression.sh ../reference/dist
+python tests/browser/live.py
+python tests/browser/distribution.py . https://everyday-kit.github.io/TimeAtlas/
+```
+
 ## Architecture
 
-src/main.ts owns the page lifetime. src/state/session.ts validates and hydrates the current group, selected instant and shared view. Pure domain modules handle civil time, schedules, public data and ephemeris calculations. src/data contains the catalog, zone geometry and deferred artwork queue. UI modules coordinate dialogs, card updates, city selection, sharing, meetings, the ruler and the sky. The worker has its own strict compilation target.
+src/main.ts owns the page lifetime. src/state/session.ts validates and hydrates the current group, selected instant and shared view. Pure domain modules handle civil time, schedules, public data and ephemeris calculations. src/data contains the catalog and deferred artwork queue. The offline land database lives in public/zones.bin. UI modules coordinate dialogs, card updates, city selection, sharing, meetings, the ruler and the sky. The worker has its own strict compilation target.
 
-The [time controller](src/services/time-controller.ts) owns time commands and playback. The [render scheduler](src/services/render-scheduler.ts) refreshes interactive controls synchronously and shares one animation frame across visual subscribers. Sky and map use the [astronomy adapter](src/domain/astronomy.ts). The app wires independent settings, group, backup and profile controllers. The meeting chart owns its aggregate cache and exposes a reset for the planner. The map and PNG/QR generator load through dynamic imports, with all chunks included in the verified offline cache.
+The [time controller](src/services/time-controller.ts) owns time commands and playback. The [render scheduler](src/services/render-scheduler.ts) refreshes interactive controls synchronously and shares one animation frame across visual subscribers. Sky and map use the [astronomy adapter](src/domain/astronomy.ts). The app wires independent settings, group, backup and profile controllers. The meeting chart owns its aggregate cache and exposes a reset for the planner. The Sun & Moon dialog, annual chart, map, time-zone layer and PNG/QR generator use versioned dynamic imports. The [annual service](src/services/annual-data.ts) shares cancellable jobs by observer, model and year. The map reuses one viewport for [sunlight](src/ui/sunlight.ts), pins, zone rendering and hit testing.
+
+The first usable clocks precede the local ephemeris and selected artwork. [PWA coordination](src/services/pwa.ts) waits for selected artwork or a 1.5 s timeout before initialization. The [service worker](src/worker/sw.ts) installs the essential shell first, then fills the inventory in three low-priority lanes. Demand requests bypass queued work and share pending responses. Filling the cache executes no optional module. Updates fetch and verify the entire new release before switching. Interrupted preparation or missing entries trigger recovery without reporting false readiness.
 
 The [session](src/state/session.ts) exposes a deeply read-only state type to the UI. [State actions](src/state/actions.ts) own changes to preferences, clock lists, groups, profiles and backup restoration. Each controller declares the commands it uses. Interactive time previews still avoid storage writes. Shared views have no persistence writer. A failed restore keeps the previous in-memory configuration.
 

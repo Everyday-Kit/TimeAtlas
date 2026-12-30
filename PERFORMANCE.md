@@ -1,4 +1,93 @@
-# Performance checks
+# TimeAtlas performance and release gates
+
+## Sky Path, Annual Daylight and World Map
+
+Paired production builds of [main 261230-116](https://github.com/Everyday-Kit/TimeAtlas/tree/054fd64) and [P4 261230-121](https://github.com/Everyday-Kit/TimeAtlas/tree/18a33dc) with identical dependencies. Development began at 6152efa (115). Main added a standalone SVG during the work. It does not enter the build. Later documentation and validation releases advance the version and change hashes and a few compressed bytes.
+
+| Bytes unless specified | 116 | 121 |
+| --- | ---: | ---: |
+| Entry JS, raw | 201,345 | 193,882 |
+| Entry JS, gzip | 78,427 | 75,435 |
+| HTML + entry JS + CSS, gzip | 104,934 | 102,604 |
+| Initial requests including Manrope and Inter | 5 | 5 |
+| Initial raw | 455,649 | 451,360 |
+| Initial gzip | 227,830 | 225,500 |
+| Full offline inventory, responses | 25 | 30 |
+| Full offline raw | 907,740 | 1,262,881 |
+| Full offline gzip | 432,311 | 747,099 |
+| First clock median, ms | 583 | 554 |
+| Ready for offline median, ms | 1,624 | 2,187 |
+
+Size columns use Node zlib default gzip on each response independently. The inventory excludes sw.js and HTTP headers. Raw body size is distinct from transfer estimates and disk allocation. Python’s test server uses a different gzip implementation. The table uses deterministic Node counts for both builds. The actual transfer depends on the server and browser.
+
+The first five requests are the document, one JS entry, one stylesheet and two local fonts. Only after controls and clocks render does the page enhance the cards with the ephemeris (46,706 gzip bytes) and selected artwork. Worker initialization waits for selected art or 1.5 seconds. The first installation caches the shell, then runs up to three low-priority requests at once, largest raw assets first. Demand requests can jump the queue. The build rejects eager optional modules. The browser tests separately inspect request order, cache hashes and worker creation.
+
+| Deferred resource | 121 gzip bytes | First execution or decoding |
+| --- | ---: | --- |
+| Sun & Moon dialog | 7,648 | Daily details |
+| Annual chart + worker | 6,445 | Annual tab |
+| World Map | 28,954 | Open globe |
+| Time-zone renderer + land database | 3,395 + 297,692 | Switch to Time Zones |
+| PNG/QR export | 8,014 | Image export |
+
+The land database accounts for 94.6% of the extra compressed inventory. [Geography](GEOGRAPHY.md) compares three simplification levels. The smaller candidate had a sampled maximum error of 0.05990° versus 0.03499° for the chosen one. The larger alternative cost nearly 489 kB gzip. The app excluding geometry uses 942,717 raw bytes. The build retains the original 1,000,000-byte raw ceiling for that portion. The whole-package raw ceiling increases to 1,330,000 bytes, including a separate 330,000 raw / 305,000 gzip geometry allowance. The total gzip ceiling is 780,000 bytes. The startup JS limits remain 210,000 raw and 82,000 gzip.
+
+## Test environment and reproduction
+
+Linux x86_64, Node 24.24.0, Python 3.12.16, Playwright 1.62.0, headless Chromium 158.0.8127.0, Shanghai time zone. The startup test uses six clocks and six fresh contexts per build, alternating order. The server delays each response by 55 ms plus its level-6 gzip length divided by 420,000 bytes/s. Concurrent transfers are allowed with independent bandwidth. First clock is the second animation frame after first time text. It approximates usability. A separate assertion checks the controls. Offline time is measured from navigation through the verified ready status. Shared-host measurements are diagnostic.
+
+Build both revisions with full history, npm ci and npm run build. Keep the older revision in a sibling reference directory. Run from the newer revision.
+
+```sh
+node scripts/size.mjs ../reference/dist
+node scripts/size.mjs
+python tests/browser/startup.py . ../reference/dist
+python tests/browser/frames.py . ../reference/dist
+python tests/browser/feature_bench.py .
+python tests/browser/storage.py . ../reference/dist
+sh scripts/regression.sh ../reference/dist
+```
+
+## Reading the results
+
+First clock improved by 29 ms (5.0%) in this sample. The six 116 readings were 582, 616, 584, 580, 558 and 608 ms. The 121 readings were 644, 549, 516, 503, 580 and 559 ms. The ranges overlap. The consistent saving is 2,992 gzip bytes of entry JS. Additional CSS reduces the five-request saving to 2,330 gzip bytes. Full readiness took another 563 ms (34.7%) from navigation, even after prioritizing large transfers. A separate earlier trial before reordering reached readiness in 2,632 ms against 1,774.5 ms for the reference that run. Variation prevents attributing the entire difference to queue order.
+
+## Playback and chart interaction
+
+Three seconds of continuous playback per build gave these frame intervals. The heap column is Chromium JS used size at the end of that sample, without a forced collection.
+
+| Clocks | 116 p50 / p95 ms | 121 p50 / p95 ms | 116 / 121 heap bytes |
+| --- | ---: | ---: | ---: |
+| 6 | 33.3 / 50.1 | 16.7 / 33.4 | 5,221,032 / 3,904,760 |
+| 32 | 83.3 / 183.3 | 133.3 / 200.0 | 5,202,248 / 4,870,724 |
+
+The 32-clock run slowed down. The browser logged 23 long tasks versus 19 for the reference. This workload exceeds the 60 fps target in both versions. The measurements are single traces on a shared host, so avoid extrapolating the frame rates to real phones. The map and annual worker were closed throughout playback.
+
+To check sensitivity to run order, repeat only the 32-clock case in the order 116, 121, 121, 116 twice, using the same three-second protocol. Across those four additional samples per build the median p50 rose from 83.3 to 99.9 ms, while median p95 fell from 166.7 to 150.0 ms. Performance under sustained high clock counts remains a limitation. The direction of the p95 difference was sensitive to trial order and host load.
+
+The following offline measurements use a fresh tab after preparation and no previous online use of these views. Times measure from the control action to the specified DOM state. They exclude compositor completion. Warm columns give the range over four more open/close cycles.
+
+| Action | Cold ms | Warm ms |
+| --- | ---: | ---: |
+| Open Sun & Moon to tab creation | 142.4 | 41.5–62.3 |
+| Switch to Sky Path | 71.0 | 12.4–21.7 |
+| Annual chart to complete results | 2,329.2 | 23.2–39.0 |
+| Open map to canvas container | 30.4 | 6.3–11.3 |
+| Switch to zones to region list | 173.7 | 92.6–134.0 |
+
+The year calculation exceeded the 2 s diagnostic goal. A different run using Playwright select actions during regression measured 94 ms to cancel and switch on Chromium and 42 ms on WebKit. In that run the first year took 3,679 / 3,458 ms and cached selections took 55 / 99 ms. A separate 122 run measured cold times of 1,938 / 3,012 ms, cancel-and-switch times of 31 / 24 ms and cache hits of 45 / 90 ms. Cached actions do not consistently stay under 50 ms. An additional Chromium check disabled the Worker constructor in a fresh offline tab and verified completion through the batched fallback.
+
+During scripted drags, p50 / p95 frame intervals were 16.7 / 49.9 ms for Sky Path, 16.7 / 33.4 ms for Annual Daylight and 16.7 / 16.8 ms for a 2× zone pan. The latter had reached 100 ms p95 before reusing the map raster. Zoom actions to 2×, 4×, 8×, 4× and 2× took 63.1, 33.6, 31.6, 33.1 and 33.3 ms through two frames. JS heap after forced collection rose from 2,137,380 bytes before loading the tools to 4,264,520 after one cycle and 4,524,360 after five. Modules and bounded caches remain resident. This small sample cannot exclude a leak. Graphics buffers and worker process memory are outside the JS heap measurement.
+
+## Update and recovery
+
+The local upgrade harness counted 27 requests and 438,851 compressed bytes for 115 → 116. The 116 → 121 update made 32 requests and used 754,276 compressed bytes. These Python gzip counts include the update protocol. The cache ended with exactly one version, containing 30 verified responses. No resource is carried forward from an old cache. Download interruption, response corruption, eviction and simulated quota denial exercise repair and incomplete status. Clearing browser data requires a new online visit.
+
+## Validation scope
+
+The local full suite includes type checks, unit fixtures, release verification, a worker/source comparison and 18 browser scripts including storage. Chromium exercises network-offline contexts. Mobile WebKit uses a failing local origin for first-use scenarios. The distribution audit compares every cached response hash with the manifest, closes the original tab and tests first opening charts and zones offline, plus shares, QR and PNG. Installation guidance and clipboard output are covered with browser automation, including a clipboard stub. Physical iPhone Safari, actual OS permissions, installation and VoiceOver remain manual acceptance items. Use a real device to check pan and path gestures, focus announcements, low-storage recovery, thermal effects and background suspension.
+
+## Historical measurements before expansion
 
 Compare [261230-108](https://github.com/Everyday-Kit/TimeAtlas/tree/988ba23) with the production build for checkpoint 3. Both builds use the same dependency lockfile. Byte counts below are measured on the local build before the release number advances. The version stamp can change gzip lengths slightly.
 
@@ -16,7 +105,7 @@ The three-file subtotal excludes fonts, artwork and background requests. gzip us
 
 The startup test uses Chromium 158, six clocks, fresh contexts and six alternating trials per build. The local server adds 55 ms plus compressed bytes divided by 420,000 bytes/s per request. It permits concurrent transfers. First clock measures two animation frames after the first time text appears. Offline ready uses the service worker status. Machine load affects timing, and these measurements do not predict iPhone performance.
 
-## Card editing
+### Card editing
 
 Each measurement forces layout after the save action. The comparison alternates two runs per build, discards a warm-up and takes the median over six saves per case. These are synchronous times. The test also prints elapsed time through two frames.
 
@@ -28,22 +117,3 @@ Each measurement forces layout after the save action. The comparison alternates 
 | 32 | Add city | 87.1 | 29.9 | 32 |
 
 An earlier trial before deferring offscreen layout showed a slowdown for large groups. Rows past the first eight now allow browsers to skip offscreen work. Sorting always enables full measurement. Wall times varied considerably between runs. For six clocks the two-frame times actually increased in the comparison (77 to 108 ms for editing and 99 to 125 ms for adding). Use repeated device tests before drawing conclusions about animation smoothness.
-
-## Reproduce
-
-Build both revisions from full clones using npm ci and npm run build. Install Playwright as described in README. Run the following from the newer clone with the previous distribution in a sibling directory.
-
-```sh
-python tests/browser/startup.py . ../reference108/dist
-python tests/browser/card_bench.py . ../reference108/dist
-python tests/browser/daylight.py .
-python tests/browser/distribution.py .
-```
-
-The initial budgets in scripts/performance.mjs cap entry JS at 210,000 bytes raw and 82,000 bytes gzip, with a 1,000,000 byte offline package. Every build checks the two deferred module boundaries. Full validation checks card reuse, scrolling and sorting, plus offline first use. Timing is diagnostic and has no hard threshold.
-
-## Expansion reference
-
-Baseline main 6152efa (261230-115). Node 24.24.0 on Linux x86_64, Python Playwright 1.62.0 with headless Chromium 158.0.8127.0 and WebKit 26.5. Run `node scripts/size.mjs ../baseline/dist` for independent gzip per response. The original inventory excluding sw.js was 907,740 bytes raw / 432,310 gzip. The original five initial requests were HTML, Manrope, Inter, CSS and entry JS (455,649 raw / 226,886 gzip in bench.py). Only after paint were four selected art bundles and the local 46,706 gzip byte ephemeris requested, then the worker and remaining files including the map (27,016 gzip) and export (8,013 gzip).
-
-An initial startup.py run (six fresh contexts) gave 629 ms first clock and 1,947 ms full preparation. frames.py over three seconds with six clocks measured 33.4 / 66.7 ms p50/p95 and 3,341,176 used JS heap bytes; with 32 clocks, 50 / 100 ms and 4,111,176 bytes. Recheck with the paired benchmark below before attributing differences to code. These browser measurements include scheduling noise on a shared host.
