@@ -18,3 +18,11 @@ Baseline [261230-108](https://github.com/Everyday-Kit/TimeAtlas/tree/988ba23). [
 - [x] Defer PNG and QR generation until requested. Preserve offline sharing.
 - [x] Record reproducible performance baselines and add automated regression checks.
 - [x] Verify production release and document architecture, attribution, limitations and recovery.
+
+## 4. P1 follow-up from 261230-112
+- [x] Extract card gestures, date picker and time display.
+- [x] Separate the sky renderer, Sun & Moon dialog and altitude chart.
+- [x] Centralize runtime changes and expose a read-only session to UI modules.
+- [x] Split the application stylesheet without changing the cascade.
+- [x] Check production builds, state invariants and Chromium interactions.
+- [ ] Remove the completed checklists and progress log.

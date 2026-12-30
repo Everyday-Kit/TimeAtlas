@@ -1,8 +1,8 @@
-import { clampTime, createTimeController } from "../services/time-controller";
+import { clampTime } from "../services/time-controller";
 import * as E from "../domain/engine";
 import * as P from "../domain/preferences";
 import { $, t, zh, svg } from "./dom";
-import type { Ports } from "./ports";
+import type { Ports, Commands } from "./ports";
 export function mountRuler(
   signal: AbortSignal,
   {
@@ -16,7 +16,7 @@ export function mountRuler(
     dateText,
     dayDelta,
     locale,
-    persist,
+    actions,
     update,
     openDate,
   }: Pick<
@@ -31,10 +31,10 @@ export function mountRuler(
     | "dateText"
     | "dayDelta"
     | "locale"
-    | "persist"
     | "update"
     | "openDate"
-  >,
+  > &
+    Commands<"preferences" | "timeline">,
 ) {
   type RulerDrag = {
     id: number;
@@ -125,9 +125,8 @@ export function mountRuler(
     if (!timeline.playing()) finishMotion();
     lastTap = null;
     dock.classList.add("atlas-dock-animated");
-    state.dockCollapsed = !state.dockCollapsed;
+    actions.preferences({ dockCollapsed: !state.dockCollapsed });
     syncDock();
-    persist();
     update();
   };
   function drawRuler(ms: number) {
@@ -231,14 +230,7 @@ export function mountRuler(
     dragFrame = 0,
     wheelTimer = 0,
     lastTap: { ts: number; x: number; y: number; type: string } | null = null;
-  const timeline = createTimeController(
-    state,
-    !!lockedShare,
-    instant,
-    persist,
-    update,
-    onPause,
-  );
+  const timeline = actions.timeline(update, onPause);
   function cancelMotion() {
     timeline.stop();
     if (motionFrame) cancelAnimationFrame(motionFrame);

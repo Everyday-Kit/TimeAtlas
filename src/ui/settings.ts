@@ -1,16 +1,14 @@
-import type { Ports } from "./ports";
+import type { Ports, Commands } from "./ports";
 import { $, t, zh } from "./dom";
-import * as G from "../domain/planner";
+
 import * as P from "../domain/preferences";
 export function mountSettings(
   signal: AbortSignal,
   {
     state,
-    defaults,
-    clean,
     lockedShare,
     openDialog,
-    persist,
+    actions,
     update,
     finishMotion,
     syncCompactView,
@@ -24,25 +22,19 @@ export function mountSettings(
     sorting,
   }: Pick<
     Ports,
-    | "state"
-    | "defaults"
-    | "clean"
-    | "lockedShare"
-    | "openDialog"
-    | "persist"
-    | "update"
-    | "finishMotion"
-  > & {
-    syncCompactView: () => void;
-    syncDock: () => void;
-    syncSky: () => void;
-    measureDock: () => void;
-    finishCardRemovals: () => void;
-    resetLocation: () => void;
-    resetSelection: () => void;
-    refreshGroup: () => void;
-    sorting: () => boolean;
-  },
+    "state" | "lockedShare" | "openDialog" | "update" | "finishMotion"
+  > &
+    Commands<"preferences" | "reset"> & {
+      syncCompactView: () => void;
+      syncDock: () => void;
+      syncSky: () => void;
+      measureDock: () => void;
+      finishCardRemovals: () => void;
+      resetLocation: () => void;
+      resetSelection: () => void;
+      refreshGroup: () => void;
+      sorting: () => boolean;
+    },
 ) {
   function localizeOptions() {
     $("sort-label").textContent = sorting()
@@ -89,17 +81,15 @@ export function mountSettings(
     openDialog("settings-dialog");
   }
   $("sky-show-phase").onchange = () => {
-    state.showPhase = $("sky-show-phase").checked;
+    actions.preferences({ showPhase: $("sky-show-phase").checked });
     $("show-phase").checked = state.showPhase;
     syncSky();
-    persist();
     update();
   };
   $("sky-show-solar").onchange = () => {
-    state.showSolar = $("sky-show-solar").checked;
+    actions.preferences({ showSolar: $("sky-show-solar").checked });
     $("show-solar").checked = state.showSolar;
     syncSky();
-    persist();
     update();
   };
   for (const section of $(
@@ -137,17 +127,18 @@ export function mountSettings(
     "animate-sky",
   ] as const) {
     $(id).onchange = () => {
-      state.step = Number($("step").value);
-      state.format = $("hour-format").value === "12" ? 12 : 24;
-      state.offsetMode = $("offset-mode").value === "utc" ? "utc" : "home";
-      state.dst = $("dst").checked;
-      state.showWork = $("show-work").checked;
-      state.showSolar = $("show-solar").checked;
-      state.showPhase = $("show-phase").checked;
-      state.showDst = $("show-dst").checked;
-      state.animateSky = $("animate-sky").checked;
+      actions.preferences({
+        step: Number($("step").value),
+        format: $("hour-format").value === "12" ? 12 : 24,
+        offsetMode: $("offset-mode").value === "utc" ? "utc" : "home",
+        dst: $("dst").checked,
+        showWork: $("show-work").checked,
+        showSolar: $("show-solar").checked,
+        showPhase: $("show-phase").checked,
+        showDst: $("show-dst").checked,
+        animateSky: $("animate-sky").checked,
+      });
       syncSky();
-      persist();
       update();
     };
   }
@@ -163,9 +154,8 @@ export function mountSettings(
         !P.typographyModes.includes(input.value)
       )
         return;
-      state.typography = input.value;
+      actions.preferences({ typography: input.value });
       syncTypography();
-      persist();
       update();
       // Re-measure after the selected local font has finished loading.
       if (document.fonts?.ready)
@@ -223,12 +213,10 @@ export function mountSettings(
     if (selected.has("home")) {
       resetLocation();
     }
-    G.resetItems(state, defaults, selected, Date.now());
-    clean();
+    actions.reset(selected);
     if (selected.has("time")) {
       resetSelection();
     }
-    persist();
     refreshGroup();
     $("reset-dialog").close();
   };

@@ -1,4 +1,4 @@
-import type { Ports } from "./ports";
+import type { Ports, Commands } from "./ports";
 import { $, t } from "./dom";
 import * as G from "../domain/planner";
 import type { Groups } from "../domain/types";
@@ -10,26 +10,24 @@ export function mountBackup(
     sharedView,
     openDialog,
     finishMotion,
-    key,
+    actions,
     clearLocation,
-    onRestored,
     refreshGroup,
     refreshHomeLocation,
   }: Pick<
     Ports,
-    "state" | "byId" | "sharedView" | "openDialog" | "finishMotion" | "key"
-  > & {
-    clearLocation: () => void;
-    onRestored: () => void;
-    refreshGroup: () => void;
-    refreshHomeLocation: () => void;
-  },
+    "state" | "byId" | "sharedView" | "openDialog" | "finishMotion"
+  > &
+    Commands<"restore"> & {
+      clearLocation: () => void;
+      refreshGroup: () => void;
+      refreshHomeLocation: () => void;
+    },
 ) {
   let pendingBackup: Groups | null = null;
   const backupStatus = $("backup-status");
   $("backup-export").onclick = () => {
     try {
-      G.syncGroup(state);
       const data = {
         app: "TimeAtlas",
         schemaVersion: 2,
@@ -103,11 +101,7 @@ export function mountBackup(
   $("backup-confirm").onclick = () => {
     if (!pendingBackup || sharedView) return;
     finishMotion();
-    const next = { ...state, ...pendingBackup };
-    G.applyGroup(next, next.activeGroup);
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-    } catch {
+    if (!actions.restore(pendingBackup)) {
       backupStatus.textContent = t(
         "Browser storage is unavailable. Settings were not restored.",
         "浏览器存储不可用，设置未恢复。",
@@ -116,8 +110,6 @@ export function mountBackup(
       return;
     }
     clearLocation();
-    Object.assign(state, next);
-    onRestored();
     refreshGroup();
     $("backup-dialog").close();
     refreshHomeLocation();

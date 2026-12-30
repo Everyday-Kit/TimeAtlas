@@ -127,3 +127,5 @@ export function plain(o: unknown): o is Record<string, unknown> {
 export function integer(n: unknown): n is number {
   return typeof n === "number" && Number.isInteger(n);
 }
+
+export type ReadView<T> = { readonly [K in keyof T]: ReadView<T[K]> };

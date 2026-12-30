@@ -1,0 +1,127 @@
+/* Offline daily altitude chart. Geometric horizon, not the apparent rise/set threshold. */
+#sky-altitude-section[hidden],
+#sky-altitude-use[hidden] {
+  display: none !important;
+}
+#sky-altitude-section {
+  margin: 2px 0 8px;
+  padding: 10px 0 8px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  --altitude-sun: #af6810;
+  --altitude-moon: #376f9e;
+}
+:root[data-theme="dark"] #sky-altitude-section {
+  --altitude-sun: #edb75e;
+  --altitude-moon: #88bce9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #sky-altitude-section {
+    --altitude-sun: #edb75e;
+    --altitude-moon: #88bce9;
+  }
+}
+.atlas-altitude-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.atlas-altitude-heading h3 {
+  font-size: 14px;
+  margin: 0;
+  font-weight: 650;
+}
+.atlas-altitude-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font-size: 12px;
+  margin: 6px 0 2px;
+}
+.atlas-altitude-legend > span::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+  vertical-align: middle;
+  margin-inline-end: 5px;
+}
+.atlas-altitude-sun {
+  color: var(--altitude-sun);
+}
+.atlas-altitude-moon {
+  color: var(--altitude-moon);
+}
+#sky-altitude-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: visible;
+}
+#sky-altitude-chart text {
+  font-size: 9px;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.atlas-altitude-below {
+  fill: currentColor;
+  opacity: 0.045;
+}
+.atlas-altitude-grid {
+  stroke: currentColor;
+  stroke-opacity: 0.13;
+  stroke-width: 0.8;
+}
+.atlas-altitude-horizon {
+  stroke: currentColor;
+  stroke-opacity: 0.55;
+  stroke-dasharray: 4 3;
+  stroke-width: 1;
+}
+.atlas-altitude-line {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.atlas-altitude-cursor {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.atlas-altitude-dot {
+  fill: currentColor;
+  stroke: var(--paper);
+  stroke-width: 1;
+}
+.atlas-altitude-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-altitude-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.atlas-altitude-footer .hint {
+  margin: 0;
+  font-size: 11px;
+}
+#sky-altitude-use {
+  flex: none;
+  padding: 4px 8px;
+  font-size: 12px;
+}

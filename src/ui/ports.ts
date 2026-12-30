@@ -1,6 +1,6 @@
 import { type Clock, type Metadata, type Wall } from "../domain/types";
-import { createSession } from "../state/session";
-import { mountDialogs } from "./dialogs";
+import type { createSession } from "../state/session";
+import type { mountDialogs } from "./dialogs";
 export type Selection = {
   start: number;
   duration: number;
@@ -11,7 +11,6 @@ export type Selection = {
 export type Ports = ReturnType<typeof createSession> &
   ReturnType<typeof mountDialogs> & {
     name: (c: Clock) => string;
-    persist: () => void;
     update: (force?: boolean) => void;
     openDate: (c: Clock) => void;
     localLabel: (ms: number, id: string) => string;
@@ -37,3 +36,8 @@ export type Ports = ReturnType<typeof createSession> &
       meta: Metadata,
     ) => void;
   };
+
+// A controller can depend only on the commands it uses.
+export type Commands<K extends keyof Ports["actions"]> = {
+  actions: Pick<Ports["actions"], K>;
+};

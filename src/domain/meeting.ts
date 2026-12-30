@@ -8,6 +8,7 @@ import {
   type Config,
   type Bounds,
   type Profile,
+  type ReadView,
   type Share,
   type Metadata,
   type HasCity,
@@ -40,7 +41,12 @@ function dayBounds(date: string, c: Zone, dst: boolean) {
   if (end === null || end <= start) throw Error("boundary");
   return { start, end };
 }
-function timeline(bounds: Bounds, c: Zone, pr: Profile, dst: boolean) {
+function timeline(
+  bounds: Bounds,
+  c: Zone,
+  pr: ReadView<Profile>,
+  dst: boolean,
+) {
   const n = Math.round((bounds.end - bounds.start) / M),
     cost = new Int32Array(n + 1),
     outside = new Int32Array(n + 1),
@@ -481,7 +487,7 @@ function scheduleRuns(
   start: number,
   end: number,
   city: Zone,
-  profile: Profile,
+  profile: ReadView<Profile>,
   dst: boolean,
 ) {
   const runs = [];
@@ -561,7 +567,7 @@ function shareOptions(kind: string, duration: number | null, fixed: boolean) {
   };
 }
 function sharePayload(
-  s: Config,
+  s: ReadView<Config>,
   ms: number,
   localCity: Zone,
   kind: string,

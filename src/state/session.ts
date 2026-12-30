@@ -1,3 +1,5 @@
+import { createActions, normalizeCities } from "./actions";
+import type { ReadView } from "../domain/types";
 import { validInstant } from "../services/time-controller";
 import * as E from "../domain/engine";
 import * as G from "../domain/planner";
@@ -20,7 +22,7 @@ export interface Locked extends Required<Metadata> {
   duration: number | null;
   ids: readonly string[];
 }
-export function createSession() {
+export function createSession(storageStatus: (failed: boolean) => void) {
   const supportedZones = new Set(Intl.supportedValuesOf?.("timeZone") || []);
   const cities = catalog.filter(
       (c) => supportedZones.has(c.zone) || E.canonical(c.zone),
@@ -118,12 +120,8 @@ export function createSession() {
     live: saved.live !== false,
     instant: validInstant(saved.instant) ? saved.instant : Date.now(),
   };
-  function clean() {
-    state.others = [...new Set(state.others)].filter(
-      (id) => typeof id === "string" && byId.has(id) && id !== state.home,
-    );
-  }
-  clean();
+  const hasCity = (id: string) => byId.has(id);
+  normalizeCities(state, hasCity);
   Object.assign(state, {
     homeMode: savedHome ? "manual" : "browser",
     showWork: false,
@@ -148,7 +146,7 @@ export function createSession() {
   G.applyCompactDefault(state, saved.compactDefaultVersion);
   if (state.homeMode === "browser") {
     state.home = browserHomeId(state.home);
-    clean();
+    normalizeCities(state, hasCity);
   }
   let sharedView = false,
     lockedShare: Locked | null = null;
@@ -159,12 +157,12 @@ export function createSession() {
   if (shareParam !== null) {
     try {
       if (shareParam.length > 16000) throw Error("size");
-      const hasCity = (id: string) => byId.has(id);
       let x;
       if (qrParam !== null) x = decodeQrShare(qrParam, hasCity);
       else if (shortShare !== null) {
-        try { x = decodeShare(shortShare, hasCity); }
-        catch (error) {
+        try {
+          x = decodeShare(shortShare, hasCity);
+        } catch (error) {
           const legacy = params.get("atlas");
           if (legacy === null || legacy.length > 16000) throw error;
           x = Q.validateShare(JSON.parse(legacy), hasCity);
@@ -205,16 +203,25 @@ export function createSession() {
   }
   const instant = () =>
     lockedShare ? lockedShare.instant : state.live ? Date.now() : state.instant;
+  const view: ReadView<State> = state;
   return {
     homeDefault,
     browserZone,
-    state,
-    defaults,
+    state: view,
+    actions: createActions(state, {
+      defaults,
+      hasCity,
+      browserHomeId,
+      instant,
+      locked: !!lockedShare,
+      write:
+        shareParam === null ? (json) => localStorage.setItem(key, json) : null,
+      storageStatus,
+    }),
     cities,
     byId,
     clock,
     home: () => clock(state.home),
-    clean,
     instant,
     validInstant,
     lockedShare,

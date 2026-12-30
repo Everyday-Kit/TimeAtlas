@@ -6,6 +6,7 @@ import {
   type State,
   type Config,
   type Profile,
+  type ReadView,
   type Wall,
   type CalendarDate,
   type HasCity,
@@ -272,7 +273,7 @@ function resetItems(
   if (selected.has("groups"))
     s.groups = s.groups.filter((g) => g.id === s.activeGroup);
 }
-function profile(s: State, id: string) {
+function profile(s: ReadView<State>, id: string) {
   return own(s.profiles, id) ? s.profiles[id]! : defaultProfile();
 }
 const dateKey = (p: CalendarDate) =>
@@ -281,14 +282,17 @@ const dateKey = (p: CalendarDate) =>
   String(p.month).padStart(2, "0") +
   "-" +
   String(p.day).padStart(2, "0");
-function dayAllowed(p: Wall, profile: Profile) {
+function dayAllowed(p: Wall, profile: ReadView<Profile>) {
   const day = new Date(E.utc(p)).getUTCDay();
   return profile.days.includes(day) && !profile.restDates.includes(dateKey(p));
 }
 function inside(m: number, start: number, end: number) {
   return start < end ? m >= start && m < end : m >= start || m < end;
 }
-function status(p: Wall, pr: Profile): "work" | "contact" | "rest" | "off" {
+function status(
+  p: Wall,
+  pr: ReadView<Profile>,
+): "work" | "contact" | "rest" | "off" {
   const m = p.hour * 60 + p.minute,
     workingDay = dayAllowed(p, pr),
     overnight = pr.start > pr.end && m < pr.end;

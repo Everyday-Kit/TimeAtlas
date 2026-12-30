@@ -1,38 +1,28 @@
-import type { Ports } from "./ports";
+import type { Ports, Commands } from "./ports";
 import { $, t } from "./dom";
-import * as G from "../domain/planner";
-import type { Group } from "../domain/types";
+
+import type { Group, ReadView } from "../domain/types";
 export function mountGroups(
   signal: AbortSignal,
   {
     state,
     lockedShare,
     finishMotion,
-    browserHomeId,
-    clean,
-    persist,
+    actions,
     openDialog,
     finishCardRemovals,
     clearLocation,
     resetLocation,
     refreshGroup,
     refreshHomeLocation,
-  }: Pick<
-    Ports,
-    | "state"
-    | "lockedShare"
-    | "finishMotion"
-    | "browserHomeId"
-    | "clean"
-    | "persist"
-    | "openDialog"
-  > & {
-    finishCardRemovals: () => void;
-    clearLocation: () => void;
-    resetLocation: () => void;
-    refreshGroup: () => void;
-    refreshHomeLocation: () => void;
-  },
+  }: Pick<Ports, "state" | "lockedShare" | "finishMotion" | "openDialog"> &
+    Commands<"addGroup" | "deleteGroup" | "renameGroup" | "switchGroup"> & {
+      finishCardRemovals: () => void;
+      clearLocation: () => void;
+      resetLocation: () => void;
+      refreshGroup: () => void;
+      refreshHomeLocation: () => void;
+    },
 ) {
   let groupBarOpen = false,
     renamingGroup: string | null = null;
@@ -93,14 +83,11 @@ export function mountGroups(
     if (id === state.activeGroup) return;
     finishMotion();
     finishCardRemovals();
-    G.syncGroup(state);
-    G.applyGroup(state, id);
+    actions.switchGroup(id);
+    afterSwitch();
+  }
+  function afterSwitch() {
     clearLocation();
-    if (state.homeMode === "browser") {
-      state.home = browserHomeId(state.home);
-      clean();
-    }
-    persist();
     refreshGroup();
     refreshHomeLocation();
   }
@@ -127,7 +114,6 @@ export function mountGroups(
     return b;
   }
   function groupForm() {
-    G.syncGroup(state);
     const list = $("group-list");
     list.replaceChildren();
     $("group-new").disabled = state.groups.length >= 30;
@@ -135,11 +121,11 @@ export function mountGroups(
       const active = g.id === state.activeGroup,
         row = document.createElement("article"),
         head = document.createElement("div"),
-        actions = document.createElement("div");
+        controls = document.createElement("div");
       row.className = "atlas-group-row";
       row.classList.toggle("is-active", active);
       head.className = "atlas-group-row-head";
-      actions.className = "atlas-group-row-actions";
+      controls.className = "atlas-group-row-actions";
       if (renamingGroup === g.id) {
         const input = document.createElement("input");
         input.type = "text";
@@ -153,15 +139,14 @@ export function mountGroups(
             groupError(t("Enter a group name.", "请输入分组名称。"));
             return;
           }
-          g.name = label;
+          actions.renameGroup(g.id, label);
           renamingGroup = null;
-          persist();
           syncGroups();
           groupError("");
           groupForm();
         };
-        groupButton(actions, t("Save", "保存"), save, { primary: true });
-        groupButton(actions, t("Cancel", "取消"), () => {
+        groupButton(controls, t("Save", "保存"), save, { primary: true });
+        groupButton(controls, t("Cancel", "取消"), () => {
           renamingGroup = null;
           groupError("");
           groupForm();
@@ -200,21 +185,21 @@ export function mountGroups(
             groupError("");
             groupForm();
           });
-        groupButton(actions, t("Rename", "重命名"), () => {
+        groupButton(controls, t("Rename", "重命名"), () => {
           renamingGroup = g.id;
           groupError("");
           groupForm();
           list.querySelector<HTMLInputElement>("input")?.focus();
         });
-        groupButton(actions, t("Duplicate", "复制"), () => addGroup(g), {
+        groupButton(controls, t("Duplicate", "复制"), () => addGroup(g), {
           disabled: state.groups.length >= 30,
         });
-        groupButton(actions, t("Delete", "删除"), () => deleteGroup(g), {
+        groupButton(controls, t("Delete", "删除"), () => deleteGroup(g), {
           danger: true,
           disabled: state.groups.length < 2,
         });
       }
-      row.append(head, actions);
+      row.append(head, controls);
       list.append(row);
     }
   }
@@ -227,7 +212,7 @@ export function mountGroups(
     openDialog("group-dialog");
   };
   $("group-close").onclick = () => $("group-dialog").close();
-  function addGroup(source: Group | null = null) {
+  function addGroup(source: ReadView<Group> | null = null) {
     if (state.groups.length >= 30) return;
     const suffix = t(" copy", " 副本"),
       label = source
@@ -237,23 +222,10 @@ export function mountGroups(
       groupError(t("Enter a group name.", "请输入分组名称。"));
       return;
     }
-    G.syncGroup(state);
-    const config = source ? G.snapshot(source.config) : G.snapshot(state);
-    if (!source) {
-      config.others = [];
-      config.profiles = {};
-      config.showDst = true;
-      config.showSolar = true;
-      config.showPhase = false;
-      config.animateSky = true;
-    }
-    const id =
-      "g-" +
-      Date.now().toString(36) +
-      "-" +
-      Math.random().toString(36).slice(2, 9);
-    state.groups.push({ id, name: label, config });
-    switchGroup(id);
+    finishMotion();
+    finishCardRemovals();
+    actions.addGroup(label, source?.id);
+    afterSwitch();
     renamingGroup = null;
     $("group-name").value = "";
     groupError("");
@@ -270,7 +242,7 @@ export function mountGroups(
     },
     { signal },
   );
-  function deleteGroup(g: Group) {
+  function deleteGroup(g: ReadView<Group>) {
     if (
       state.groups.length < 2 ||
       !window.confirm(
@@ -282,19 +254,11 @@ export function mountGroups(
     )
       return;
     finishMotion();
-    G.syncGroup(state);
-    state.groups = state.groups.filter((item) => item.id !== g.id);
-    if (state.activeGroup === g.id) {
-      resetLocation();
-      G.applyGroup(state, state.groups[0]!.id);
-      if (state.homeMode === "browser") {
-        state.home = browserHomeId(state.home);
-        clean();
-      }
-      refreshHomeLocation();
-    }
-    persist();
+    const active = state.activeGroup === g.id;
+    if (active) resetLocation();
+    actions.deleteGroup(g.id);
     refreshGroup();
+    if (active) refreshHomeLocation();
     renamingGroup = null;
     groupError("");
     groupForm();

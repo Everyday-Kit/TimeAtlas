@@ -1,4 +1,4 @@
-import type { Ports } from "./ports";
+import type { Ports, Commands } from "./ports";
 import { $, t, zh } from "./dom";
 import * as G from "../domain/planner";
 
@@ -8,7 +8,7 @@ export function mountProfiles({
   name,
   clock,
   pad,
-  persist,
+  actions,
   openDialog,
   finishMotion,
   onSaved,
@@ -19,10 +19,10 @@ export function mountProfiles({
   | "name"
   | "clock"
   | "pad"
-  | "persist"
   | "openDialog"
   | "finishMotion"
-> & { onSaved: (id: string) => void }) {
+> &
+  Commands<"profile"> & { onSaved: (id: string) => void }) {
   const timeField = (n: number) => pad(Math.floor(n / 60)) + ":" + pad(n % 60);
   function parseMinute(s: string) {
     return /^\d{2}:\d{2}$/.test(s)
@@ -102,8 +102,7 @@ export function mountProfiles({
         restDates: [...new Set(lines($("profile-rest").value))],
       });
       const id = $("profile-city").value;
-      state.profiles[id] = pr;
-      persist();
+      actions.profile(id, pr);
       onSaved(id);
       $("profile-dialog").close();
     } catch {

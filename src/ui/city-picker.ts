@@ -3,7 +3,7 @@ import * as Q from "../domain/meeting";
 import * as Z from "../data/zones";
 import { type Clock, type Config, type Site } from "../domain/types";
 import { $, t, targetOf } from "./dom";
-import type { Ports } from "./ports";
+import type { Ports, Commands } from "./ports";
 type DevicePoint = Site & { id: string; zone: string };
 export function mountPicker(
   signal: AbortSignal,
@@ -23,13 +23,12 @@ export function mountPicker(
     detected,
     browserHomeId,
     sharedView,
-    clean,
     openDialog,
     name,
     finishMotion,
     renderCards,
     update,
-    persist,
+    actions,
   }: Pick<
     Ports,
     | "canon"
@@ -47,13 +46,12 @@ export function mountPicker(
     | "detected"
     | "browserHomeId"
     | "sharedView"
-    | "clean"
     | "openDialog"
     | "name"
     | "finishMotion"
     | "update"
-    | "persist"
-  > & { renderCards: () => void },
+  > &
+    Commands<"setCities" | "setHome"> & { renderCards: () => void },
 ) {
   let locationPoint: DevicePoint | null = null;
   const recentCityKey = key + "-recent-cities";
@@ -582,24 +580,19 @@ export function mountPicker(
         (homeDraftMode === "location" && !homeDraftPoint)
       )
         return;
-      state.homeMode = homeDraftMode;
-      state.home = id;
+      actions.setHome(id, homeDraftMode);
       autoLocationSerial++;
       pendingLocationReview = null;
       locationPoint = homeDraftMode === "location" ? homeDraftPoint : null;
       saveLocationAnchor(locationPoint);
       rememberCities([id]);
-      clean();
-      persist();
       $("city-dialog").close();
       renderCards();
       update();
       return;
     }
     rememberCities(draftCities.filter((id) => !state.others.includes(id)));
-    state.others = [...draftCities];
-    clean();
-    persist();
+    actions.setCities(draftCities);
     $("city-dialog").close();
     renderCards();
     update();
