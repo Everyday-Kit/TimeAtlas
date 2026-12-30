@@ -67,7 +67,8 @@ export function mountSkyDialog(
   tabs.className = "astro-tabs";
   tabs.setAttribute("role", "group");
   panel.id = "astro-panel";
-  $("sky-altitude-section").before(tabs, panel);
+  $("sky-date").before(tabs);
+  $("sky-altitude-section").before(panel);
   let preview: number | undefined,
     tab = 0,
     chartKey = "",

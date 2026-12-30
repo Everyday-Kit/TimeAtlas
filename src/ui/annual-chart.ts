@@ -25,8 +25,13 @@ export function annualChart(
 ) {
   box.innerHTML = `<div class="astro-controls"><select id="annual-year" aria-label="${t("Year", "年份")}"></select>
  <label><input type="checkbox">${t("Civil twilight", "民用晨昏")}</label></div>
- <div class="hint" role="status"></div><div class="annual-plot"></div>
- <div class="hint">${t("Gold · daylight   /   Lines · duration   /   Red · offset change", "金色 · 白昼　曲线 · 时长　红线 · 时差变化")}<br>${t("Hours elapsed since local day began", "纵轴为当地当日起经过的小时数")}</div>
+ <div class="annual-plot"><div class="annual-status" role="status" aria-live="polite"></div></div>
+ <div class="hint annual-chart-key"><div class="annual-key-items">
+ <span><i class="annual-key-gold" aria-hidden="true"></i>${t("Daylight", "白昼")}</span>
+ <span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M1 10Q6 0 11 6T19 2" fill="none" stroke="var(--track-moon)" stroke-width="2" stroke-linecap="round"/></svg>${t("Duration", "时长")}</span>
+ <span><i class="annual-key-red" aria-hidden="true"></i>${t("Offset change", "时差变化")}</span>
+ <span class="annual-key-twilight" hidden><i aria-hidden="true"></i>${t("Civil twilight", "民用晨昏")}</span>
+ </div><div>${t("Hours elapsed since local day began", "纵轴为当地当日起经过的小时数")}</div></div>
  <div class="astro-values"></div><div class="annual-legend"></div>
  <div class="astro-controls"><select id="compare-city" aria-label="${t("Compare city", "对比城市")}"></select></div>
  <div class="hint annual-extremes"></div><div class="hint annual-seasons"></div>
@@ -148,7 +153,7 @@ export function annualChart(
     const lines = [dates[index]!];
     details.disabled = use.disabled = !d;
     if (!d) use.textContent = t("Use time", "使用此时间");
-    if (!d) lines.push(d === null ? t("Skipped date", "该日期不存在") : "—");
+    if (!d) lines.push(d === null ? t("Skipped date", "该日期不存在") : "—", "—");
     else {
       lines.push(
         d.state === "crossing"
@@ -248,6 +253,7 @@ export function annualChart(
       });
       path(d, color, 1.15, 0.62);
     }
+    box.querySelector<HTMLElement>(".annual-key-twilight")!.hidden = !twilight.checked;
     if (twilight.checked) band("twilight", "#b9a7de");
     band("intervals", "#edbd5b");
     data.forEach((d, i) => {

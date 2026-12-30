@@ -53,15 +53,29 @@
     height: 38px;
   }
 }
+/* Pack equal square buttons from the left; unused width stays empty. */
+.atlas-actions {
+  --toolbar-size: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.atlas-actions .atlas-btn {
+  flex: 0 0 var(--toolbar-size);
+  width: var(--toolbar-size);
+  height: var(--toolbar-size);
+  min-width: 0;
+  padding: 0;
+}
+@media (max-width: 460px) {
+  .atlas-actions {
+    --toolbar-size: 36px;
+  }
+}
 @media (max-width: 365px) {
   .atlas-actions {
-    display: grid;
-    grid-template-columns: repeat(4, 44px);
-    gap: 7px;
-  }
-  .atlas-actions .atlas-btn {
-    width: 44px;
-    height: 44px;
+    --toolbar-size: 40px;
+    gap: 6px;
   }
 }
 .atlas-settings-fold > summary {

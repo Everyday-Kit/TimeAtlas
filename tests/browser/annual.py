@@ -39,6 +39,7 @@ with sync_playwright() as pw:
         def end():
             return round(p.evaluate("performance.now()-window.start"))
 
+        assert p.evaluate("document.querySelector('#tab-altitude').parentElement.nextElementSibling.id==='sky-date'")
         start()
         click("#tab-annual")
         done()
@@ -46,7 +47,16 @@ with sync_playwright() as pw:
         assert workers and all("?v=" in w for w in workers)
         year = p.locator("#annual-year")
         original = year.input_value()
-        year.select_option("2025")
+        assert p.locator(".annual-key-items > span:not([hidden])").count() == 3
+        assert p.locator(".annual-status").evaluate("e=>getComputedStyle(e).position==='absolute'")
+        assert p.evaluate("""()=>{
+          const chart=document.querySelector('.annual-plot');
+          const before=chart.getBoundingClientRect();
+          const year=document.querySelector('#annual-year');
+          year.value='2025';year.dispatchEvent(new Event('change'));
+          const after=chart.getBoundingClientRect();
+          return Math.abs(before.top-after.top)<1 && Math.abs(before.height-after.height)<1;
+        }""")
         start()
         year.select_option("2024")
         print("cancel and switch", end())

@@ -17,7 +17,7 @@ export function showMap(
     ports;
   panel.innerHTML = `
  <header class="day-head"><h2><span class="en">World Map</span><span class="zh">全球地图</span></h2><time></time><button type="button" class="day-close">×</button></header>
- <div class="map-bar"><div class="astro-tabs"><button class="map-day" aria-pressed="true"><span class="en">Daylight</span><span class="zh">昼夜</span></button><button class="map-zones" aria-pressed="false"><span class="en">Time Zones</span><span class="zh">时区</span></button><button class="map-changes" aria-pressed="false"><span class="en">Clock Changes</span><span class="zh">时钟变更</span></button></div><div class="map-tools"><button>+</button><button>−</button><button>↺</button></div></div>
+ <div class="map-bar"><div class="astro-tabs"><button class="map-day" aria-pressed="true"><span class="en">Daylight</span><span class="zh">昼夜</span></button><button class="map-zones" aria-pressed="false"><span class="en">Time Zones</span><span class="zh">时区</span></button><button class="map-changes" aria-pressed="false"><span class="en">Changes</span><span class="zh">时钟变更</span></button></div><div class="map-tools"><button>+</button><button>−</button><button>↺</button></div></div>
  <div class="day-world">
   <canvas role="img"></canvas>
   <div class="day-sun" aria-hidden="true"></div><div class="day-pins"></div>

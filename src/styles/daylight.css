@@ -284,15 +284,18 @@
   grid-column: 1/-1;
 }
 .map-bar {
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 8px;
   margin-bottom: 8px;
 }
 .map-bar .astro-tabs {
   margin: 0;
 }
 .map-bar .astro-tabs button {
-  flex: auto;
-  padding: 4px 10px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 6px;
+  white-space: nowrap;
 }
 .map-tools button,
 .region-picker {
@@ -435,8 +438,30 @@
   background: var(--soft);
 }
 #daylight .map-bar .astro-tabs {
+  width: min(300px, 100%);
+  flex: 0 1 300px;
   max-width: 100%;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+.map-tools {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+.map-tools button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (max-width: 490px) {
+  #daylight .map-bar .astro-tabs {
+    width: min(258px, 100%);
+    flex-basis: 258px;
+  }
 }
 @media (max-width: 490px) {
   #daylight .map-bar .astro-tabs button {

@@ -20,6 +20,10 @@ with sync_playwright() as pw:
     click("#daylight-toggle")
     h.poll(page, "document.querySelectorAll('.day-pins button').length===6")
     assert page.locator("#daylight select").input_value() == 'shanghai'
+    assert page.evaluate("""()=>{
+      const sizes=[...document.querySelectorAll('.map-tools button')].map(b=>b.getBoundingClientRect());
+      return sizes.length===3 && sizes.every(r=>r.width===sizes[0].width && r.height===sizes[0].height);
+    }""")
     click('[data-city=london]')
     assert page.locator("#daylight select").input_value() == 'london'
     page.evaluate("""()=>{

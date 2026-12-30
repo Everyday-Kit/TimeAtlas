@@ -224,3 +224,68 @@
   border: 1px solid var(--line);
   padding: 6px;
 }
+
+/* Keep the chart in flow; calculation status overlays its fixed plot area. */
+.annual-plot {
+  position: relative;
+}
+.annual-status {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+  max-width: 95%;
+  padding: 6px 10px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.annual-status:empty {
+  display: none;
+}
+.annual-view .astro-values {
+  min-height: 4.8em;
+}
+.annual-extremes {
+  min-height: 1.6em;
+}
+.annual-key-items {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.annual-key-items > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.annual-key-items i,
+.annual-key-items svg {
+  display: inline-block;
+  width: 16px;
+  height: 10px;
+  flex: none;
+}
+.annual-key-gold {
+  background: #edbd5b;
+  border-radius: 2px;
+}
+.annual-key-items .annual-key-red {
+  height: 0;
+  border-top: 2px solid #c64648;
+}
+.annual-key-twilight i {
+  background: #b9a7de;
+  border-radius: 2px;
+}
+#sky-dialog #sky-date {
+  margin: 4px 0 8px;
+}
