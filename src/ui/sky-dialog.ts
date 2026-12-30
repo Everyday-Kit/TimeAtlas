@@ -1,3 +1,4 @@
+import { pathChart } from "./path-chart";
 import * as E from "../domain/engine";
 import type { Clock } from "../domain/types";
 import * as AtlasAstro from "../domain/astronomy";
@@ -61,6 +62,69 @@ export function mountSkyDialog(
   });
   let detailCity: Clock | null = null,
     locationRequest = 0;
+  const tabs = document.createElement("div"),
+    panel = document.createElement("section");
+  tabs.className = "astro-tabs";
+  tabs.setAttribute("role", "group");
+  panel.id = "astro-panel";
+  $("sky-altitude-section").before(tabs, panel);
+  let tab = 0,
+    chartKey = "",
+    lifetime = new AbortController(),
+    refresh: ((at: number) => void) | undefined;
+  function clearPanel() {
+    lifetime.abort();
+    lifetime = new AbortController();
+    chartKey = "";
+    refresh = undefined;
+    panel.replaceChildren();
+    tabs.hidden = panel.hidden = true;
+  }
+  const buttons = ["altitude", "path"].map((id, i) => {
+    const button = document.createElement("button");
+    button.id = "tab-" + id;
+    button.onclick = () => {
+      tab = i;
+      skyDetails();
+    };
+    tabs.append(button);
+    return button;
+  });
+  function views(c: Clock, site: AtlasAstro.Location, day: string, ms: number) {
+    tabs.hidden = false;
+    tabs.setAttribute("aria-label", t("Chart", "图表"));
+    buttons.forEach((b, i) => {
+      b.textContent = [t("Altitude", "高度"), t("Sky Path", "天空轨迹")][i]!;
+      b.setAttribute("aria-pressed", String(i === tab));
+    });
+    const key = [
+      tab,
+      site.lat,
+      site.lon,
+      site.zone,
+      day,
+      zh(),
+      state.format,
+    ].join("/");
+    if (key !== chartKey) {
+      clearPanel();
+      chartKey = key;
+      tabs.hidden = false;
+      if (tab !== 0) resetChart();
+      if (tab === 1)
+        refresh = pathChart(
+          panel,
+          site,
+          day,
+          ms,
+          { clockLabel, lockedShare, selectTime },
+          lifetime.signal,
+        );
+    }
+    panel.hidden = tab === 0;
+    if (tab === 0) renderAltitudeChart(c, site, day, ms);
+    else refresh?.(ms);
+  }
   function skyDetails() {
     if (!detailCity) return;
     const c = detailCity,
@@ -82,6 +146,7 @@ export function mountSkyDialog(
     $("sky-solar-option").hidden = sharedView;
     $("sky-show-solar").checked = state.showSolar;
     if (!window.Astronomy) {
+      clearPanel();
       resetChart();
       info.textContent = t(
         "Preparing astronomy data. Reconnect if the download was interrupted.",
@@ -94,6 +159,7 @@ export function mountSkyDialog(
       has = AtlasAstro.hasPoint(site);
     const day = G.dateKey(local);
     if (!A.valid(ms) || local.year < 1900 || local.year > 2100) {
+      clearPanel();
       resetChart();
       info.textContent = t(
         "Supported dates: 1900–2100.",
@@ -132,6 +198,7 @@ export function mountSkyDialog(
     );
     const notes = [];
     if (!has) {
+      clearPanel();
       resetChart();
     }
     if (!has)
@@ -142,7 +209,7 @@ export function mountSkyDialog(
         ),
       );
     else {
-      renderAltitudeChart(c, site, day, ms);
+      views(c, site, day, ms);
       const e = A.solar(day, site);
       const eventTime = (at: number | null) =>
         at === null
@@ -208,6 +275,8 @@ export function mountSkyDialog(
   function openSky(c: Clock) {
     finishMotion();
     resetChart();
+    clearPanel();
+    tab = 0;
     detailCity = c;
     $("sky-result").textContent = "";
     skyDetails();
@@ -217,6 +286,7 @@ export function mountSkyDialog(
     "close",
     () => {
       detailCity = null;
+      clearPanel();
       resetChart();
 
       locationRequest++;
@@ -273,6 +343,7 @@ export function mountSkyDialog(
     disposeDialog() {
       locationRequest++;
       detailCity = null;
+      clearPanel();
       resetChart();
     },
   };

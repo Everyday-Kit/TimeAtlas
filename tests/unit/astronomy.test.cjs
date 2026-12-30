@@ -135,3 +135,18 @@ test("subsolar point, date line, geometric horizon and polar seasons", () => {
     assert.ok(Math.abs(A.subsolar(at-43200000).lon)>177);
   }
 });
+test("polar chart orientation, geometric crossings, polar seasons and repeated-time disambiguation",()=>{
+ const {polar,arcs,seasons,nearest}=require("../../src/domain/paths.ts");
+ assert.equal(polar(-1,0,0),null);assert.equal(polar(0,0,0).y,24);assert.equal(polar(0,90,0).x,276);assert.equal(polar(90,180,0).y,150);
+ const site=refs.find(r=>r.name==="tromso");
+ assert.equal(arcs("2026-12-21",site,"sun").length,0);
+ assert.equal(arcs("2026-06-21",site,"sun").length,1);
+ assert.deepEqual(seasons(2026,"UTC"),["2026-03-20","2026-06-21","2026-09-23","2026-12-21"]);
+ for(const r of refs.slice(0,8))for(const body of ["sun","moon"]){
+  for(const arc of arcs(r.date,r,body))for(const p of arc){
+    assert.ok(p.alt>=0&&Math.abs(A.position(p.at,r)[body].alt-p.alt)<.00001)
+  }
+ }
+ const line=t=>[{x:0,y:0,at:t},{x:2,y:0,at:t+10}];
+ assert.equal(nearest([line(5),line(100)],1,0,110),105)
+})

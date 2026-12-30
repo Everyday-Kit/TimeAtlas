@@ -125,3 +125,82 @@
   padding: 4px 8px;
   font-size: 12px;
 }
+.astro-controls,
+.astro-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.astro-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  min-height: 32px;
+}
+.astro-tabs {
+  gap: 2px;
+  background: var(--soft);
+  padding: 3px;
+  border-radius: 12px;
+}
+.astro-tabs button {
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  flex: 1;
+  padding: 7px 3px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.astro-tabs button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--brand);
+  box-shadow: 0 1px 4px #1232;
+}
+#astro-panel {
+  --track-sun: #b76807;
+  --track-moon: #397aae;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] #astro-panel {
+  --track-sun: #f5be60;
+  --track-moon: #90c9fc;
+}
+.astro-plot {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  margin: auto;
+  color: inherit;
+}
+.astro-plot.polar {
+  max-width: min(340px, 42vh);
+}
+.astro-plot text {
+  font: 11px system-ui;
+  fill: currentColor;
+}
+.astro-values,
+#astro-panel .hint {
+  white-space: pre-line;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 6px 0;
+}
+.astro-values {
+  font-weight: 600;
+}
+#sky-dialog [hidden] {
+  display: none !important;
+}

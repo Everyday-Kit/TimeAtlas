@@ -6,6 +6,12 @@ type Observer = { latitude: number; longitude: number; height: number };
 type Vector = { x: number; y: number; z: number; t: Time };
 type Rotation = { rot: number[][] };
 interface Ephemeris {
+  Seasons(
+    year: number,
+  ): Record<
+    "mar_equinox" | "jun_solstice" | "sep_equinox" | "dec_solstice",
+    { date: Date }
+  >;
   GeoVector(body: string, time: Time, aberration: boolean): Vector;
   Rotation_EQJ_EQD(time: Time): Rotation;
   RotateVector(rotation: Rotation, vector: Vector): Vector;
