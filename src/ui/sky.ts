@@ -1,3 +1,4 @@
+import type { RenderScheduler } from "../services/render-scheduler";
 import * as E from "../domain/engine";
 import * as G from "../domain/planner";
 import { type Clock } from "../domain/types";
@@ -64,6 +65,7 @@ type SkyPorts = Pick<
   | "update"
   | "name"
 > & {
+  scheduler: RenderScheduler;
   renderCards: () => void;
   getCards: () => CardRef[];
   getPoint: () => DevicePoint | null;
@@ -84,30 +86,27 @@ export function mountSky(
     selectTime,
     update,
     name,
+    scheduler,
     renderCards,
     getCards,
     getPoint,
     setPoint,
   }: SkyPorts,
 ) {
-  let skyFrame = 0;
+
   const cardGrid = $("cards");
   const M = E.MIN;
   const darkSky = matchMedia("(prefers-color-scheme: dark)");
   function point(c: Clock) {
     return getPoint()?.id === c.id && state.home === c.id ? getPoint()! : c;
   }
-  function queueSky() {
-    if (!window.Astronomy || skyFrame || document.hidden) return;
-    skyFrame = requestAnimationFrame(() => {
-      skyFrame = 0;
-      const ms = instant(),
-        theme = document.documentElement.dataset.theme;
-      const dark = theme ? theme === "dark" : darkSky.matches;
-      for (const ref of getCards())
-        if (ref.visible !== false) paintSky(ref, ms, dark);
-    });
-  }
+  const queueSky = scheduler.request;
+  const unsubscribe = scheduler.onFrame((ms) => {
+    if (!window.Astronomy) return;
+    const theme = document.documentElement.dataset.theme;
+    const dark = theme ? theme === "dark" : darkSky.matches;
+    for (const ref of getCards()) if (ref.visible !== false) paintSky(ref, ms, dark);
+  });
   const observed = new Map<Element, CardRef>();
   const visibleSky =
     window.IntersectionObserver &&
@@ -909,7 +908,6 @@ export function mountSky(
   return {
     paintExport,
     observeCards,
-    queueSky,
     skyDetails,
     diskIcon,
     openSky,
@@ -919,7 +917,7 @@ export function mountSky(
       observer.disconnect();
       visibleSky?.disconnect();
       observed.clear();
-      cancelAnimationFrame(skyFrame);
+      unsubscribe();
       locationRequest++;
     },
   };

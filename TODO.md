@@ -3,9 +3,9 @@
 Baseline [261230-108](https://github.com/Everyday-Kit/TimeAtlas/tree/988ba23). [Progress and restart instructions](PROGRESS.md). The [earlier migration checklist](TimeAtlas-rewrite-todo.md) is historical. Work only on the current standalone app.
 
 ## 1. Shared time and rendering
-- [ ] Centralize live, fixed, drag preview, playback and range limits in a time controller. Preserve locked shares and both play controls.
-- [ ] Subscribe to state changes and coalesce visual work. Share the existing ephemeris and bounded caches across sky and map.
-- [ ] Verify civil time, playback, pause/resume, application smoke and release hashes.
+- [x] Centralize live, fixed, drag preview, playback and range limits in a time controller. Preserve locked shares and both play controls.
+- [x] Subscribe to state changes and coalesce visual work. Share the existing ephemeris and bounded caches across sky and map.
+- [x] Verify civil time, playback, pause/resume, application smoke and release hashes.
 
 ## 2. World daylight
 - [ ] Lazy bilingual map with local land geometry, daylight, geometric terminator, graduated twilight and subsolar point.

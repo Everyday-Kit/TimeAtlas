@@ -2,7 +2,7 @@
 import bench as h
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
- for mobile in [False,True]:
+ for mobile in ([False] if __import__("os").environ.get("TIMEATLAS_SMOKE_ONLY")=="1" else [False,True]):
   b=h.launch(pw,mobile)
   ctx=h.context(b,mobile,6)
   p=h.page(ctx)

@@ -1,3 +1,4 @@
+import { createRenderScheduler } from "../services/render-scheduler";
 import { mountPicker } from "./city-picker";
 import { mountSharing } from "./sharing";
 import { createCardGrid, nonGeo } from "./card-grid";
@@ -63,6 +64,9 @@ export function mount(signal: AbortSignal) {
     fallback,
     key,
   } = createSession();
+  const scheduler = createRenderScheduler(signal, instant);
+  const { update } = scheduler;
+  scheduler.subscribe(renderTime);
   const { openDialog } = mountDialogs(signal);
   const M = E.MIN,
     name = (c: Clock) => (zh() ? c.zh : c.en);
@@ -661,7 +665,6 @@ export function mount(signal: AbortSignal) {
   $("sort").onclick = () => setSortMode(!sortMode);
   const {
     observeCards,
-    queueSky,
     skyDetails,
     diskIcon,
     paintExport,
@@ -670,6 +673,7 @@ export function mount(signal: AbortSignal) {
     disposeSky,
     localizeSky,
   } = mountSky(signal, {
+    scheduler,
     state,
     instant,
     lockedShare,
@@ -764,8 +768,7 @@ export function mount(signal: AbortSignal) {
         delta.minutes < 0 ? "past" : delta.minutes > 0 ? "future" : "same";
     }
   }
-  function update(force = true) {
-    queueSky();
+  function renderTime(force: boolean) {
     const stepLabel =
       state.step === 1440
         ? t("1 Day", "1 天")

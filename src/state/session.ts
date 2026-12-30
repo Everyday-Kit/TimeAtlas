@@ -1,3 +1,4 @@
+import { validInstant } from "../services/time-controller";
 import * as E from "../domain/engine";
 import * as G from "../domain/planner";
 import * as P from "../domain/preferences";
@@ -93,11 +94,6 @@ export function createSession() {
   } catch {}
   const savedHome =
     typeof saved.home === "string" && byId.has(saved.home) ? saved.home : null;
-  const validInstant = (x: unknown): x is number =>
-    typeof x === "number" &&
-    Number.isFinite(x) &&
-    x >= Date.UTC(1899, 11, 30) &&
-    x <= Date.UTC(2101, 0, 2);
   const state: State = {
     ...defaults,
     groups: [],

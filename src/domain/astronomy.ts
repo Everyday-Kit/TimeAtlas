@@ -2,7 +2,14 @@
 import type { Site, Zone, Bounds, Degrees, UTCMillis } from "./types";
 type Time = Date | { date: Date };
 type Observer = { latitude: number; longitude: number; height: number };
+type Vector = { x: number; y: number; z: number; t: Time };
+type Rotation = { rot: number[][] };
 interface Ephemeris {
+  GeoVector(body: string, time: Time, aberration: boolean): Vector;
+  Rotation_EQJ_EQD(time: Time): Rotation;
+  RotateVector(rotation: Rotation, vector: Vector): Vector;
+  EquatorFromVector(vector: Vector): { ra: number; dec: number };
+  SiderealTime(time: Time): number;
   Observer: new (lat: number, lon: number, elevation: number) => Observer;
   Equator(
     body: string,
@@ -330,3 +337,29 @@ export {
   valid,
 };
 export const clear = () => caches.forEach((c) => c.clear());
+
+// Apparent geocentric equatorial coordinates of date. Right ascension and
+// Greenwich apparent sidereal time are both in hours.
+const sunPoints = cache<number, Readonly<Site>>(32);
+export function subsolar(ms: UTCMillis) {
+  check(ms);
+  return sunPoints(ms, () => {
+    const a = globalThis.Astronomy,
+      time = a.MakeTime(utcDate(ms));
+    const eq = a.EquatorFromVector(
+      a.RotateVector(a.Rotation_EQJ_EQD(time), a.GeoVector("Sun", time, true)),
+    );
+    return Object.freeze({
+      lat: eq.dec,
+      lon: (((eq.ra - a.SiderealTime(time)) * 15 + 540) % 360) - 180,
+    });
+  });
+}
+export function sunElevation(point: Site, sun: Site) {
+  const phi = point.lat * rad,
+    dec = sun.lat * rad;
+  const dot =
+    Math.sin(phi) * Math.sin(dec) +
+    Math.cos(phi) * Math.cos(dec) * Math.cos((point.lon - sun.lon) * rad);
+  return Math.asin(Math.max(-1, Math.min(1, dot))) / rad;
+}

@@ -121,3 +121,17 @@ test("altitude series evicts the least recently used day after 16 entries", () =
     A.altitudeSeries("2026-01-" + String(i).padStart(2, "0"), site);
   assert.notEqual(first, A.altitudeSeries("2026-01-01", site));
 });
+
+test("subsolar point, date line, geometric horizon and polar seasons", () => {
+  for (const [date, declination] of [["2026-03-20",0],["2026-06-21",23.44],["2026-12-21",-23.44]]) {
+    const at=Date.parse(date+"T12:00Z"),sun=A.subsolar(at);
+    assert.equal(A.subsolar(at),sun);
+    assert.ok(Math.abs(sun.lat-declination)<0.3 && Math.abs(sun.lon)<3);
+    assert.ok(A.sunElevation(sun,sun)>89.999);
+    assert.ok(Math.abs(A.sunElevation({lat:0,lon:sun.lon+90},sun))<1e-8);
+    assert.ok(Math.abs(A.sunElevation({lat:90,lon:0},sun)-sun.lat)<1e-8);
+    for (const c of TimeAtlasCities.filter((_,i)=>i%9===0))
+      assert.ok(Math.abs(A.position(at,c).sun.alt-A.sunElevation(c,sun))<0.004);
+    assert.ok(Math.abs(A.subsolar(at-43200000).lon)>177);
+  }
+});

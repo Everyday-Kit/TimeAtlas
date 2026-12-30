@@ -1,3 +1,4 @@
+import { clampTime, createTimeController } from "../services/time-controller";
 import * as E from "../domain/engine";
 import * as P from "../domain/preferences";
 import { $, t, zh, svg } from "./dom";
@@ -121,7 +122,7 @@ export function mountRuler(
   window.addEventListener("resize", measureDock, { signal });
   dockToggle.onclick = () => {
     // Folding is a layout change, not a time-navigation command.
-    if (!playTimer) finishMotion();
+    if (!timeline.playing()) finishMotion();
     lastTap = null;
     dock.classList.add("atlas-dock-animated");
     state.dockCollapsed = !state.dockCollapsed;
@@ -223,20 +224,23 @@ export function mountRuler(
       "translate(" + ((tickCache.anchor - ms) / M) * pxPerMinute + " 0)",
     );
   }
-  const minInstant = Date.UTC(1899, 11, 30),
-    maxInstant = Date.UTC(2101, 0, 2);
-  const clampTime = (ms: number) =>
-    Math.max(minInstant, Math.min(maxInstant, ms));
   const reducedMotion = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let drag: RulerDrag | null = null,
     motionFrame = 0,
     dragFrame = 0,
     wheelTimer = 0,
-    lastTap: { ts: number; x: number; y: number; type: string } | null = null,
-    playTimer = 0;
+    lastTap: { ts: number; x: number; y: number; type: string } | null = null;
+  const timeline = createTimeController(
+    state,
+    !!lockedShare,
+    instant,
+    persist,
+    update,
+    onPause,
+  );
   function cancelMotion() {
-    stopPlayback();
+    timeline.stop();
     if (motionFrame) cancelAnimationFrame(motionFrame);
     if (dragFrame) cancelAnimationFrame(dragFrame);
     if (wheelTimer) clearTimeout(wheelTimer);
@@ -246,19 +250,11 @@ export function mountRuler(
     if (previous && ruler.hasPointerCapture?.(previous.id))
       ruler.releasePointerCapture(previous.id);
   }
-  function previewTime(ms: number) {
-    if (lockedShare) return;
-    state.instant = clampTime(ms);
-    state.live = false;
-    update(false);
-  }
+  const previewTime = timeline.preview;
   function selectTime(ms: number, save = true) {
     if (lockedShare || !validInstant(ms)) return;
     cancelMotion();
-    state.instant = ms;
-    state.live = false;
-    if (save) persist();
-    update();
+    timeline.select(ms, save);
   }
   function snapTime(ms: number) {
     return clampTime(E.snap(clampTime(ms), home(), state.dst, state.step));
@@ -486,19 +482,17 @@ export function mountRuler(
     { ...{ passive: false }, signal },
   );
   function finishMotion() {
-    stopPlayback();
+    timeline.stop();
     if (drag || motionFrame || dragFrame || wheelTimer) {
       const target = state.live ? instant() : snapTime(instant());
       cancelMotion();
       if (!state.live) {
-        state.instant = target;
-        persist();
-        update();
+        timeline.select(target);
       }
     }
   }
   function syncPlaybackButton() {
-    const playing = !!playTimer,
+    const playing = timeline.playing(),
       label = playing
         ? t("Pause Time Playback", "暂停时间播放")
         : t("Play Time", "播放时间");
@@ -514,11 +508,7 @@ export function mountRuler(
     $("cards").classList.toggle("atlas-playing", playing);
     // SVG icon visibility follows aria-pressed in CSS.
   }
-  function stopPlayback() {
-    if (!playTimer) return;
-    cancelAnimationFrame(playTimer);
-    playTimer = 0;
-    persist();
+  function onPause() {
     syncPlaybackButton();
     const label = $("live-label");
     label.textContent = t("Fixed", "固定");
@@ -526,40 +516,14 @@ export function mountRuler(
   }
   function togglePlayback() {
     if (lockedShare || document.hidden) return;
-    if (playTimer) {
-      stopPlayback();
+    if (timeline.playing()) {
+      timeline.stop();
       update();
       return;
     }
     finishMotion();
     cancelMotion();
-    state.instant = instant();
-    state.live = false;
-    // Continuous elapsed-time playback uses the same preview path as a
-    // finger drag. A full wall-clock second advances one selected step.
-    let previous = performance.now(),
-      position = state.instant;
-    const frame = (now: number) => {
-      if (!playTimer) return;
-      if (document.hidden || lockedShare) {
-        stopPlayback();
-        return;
-      }
-      const elapsed = Math.max(0, now - previous);
-      previous = now;
-      position += (elapsed * state.step * M) / 1000;
-      if (position >= maxInstant) {
-        previewTime(maxInstant);
-        stopPlayback();
-        update();
-        return;
-      }
-      previewTime(Math.round(position));
-      playTimer = requestAnimationFrame(frame);
-    };
-    playTimer = requestAnimationFrame(frame);
-    persist();
-    update();
+    timeline.play();
   }
   $("play-time").onclick = togglePlayback;
   $("collapsed-play-time").onclick = togglePlayback;
@@ -567,10 +531,7 @@ export function mountRuler(
     if (lockedShare) return;
     lastTap = null;
     cancelMotion();
-    state.live = true;
-    state.instant = Date.now();
-    persist();
-    update();
+    timeline.now();
   }
   $("now").onclick = goNow;
   $("prev-step").onclick = () => stepBy(-1);
@@ -591,7 +552,7 @@ export function mountRuler(
     drawRuler,
     renderLockedShare,
     reducedMotion,
-    playing: () => !!playTimer,
+    playing: timeline.playing,
     dragging: () => !!drag,
     resetTap: () => {
       lastTap = null;

@@ -9,3 +9,6 @@ Baseline 988ba23, 261230-108. Clean main. No changes from older working director
 
 ## Checkpoint 0
 Plan saved. Next is the time controller and scheduler. Default quick publish remains enabled. Existing production behavior stays in place until each checkpoint passes its tests.
+
+## Checkpoint 1
+Shared TimeController handles selection and playback, including pause on background and range limits. State changes synchronously refresh controls and schedule one shared visual frame. The astronomy adapter now computes cached apparent subsolar points. npm run check, npm test (26 passed), npm run build, quick Chromium interaction and playback tests passed including all 11 speeds, both dock states and rollover. Next is the offline map.
