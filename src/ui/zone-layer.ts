@@ -42,7 +42,7 @@ export function zoneLayer(
       }
       path.closePath();
     }
-    return { path, zone: region.zone };
+    return { path, zone: region.zone, region };
   });
   let area: string | undefined,
     selected = false,
@@ -78,7 +78,7 @@ export function zoneLayer(
     lastLanguage = zh();
     select.setAttribute("aria-label", t("IANA region", "IANA 区域"));
     select.replaceChildren(new Option(t("Choose a region", "选择区域"), ""));
-    for (const zone of names) select.add(new Option(zone, zone));
+    select.append(...names.map((zone) => new Option(zone, zone)));
     scale.replaceChildren();
     for (const h of [-12, -8, -4, 0, 4, 8, 12, 14]) {
       const item = document.createElement("span");
@@ -177,24 +177,50 @@ export function zoneLayer(
       details.append(button);
     }
   }
+  // At 1x and 2x a single bounded backing store is cheaper than replaying
+  // every polygon during a drag. At higher zoom retain full vector resolution.
+  const bitmap = document.createElement("canvas");
+  let bitmapKey = "";
+  function paint(target: CanvasRenderingContext2D, width: number) {
+    target.fillStyle = "#dae5ed";
+    target.fillRect(0, 0, 1, 1);
+    target.lineWidth = 0.7 / width;
+    target.strokeStyle = "#233d5488";
+    const { a, d, e, f } = target.getTransform();
+    for (const { path, zone, region: r } of shapes) {
+      if (
+        ((r.east + 180) * a) / 360 + e < 0 ||
+        ((r.west + 180) * a) / 360 + e > target.canvas.width ||
+        ((90 - r.south) * d) / 180 + f < 0 ||
+        ((90 - r.north) * d) / 180 + f > target.canvas.height
+      )
+        continue;
+      const off = offsets.get(zone);
+      target.fillStyle = off === undefined ? "#9ba3ab" : color(off);
+      target.fill(path, "evenodd");
+      target.stroke(path);
+    }
+  }
   function render(ms: number, force: boolean) {
-    const key = [update(ms), view.revision, ctx.canvas.width, area].join("/");
+    const width = ctx.canvas.width * view.zoom;
+    const sourceKey = [update(ms), width].join("/");
+    const key = [sourceKey, view.revision, area].join("/");
     if (force || last !== key) {
       last = key;
+      if (view.zoom <= 2 && bitmapKey !== sourceKey) {
+        bitmap.width = width;
+        bitmap.height = width / 2;
+        const target = bitmap.getContext("2d")!;
+        target.scale(width, width / 2);
+        paint(target, width);
+        bitmapKey = sourceKey;
+      }
       view.paint(ctx, () => {
-        ctx.fillStyle = "#dae5ed";
-        ctx.fillRect(0, 0, 1, 1);
-        ctx.lineWidth = 0.7 / (ctx.canvas.width * view.zoom);
-        ctx.strokeStyle = "#233d5488";
-        for (const { path, zone } of shapes) {
-          const off = offsets.get(zone);
-          ctx.fillStyle = off === undefined ? "#9ba3ab" : color(off);
-          ctx.fill(path, "evenodd");
-          ctx.stroke(path);
-        }
+        if (view.zoom <= 2) ctx.drawImage(bitmap, 0, 0, 1, 1);
+        else paint(ctx, width);
         if (area) {
           ctx.fillStyle = "#ffe47480";
-          ctx.lineWidth = 2.4 / (ctx.canvas.width * view.zoom);
+          ctx.lineWidth = 2.4 / width;
           ctx.strokeStyle = "#102946";
           for (const { path, zone } of shapes)
             if (zone === area) {
@@ -208,5 +234,11 @@ export function zoneLayer(
     info(ms);
   }
   labels();
-  return { render, choose };
+  return {
+    render,
+    choose,
+    dispose() {
+      bitmap.width = bitmap.height = 0;
+    },
+  };
 }

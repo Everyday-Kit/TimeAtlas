@@ -255,6 +255,7 @@ export function showMap(
   scheduler.request();
   return () => {
     controller.abort();
+    layer?.dispose();
     layer = undefined;
     markers.clear();
     raster.width = 0;

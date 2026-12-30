@@ -50,8 +50,14 @@ write(
     'content="' + String(bytes).padStart(10, "0") + '"',
   ),
 );
+// The worker visits manifest entries in insertion order. Start large transfers
+// first so small ones can finish in parallel under the three-request limit.
+// Use the existing lexical order to break ties deterministically.
+const bySize = [...files].sort(
+  (a, b) => statSync(dir + b).size - statSync(dir + a).size,
+);
 const hashes = Object.fromEntries(
-  files.map((p) => [
+  bySize.map((p) => [
     "./" + p + suffix,
     createHash("sha256")
       .update(readFileSync(dir + p))

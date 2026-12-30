@@ -224,26 +224,30 @@ function solar(date: string, c: Location) {
   return events(key, () => {
     const { start, end } = bounds(date, c.zone),
       o = observer(c);
+    const initial = horizontal("Sun", utcDate(start - 1000), o).alt;
     function crossings(alt: number) {
+      // Rising and falling crossings alternate. Search once per interval,
+      // including the remainder of extended or repeated civil days.
       const list = [];
-      for (const dir of [1, -1]) {
-        let from = start - 1000;
-        while (from < end) {
-          const hit = globalThis.Astronomy.SearchAltitude(
-            "Sun",
-            o,
-            dir,
-            utcDate(from),
-            (end - from) / day,
-            alt,
-          );
-          if (!hit || +hit.date >= end) break;
-          if (+hit.date >= start) list.push({ at: +hit.date, dir });
-          from = +hit.date + 1000;
-        }
+      let from = start - 1000,
+        above = initial >= alt,
+        dir = above ? -1 : 1;
+      while (from < end) {
+        const hit = globalThis.Astronomy.SearchAltitude(
+          "Sun",
+          o,
+          dir,
+          utcDate(from),
+          (end - from) / day,
+          alt,
+        );
+        if (!hit || +hit.date >= end) break;
+        const at = +hit.date;
+        if (at < start) above = dir > 0;
+        else list.push({ at, dir });
+        from = at + 1000;
+        dir = -dir;
       }
-      list.sort((a, b) => a.at - b.at);
-      const above = horizontal("Sun", utcDate(start), o).alt >= alt;
       const state = list.length
         ? "crossing"
         : above

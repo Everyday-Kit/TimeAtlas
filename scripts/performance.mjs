@@ -1,3 +1,4 @@
+import { version } from "./version.mjs";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
 
@@ -26,16 +27,46 @@ export function checkPerformance(html, files, read, total) {
     total - geometry.length <= 1000000 && total <= 1330000,
     `Offline package grew to ${total} bytes`,
   );
-  for (const name of ["daylight", "share-export", "sky-dialog"]) {
+  const compressed = files.reduce(
+    (sum, path) => sum + gzipSync(read(path, true)).length,
+    0,
+  );
+  assert.ok(compressed <= 780000, "Full offline gzip budget");
+  const deferred = (name) => {
     const chunk = files.find(
-      (file) => file.startsWith("assets/" + name + "-") && file.endsWith(".js"),
+      (f) => f.startsWith("assets/" + name + "-") && f.endsWith(".js"),
     );
     assert.ok(chunk && !html.includes(chunk), name + " should load on demand");
+    return chunk;
+  };
+  for (const [name, source] of [
+    ["daylight", entry],
+    ["share-export", entry],
+    ["sky-dialog", entry],
+    ["annual-chart", read(deferred("sky-dialog"))],
+    ["zone-layer", read(deferred("daylight"))],
+  ]) {
+    const chunk = deferred(name);
     assert.ok(
-      entry.includes('import("./' + chunk.slice("assets/".length) + "?v="),
+      source.includes('import("./' + chunk.slice(7) + "?v="),
       name + " needs a versioned dynamic import",
     );
   }
+  assert.ok(
+    !/zones\.bin|annual-worker-|annual-chart-|zone-layer-|new Worker\(/.test(
+      entry,
+    ),
+    "Heavy work leaked into entry",
+  );
+  assert.ok(!html.includes("modulepreload"));
+  const annual = read(deferred("annual-chart"));
+  assert.ok(
+    annual.includes(deferred("annual-worker").slice(7)) &&
+      annual.includes('+"?v=' + version + '"'),
+  );
+  assert.ok(read(deferred("zone-layer")).includes("zones.bin?v=" + version));
+  assert.ok(read(deferred("daylight")).includes("zones.bin?v=" + version));
+  console.log("Total gzip", compressed);
   console.log(
     "Entry JS",
     bytes,
