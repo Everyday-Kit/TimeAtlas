@@ -38,7 +38,6 @@
  </div>
  <div class="atlas-dialog-body">
   <p class="hint" id="sky-date"></p>
-  <div id="sky-summary"></div><label class="check" id="sky-phase-option" hidden><input type="checkbox" id="sky-show-phase"><span class="en">Show Moon Phase (Home City)</span><span class="zh">显示月相（当前城市）</span></label>
   <section id="sky-altitude-section" hidden aria-labelledby="sky-altitude-title">
    <div class="atlas-altitude-heading"><h3 id="sky-altitude-title"><span class="en">Daily Sun &amp; Moon Altitude</span><span class="zh">全天日月高度</span></h3><span class="hint" id="sky-altitude-duration"></span></div>
    <div class="atlas-altitude-legend"><span class="atlas-altitude-sun"><span class="en">Sun</span><span class="zh">太阳</span></span><span class="atlas-altitude-moon"><span class="en">Moon</span><span class="zh">月亮</span></span></div>
@@ -46,7 +45,21 @@
    <div class="atlas-altitude-readout"><strong id="sky-altitude-time"></strong><span class="atlas-altitude-sun" id="sky-altitude-sun"></span><span class="atlas-altitude-moon" id="sky-altitude-moon"></span></div>
    <div class="atlas-altitude-footer"><p class="hint"><span class="en">Drag to preview · 0° is the geometric horizon</span><span class="zh">拖动查看 · 0° 为几何地平线</span></p><button type="button" class="atlas-btn" id="sky-altitude-use"><span class="en">Use Time</span><span class="zh">使用此时间</span></button></div>
   </section>
-  <dl id="sky-moon-events" class="atlas-astronomy-events"></dl><dl id="sky-events"></dl><label class="check" id="sky-solar-option" hidden><input type="checkbox" id="sky-show-solar"><span class="en">Show Sunrise &amp; Sunset (All Cities)</span><span class="zh">显示日出与日落（所有城市）</span></label>
+  <section id="sky-sun" hidden>
+   <h3><span class="en">Sun</span><span class="zh">太阳</span></h3>
+   <p id="sky-polar" role="status"></p>
+   <dl id="sky-events"></dl>
+   <div id="sky-day-bar" aria-hidden="true"></div>
+   <table id="sky-twilight"></table>
+   <table id="sky-photo"></table>
+   <label class="check" id="sky-solar-option" hidden><input type="checkbox" id="sky-show-solar"><span class="en">Show Sunrise &amp; Sunset (All Cities)</span><span class="zh">显示日出与日落（所有城市）</span></label>
+  </section>
+  <section id="sky-moon" hidden>
+   <h3><span class="en">Moon</span><span class="zh">月亮</span></h3>
+   <div id="sky-summary"></div>
+   <dl id="sky-moon-events"></dl>
+   <label class="check" id="sky-phase-option" hidden><input type="checkbox" id="sky-show-phase"><span class="en">Show Moon Phase (Home City)</span><span class="zh">显示月相（当前城市）</span></label>
+  </section>
   <p class="hint" id="sky-context"></p>
   <div id="sky-location" hidden>
    <button type="button" class="atlas-btn" id="sky-locate"></button>

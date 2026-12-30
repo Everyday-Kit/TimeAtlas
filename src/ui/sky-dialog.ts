@@ -1,3 +1,4 @@
+import { pair, renderSun } from "./sky-overview";
 import { pathChart } from "./path-chart";
 import * as E from "../domain/engine";
 import type { Clock } from "../domain/types";
@@ -53,7 +54,6 @@ export function mountSkyDialog(
     point,
   }: DialogPorts,
 ) {
-  const M = E.MIN;
   const { renderAltitudeChart, resetChart } = mountAltitudeChart(signal, {
     state,
     clockLabel,
@@ -165,13 +165,12 @@ export function mountSkyDialog(
     const c = detailCity,
       site = point(c),
       ms = preview ?? instant(),
-      list = $("sky-events"),
       summary = $("sky-summary");
     const info = $("sky-context"),
       date = $("sky-date"),
       loc = $("sky-location");
     $("sky-title").textContent = name(c) + t(" · Sun & Moon", " · 日月详情");
-    list.replaceChildren();
+    $("sky-sun").hidden = $("sky-moon").hidden = true;
     $("sky-moon-events").replaceChildren();
     summary.replaceChildren();
     loc.hidden = true;
@@ -215,6 +214,7 @@ export function mountSkyDialog(
     const fraction = document.createElement("span");
     fraction.textContent =
       t("", "亮面 ") + (phase.light * 100).toFixed(1) + t("% illuminated", "%");
+    $("sky-moon").hidden = false;
     summary.append(icon, label, fraction);
     loc.hidden =
       sharedView ||
@@ -250,47 +250,11 @@ export function mountSkyDialog(
         at === null
           ? t("No crossing", "当日无此事件")
           : solarTime(at, c, clockLabel);
-      const add = (title: string, value: string) => {
-        const term = document.createElement("dt"),
-          data = document.createElement("dd");
-        term.textContent = title;
-        data.textContent = value;
-        list.append(term, data);
-      };
-      if (e.state !== "crossing")
-        add(
-          t("Sun", "太阳"),
-          e.state === "always-above"
-            ? t("Polar day", "极昼")
-            : t("Polar night", "极夜"),
-        );
+      $("sky-sun").hidden = false;
+      renderSun(e, A.lightTimes(day, site), eventTime);
       const lunar = A.lunar(day, site);
-      for (const [title, at] of [
-        [t("Moonrise", "月升"), lunar.rise],
-        [t("Moonset", "月落"), lunar.set],
-      ] as const) {
-        const term = document.createElement("dt"),
-          data = document.createElement("dd");
-        term.textContent = title;
-        data.textContent = eventTime(at);
-        $("sky-moon-events").append(term, data);
-      }
-      add(t("Civil dawn", "民用晨光始"), eventTime(e.dawn));
-      add(t("Sunrise", "日出"), eventTime(e.rise));
-      add(
-        t("Solar noon", "太阳正午"),
-        e.noon === null ? "—" : eventTime(e.noon),
-      );
-      add(t("Sunset", "日落"), eventTime(e.set));
-      add(t("Civil dusk", "民用昏影终"), eventTime(e.dusk));
-      const minutes = Math.round(e.duration / M);
-      add(
-        t("Daylight", "白昼时长"),
-        Math.floor(minutes / 60) +
-          t(" h ", " 小时 ") +
-          (minutes % 60) +
-          t(" min", " 分钟"),
-      );
+      pair($("sky-moon-events"), t("Moonrise", "月升"), eventTime(lunar.rise));
+      pair($("sky-moon-events"), t("Moonset", "月落"), eventTime(lunar.set));
       notes.push(
         site === getPoint()
           ? t("Using your device location.", "使用设备定位。")

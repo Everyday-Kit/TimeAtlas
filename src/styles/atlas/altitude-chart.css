@@ -204,15 +204,7 @@
 #sky-dialog [hidden] {
   display: none !important;
 }
-#sky-dialog.annual-view
-  :is(
-    #sky-summary,
-    #sky-events,
-    #sky-moon-events,
-    #sky-date,
-    #sky-phase-option,
-    #sky-solar-option
-  ) {
+#sky-dialog.annual-view :is(#sky-sun, #sky-moon, #sky-date) {
   display: none;
 }
 .annual-legend {

@@ -181,3 +181,24 @@ test("lunar events belong to the civil day even when an arc crosses midnight", (
   assert.ok(end.alt > 0 && end.at === boundary && start.at === boundary);
   assert.equal(end.alt, start.alt);
 });
+
+test("overview uses geometric solar crossings for one local date and preserves polar gaps", () => {
+  const c = TimeAtlasCities.find((city) => city.id === "london");
+  const day = "2026-03-29";
+  const e = A.solar(day, c);
+  const levels = A.lightTimes(day, c);
+  for (const [name, altitude] of [
+    ["nautical", -12],
+    ["astronomical", -18],
+    ["blue", -4],
+    ["golden", 6],
+  ]) {
+    for (const at of [levels[name].rise, levels[name].set]) {
+      assert.ok(at >= e.start && at < e.end);
+      assert.ok(Math.abs(A.position(at, c).sun.alt - altitude) < 0.01);
+    }
+  }
+  const pole = A.lightTimes("2026-06-21", { lat: 80, lon: 0, zone: "UTC" });
+  assert.equal(pole.astronomical.rise, null);
+  assert.equal(pole.blue.set, null);
+});
