@@ -68,7 +68,7 @@ with sync_playwright() as pw:
         assert page.evaluate("""()=>{
           const a=document.querySelector('.day-info select').getBoundingClientRect();
           const b=document.querySelector('.day-more').getBoundingClientRect();
-          return Math.abs(a.height-b.height)<1 && a.height<=37;
+          return Math.abs(a.height-b.height)<1 && Math.abs(a.height-34)<1;
         }"""),width
         capture(str(width))
     click('#play-time')

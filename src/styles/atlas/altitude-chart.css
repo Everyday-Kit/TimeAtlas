@@ -122,6 +122,7 @@
 }
 #sky-altitude-use {
   flex: none;
+  min-height: var(--button-height-normal);
   padding: 4px 8px;
   font-size: 12px;
 }
@@ -139,7 +140,7 @@
   align-items: center;
   gap: 4px;
   font-size: 13px;
-  min-height: 32px;
+  min-height: var(--button-height-normal);
 }
 .astro-tabs {
   gap: 2px;
@@ -152,8 +153,8 @@
   font-weight: 600;
   font-size: 13px;
   flex: 1;
-  padding: 7px 3px;
-  min-height: 38px;
+  padding: 4px 3px;
+  min-height: var(--button-height-normal);
   border: 0;
   border-radius: 9px;
   background: transparent;
@@ -217,6 +218,7 @@
 }
 #astro-panel select {
   max-width: 100%;
+  min-height: var(--button-height-normal);
   font: inherit;
   color: inherit;
   background: var(--paper);
@@ -241,8 +243,7 @@
 #astro-panel .annual-actions .atlas-btn,
 #astro-panel .astro-use {
   box-sizing: border-box;
-  height: 34px;
-  min-height: 0;
+  min-height: var(--button-height-normal);
   padding: 4px 10px;
   font-size: 13px;
 }
@@ -317,3 +318,5 @@
 #sky-dialog #sky-date {
   margin: 4px 0 8px;
 }
+
+.annual-legend .atlas-btn { min-height: var(--button-height-small); padding: 3px 7px; font-size: 12px; }

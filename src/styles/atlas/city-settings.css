@@ -119,9 +119,9 @@
 
 #city-dialog #home-locate {
   box-sizing: border-box;
-  min-height: 38px;
-  padding: 8px 12px;
-  font-size: inherit;
+  min-height: var(--button-height-normal);
+  padding: 4px 10px;
+  font-size: 13px;
   line-height: 1.2;
 }
 #city-dialog #home-browser-cities {

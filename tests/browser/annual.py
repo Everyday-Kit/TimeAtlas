@@ -52,7 +52,7 @@ with sync_playwright() as pw:
           const year=document.querySelector('#annual-year').getBoundingClientRect();
           const label=document.querySelector('.annual-options label').getBoundingClientRect();
           return year.width<=105 && label.left>=year.right && Math.abs((year.top+year.bottom-label.top-label.bottom)/2)<1 &&
-            label.right<=row.right+1 && [...document.querySelectorAll('.annual-actions button:not([hidden])')].every(b=>b.getBoundingClientRect().height<=35);
+            label.right<=row.right+1 && [...document.querySelectorAll('.annual-actions button:not([hidden])')].every(b=>Math.abs(b.getBoundingClientRect().height-34)<1);
         }""")
         assert p.locator(".annual-key-items > span:not([hidden])").count() == 3
         assert p.locator(".annual-seasons > span").count()==4

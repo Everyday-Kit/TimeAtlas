@@ -47,7 +47,7 @@ export function checkPerformance(html, files, read, total) {
   assert.ok(localeBytes <= 19000 && localeGzip <= 11000, "Region translation budget");
   const appBytes = total - geometry.length - data.length - localeBytes;
   assert.ok(
-    appBytes <= 1010000 && total - data.length - localeBytes <= 1330000,
+    appBytes <= 1012000 && total - data.length - localeBytes <= 1333000,
     `Offline package grew to ${total} bytes (application: ${appBytes}, geography: ${geometry.length}, civil rules: ${data.length})`,
   );
   const compressed = files.reduce(

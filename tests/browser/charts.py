@@ -39,7 +39,7 @@ with sync_playwright() as pw:
         p.locator("#astro-panel input").last.check()
         assert chart.locator("path").count() > 4
         assert p.locator(".season-grid > span").count()==4
-        assert p.locator(".astro-use").bounding_box()["height"]<=35
+        assert p.locator(".astro-use").bounding_box()["height"]==34
         assert p.locator(".season-grid").evaluate("""e=>{
           const r=[...e.children].map(b=>b.getBoundingClientRect());
           return Math.abs(r[0].top-r[1].top)<1 && Math.abs(r[2].top-r[3].top)<1 && r[2].top>r[0].top;

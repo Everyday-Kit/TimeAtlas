@@ -24,7 +24,7 @@ with sync_playwright() as pw:
    p.set_viewport_size({'width':width,'height':844})
    assert p.evaluate("""[...document.querySelectorAll('.atlas-actions .atlas-btn:not([hidden])')].every(b=>{
      const r=b.getBoundingClientRect();
-     return Math.abs(r.width-r.height)<1;
+     return Math.abs(r.width-r.height)<1 && [28,34,40].some(h=>Math.abs(r.height-h)<1);
    })"""),width
   p.set_viewport_size(original_viewport)
   assert p.locator('#settings').evaluate("e=>getComputedStyle(e).boxShadow!=='none'")
@@ -61,6 +61,8 @@ with sync_playwright() as pw:
    actions=p.locator('#share-dialog .atlas-share-actions .atlas-btn:visible')
    widths=[b.bounding_box()['width'] for b in actions.all()]
    assert max(widths)-min(widths)<1,widths
+   heights=[b.bounding_box()['height'] for b in actions.all()]
+   assert min(heights)>=34 and max(heights)-min(heights)<1,heights
    assert actions.count()==p.locator('#share-dialog .atlas-share-actions .atlas-btn:visible svg').count()
    with p.expect_download(timeout=30000) as qr:
     click('share-export-qr')
@@ -70,7 +72,7 @@ with sync_playwright() as pw:
    assert (int.from_bytes(data[16:20],'big'),int.from_bytes(data[20:24],'big'))==(1024,1024)
   verify_qr_download()
   assert not p.locator('#share-png-layout').is_visible()
-  assert p.locator('#share-close').bounding_box()['height']>=44
+  assert p.locator('#share-close').bounding_box()['height']==40
   p.locator('#share-kind input[value=group]').check()
   assert p.input_value('#share-url').startswith(url+'?s=1.')
   verify_qr_download()
@@ -110,7 +112,7 @@ with sync_playwright() as pw:
   click('share-close')
   click('settings')
   assert p.evaluate("document.activeElement.tagName==='H2' && document.documentElement.classList.contains('atlas-modal-open')")
-  assert p.locator('#settings-close').bounding_box()['height']>=44
+  assert p.locator('#settings-close').bounding_box()['height']==40
   p.select_option('#hour-format','12');click('settings-close')
   click('theme');click('lang')
   click('next-step');click('play-time');click('compact')

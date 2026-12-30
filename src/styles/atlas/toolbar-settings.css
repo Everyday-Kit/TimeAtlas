@@ -40,7 +40,7 @@
 }
 /* Pack equal square buttons from the left; unused width stays empty. */
 .atlas-actions {
-  --toolbar-size: 42px;
+  --toolbar-size: var(--button-height-toolbar);
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
@@ -49,18 +49,19 @@
   flex: 0 0 var(--toolbar-size);
   width: var(--toolbar-size);
   height: var(--toolbar-size);
+  min-height: var(--toolbar-size);
   min-width: 0;
   padding: 0;
 }
 @media (max-width: 460px) {
   .atlas-actions {
-    --toolbar-size: 34px;
+    --toolbar-size: var(--button-height-normal);
     gap: 5px;
   }
 }
 @media (max-width: 365px) {
   .atlas-actions {
-    --toolbar-size: 32px;
+    --toolbar-size: var(--button-height-small);
     gap: 4px;
   }
 }
@@ -143,7 +144,7 @@
 }
 .atlas-group-row .atlas-btn {
   font-size: 12px;
-  padding: 6px 9px;
+  padding: 3px 9px;
 }
 .atlas-group-create {
   flex-wrap: nowrap;
@@ -151,6 +152,8 @@
 .atlas-group-create input {
   flex: 1;
   min-width: 0;
+  min-height: var(--button-height-normal);
+  padding-block: 4px;
 }
 .atlas-reset-options {
   display: grid;
@@ -179,7 +182,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--button-height-normal);
   margin-top: 8px;
   text-align: left;
 }

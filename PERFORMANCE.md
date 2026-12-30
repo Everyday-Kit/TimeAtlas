@@ -126,3 +126,7 @@ Compared with da72f00, the production entry changed from 76,638 to about 79,280 
 ### Standalone QR export budget (31-Dec-2026)
 
 The standalone QR export and share action layout measured 1,008,179 application bytes (1,368,012 bytes across the full offline inventory, including separate geography, civil-rule and region-name assets). Increase the raw application-only ceiling from 1,005,000 to 1,010,000 bytes to accommodate this feature. Keep the combined raw ceiling excluding civil rules and region names at 1,330,000 bytes, the existing gzip ceiling at 780,000 bytes on the same basis, and startup JS ceilings at 210,000 raw / 82,000 gzip. QR encoding and QR image rendering remain independently deferred and are verified as versioned dynamic imports. No runtime dependency or initial preload is added.
+
+### Shared button sizing (31-Dec-2026)
+
+The preceding UI copy and astronomy refinements measured 1,010,256 application bytes, 1,370,089 total offline bytes (build 261231-169; run 52857912252), exceeding the previous application-only ceiling by 256 bytes and the combined core/geometry ceiling by 420 bytes. Allow a limited 2,000-byte increase to the application ceiling (1,012,000) and a 3,000-byte increase to the combined core/geometry ceiling (1,333,000) for these changes and centralized control tokens. Keep the startup JS, compressed inventory and separately bounded dataset limits unchanged. Actual post-change measurements must come from the new build; the planned P3 performance optimization remains in TODO.md.

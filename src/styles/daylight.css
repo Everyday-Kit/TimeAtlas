@@ -61,8 +61,8 @@
   background: transparent;
   color: var(--muted);
   font-size: 24px;
-  width: 36px;
-  height: 36px;
+  width: var(--button-height-normal);
+  height: var(--button-height-normal);
   line-height: 1;
 }
 .day-world {
@@ -166,8 +166,8 @@
 }
 #daylight .day-info :is(select, .day-more) {
   box-sizing: border-box;
-  height: 36px;
-  min-height: 0;
+  height: var(--button-height-normal);
+  min-height: var(--button-height-normal);
   padding-block: 0;
 }
 #daylight .day-info select {
@@ -313,8 +313,8 @@
   border: 1px solid var(--line);
   padding: 6px;
   border-radius: 10px;
-  min-width: 36px;
-  min-height: 36px;
+  min-width: var(--button-height-normal);
+  min-height: var(--button-height-normal);
   cursor: pointer;
 }
 .map-tools button:disabled {
@@ -355,7 +355,7 @@
 }
 .region-info button {
   margin: 4px;
-  padding: 6px;
+  padding: 4px 8px;
 }
 .region-picker {
   max-width: 100%;
@@ -451,7 +451,7 @@
   flex-wrap: nowrap;
 }
 #daylight .map-bar .astro-tabs button {
-  min-height: 28px;
+  min-height: var(--button-height-small);
   padding: 2px 1px;
   font-size: 12px;
 }
@@ -461,8 +461,8 @@
   justify-content: flex-start;
 }
 .map-tools button {
-  width: 34px;
-  height: 34px;
+  width: var(--button-height-normal);
+  height: var(--button-height-normal);
   min-width: 0;
   min-height: 0;
   padding: 0;
@@ -472,14 +472,14 @@
 @media (max-width: 365px) {
   #daylight .map-bar .astro-tabs button {
     font-size: 10px;
-    min-height: 24px;
+    min-height: var(--button-height-small);
   }
   .map-tools {
     gap: 3px;
   }
   .map-tools button {
-    width: 30px;
-    height: 30px;
+    width: var(--button-height-small);
+    height: var(--button-height-small);
     font-size: 11px;
   }
 }

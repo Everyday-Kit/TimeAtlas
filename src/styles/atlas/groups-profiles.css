@@ -37,7 +37,7 @@
 }
 .atlas-update-notice .atlas-btn {
   font-size: 12px;
-  padding: 6px 10px;
+  padding: 4px 10px;
 }
 
 /* Avoid accidental selection during long presses and swipes. Keep the app name
@@ -72,7 +72,9 @@ textarea,
   font-weight: 600;
   max-width: 45%;
   min-width: 90px;
-  padding: 7px 10px;
+  box-sizing: border-box;
+  height: var(--button-height-normal);
+  padding: 0 10px;
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -80,7 +82,7 @@ textarea,
 }
 .atlas-group-bar .atlas-btn {
   font-size: 12px;
-  padding: 7px 10px;
+  padding: 4px 10px;
 }
 .atlas-group-label {
   font-size: 12px;

@@ -18,7 +18,7 @@ button.atlas-time {
   content: "";
   position: absolute;
   inset: -6px -3px -2px;
-  min-height: 40px;
+  min-height: var(--button-height-toolbar);
 }
 .atlas-card :is(.atlas-time, .atlas-city-details-trigger):focus-visible {
   outline: 2px solid currentColor;
@@ -110,7 +110,8 @@ button.atlas-time {
   margin-block: 10px;
 }
 .atlas-position .atlas-btn {
-  padding: 5px 8px;
+  min-height: var(--button-height-small);
+  padding: 3px 8px;
   min-width: 0;
 }
 .atlas-position small {

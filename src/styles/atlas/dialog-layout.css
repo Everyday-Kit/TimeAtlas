@@ -31,9 +31,9 @@
 .atlas-dialog-x {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
+  width: var(--button-height-normal);
+  height: var(--button-height-normal);
+  flex: 0 0 var(--button-height-normal);
   padding: 0;
   border-radius: 9px;
 }

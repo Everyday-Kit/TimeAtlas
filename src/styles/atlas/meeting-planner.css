@@ -58,7 +58,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 40px;
+  height: calc(var(--button-height-normal) - 2px);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -213,7 +213,8 @@
 .atlas-meeting-quick .atlas-btn {
   padding: 0 1px;
   min-width: 0;
-  height: 28px;
+  height: var(--button-height-small);
+  min-height: var(--button-height-small);
   font-size: 10px;
   letter-spacing: -0.025em;
   white-space: nowrap;

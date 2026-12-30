@@ -26,8 +26,8 @@
 }
 #duration-body .atlas-btn,
 .duration-actions .atlas-btn {
-  min-height: 36px;
-  padding: 6px 9px;
+  min-height: var(--button-height-normal);
+  padding: 4px 9px;
   max-width: 100%;
   white-space: normal;
   font-size: 13px;
@@ -154,9 +154,10 @@
 }
 #duration-body .duration-reorder .atlas-btn {
   font: 500 18px system-ui;
-  min-width: 34px;
-  min-height: 38px;
-  padding: 3px;
+  min-width: var(--button-height-small);
+  min-height: var(--button-height-small);
+  line-height: 1;
+  padding: 2px;
   color: var(--ink);
 }
 #duration-body .duration-reorder {

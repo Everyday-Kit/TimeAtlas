@@ -1,5 +1,9 @@
 /* Directional elevation shared by the toolbar and city cards. */
 :root {
+  --button-height-small: 28px;
+  --button-height-normal: 34px;
+  --button-height-toolbar: 40px;
+  --button-height-footer: 40px;
   --atlas-toolbar-shadow: 1px 1px 1px #19354d0d, 2px 3px 3px #19354d2e;
   --atlas-toolbar-pressed-shadow: 0 1px 1px #19354d0d, 1px 2px 2px #19354d24;
   --atlas-card-shadow: 2px 2px 2px #19354d29, 5px 6px 5px #19354d59;
@@ -50,10 +54,13 @@ html {
   flex-wrap: wrap;
 }
 .atlas-btn {
+  box-sizing: border-box;
+  min-height: var(--button-height-normal);
+  line-height: 1.25;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 9px 13px;
+  padding: 4px 10px;
   color: var(--ink);
   font-weight: 600;
   white-space: nowrap;
@@ -211,7 +218,7 @@ html {
 }
 .atlas-dock-head .atlas-btn {
   font-size: 13px;
-  padding: 6px 10px;
+  padding: 4px 10px;
 }
 .atlas-live {
   font-size: 12px;
@@ -256,7 +263,7 @@ html {
 }
 .atlas-ruler-controls button {
   font-size: 13px;
-  padding: 6px 10px;
+  padding: 4px 10px;
 }
 .atlas-dialog {
   border: 1px solid var(--line);
@@ -302,6 +309,7 @@ html {
   width: 100%;
   max-width: 100%;
 }
+.atlas-dialog select { min-height: var(--button-height-normal); padding-block: 4px; }
 .atlas-dialog input[type="checkbox"] {
   width: auto;
 }
@@ -394,7 +402,7 @@ html {
   }
   .atlas-dock-head .atlas-btn,
   .atlas-ruler-controls button {
-    padding: 5px 8px;
+    padding: 4px 8px;
     font-size: 12px;
   }
 }
