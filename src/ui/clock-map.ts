@@ -12,9 +12,9 @@ import {
   upcoming,
   palette,
   stateLabel,
-  eventText,
+  eventRow,
+  dataNote,
   yearNav,
-  note,
 } from "./clock-labels";
 export function changeMap(
   names: string[],
@@ -155,8 +155,7 @@ export function changeMap(
             ),
         );
         b.className = "clock-event";
-        b.append(el("small", eventText(e)));
-        body.append(b);
+        body.append(b, eventRow(e));
       }
       if (index < records.length) body.append(more);
     }
@@ -213,17 +212,7 @@ export function changeMap(
       item.style.borderTopColor = palette[s];
       box.append(item);
     }
-    box.append(
-      el(
-        "small",
-        t(
-          "Outline · next 14 days from selection",
-          "描边 · 所选时刻起 14 天内",
-        ) +
-          " · " +
-          note(),
-      ),
-    );
+    box.append(dataNote(t("Outline · next 14 days from selection · ", "描边 · 所选时刻起 14 天内 · ")));
   }
   return {
     styles,
@@ -235,17 +224,11 @@ export function changeMap(
         (c) =>
           c.zone === zone && zone.endsWith("/" + c.en.replaceAll(" ", "_")),
       );
-      return (
-        (city ? name(city) + " · " : "") +
-        zone +
-        " · " +
-        status({ zone }, selected) +
-        (styles.get(zone)?.soon
-          ? t(" · Within 14 days", " · 14 天内变更")
-          : "") +
-        "\n" +
-        upcoming({ zone }, selected)
-      );
+      const box = el("div", "", "clock-region");
+      box.append(el("strong", (city ? name(city) + " · " : "") + zone),
+        status({ zone }, selected), upcoming({ zone }, selected));
+      if (styles.get(zone)?.soon) box.append(el("small", t("Within 14 days", "14 天内变更")));
+      return box;
     },
   };
 }

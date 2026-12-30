@@ -6,7 +6,8 @@ import { el } from "./elements";
 import { t, svg, zh } from "./dom";
 import type { MapPorts } from "./daylight-panel";
 import {
-  eventText,
+  eventRow,
+  dataNote,
   note,
   stamp,
   status,
@@ -71,54 +72,20 @@ export function cityYear(box: HTMLElement, c: Clock, ms: number) {
   function draw(year: number) {
     const items = changes(c, ...bounds(year), true),
       initial = rule(c, Date.UTC(year, 0));
-    box.replaceChildren(
-      el("p", status(c, ms)),
-      el("p", upcoming(c, ms)),
-      yearNav(year, draw),
-    );
-    if (initial) {
-      box.append(
-        axis(),
-        chart(
-          year,
-          initial.offset,
-          items.map((e) => ({
-            at: e.at,
-            from: e.before.offset,
-            to: e.after.offset,
-          })),
-        ),
-      );
-      box.append(
-        el(
-          "div",
-          "UTC" +
-            offsetLabel(initial.offset) +
-            " · " +
-            (initial.dst ? t("DST", "夏令时") : t("Standard", "标准时")),
-        ),
-      );
-      for (const e of items)
-        box.append(
-          el(
-            "p",
-            eventText(e) +
-              " · " +
-              (e.after.dst ? t("DST", "夏令时") : t("Standard", "标准时")),
-          ),
-        );
-      if (!items.length)
-        box.append(el("p", t("No change this year", "本年度无变更")));
-    } else box.append(el("p", t("Unknown", "未知")));
-    box.append(
-      el(
-        "small",
-        t(
-          "UTC year · ignores simulated DST settings · ",
-          "UTC 年度 · 不受模拟夏令时设置影响 · ",
-        ) + note(),
-      ),
-    );
+    box.replaceChildren(status(c, ms), upcoming(c, ms));
+    const hasChanges = changes(c, Date.UTC(first, 0), Date.UTC(last + 1, 0), true).length > 0;
+    if (hasChanges) {
+      box.append(yearNav(year, draw));
+      if (initial) {
+        box.append(axis(), chart(year, initial.offset, items.map((e) => ({
+          at: e.at, from: e.before.offset, to: e.after.offset,
+        }))));
+        for (const e of items) box.append(eventRow(e));
+        if (!items.length) box.append(el("p", t("No change this year", "本年度无变更"), "hint"));
+      } else box.append(el("p", t("Unknown", "未知"), "hint"));
+    }
+    box.append(dataNote(t("Local times · UTC year · ignores simulated DST · ",
+      "当地时间 · UTC 年度 · 不受模拟夏令时设置影响 · ")));
     cursor(box, year, ms);
   }
   draw(yearOf(ms));

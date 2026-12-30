@@ -33,6 +33,11 @@ with sync_playwright() as pw:
         pick = p.locator(".region-picker")
         pick.wait_for()
         expect(pick.locator("option")).to_have_count(420)
+        if mobile:
+            expect(pick.locator('option[value="Africa/Abidjan"]')).to_have_text("非洲 · 阿比让")
+            expect(pick.locator('option[value="Asia/Kathmandu"]')).to_have_text("亚洲 · 加德满都")
+        else:
+            expect(pick.locator('option[value="Africa/Abidjan"]')).to_have_text("Africa/Abidjan")
         assert p.get_attribute("#play-time", "aria-pressed") == "true"
         click("#play-time")
         canvas = p.locator("#daylight canvas")

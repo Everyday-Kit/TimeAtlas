@@ -38,16 +38,23 @@ export function checkPerformance(html, files, read, total) {
   );
   // Allow 5 KB of raw application headroom for the toolbar and annual-chart UI.
   // Keep the combined raw, compressed, startup and independent data limits.
-  const appBytes = total - geometry.length - data.length;
+  // Chinese region names are a separately bounded, deferred CLDR data asset.
+  const localeFile = files.find((p) => /^assets\/zone-names-.*\.js$/.test(p));
+  assert.ok(localeFile && !entry.includes(localeFile.slice(7)) && !html.includes(localeFile));
+  const locale = [read(localeFile, true), read("zone-names-LICENSE.txt", true)];
+  const localeBytes = locale.reduce((n, b) => n + b.length, 0);
+  const localeGzip = locale.reduce((n, b) => n + gzipSync(b).length, 0);
+  assert.ok(localeBytes <= 19000 && localeGzip <= 11000, "Region translation budget");
+  const appBytes = total - geometry.length - data.length - localeBytes;
   assert.ok(
-    appBytes <= 1005000 && total - data.length <= 1330000,
+    appBytes <= 1005000 && total - data.length - localeBytes <= 1330000,
     `Offline package grew to ${total} bytes (application: ${appBytes}, geography: ${geometry.length}, civil rules: ${data.length})`,
   );
   const compressed = files.reduce(
     (sum, path) => sum + gzipSync(read(path, true)).length,
     0,
   );
-  assert.ok(compressed - dataGzip <= 780000, "Full offline gzip budget");
+  assert.ok(compressed - dataGzip - localeGzip <= 780000, "Full offline gzip budget");
   const deferred = (name) => {
     const chunk = files.find(
       (f) => f.startsWith("assets/" + name + "-") && f.endsWith(".js"),

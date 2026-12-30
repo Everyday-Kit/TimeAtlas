@@ -6,7 +6,7 @@ export default defineConfig({
   build: {
     cssCodeSplit: false,
     rollupOptions: {
-      output: { manualChunks: { tzdb: ["./src/data/civil.json"] } },
+      output: { manualChunks: { tzdb: ["./src/data/civil.json"], "zone-names": ["./src/data/zone-names-zh.ts"] } },
     },
     modulePreload: false,
     target: "safari16",

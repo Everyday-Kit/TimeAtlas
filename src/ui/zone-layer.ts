@@ -13,6 +13,7 @@ import type { Viewport } from "../domain/projection";
 import { cities } from "../data/cities";
 import type { MapPorts } from "./daylight-panel";
 import { t, zh } from "./dom";
+import { zoneName } from "../data/zone-names-zh";
 
 const degrees = (minutes: number) => ((minutes / 60 + 12) * 11 + 180) % 360;
 const color = (minutes: number) =>
@@ -101,7 +102,7 @@ export function zoneLayer(
     const selectedArea = area;
     select.setAttribute("aria-label", t("IANA region", "IANA 区域"));
     select.replaceChildren(new Option(t("Choose a region", "选择区域"), ""));
-    select.append(...names.map((zone) => new Option(zone, zone)));
+    select.append(...names.map((zone) => new Option(zoneName(zone, zh()), zone)));
     scale.replaceChildren();
     for (const h of [-12, -8, -4, 0, 4, 8, 12, 14]) {
       const item = document.createElement("span");
@@ -150,7 +151,7 @@ export function zoneLayer(
         : t("Select land or an IANA region.", "点按陆地或选择 IANA 区域。");
       return;
     }
-    if (changes && civil) details.textContent = civil.info(area);
+    if (changes && civil) details.append(civil.info(area));
     else {
       const offset = offsets.get(area);
       if (offset === undefined) {

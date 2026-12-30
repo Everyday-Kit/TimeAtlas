@@ -439,7 +439,7 @@
   background: var(--soft);
 }
 #daylight .map-bar .astro-tabs {
-  flex: 0 1 210px;
+  flex: 0 1 240px;
   min-width: 0;
   flex-wrap: nowrap;
 }
@@ -487,7 +487,7 @@
   font-size: 11px;
   white-space: nowrap;
 }
-.clock-key small {
+.clock-key .clock-note {
   grid-column: 1 / -1;
 }
 .forecast-base {
@@ -548,3 +548,47 @@
   font-variant-numeric: tabular-nums;
   font-size: 13px;
 }
+
+/* Shared civil-time event layout, used by city details and the map. */
+.clock-current, .clock-change-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.clock-current {
+  margin: 6px 0;
+}
+.clock-current strong { text-align: right; }
+.clock-change {
+  border-bottom: 1px solid var(--line);
+  --clock-forward: #b87924;
+  --clock-back: #397aae;
+}
+:root[data-theme="dark"] .clock-change {
+  --clock-forward: #f0bd66;
+  --clock-back: #90c9fc;
+}
+.clock-change .clock-change-row {
+  grid-template-columns: minmax(65px, auto) minmax(0,1fr) auto;
+  padding: 8px 0;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 400;
+}
+.clock-change-row::-webkit-details-marker { display: none; }
+.clock-change-row small, .clock-change-row strong { display: block; }
+.clock-change-row small, .clock-change > small, .clock-note small, .clock-current small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.clock-next {
+  padding: 8px;
+  background: var(--soft);
+  border-radius: 10px;
+  border: 0;
+  margin: 8px 0;
+}
+.clock-next-label { grid-column: 1/-1; }
+.clock-note summary { font-size: 11px; color: var(--muted); cursor: pointer; padding: 5px 0; }
+.clock-region { white-space: normal; }
