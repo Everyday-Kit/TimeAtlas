@@ -97,6 +97,7 @@ export function mountProfiles({
     $("profile-source").textContent = [
       source,
       zh() ? c.regionZh : c.region,
+      c.lat==null?t("Estimated sky · 06:00–18:00","天空按 06:00–18:00 估算"):"",
       zone,
     ]
       .filter(Boolean)

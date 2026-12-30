@@ -1,3 +1,4 @@
+import { cardColor } from "../domain/card-color";
 import type { SkyDialogPorts } from "./sky-dialog";
 import { diskIcon, drawDisk, civilTimeNote, solarTime } from "./sky-labels";
 import type { RenderScheduler } from "../services/render-scheduler";
@@ -39,6 +40,7 @@ export interface CardRef {
   site?: AtlasAstro.ObserverInput;
 }
 type SkyPorts = SkyDialogPorts & {
+  moving: () => boolean;
   scheduler: RenderScheduler;
   getCards: () => CardRef[];
 };
@@ -79,6 +81,14 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
   }
   const cardGrid = $("cards");
 
+  let wasLive = state.live;
+  scheduler.subscribe((settled) => {
+    cardGrid.classList.toggle(
+      "blend-colors",
+      settled && !ports.moving() && (!state.live || !wasLive),
+    );
+    wasLive = state.live;
+  });
   const darkSky = matchMedia("(prefers-color-scheme: dark)");
   function point(c: Clock) {
     return getPoint()?.id === c.id && state.home === c.id ? getPoint()! : c;
@@ -329,13 +339,21 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       return;
     }
     const { phase, pos } = drawPhase(ref, ms, site);
+    const bg = cardColor(ms, site);
+    if (bg) {
+      a.style.setProperty("--atlas-card-rgb", bg.join(","));
+      a.dataset.colored = "true";
+      a.style.color = "#fff";
+    }
     if (!pos) return;
     drawObjects(ref, pos, phase);
     const tone = AtlasSky.palette(pos.sun.alt, pos.motion, dark);
     const color = (rgb: number[]) => "rgb(" + rgb.join(",") + ")";
     a.dataset.solar = "true";
-    a.style.setProperty("--atlas-card-rgb", tone.bg.join(","));
-    a.style.color = color(tone.ink);
+    if (!bg) {
+      a.style.setProperty("--atlas-card-rgb", tone.bg.join(","));
+      a.style.color = color(tone.ink);
+    }
     a.style.borderColor = color(tone.line);
     a.style.setProperty("--sky-cloud", String(0.18 + 0.45 * tone.twilight));
   }

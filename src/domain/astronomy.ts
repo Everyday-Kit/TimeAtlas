@@ -311,7 +311,7 @@ export function lightTimes(date: string, c: Location) {
   return lightLevels([model, c.zone, c.lat, c.lon, date].join("/"), () => {
     const crossings = solarSearch(bounds(date, c.zone), observer(c));
     return {
-      nautical: crossings(-12),
+      nautical: nautical(date,c),
       astronomical: crossings(-18),
       blue: crossings(-4),
       golden: crossings(6),
@@ -406,4 +406,8 @@ export function sunElevation(point: Site, sun: Site) {
     Math.sin(phi) * Math.sin(dec) +
     Math.cos(phi) * Math.cos(dec) * Math.cos((point.lon - sun.lon) * rad);
   return Math.asin(Math.max(-1, Math.min(1, dot))) / rad;
+}
+const nauticalDays=cache<string,Crossings>(256)
+export function nautical(date:string,c:Location){
+ return nauticalDays([model,c.zone,c.lat,c.lon,date].join("/"),()=>solarSearch(bounds(date,c.zone),observer(c))(-12))
 }

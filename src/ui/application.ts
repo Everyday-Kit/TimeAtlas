@@ -214,6 +214,7 @@ export function mount(signal: AbortSignal) {
     disposeSky,
     localizeSky,
   } = mountSky(signal, {
+    moving:()=>playing()||dragging(),
     scheduler,
     state,
     instant,
