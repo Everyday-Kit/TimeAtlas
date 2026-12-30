@@ -1,12 +1,14 @@
 import type { Solar, lightTimes } from "../domain/astronomy";
 import { MIN } from "../domain/engine";
 import { $, t } from "./dom";
+import { riseSetIcon } from "./sky-labels";
 
-export function pair(list: HTMLElement, title: string, value: string) {
+export function pair(list: HTMLElement, title: string, value: string, event?: { moon: boolean; rise: boolean }) {
   const group = document.createElement("div");
   const term = document.createElement("dt");
   const data = document.createElement("dd");
   term.textContent = title;
+  if (event) term.prepend(riseSetIcon(event.moon, event.rise));
   data.textContent = value;
   group.append(term, data);
   list.append(group);
@@ -50,8 +52,8 @@ export function renderSun(
         ? t("Polar day", "极昼")
         : t("Polar night", "极夜");
   list.replaceChildren();
-  pair(list, t("Sunrise", "日出"), time(sun.rise));
-  pair(list, t("Sunset", "日落"), time(sun.set));
+  pair(list, t("Sunrise", "日出"), time(sun.rise), { moon: false, rise: true });
+  pair(list, t("Sunset", "日落"), time(sun.set), { moon: false, rise: false });
   const minutes = Math.round(sun.duration / MIN);
   pair(
     list,
@@ -63,7 +65,7 @@ export function renderSun(
   );
   pair(
     list,
-    t("Solar noon", "太阳正午"),
+    t("Solar Noon", "太阳正午"),
     sun.noon === null ? "—" : time(sun.noon),
   );
 
@@ -107,12 +109,12 @@ export function renderSun(
     [t("Photography", "摄影时段"), t("Morning", "早晨"), t("Evening", "傍晚")],
     [
       [
-        t("Golden hour", "黄金时刻"),
+        t("Golden Hour", "黄金时刻"),
         interval(blue.rise, golden.rise),
         interval(golden.set, blue.set),
       ],
       [
-        t("Blue hour", "蓝调时刻"),
+        t("Blue Hour", "蓝调时刻"),
         interval(sun.dawn, blue.rise),
         interval(blue.set, sun.dusk),
       ],

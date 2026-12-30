@@ -24,18 +24,18 @@ export function annualChart(
   signal: AbortSignal,
 ) {
   box.innerHTML = `<div class="astro-controls annual-options"><select id="annual-year" aria-label="${t("Year", "年份")}"></select>
- <label><input type="checkbox">${t("Civil twilight", "民用晨昏")}</label></div>
+ <label><input type="checkbox">${t("Civil Twilight", "民用晨昏")}</label></div>
  <div class="annual-plot"><div class="annual-status" role="status" aria-live="polite"></div></div>
  <div class="hint annual-chart-key"><div class="annual-key-items">
  <span><i class="annual-key-gold" aria-hidden="true"></i>${t("Daylight", "白昼")}</span>
  <span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M1 10Q6 0 11 6T19 2" fill="none" stroke="var(--track-moon)" stroke-width="2" stroke-linecap="round"/></svg>${t("Duration", "时长")}</span>
- <span><i class="annual-key-red" aria-hidden="true"></i>${t("Offset change", "时差变化")}</span>
- <span class="annual-key-twilight" hidden><i aria-hidden="true"></i>${t("Civil twilight", "民用晨昏")}</span>
+ <span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M1 9H10V3H19" fill="none" stroke="#c64648" stroke-width="2"/></svg>${t("Offset Change", "时差变化")}</span>
+ <span class="annual-key-twilight" hidden><i aria-hidden="true"></i>${t("Civil Twilight", "民用晨昏")}</span>
  </div><div>${t("Hours elapsed since local day began", "纵轴为当地当日起经过的小时数")}</div></div>
  <div class="astro-values"></div><div class="annual-legend"></div>
- <div class="astro-controls"><select id="compare-city" aria-label="${t("Compare city", "对比城市")}"></select></div>
- <div class="hint annual-extremes"></div><div class="hint annual-seasons"></div>
- <div class="astro-controls annual-actions"><button class="atlas-btn">${t("Daily details", "当日详情")}</button><button class="atlas-btn">${t("Use time", "使用此时间")}</button></div>`;
+ <div class="astro-controls"><select id="compare-city" aria-label="${t("Compare City", "对比城市")}"></select></div>
+ <div class="hint annual-extremes"></div><div class="hint annual-seasons season-grid"></div>
+ <div class="astro-controls annual-actions"><button class="atlas-btn">${t("Daily Details", "当日详情")}</button><button class="atlas-btn">${t("Use Time", "使用此时间")}</button></div>`;
   const yearBox = box.querySelector("select")!,
     compare = box.querySelector<HTMLSelectElement>("#compare-city")!,
     twilight = box.querySelector("input")!;
@@ -82,7 +82,7 @@ export function annualChart(
   };
   const tracks: Track[] = [];
   function options() {
-    compare.replaceChildren(new Option(t("+ Compare city", "+ 对比城市"), ""));
+    compare.replaceChildren(new Option(t("+ Compare City", "+ 对比城市"), ""));
     for (const c of cities)
       if (
         !tracks.some(
@@ -152,7 +152,7 @@ export function annualChart(
         : ports.clockLabel(local(Math.round(at / MIN) * MIN, site, true));
     const lines = [dates[index]!];
     details.disabled = use.disabled = !d;
-    if (!d) use.textContent = t("Use time", "使用此时间");
+    if (!d) use.textContent = t("Use Time", "使用此时间");
     if (!d) lines.push(d === null ? t("Skipped date", "该日期不存在") : "—", "—");
     else {
       lines.push(
@@ -265,9 +265,12 @@ export function annualChart(
       path("M" + xx + " 10V200", "currentColor", 1, 0.32);
       base.append(svg("circle", { cx: xx, cy: 7, r: 3, fill: "currentColor" }));
     }
-    box.querySelector(".annual-seasons")!.textContent =
-      t("Equinoxes / solstices · ", "二分二至 · ") +
-      marks.map((m) => m.slice(5)).join(" · ");
+    const seasonNames = [t("Spring", "春分"), t("Summer", "夏至"), t("Autumn", "秋分"), t("Winter", "冬至")];
+    box.querySelector(".annual-seasons")!.replaceChildren(...marks.map((m, i) => {
+      const item = document.createElement("span");
+      item.textContent = seasonNames[(i + (site.lat < 0 ? 2 : 0)) % 4] + " " + m.slice(5);
+      return item;
+    }));
     legend.replaceChildren();
     tracks.forEach((r, j) => {
       let d = "",
@@ -282,7 +285,7 @@ export function annualChart(
       el.style.color = colors[j]!;
       if (j) {
         el.className = "atlas-btn";
-        el.title = t("Remove comparison", "移除对比");
+        el.title = t("Remove Comparison", "移除对比");
         el.onclick = () => {
           r.cancel();
           tracks.splice(j, 1);

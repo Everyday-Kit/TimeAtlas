@@ -227,8 +227,8 @@ export function mountSkyDialog(
       E.canonical(c.zone) !== canon;
     $("sky-locate").textContent =
       getPoint() === site
-        ? t("Stop using location", "停止使用定位")
-        : t("Use my location", "使用我的位置");
+        ? t("Stop Using Location", "停止使用定位")
+        : t("Use My Location", "使用我的位置");
     $("sky-privacy").textContent = t(
       "For this home clock only. Coordinates stay in this tab and are never shared.",
       "仅用于当前主时钟。坐标只保留在此页面，不会随链接分享。",
@@ -255,8 +255,8 @@ export function mountSkyDialog(
       $("sky-sun").hidden = false;
       renderSun(e, A.lightTimes(day, site), eventTime);
       const lunar = A.lunar(day, site);
-      pair($("sky-moon-events"), t("Moonrise", "月升"), eventTime(lunar.rise));
-      pair($("sky-moon-events"), t("Moonset", "月落"), eventTime(lunar.set));
+      pair($("sky-moon-events"), t("Moonrise", "月升"), eventTime(lunar.rise), { moon: true, rise: true });
+      pair($("sky-moon-events"), t("Moonset", "月落"), eventTime(lunar.set), { moon: true, rise: false });
       notes.push(
         site === getPoint()
           ? t("Using your device location.", "使用设备定位。")

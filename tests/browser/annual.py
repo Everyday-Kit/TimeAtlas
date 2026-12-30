@@ -55,6 +55,8 @@ with sync_playwright() as pw:
             label.right<=row.right+1 && [...document.querySelectorAll('.annual-actions button:not([hidden])')].every(b=>b.getBoundingClientRect().height<=35);
         }""")
         assert p.locator(".annual-key-items > span:not([hidden])").count() == 3
+        assert p.locator(".annual-seasons > span").count()==4
+        assert p.locator(".annual-key-items svg path[d='M1 9H10V3H19']").count()==1
         assert p.locator(".annual-status").evaluate("e=>getComputedStyle(e).position==='absolute'")
         assert p.evaluate("""()=>{
           const chart=document.querySelector('.annual-plot');

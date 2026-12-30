@@ -99,12 +99,14 @@
   font-weight: 600;
   font-size: 15px;
 }
-#sky-events > div:nth-child(-n + 2) {
+#sky-events > div:nth-child(-n + 2),
+#sky-moon-events > div {
   padding-block: 12px;
   border-radius: 12px;
   background: var(--soft);
 }
-#sky-events > div:nth-child(-n + 2) dd {
+#sky-events > div:nth-child(-n + 2) dd,
+#sky-moon-events dd {
   font-size: clamp(17px, 5vw, 21px);
 }
 #sky-day-bar {
