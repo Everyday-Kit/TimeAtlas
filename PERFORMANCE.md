@@ -23,7 +23,13 @@ Geometry (320,164 / 297,692), IANA rules (26,710 / 8,230) and region names (12,9
 
 The 600,000 raw / 150,000 gzip holiday gate includes index, names, official replacements and attribution. It allows roughly two extra annual cycles over the original 16-year per-area output. The release packer leaves six common areas separate and batches the rest at roughly 48 KB raw per request. Verification compares shipped records to unbundled inputs. Existing core and accuracy budgets remain in place.
 
-Regional artwork, meeting logic, the city, reset, share and meeting templates and tool styles are deferred. External CSS loads with each tool under the existing content security policy. The shared close icon is created once per control. Essential settings remain available for the dock, appearance and offline status. The initial stylesheet exceeds the aspirational target by 1,168 bytes. Retaining shared layout and clock rules avoids fragmenting the cascade. The existing two subset fonts account for 122,898 network bytes. Further cuts risk missing characters. City outlines are already compressed and deferred. No geometry, astronomy or civil ranges were reduced.
+Regional artwork, meeting logic, the city, reset, share and meeting templates and tool styles are deferred. External CSS loads with each tool under the existing content security policy. The shared close icon is created once per control. Essential settings remain available for the dock, appearance and offline status. At P3 the initial stylesheet exceeded the aspirational target by 1,168 bytes. Retaining shared layout and clock rules avoids fragmenting the cascade. The existing two subset fonts account for 122,898 network bytes. Further cuts risk missing characters. City outlines are already compressed and deferred. No geometry, astronomy or civil ranges were reduced.
+
+### Release verification
+
+The [261231-178 deployment](https://github.com/Everyday-Kit/TimeAtlas/actions/runs/52866151133) matched the local worker, directory entry and SHA-256 of all 68 assets (1,921,461 bytes, 901,530 summed gzip). Entry JS reached 176,319 bytes (67,060 gzip), HTML 34,268 and initial CSS 75,917, leaving CSS 917 bytes above the target. The timing table above measures P3, before the final compatibility fixes.
+
+Type checks, 58 unit tests and Chromium smoke checks passed. Offline checks included first use of the city calendar at 320px, annual daylight, maps, duration, meeting filters and share exports. Simulated quota exhaustion prevented a false offline-ready state. A 176 to 178 worker upgrade retained private calendar data. These checks did not include a physical iOS device.
 
 ## Sky Path, Annual Daylight and World Map
 
