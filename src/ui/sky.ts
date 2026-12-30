@@ -1,4 +1,4 @@
-import { cardColor } from "../domain/card-color";
+import { cardColor, cardInk } from "../domain/card-color";
 import type { SkyDialogPorts } from "./sky-dialog";
 import { diskIcon, drawDisk, civilTimeNote, solarTime } from "./sky-labels";
 import type { RenderScheduler } from "../services/render-scheduler";
@@ -339,11 +339,11 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       return;
     }
     const { phase, pos } = drawPhase(ref, ms, site);
-    const bg = cardColor(ms, site);
+    const bg = cardColor(ms, site, dark);
     if (bg) {
       a.style.setProperty("--atlas-card-rgb", bg.join(","));
       a.dataset.colored = "true";
-      a.style.color = "#fff";
+      a.style.color = "rgb(" + cardInk(bg).join(",") + ")";
     }
     if (!pos) return;
     drawObjects(ref, pos, phase);

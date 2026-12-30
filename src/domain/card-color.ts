@@ -1,8 +1,20 @@
-import { lab, rgb, mix } from "./sky";
+import { lab, rgb, mix, contrast } from "./sky";
 import { cache } from "./astro-cache";
 import * as A from "./astronomy";
 import * as E from "./engine";
-const colors = ["17233F", "6B4E71", "2F6690", "8A4F4A"].map(lab);
+// Preserve the original TimeAtlas light and dark palettes; only the timing
+// and OKLab interpolation are continuous.
+const lightColors = ["163C60", "F7E9C9", "E4F0FF", "F3E4D8"].map(lab);
+const darkColors = ["17233F", "4D402B", "253B50", "503B36"].map(lab);
+const white = [255, 255, 255], black = [0, 0, 0];
+
+export function cardInk(bg: number[]) {
+  // Pick the stronger polarity, then tint toward the sky if still readable.
+  const light = contrast(bg, white) >= contrast(bg, black);
+  const edge = light ? white : black;
+  const tinted = mix(edge, bg, light ? 0.1 : 0.3).map(Math.round);
+  return contrast(bg, tinted) >= 4.5 ? tinted : edge;
+}
 type Stop = [number, number];
 const hour = 3600000;
 export interface Cycle {
@@ -48,7 +60,8 @@ export function anchors(days: Cycle[]): Stop[] {
   }
   return out;
 }
-export function sample(stops: Stop[], ms: number) {
+export function sample(stops: Stop[], ms: number, dark = false) {
+  const colors = dark ? darkColors : lightColors;
   const i = stops.findIndex(([at]) => at >= ms);
   const [end, b] = stops[i < 0 ? stops.length - 1 : i]!;
   if (i <= 0) return rgb(colors[b]!);
@@ -62,7 +75,7 @@ export function sample(stops: Stop[], ms: number) {
   );
 }
 const memo = cache<string, Stop[]>(128);
-export function cardColor(ms: number, site: A.ObserverInput) {
+export function cardColor(ms: number, site: A.ObserverInput, dark = false) {
   const wall = E.local(ms, site, true),
     date = E.inputValue(wall).slice(0, 10);
   if (date < "1900-01-01" || date > "2100-12-31") return undefined;
@@ -87,5 +100,5 @@ export function cardColor(ms: number, site: A.ObserverInput) {
     }
     return anchors(days);
   });
-  return stops.length ? sample(stops, ms) : undefined;
+  return stops.length ? sample(stops, ms, dark) : undefined;
 }

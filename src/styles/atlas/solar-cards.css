@@ -284,8 +284,6 @@
   background-color: rgb(var(--atlas-card-rgb));
   border-radius: 4px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .blend-colors .atlas-card[data-colored] {
-    --period-motion: 350ms ease;
-  }
-}
+/* The sampled sky already changes continuously as time moves. Do not
+   crossfade opposite foreground polarities on a jump: intermediate ink
+   and background colors could otherwise become unreadable. */
