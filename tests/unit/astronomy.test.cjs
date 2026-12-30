@@ -236,28 +236,39 @@ test("overview uses geometric solar crossings for one local date and preserves p
   assert.equal(pole.blue.set, null);
 });
 test("card color at nautical crossings, civil midnight, polar days and DST", () => {
-  const { cardColor } = require("../../src/domain/card-color.ts");
+  const { cardColor, cardInk } = require("../../src/domain/card-color.ts");
+  const { contrast } = require("../../src/domain/sky.ts");
   const cases = [
     ["new-york", "2026-03-08"],
     ["london", "2026-10-25"],
     ["singapore", "2026-06-21"],
   ];
-  for (const [id, date] of cases) {
-    const c = TimeAtlasCities.find((city) => city.id === id);
-    const ev = A.solar(date, c),
-      tw = A.nautical(date, c);
-    assert.deepEqual(cardColor(ev.rise, c), [107, 78, 113]);
-    assert.deepEqual(cardColor(ev.set, c), [138, 79, 74]);
-    assert.deepEqual(cardColor(tw.rise, c), [23, 35, 63]);
-    assert.deepEqual(cardColor(ev.start - 1, c), cardColor(ev.start, c));
+  for (const dark of [false, true]) {
+    const night = dark ? [23, 35, 63] : [22, 60, 96];
+    const dawn = dark ? [77, 64, 43] : [247, 233, 201];
+    const day = dark ? [37, 59, 80] : [228, 240, 255];
+    const dusk = dark ? [80, 59, 54] : [243, 228, 216];
+    for (const [id, date] of cases) {
+      const c = TimeAtlasCities.find((city) => city.id === id);
+      const ev = A.solar(date, c),
+        tw = A.nautical(date, c);
+      assert.deepEqual(cardColor(ev.rise, c, dark), dawn);
+      assert.deepEqual(cardColor(ev.set, c, dark), dusk);
+      assert.deepEqual(cardColor(tw.rise, c, dark), night);
+      assert.deepEqual(cardColor(ev.start - 1, c, dark), cardColor(ev.start, c, dark));
+      for (let at = ev.start; at < ev.end; at += 60000) {
+        const bg = cardColor(at, c, dark);
+        assert.ok(contrast(bg, cardInk(bg)) >= 4.5);
+      }
+    }
+    const site = { zone: "Europe/Oslo", lat: 69.65, lon: 18.96 };
+    assert.deepEqual(cardColor(Date.UTC(2026, 5, 21), site, dark), day);
+    assert.deepEqual(cardColor(Date.UTC(2026, 11, 21), site, dark), night);
+    assert.deepEqual(
+      cardColor(Date.UTC(2026, 5, 21), { ...site, lat: 0 }, dark),
+      night,
+    );
+    for (const at of [Date.UTC(1900, 0, 1, 12), Date.UTC(2100, 11, 31, 12)])
+      assert.ok(cardColor(at, site, dark));
   }
-  const site = { zone: "Europe/Oslo", lat: 69.65, lon: 18.96 };
-  assert.deepEqual(cardColor(Date.UTC(2026, 5, 21), site), [47, 102, 144]);
-  assert.deepEqual(cardColor(Date.UTC(2026, 11, 21), site), [23, 35, 63]);
-  assert.deepEqual(
-    cardColor(Date.UTC(2026, 5, 21), { ...site, lat: 0 }),
-    [23, 35, 63],
-  );
-  for (const at of [Date.UTC(1900, 0, 1, 12), Date.UTC(2100, 11, 31, 12)])
-    assert.ok(cardColor(at, site));
 });
