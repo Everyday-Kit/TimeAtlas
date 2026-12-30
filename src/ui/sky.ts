@@ -296,9 +296,9 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
     ref.eventLang = zh();
     const missing =
       e.state === "always-above"
-        ? t("Polar day", "极昼")
+        ? t("Polar Day", "极昼")
         : e.state === "always-below"
-          ? t("Polar night", "极夜")
+          ? t("Polar Night", "极夜")
           : t("No crossing today", "当日无此事件");
     const note = state.dst ? "" : " · " + civilTimeNote();
     function fill(row: HTMLElement, label: string, at: number | null) {
@@ -307,7 +307,7 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       row.title = label + " · " + (at === null ? missing : time) + note;
       row.setAttribute(
         "aria-label",
-        row.title + t(" · Sun & Moon details", " · 日月详情"),
+        row.title + t(" · Sun & Moon Details", " · 日月详情"),
       );
     }
     fill(solar.querySelectorAll("button")[0]!, t("Sunrise", "日出"), e.rise);

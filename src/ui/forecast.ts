@@ -141,7 +141,7 @@ export function groupForecast(ports: MapPorts) {
       if (f) {
         summary.append(chart(year, f.initial, f.steps));
         details.append(
-          el("div", t("Start of year ", "年初 ") + diff(f.initial)),
+          el("div", t("Start of Year ", "年初 ") + diff(f.initial)),
         );
         for (const e of f.steps) {
           const line = diff(e.from) + " → " + diff(e.to);
@@ -150,7 +150,7 @@ export function groupForecast(ports: MapPorts) {
           events.get(e.at)!.push(name(c) + " " + line);
         }
         if (!f.steps.length)
-          details.append(el("small", t("Constant difference", "全年时差不变")));
+          details.append(el("small", t("Constant Difference", "全年时差不变")));
       } else details.append(el("small", t("No rule data", "无规则数据")));
       body.append(details);
     }

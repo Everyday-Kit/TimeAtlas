@@ -168,8 +168,8 @@ export function showMap(
     markers.clear();
     pins.replaceChildren();
     selector.replaceChildren();
-    selector.setAttribute("aria-label", t("Map city", "地图城市"));
-    exit.setAttribute("aria-label", t("Close map", "关闭地图"));
+    selector.setAttribute("aria-label", t("Map City", "地图城市"));
+    exit.setAttribute("aria-label", t("Close Map", "关闭地图"));
     layerLabel();
     for (const city of cities) {
       selector.add(new Option(name(city), city.id));
@@ -254,7 +254,7 @@ export function showMap(
 
     setText(
       sub,
-      t("Subsolar point ", "太阳直射点 ") +
+      t("Subsolar Point ", "太阳直射点 ") +
         coordinate(sun.lat, "N", "S") +
         "  " +
         coordinate(sun.lon, "E", "W"),

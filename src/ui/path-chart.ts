@@ -38,7 +38,7 @@ export function pathChart(
       class: "astro-plot polar",
       role: "slider",
       tabindex: 0,
-      "aria-label": t("Sky path time", "天空轨迹时间"),
+      "aria-label": t("Sky Path Time", "天空轨迹时间"),
       "aria-valuemin": 0,
       "aria-valuemax": Math.ceil((end - start) / MIN) - 1,
     });

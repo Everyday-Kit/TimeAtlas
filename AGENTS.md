@@ -1,0 +1,20 @@
+# TimeAtlas — AI Development Guidance
+
+## Engineering and release
+- Preserve the existing TypeScript architecture, offline-first behavior, astronomical and time-zone accuracy, bilingual UI, and visual consistency. Follow TODO.md and PROGRESS.md when present; work against the latest main branch and avoid unrelated refactors.
+- Keep startup lightweight. Defer expensive features and data, and cache remaining resources in the background after the initial UI is interactive. Verify that deferred features work offline once caching completes.
+- Every application-code/data release must increment the application version through the existing build/version mechanism and synchronize HTML metadata, footer, resource URLs and Service Worker cache version/inventory. Preserve full-resource update behavior. Documentation-only changes need no version bump. Run focused type checks, unit/build checks and relevant smoke tests; verify deployment when possible. Do not claim unexecuted tests passed.
+- Respect measured performance budgets; justify and document any change rather than simply raising limits to bypass a failing build.
+
+## English UI copy
+- Use Title Case for page and dialog titles, tabs, buttons, field labels, checkboxes, radio options, dropdown options, chart legends, short category/status labels and accessible names for named controls.
+- Capitalize the first and last word and major words; generally lowercase short articles, conjunctions and prepositions (a, an, the, and, or, of, in, at, to, for, from, by, with) unless first/last. Examples: Time Difference Forecast, Civil Twilight, Add to Calendar, Start of Year, Elapsed from Previous Point.
+- Keep full sentences, instructions, explanatory chart captions, error messages, progress/loading messages and operation feedback in Sentence Case. Use normal punctuation. Do not title-case user-entered text, place names, protocol identifiers or data formats. Preserve UTC, DST, IANA, PNG, QR, JSON, UTF-8, iOS and TimeAtlas.
+- Edit localized source strings explicitly (both static HTML and dynamic TypeScript); do not implement capitalization with CSS text-transform or blanket string transforms. Preserve Chinese wording and meaning. Check narrow-screen wrapping, especially longer English labels.
+
+## Button sizing and layout
+- Distinguish in-content controls from final dialog actions. Internal text/action buttons should usually be 32–36 CSS px high (34–36 preferred), with compact horizontal padding, 12–14px text and clear focus/disabled states. Avoid using 44px-tall buttons everywhere or inheriting footer sizing inside content; keep related buttons and adjacent selects aligned in height. Small dense secondary controls may be 28–32px if appropriate.
+- Fixed dialog footer Confirm/OK/Save/Cancel/Done and destructive confirmation actions may use 44–48px height. Preserve existing accessible main-toolbar and close controls; 40–44px for frequently used touch toolbar controls is reasonable. Do not indiscriminately shrink these to content-button size.
+- Preserve practical touch targets (at least 24 by 24 CSS px or sufficient spacing under WCAG 2.5.8; prefer 44px for primary standalone touch actions). Compact visual controls must remain easy to tap, with adequate spacing and no overlapping hit areas. Do not clip text at increased text sizes; use min-height rather than rigid height for buttons that may need to wrap.
+- Group related actions in stable, equal-width/equal-height layouts when appropriate, with consistently sized leading icons and left-aligned content. A button and select on the same row should have matching visual heights. Avoid excessive padding, redundant actions, layout shifts and overflow on 320–430px screens. Preserve desktop responsive behavior and fixed dialog footer/scrolling-body separation.
+- Prefer targeted shared component styles over scattered one-off overrides. Before changing global button rules, inspect header/footer, map, meeting, calculator and mobile layout consequences. Test the affected controls in both languages.

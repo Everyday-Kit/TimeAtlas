@@ -47,7 +47,7 @@ export function calculator({
     const box = panel(
       importing
         ? t("Paste or open a UTF-8 itinerary", "粘贴或打开 UTF-8 行程文本")
-        : t("Export current mode", "导出当前模式") +
+        : t("Export Current Mode", "导出当前模式") +
             " · " +
             D.modeName(current(), zh()),
     );
@@ -84,7 +84,7 @@ export function calculator({
     const input = el("input");
     input.type = "file";
     input.accept = ".txt,text/plain";
-    input.setAttribute("aria-label", t("Open file", "打开文件"));
+    input.setAttribute("aria-label", t("Open File", "打开文件"));
     text.before(input);
     input.onchange = async () => {
       const f = input.files?.[0];
@@ -122,7 +122,7 @@ export function calculator({
               : "");
           bar.replaceChildren(
             cancel,
-            button(t("Replace this mode", "替换该模式"), () => {
+            button(t("Replace This Mode", "替换该模式"), () => {
               mode = +d.independent;
               drafts[mode] = d;
               commit();
@@ -211,7 +211,7 @@ export function calculator({
   }
   function relative(anchor: HTMLElement, r: D.Result) {
     const box = panel(
-        t("Elapsed from previous point", "从上一时间点起算"),
+        t("Elapsed from Previous Point", "从上一时间点起算"),
         anchor,
       ),
       bar = row(),
@@ -331,7 +331,7 @@ export function calculator({
         total.append(
           el(
             "small",
-            t("Overall span ", "完整跨度 ") +
+            t("Overall Span ", "完整跨度 ") +
               duration(s.span) +
               t(" · Idle ", " · 空闲 ") +
               duration(s.idle) +
@@ -399,8 +399,8 @@ export function calculator({
         commit();
       }
       bar.append(
-        button("↑", () => move(-1), t("Move up", "上移"), i === 0),
-        button("↓", () => move(1), t("Move down", "下移"), i === n - 1),
+        button("↑", () => move(-1), t("Move Up", "上移"), i === 0),
+        button("↓", () => move(1), t("Move Down", "下移"), i === n - 1),
         button("×", () => move(0), t("Remove", "移除"), n <= (ind ? 1 : 2)),
       );
       return bar;
@@ -441,7 +441,7 @@ export function calculator({
             button(
               (p.plus !== undefined ? "+" : "") + duration(r.elapsed),
               () => relative(line, r),
-              t("Edit elapsed time", "编辑相对时长"),
+              t("Edit Elapsed Time", "编辑相对时长"),
             ),
           );
           if (!ind)
@@ -449,7 +449,7 @@ export function calculator({
               button(
                 "＋",
                 () => insert(i),
-                t("Insert point", "插入时间点"),
+                t("Insert Point", "插入时间点"),
                 full,
               ),
             );
@@ -464,10 +464,10 @@ export function calculator({
             "b",
             ind ? (i ? t("End", "结束") : t("Start", "开始")) : String(i + 1),
           ),
-          button(p.name || t("Add label", "添加名称"), () =>
+          button(p.name || t("Add Label", "添加名称"), () =>
             textEdit(
               head,
-              t("Point label", "时间点名称"),
+              t("Point Label", "时间点名称"),
               p.name,
               (v) => (p.name = v),
             ),
@@ -501,7 +501,7 @@ export function calculator({
       body.append(group);
     }
     const add = button(
-      ind ? t("Add interval", "添加时段") : t("Add time point", "添加时间点"),
+      ind ? t("Add Interval", "添加时段") : t("Add Time Point", "添加时间点"),
       () => insert(ind ? 2 : list.length),
       undefined,
       full,

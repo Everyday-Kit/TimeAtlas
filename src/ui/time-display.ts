@@ -137,7 +137,7 @@ export function createTimeDisplay({
     );
     const value =
       delta.minutes === 0
-        ? t("Current minute", "当前分钟")
+        ? t("Current Minute", "当前分钟")
         : short + t(" from now", "(距今)");
     if (homeOffset) {
       setText(homeOffset.querySelector(".atlas-home-offset-amount"), short);

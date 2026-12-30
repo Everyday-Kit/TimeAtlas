@@ -93,7 +93,7 @@ export function changeMap(
     picker(
       [
         ["all", t("Global", "全球")],
-        ["group", t("Current group", "当前分组")],
+        ["group", t("Current Group", "当前分组")],
         ...regions.map((r) => [r, r]),
       ],
       scope,
@@ -102,7 +102,7 @@ export function changeMap(
     );
     picker(
       [
-        ["all", t("All changes", "全部调整")],
+        ["all", t("All Changes", "全部调整")],
         ["forward", t("Forward", "拨快")],
         ["back", t("Backward", "拨慢")],
         ["other", t("Nonseasonal", "非季节性")],
@@ -136,7 +136,7 @@ export function changeMap(
     if (!records.length)
       body.append(el("p", t("No clock changes", "没有调钟事件")));
     let index = 0;
-    const more = button(t("Show more", "显示更多"), page);
+    const more = button(t("Show More", "显示更多"), page);
     function page() {
       more.remove();
       const stop = Math.min(index + 24, records.length);
@@ -227,7 +227,7 @@ export function changeMap(
       const box = el("div", "", "clock-region");
       box.append(el("strong", (city ? name(city) + " · " : "") + zone),
         status({ zone }, selected), upcoming({ zone }, selected));
-      if (styles.get(zone)?.soon) box.append(el("small", t("Within 14 days", "14 天内变更")));
+      if (styles.get(zone)?.soon) box.append(el("small", t("Within 14 Days", "14 天内变更")));
       return box;
     },
   };

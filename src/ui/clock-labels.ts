@@ -22,7 +22,7 @@ export function status(z: Zone, ms: number) {
   const value = el("strong", s === "unknown" || !r
     ? t("Unknown · outside coverage", "未知 · 超出覆盖范围")
     : stateLabel(s) + " · UTC" + offsetLabel(r.offset));
-  row.append(el("small", t("Selected time", "所选时刻")), value);
+  row.append(el("small", t("Selected Time", "所选时刻")), value);
   return row;
 }
 export const palette = {
@@ -51,8 +51,8 @@ export function eventRow(e: C.Change, next = false) {
   const change = Math.abs(e.delta), h = Math.floor(change / 60), m = change % 60;
   const delta = (e.delta < 0 ? "−" : e.delta > 0 ? "+" : "") +
     (h ? h + t("h", "时") : "") + (m || !h ? m + t("m", "分") : "");
-  const kind = e.kind === "adjustment" ? t("Offset change", "时差调整")
-    : e.kind === "metadata" ? t("Rule change", "规则变更")
+  const kind = e.kind === "adjustment" ? t("Offset Change", "时差调整")
+    : e.kind === "metadata" ? t("Rule Change", "规则变更")
     : stateLabel(e.after.dst ? "dst" : "standard");
   const box = el("details", "", "clock-change" + (next ? " clock-next" : ""));
   const summary = el("summary", "", "clock-change-row");
@@ -64,8 +64,8 @@ export function eventRow(e: C.Change, next = false) {
   const amount = el("strong", delta);
   amount.style.color = e.delta > 0 ? "var(--clock-forward)" : e.delta < 0 ? "var(--clock-back)" : "inherit";
   summary.append(left, middle, amount);
-  if (next) summary.prepend(el("small", t("Next change", "下次变更"), "clock-next-label"));
-  box.append(summary, el("small", stamp(e.at) + " UTC · " + t("Exact transition", "精确变更时刻")));
+  if (next) summary.prepend(el("small", t("Next Change", "下次变更"), "clock-next-label"));
+  box.append(summary, el("small", stamp(e.at) + " UTC · " + t("Exact Transition", "精确变更时刻")));
   return box;
 }
 export function upcoming(z: Zone, at: number) {
@@ -76,7 +76,7 @@ export function upcoming(z: Zone, at: number) {
 }
 export function dataNote(prefix = "") {
   const details = el("details", "", "clock-note");
-  details.append(el("summary", t("Data notes", "数据说明")), el("small", prefix + note()));
+  details.append(el("summary", t("Data Notes", "数据说明")), el("small", prefix + note()));
   return details;
 }
 export function yearNav(year: number, set: (y: number) => void) {
@@ -85,11 +85,11 @@ export function yearNav(year: number, set: (y: number) => void) {
     button(
       "‹",
       () => set(year - 1),
-      t("Previous year", "上一年"),
+      t("Previous Year", "上一年"),
       year <= C.first,
     ),
     el("strong", String(year)),
-    button("›", () => set(year + 1), t("Next year", "下一年"), year >= C.last),
+    button("›", () => set(year + 1), t("Next Year", "下一年"), year >= C.last),
   );
   return nav;
 }

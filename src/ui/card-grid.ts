@@ -68,7 +68,7 @@ export function createCardGrid(
           t("City Details: ", "城市详情：") + city,
         );
       if (title.querySelector(".atlas-location-pin"))
-        title.title = t("Using device location", "使用设备定位");
+        title.title = t("Using Device Location", "使用设备定位");
       if (isHome) {
         const mark = q(".atlas-home span");
         if (mark)
@@ -143,7 +143,7 @@ export function createCardGrid(
         svg("circle", { cx: "12", cy: "10", r: "2.5" }),
       );
       q("h2").prepend(pin);
-      q("h2").title = t("Using device location", "使用设备定位");
+      q("h2").title = t("Using Device Location", "使用设备定位");
     }
     if (!lockedShare) {
       const title = q("h2"),

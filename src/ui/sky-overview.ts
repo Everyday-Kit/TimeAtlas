@@ -49,8 +49,8 @@ export function renderSun(
     sun.state === "crossing"
       ? ""
       : sun.state === "always-above"
-        ? t("Polar day", "极昼")
-        : t("Polar night", "极夜");
+        ? t("Polar Day", "极昼")
+        : t("Polar Night", "极夜");
   list.replaceChildren();
   pair(list, t("Sunrise", "日出"), time(sun.rise), { moon: false, rise: true });
   pair(list, t("Sunset", "日落"), time(sun.set), { moon: false, rise: false });

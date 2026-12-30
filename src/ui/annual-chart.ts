@@ -52,7 +52,7 @@ export function annualChart(
     class: "astro-plot annual",
     tabindex: 0,
     role: "slider",
-    "aria-label": t("Day of year", "年内日期"),
+    "aria-label": t("Day of Year", "年内日期"),
     "aria-valuemin": 1,
   });
   const base = svg("g"),
@@ -162,8 +162,8 @@ export function annualChart(
               t(" · Set ", " · 日落 ") +
               time(d.set)
           : d.state === "always-above"
-            ? t("Polar day", "极昼")
-            : t("Polar night", "极夜"),
+            ? t("Polar Day", "极昼")
+            : t("Polar Night", "极夜"),
       );
       lines.push(
         t("Daylight ", "白昼 ") +
@@ -174,7 +174,7 @@ export function annualChart(
       );
       if (d.jump)
         lines.push(
-          t("Offset change · civil day ", "时差变化 · 当日长度 ") +
+          t("Offset Change · Civil Day ", "时差变化 · 当日长度 ") +
             duration(d.end - d.start),
         );
       use.textContent = t("Use ", "使用 ") + time(instant(d));

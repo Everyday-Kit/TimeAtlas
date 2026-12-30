@@ -100,8 +100,8 @@ export function zoneLayer(
     if (lastLanguage === zh()) return;
     lastLanguage = zh();
     const selectedArea = area;
-    select.setAttribute("aria-label", t("IANA region", "IANA 区域"));
-    select.replaceChildren(new Option(t("Choose a region", "选择区域"), ""));
+    select.setAttribute("aria-label", t("IANA Region", "IANA 区域"));
+    select.replaceChildren(new Option(t("Choose a Region", "选择区域"), ""));
     select.append(...names.map((zone) => new Option(zoneName(zone, zh()), zone)));
     scale.replaceChildren();
     for (const h of [-12, -8, -4, 0, 4, 8, 12, 14]) {
@@ -186,7 +186,7 @@ export function zoneLayer(
           " · " +
           t("vs home ", "相比主城市 ") +
           offsetLabel(delta),
-        t("Next change · ", "下次变更 · ") + change,
+        t("Next Change · ", "下次变更 · ") + change,
       ].join("\n");
     }
     if (!representatives.has(area)) {

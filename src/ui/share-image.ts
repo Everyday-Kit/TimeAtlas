@@ -211,7 +211,7 @@ export async function exportSharePng(data: ShareImage) {
     const titleWidth = width - margin * 3 - qrSize;
     if (titleWidth < 90) throw new RangeError("QR code too wide");
     font(ctx, 18, 650);
-    const title = wrap(ctx, data.metadata.title || (duration ? t("Meeting", "会议") : t("Shared time", "分享时间")), titleWidth);
+    const title = wrap(ctx, data.metadata.title || (duration ? t("Meeting", "会议") : t("Shared Time", "分享时间")), titleWidth);
     font(ctx, 12);
     const description = data.metadata.description ? wrap(ctx, data.metadata.description, titleWidth) : [];
     const header = Math.max(qrSize + margin * 2, 68 + title.length * 23 + description.length * 17);

@@ -112,13 +112,13 @@ export function mountProfiles({
             : "";
     const zone =
       c.type === "fixed"
-        ? t("Fixed offset · No DST", "固定偏移 · 无夏令时")
+        ? t("Fixed Offset · No DST", "固定偏移 · 无夏令时")
         : c.zone;
     $("profile-source").textContent = [
       source,
       zh() ? c.regionZh : c.region,
       c.lat == null
-        ? t("Estimated sky · 06:00–18:00", "天空按 06:00–18:00 估算")
+        ? t("Estimated Sky · 06:00–18:00", "天空按 06:00–18:00 估算")
         : "",
       zone,
     ]
