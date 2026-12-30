@@ -20,8 +20,8 @@
 }
 .atlas-countdown {
   display: flex;
-  position: absolute;
-  right: 0;
+  flex: none;
+  margin-block: -5px;
   align-items: center;
   justify-content: end;
   gap: 3px;
@@ -39,15 +39,6 @@
   text-shadow: inherit;
   font-variant-numeric: tabular-nums;
 }
-.atlas-card-top:has(
-    .atlas-city-note:not(:empty),
-    .atlas-city-contacts:not(:empty),
-    .atlas-clock-change:not([hidden])
-  )
-  .atlas-countdown {
-  position: static;
-  margin-left: auto;
-}
 .atlas-playing .atlas-countdown {
   visibility: hidden;
 }
@@ -58,8 +49,4 @@
 }
 .atlas-minimal .atlas-card {
   min-height: 0;
-}
-.atlas-cards:not(.atlas-show-solar) .atlas-countdown {
-  position: static;
-  margin-left: auto;
 }

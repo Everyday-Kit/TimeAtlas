@@ -157,7 +157,7 @@ function validateConfig(s: unknown, hasCity: HasCity): Config {
     typography: typography(s.typography),
     dst: flag("dst"),
     compact: flag("compact"),
-    minimalCards: flag("minimalCards", false),
+    ...(flag("minimalCards", false) ? { minimalCards: true } : {}),
     dockCollapsed: flag("dockCollapsed"),
     showWork: flag("showWork"),
     showDst: flag("showDst"),
@@ -301,16 +301,28 @@ const dateKey = (p: CalendarDate) =>
 function inside(m: number, start: number, end: number) {
   return start < end ? m >= start && m < end : m >= start || m < end;
 }
-function status(p: Wall, pr: Schedule): "work" | "contact" | "rest" | "off" {
+// Tracks evaluate every minute. Scope the small date cache to one immutable query.
+export function queryDays(pr: Schedule) {
+  const days = new Map<string, ReturnType<typeof resolveDay>>();
+  return (key: string) => {
+    if (!days.has(key)) days.set(key, resolveDay(key, pr));
+    return days.get(key)!;
+  };
+}
+function status(
+  p: Wall,
+  pr: Schedule,
+  day = (key: string) => resolveDay(key, pr),
+): "work" | "contact" | "rest" | "off" {
   const m = p.hour * 60 + p.minute,
     key = dateKey(p),
-    today = resolveDay(key, pr),
+    today = day(key),
     overnight = pr.start > pr.end && m < pr.end;
   // A holiday stops an overnight shift at midnight. Otherwise its start date owns the shift.
   if (today.forced === "off") return "off";
   if (
     inside(m, pr.start, pr.end) &&
-    (overnight ? resolveDay(shiftDate(key, -1), pr) : today).working
+    (overnight ? day(shiftDate(key, -1)) : today).working
   )
     return "work";
   if (!today.working) return "off";

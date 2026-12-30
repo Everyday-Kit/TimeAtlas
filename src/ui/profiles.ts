@@ -200,6 +200,7 @@ export function mountProfiles({
         );
         return;
       }
+      if (i !== 0) $("profile-status").textContent = "";
       const ticket = ++generation,
         c = clock(draft.id);
       tab = i;
@@ -217,7 +218,10 @@ export function mountProfiles({
       select.setAttribute("aria-label", t("Year", "年份"));
       for (let n = 1900; n <= 2100; n++)
         select.add(new Option(String(n), String(n), false, n === year));
-      select.onchange = () => setYear(+select.value);
+      select.onchange = () => {
+        setYear(+select.value);
+        nav.querySelector("select")?.focus({ preventScroll: true });
+      };
       nav.replaceChildren(
         el("strong", name(c)),
         button(

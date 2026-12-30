@@ -44,5 +44,5 @@ with sync_playwright() as pw:
  click('settings-close');click('share');p.locator('#share-kind input[value=group]').check()
  link=p.input_value('#share-url')
  assert 'private' not in link and '?s=1.' in link
- print('schema 2 export, invalid import, confirmation, exact round trip and privacy passed')
+ print('schema 3 export, invalid import, confirmation, exact round trip and privacy passed')
  b.close()

@@ -1,4 +1,4 @@
-import {packCalendars} from "./pack-calendars.mjs";
+import { packCalendars } from "./pack-calendars.mjs";
 import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import ts from "typescript";
@@ -31,7 +31,7 @@ for (const js of files.filter(
   write(
     js,
     read(js).replace(
-      /(["'])(\.\/([\w.-]+\.js))\1/g,
+      /(["'])(\.\/([\w.-]+\.(?:js|css)))\1/g,
       (match, quote, url, name) =>
         files.includes("assets/" + name) ? quote + url + suffix + quote : match,
     ),

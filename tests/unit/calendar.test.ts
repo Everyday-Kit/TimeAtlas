@@ -94,3 +94,34 @@ test("City overrides are inclusive, conflict checked and never change source dat
   );
   assert.equal(status(p, work("CN")), "off");
 });
+
+import { recommend, scheduleRuns } from "../../src/domain/meeting";
+test("recommendations reject days off, including meetings crossing local midnight", () => {
+  const pr = work("CN"),
+    city = { zone: "Asia/Shanghai" },
+    target = Date.parse("2027-01-01T02:00Z");
+  const b = { start: target - 6 * 3600000, end: target + 7 * 3600000 };
+  const suggest = (allow: boolean) =>
+    recommend(
+      b,
+      [timeline(b, city, pr, true, allow)],
+      target,
+      30,
+      b.start - 3600000,
+    );
+  assert.equal(suggest(false).earlier.length + suggest(false).later.length, 0);
+  assert.ok(suggest(true).later.length);
+  pr.calendar.entries = [
+    { id: "leave", name: "Leave", type: "off", start: key, end: "2027-01-04" },
+  ];
+  assert.equal(suggest(true).later.length, 0);
+  assert.equal(status(parseInput("2027-01-04T12:00")!, pr), "off");
+  const start = Date.parse("2026-12-31T15:30Z"),
+    end = start + 3600000;
+  const night = { ...pr, start: 1320, end: 300 };
+  assert.deepEqual(
+    scheduleRuns(start, end, city, night, true).map((r) => r.code),
+    ["work", "off"],
+  );
+  assert.equal(timeline({ start, end }, city, night, true).excluded[60], 30);
+});

@@ -55,7 +55,7 @@ for (const file of files.filter(
   (p) => p.startsWith("assets/") && p.endsWith(".js"),
 )) {
   for (const [, path] of read(file).matchAll(
-    /["'](\.\/[\w.-]+\.js(?:\?[^"']*)?)["']/g,
+    /["'](\.\/[\w.-]+\.(?:js|css)(?:\?[^"']*)?)["']/g,
   ))
     if (path !== "./sw.js") check(path, base + file);
 }

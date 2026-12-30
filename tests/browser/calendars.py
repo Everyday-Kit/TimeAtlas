@@ -1,0 +1,116 @@
+"""First offline use, transaction boundaries, privacy and local calendar changes."""
+import json
+
+import bench as h
+from playwright.sync_api import expect, sync_playwright
+
+with sync_playwright() as pw:
+    browser = h.launch(pw, False)
+    ctx = h.context(browser, True, 6)
+    p = h.page(ctx)
+    h.load(p, h.url)
+    h.ready(p)
+    p.evaluate("""()=>{
+      const key="dwk-time-atlas-v1", s=JSON.parse(localStorage[key]);
+      Object.assign(s.groups[0].config,{home:"guangzhou",homeMode:"manual",showWork:true,others:["london","tokyo","hong-kong","new-york","lord-howe"]});
+      s.live=false;s.instant=Date.parse("2027-01-01T02:00Z");localStorage[key]=JSON.stringify(s);
+    }""")
+    p.close()
+    ctx.set_offline(True)
+    p = h.page(ctx)
+    errors = []
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.on("dialog", lambda d: d.accept())
+    p.emulate_media(reduced_motion="reduce")
+    p.set_viewport_size(dict(width=320, height=780))
+    h.load(p, h.url)
+    home = "[data-city-id=guangzhou] "
+    work = p.locator(home+".atlas-work-status")
+    next_day = p.locator(home+".atlas-countdown")
+    expect(work).to_have_text("New Year's Day")
+    expect(next_day).to_have_text("Work in 3d")
+    initial_height = p.locator(home.strip()).bounding_box()["height"]
+    next_day.click()
+    expect(p.locator("#holidays-tab")).to_have_attribute("aria-selected", "true")
+    expect(p.locator(".holiday-info")).to_contain_text("Confirmed")
+    p.click("#changes-tab")
+    expect(p.locator(".forecast-strip")).to_be_visible()
+    expect(p.locator(".year-view")).to_contain_text("No change this year")
+    p.select_option(".city-year select","2036")
+    p.click("#holidays-tab")
+    expect(p.locator(".holiday-info")).to_contain_text("Coverage Unknown")
+    p.select_option(".city-year select","2027")
+
+    def entry(kind, title):
+        p.click("#holiday-add")
+        p.fill("#holiday-name",title)
+        p.select_option("#holiday-type",kind)
+        p.fill("#holiday-start","2026-12-31")
+        p.fill("#holiday-end","2027-01-02")
+        p.click("#holiday-apply")
+
+    entry("work", "Private Shift")
+    p.click("#profile-cancel")
+    expect(work).to_have_text("New Year's Day")
+    next_day.click()
+    entry("work", "Private Shift")
+    entry("off", "Conflict")
+    expect(p.locator(".holiday-editor [role=alert]")).to_contain_text("overlapping")
+    p.click('button[title="Cancel Edit"]')
+    p.click("#profile-save")
+    expect(work).to_have_text("Working")
+    expect(next_day).to_have_text("Off in 2d")
+    p.reload()
+    expect(work).to_have_text("Working")
+    p.click("#play-time")
+    expect(next_day).not_to_be_visible()
+    p.click("#dock-toggle")
+    expect(next_day).not_to_be_visible()
+    p.click("#collapsed-play-time")
+    expect(next_day).to_be_visible()
+    assert initial_height == p.locator(home.strip()).bounding_box()["height"]
+    p.click("#compact")
+    expect(next_day).to_be_visible()
+    p.click("#settings")
+    p.click("#city-cards-section summary")
+    p.check("#minimal-cards")
+    expect(next_day).not_to_be_visible()
+    p.uncheck("#minimal-cards")
+    with p.expect_download() as download:
+        p.eval_on_selector("#backup-export","e=>e.click()")
+    backup=json.loads(download.value.path().read_text())
+    assert backup["calendars"]["guangzhou"]["entries"][0]["name"]=="Private Shift"
+    p.click("#settings-close")
+    p.click("#share")
+    p.check('#share-kind input[value=time]')
+    link=p.input_value("#share-url")
+    assert "Private" not in link
+    p.click("#share-close")
+    next_day.click()
+    p.click('button[title="Edit"]')
+    p.fill("#holiday-name","Edited Shift")
+    p.click("#holiday-apply")
+    expect(p.locator(".holiday-list")).to_contain_text("Edited Shift")
+    p.locator('.holiday-row button[title="Delete"]').click()
+    p.click("#profile-save")
+    expect(work).to_have_text("New Year's Day")
+    p.click("#settings")
+    p.set_input_files("#backup-file",dict(name="restore.json",mimeType="application/json",buffer=json.dumps(backup).encode()))
+    p.click("#backup-confirm")
+    p.click("#settings-close")
+    expect(work).to_have_text("Working")
+    p.click('[data-city-id=lord-howe] .atlas-city-details-trigger')
+    p.click("#changes-tab")
+    expect(p.locator(".year-view")).to_contain_text("30m")
+    p.click("#profile-cancel")
+    p.click("#lang")
+    expect(next_day).to_have_text("2天后休息")
+    next_day.click()
+    expect(p.locator(".holiday-list")).to_contain_text("元旦")
+    assert p.evaluate("document.querySelector('#profile-dialog').scrollWidth<=document.querySelector('#profile-dialog').clientWidth")
+    p.click("#profile-cancel")
+    p.goto(link)
+    assert "Private Shift" not in p.locator("body").inner_text()
+    assert not errors,errors
+    print("Offline calendars, regional rules, edits, backup, controls and localization passed")
+    browser.close()

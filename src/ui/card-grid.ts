@@ -245,7 +245,7 @@ export function createCardGrid(
       e.stopPropagation();
       if (!sorting() && !lockedShare) openProfile(id, true);
     };
-    q(".atlas-city").append(next);
+    q(".atlas-card-actions").append(next);
     syncControls(a);
     return {
       c,

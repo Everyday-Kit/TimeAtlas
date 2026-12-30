@@ -180,3 +180,35 @@ test("card replacement commits one group snapshot or leaves it unchanged", () =>
   assert.deepEqual(state.others, []);
   assert.equal(state.home, "sydney");
 });
+
+test("calendars survive switching, replacing, removing and re-adding a city", () => {
+  const { actions, state, writes } = session();
+  const cal = {
+    holidays: true,
+    adjustments: true,
+    entries: [
+      {
+        id: "leave",
+        start: "2027-01-06",
+        end: "2027-01-06",
+        type: "off" as const,
+        name: "Personal",
+      },
+    ],
+  };
+  assert.ok(
+    actions.saveCard("default", "tokyo", "tokyo", null, defaultProfile(), cal),
+  );
+  actions.addGroup("Other", "default");
+  assert.equal(state.calendars?.tokyo, cal);
+  actions.setCities([]);
+  actions.setCities(["tokyo"]);
+  actions.switchGroup("default");
+  actions.setCities(["tokyo"]);
+  assert.ok(
+    actions.saveCard("default", "tokyo", "sydney", null, defaultProfile()),
+  );
+  assert.equal(state.calendars?.sydney, undefined);
+  actions.setCities(["tokyo"]);
+  assert.deepEqual(writes.at(-1)?.calendars?.tokyo, cal);
+});

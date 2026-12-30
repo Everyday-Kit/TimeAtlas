@@ -1,5 +1,5 @@
 import * as E from "../domain/engine";
-import { resolveDay } from "./calendar";
+
 import * as G from "./planner";
 import {
   integer,
@@ -50,6 +50,7 @@ function timeline(
   dst: boolean,
   allowDaysOff = false,
 ) {
+  const day = G.queryDays(pr);
   const n = Math.round((bounds.end - bounds.start) / M),
     cost = new Int32Array(n + 1),
     outside = new Int32Array(n + 1),
@@ -60,14 +61,12 @@ function timeline(
     after = new Int32Array(n + 1);
   for (let i = 0; i < n; i++) {
     const p = E.local(bounds.start + i * M, c, dst),
-      s = G.status(p, pr),
+      s = G.status(p, pr, day),
       code = s === "work" ? 0 : s === "contact" ? 1 : s === "rest" ? 2 : 3;
     codes[i] = code;
     excluded[i + 1] =
       excluded[i]! +
-      Number(
-        code === 3 && (!allowDaysOff || !!resolveDay(G.dateKey(p), pr).manual),
-      );
+      Number(code === 3 && (!allowDaysOff || !!day(G.dateKey(p)).manual));
     cost[i + 1] = cost[i]! + (code === 0 ? 0 : code === 1 ? 1 : 4);
     outside[i + 1] = outside[i]! + (code > 0 ? 1 : 0);
     hard[i + 1] = hard[i]! + (code >= 2 ? 1 : 0);
@@ -505,10 +504,11 @@ function scheduleRuns(
   profile: ReadView<Profile>,
   dst: boolean,
 ) {
+  const day = G.queryDays(profile);
   const runs = [];
   let last: (Bounds & { code: ReturnType<typeof G.status> }) | null = null;
   for (let at = start; at < end; at += M) {
-    const code = G.status(E.local(at, city, dst), profile);
+    const code = G.status(E.local(at, city, dst), profile, day);
     if (last && last.code === code) last.end = Math.min(at + M, end);
     else {
       last = { start: at, end: Math.min(at + M, end), code };
