@@ -9,3 +9,5 @@ P0 passed check, 44 tests, build 139 (2f3df5f). P1 • card-swipe, card-grid, ca
 P1 build 140 (ce1ce4c). P2 • card-color, sky, astronomy, profiles, solar-cards, application. Reused OKLab conversion, cached nautical crossings separately, used adjacent civil days and estimated clocks. Sampled white contrast at 1440 positions, short day/night and fixed offset tests passed. Next P3.
 
 P2 build 141 (c800f13). P3 • scripts/civil.py, civil.json, civil.ts, GEOGRAPHY and tests. Pinned public-domain 2026f compressed into 85 sequences, 26,750 B raw. Explicit transitions and future POSIX tail, alias resolution, gap/fold and DST metadata. Device Intl remains separate on the original screens. check passed, verified transitions including Casablanca's third (non-seasonal) 2026 change. Next P4.
+
+P3 build 142 (d764b31). P4 • domain/duration and unit tests. Minute precision, absolute versus elapsed inputs, union-based idle, unchanged pair categories, device offset-only fallback outside published years. Route, propagation, fold, overlap, negative/zero and idle tests passed. Next P5.
