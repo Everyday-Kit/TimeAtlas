@@ -68,7 +68,8 @@ export function mountSkyDialog(
   tabs.setAttribute("role", "group");
   panel.id = "astro-panel";
   $("sky-altitude-section").before(tabs, panel);
-  let tab = 0,
+  let preview: number | undefined,
+    tab = 0,
     chartKey = "",
     lifetime = new AbortController(),
     refresh: ((at: number) => void) | undefined;
@@ -77,10 +78,11 @@ export function mountSkyDialog(
     lifetime = new AbortController();
     chartKey = "";
     refresh = undefined;
+    $("sky-dialog").classList.remove("annual-view");
     panel.replaceChildren();
     tabs.hidden = panel.hidden = true;
   }
-  const buttons = ["altitude", "path"].map((id, i) => {
+  const buttons = ["altitude", "path", "annual"].map((id, i) => {
     const button = document.createElement("button");
     button.id = "tab-" + id;
     button.onclick = () => {
@@ -94,7 +96,11 @@ export function mountSkyDialog(
     tabs.hidden = false;
     tabs.setAttribute("aria-label", t("Chart", "图表"));
     buttons.forEach((b, i) => {
-      b.textContent = [t("Altitude", "高度"), t("Sky Path", "天空轨迹")][i]!;
+      b.textContent = [
+        t("Altitude", "高度"),
+        t("Sky Path", "天空轨迹"),
+        t("Annual Daylight", "全年日照"),
+      ][i]!;
       b.setAttribute("aria-pressed", String(i === tab));
     });
     const key = [
@@ -111,6 +117,35 @@ export function mountSkyDialog(
       chartKey = key;
       tabs.hidden = false;
       if (tab !== 0) resetChart();
+      $("sky-dialog").classList.toggle("annual-view", tab === 2);
+      if (tab === 2) {
+        const token = lifetime.signal;
+        panel.textContent = t("Loading…", "正在加载…");
+        import("./annual-chart")
+          .then(({ annualChart }) => {
+            if (!token.aborted)
+              annualChart(
+                panel,
+                site,
+                day,
+                name(c),
+                { clockLabel, lockedShare, selectTime },
+                (at) => {
+                  preview = at;
+                  tab = 0;
+                  skyDetails();
+                },
+                token,
+              );
+          })
+          .catch(() => {
+            if (!token.aborted)
+              panel.textContent = t(
+                "Unavailable. Try again.",
+                "暂不可用，请重试。",
+              );
+          });
+      }
       if (tab === 1)
         refresh = pathChart(
           panel,
@@ -129,7 +164,7 @@ export function mountSkyDialog(
     if (!detailCity) return;
     const c = detailCity,
       site = point(c),
-      ms = instant(),
+      ms = preview ?? instant(),
       list = $("sky-events"),
       summary = $("sky-summary");
     const info = $("sky-context"),
@@ -276,6 +311,7 @@ export function mountSkyDialog(
     finishMotion();
     resetChart();
     clearPanel();
+    preview = undefined;
     tab = 0;
     detailCity = c;
     $("sky-result").textContent = "";

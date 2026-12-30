@@ -84,6 +84,8 @@ interface Crossings {
 }
 export interface Solar extends Crossings, Bounds {
   state: string;
+  intervals: [number, number][];
+  twilight: [number, number][];
   duration: number;
   dawn: number | null;
   dusk: number | null;
@@ -127,6 +129,7 @@ function observer(c: Location) {
   return new globalThis.Astronomy.Observer(c.lat, c.lon, 0);
 }
 const dates = cache<string, Intl.DateTimeFormat>(128),
+  midnights = cache<string, number>(512),
   events = cache<string, Solar>(256),
   lunarEvents = cache<string, Crossings>(256),
   phases = cache<number, Phase>(180),
@@ -158,14 +161,16 @@ function bounds(date: string, zone: string) {
     throw RangeError("Invalid date");
   // Locate local date boundaries even when midnight itself is skipped.
   function first(target: string) {
-    let lo = t - 2 * day,
-      hi = t + 3 * day;
-    while (hi - lo > 1) {
-      const mid = Math.floor((hi + lo) / 2);
-      if (dateKey(mid, zone) < target) lo = mid;
-      else hi = mid;
-    }
-    return hi;
+    return midnights(zone + "/" + target, () => {
+      let lo = t - 2 * day,
+        hi = t + 3 * day;
+      while (hi - lo > 1) {
+        const mid = Math.floor((hi + lo) / 2);
+        if (dateKey(mid, zone) < target) lo = mid;
+        else hi = mid;
+      }
+      return hi;
+    });
   }
   const start = first(date),
     end = first(
@@ -244,17 +249,25 @@ function solar(date: string, c: Location) {
         : above
           ? "always-above"
           : "always-below";
+      const intervals: [number, number][] = [];
       let lit = above,
         last = start,
         duration = 0;
       for (const { at, dir } of list) {
-        if (lit) duration += at - last;
+        if (lit) {
+          duration += at - last;
+          intervals.push([last, at]);
+        }
         last = at;
         lit = dir > 0;
       }
-      if (lit) duration += end - last;
+      if (lit) {
+        duration += end - last;
+        intervals.push([last, end]);
+      }
       return {
         state,
+        intervals,
         duration,
         rise: list.find((e) => e.dir > 0)?.at ?? null,
         set: list.find((e) => e.dir < 0)?.at ?? null,
@@ -272,6 +285,7 @@ function solar(date: string, c: Location) {
       start,
       end,
       ...horizon,
+      twilight: civil.intervals,
       dawn: civil.rise,
       dusk: civil.set,
       civil: civil.state,

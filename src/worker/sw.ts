@@ -75,7 +75,7 @@ async function report(count: number, state: string) {
 }
 // Only the document, entry, stylesheet and fonts are essential for first install.
 const isDeferred = (url: string) =>
-  !/\/(?:index\.html|assets\/index-[^/]+\.(?:css|js)|fonts\/[^/]+)\?/.test(url);
+  !/\/(?:index\.html|assets\/(?:index|style)-[^/]+\.(?:css|js)|fonts\/[^/]+)\?/.test(url);
 let scan: Promise<void> | null = null;
 function prepare(mode: Mode): Promise<void> {
   if (scan) {

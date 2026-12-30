@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     assert not p.workers
     assert not p.evaluate("""performance.getEntriesByType('resource').some(e=>/sky-dialog-|daylight-|annual-|zone-layer-|zones.bin|share-export-/.test(e.name))""")
     initial=[r[0] for r in h.logs if r[3]*1000<start]
-    assert all(f.startswith('index') or f.endswith(('.woff2','.ico','.png','.webmanifest')) for f in initial),initial
+    assert all(f.startswith(('index','style-')) or f.endswith(('.woff2','.ico','.png','.webmanifest')) for f in initial),initial
     assert p.locator("#add").is_enabled()
     print('Initial',initial,'offline',h.cache(p))
     b.close()
