@@ -417,6 +417,7 @@ export function mountMeeting(
       duration = meetingDuration(),
       ids = meetingIds(),
       result = $("meeting-preview");
+    document.getElementById("meeting-clock-note")?.remove();
     result.replaceChildren();
     $("meeting-preview-status").textContent = "";
     if (
@@ -430,6 +431,42 @@ export function mountMeeting(
       );
       return;
     }
+    const warning = document.createElement("p");
+    warning.className = "hint";
+    warning.hidden = true;
+
+    warning.id = "meeting-clock-note";
+    result.before(warning);
+    void import("../domain/civil")
+      .then((civil) => {
+        if (!warning.isConnected || signal.aborted) return;
+        const lines = ids.flatMap((id) => {
+          const c = clock(id);
+          return civil
+            .changes(c, Math.min(Date.now(), target), target + duration * M)
+            .map(
+              (e) =>
+                name(c) +
+                " · " +
+                new Date(e.at).toISOString().slice(0, 16).replace("T", " ") +
+                " UTC · " +
+                E.offsetLabel(e.before.offset) +
+                " → " +
+                E.offsetLabel(e.after.offset),
+            );
+        });
+        if (lines.length) {
+          warning.hidden = false;
+          warning.textContent =
+            t(
+              "Actual clock changes before or during this meeting",
+              "会议前或期间的实际调钟",
+            ) +
+            " · " +
+            lines.join(" / ");
+        }
+      })
+      .catch(() => {});
     try {
       const b = meetingSliderBounds;
       if (meetingTrackCache.size > Math.max(64, ids.length * 3))

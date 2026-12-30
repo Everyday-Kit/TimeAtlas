@@ -40,8 +40,9 @@ export function showMap(
     zoneBox = panel.querySelector<HTMLElement>(".zone-data")!;
   const dayButton = panel.querySelector<HTMLButtonElement>(".map-day")!,
     zoneButton = panel.querySelector<HTMLButtonElement>(".map-zones")!;
-  const changeButton=panel.querySelector<HTMLButtonElement>(".map-changes")!;
-  let changes=false,clockModule:typeof import("./clock-map")|undefined
+  const changeButton = panel.querySelector<HTMLButtonElement>(".map-changes")!;
+  let changes = false,
+    clockModule: typeof import("./clock-map") | undefined;
   const controller = new AbortController(),
     ctx = canvas.getContext("2d")!,
     raster = document.createElement("canvas");
@@ -75,47 +76,49 @@ export function showMap(
     );
     labels();
   }
-  async function switchLayer(enabled: boolean, civil=false) {
-    changes=civil;changeButton.setAttribute("aria-pressed",String(civil))
-    info.hidden=civil||!selector.options.length
-    if(!civil)layer?.mode(false)
+  async function switchLayer(enabled: boolean, civil = false) {
+    changes = civil;
+    changeButton.setAttribute("aria-pressed", String(civil));
+    info.hidden = civil || !selector.options.length;
+    if (!civil) layer?.mode(false);
     zones = enabled;
     force = true;
     dayButton.setAttribute("aria-pressed", String(!zones));
-    zoneButton.setAttribute("aria-pressed", String(zones&&!changes));
+    zoneButton.setAttribute("aria-pressed", String(zones && !changes));
     keyBox.hidden = marker.hidden = zones;
     zoneBox.hidden = !zones;
     layerLabel();
     scheduler.request();
-    if(!zones||loading)return;
-    if(layer&&!civil)return;
+    if (!zones || loading) return;
+    if (layer && !civil) return;
     loading = true;
-    if(!layer)zoneBox.textContent = t("Loading time zones…", "正在加载时区…");
+    if (!layer) zoneBox.textContent = t("Loading time zones…", "正在加载时区…");
     try {
-      if(!layer){
-      const [module, bytes] = await Promise.all([
-        import("./zone-layer"),
-        fetch("./zones.bin?v=" + import.meta.env.VITE_VERSION, {
-          signal: controller.signal,
-        }).then((r) => {
-          if (!r.ok) throw Error("Geometry");
-          return r.arrayBuffer();
-        }),
-      ]);
-      if (controller.signal.aborted) return;
-      layer = module.zoneLayer(
-        zoneBox,
-        ctx,
-        view,
-        new Uint8Array(bytes),
-        ports,
-      );
+      if (!layer) {
+        const [module, bytes] = await Promise.all([
+          import("./zone-layer"),
+          fetch("./zones.bin?v=" + import.meta.env.VITE_VERSION, {
+            signal: controller.signal,
+          }).then((r) => {
+            if (!r.ok) throw Error("Geometry");
+            return r.arrayBuffer();
+          }),
+        ]);
+        if (controller.signal.aborted) return;
+        layer = module.zoneLayer(
+          zoneBox,
+          ctx,
+          view,
+          new Uint8Array(bytes),
+          ports,
+        );
       }
-      if(changes)clockModule??=await import("./clock-map")
-      if(!controller.signal.aborted)layer.mode(changes,clockModule)
+      if (changes) clockModule ??= await import("./clock-map");
+      if (!controller.signal.aborted) layer.mode(changes, clockModule);
       scheduler.request();
     } catch {
-      layer?.dispose();layer=undefined;
+      layer?.dispose();
+      layer = undefined;
       if (!controller.signal.aborted)
         zoneBox.textContent = t(
           "Unavailable · Select Time Zones to retry",
@@ -126,7 +129,7 @@ export function showMap(
     }
   }
   dayButton.onclick = () => switchLayer(false);
-  changeButton.onclick=()=>switchLayer(true,true);
+  changeButton.onclick = () => switchLayer(true, true);
   zoneButton.onclick = () => switchLayer(true);
   const exit = panel.querySelector<HTMLButtonElement>(".day-close")!;
   exit.onclick = close;
@@ -187,7 +190,7 @@ export function showMap(
       const c = cities.find((c) => c.id === selector.value);
       if (c) select(c);
     };
-    info.hidden = changes||!cities.length;
+    info.hidden = changes || !cities.length;
     empty.hidden = !!cities.length;
     empty.textContent = t(
       "Add a geographic city to show a marker.",
@@ -228,8 +231,14 @@ export function showMap(
     if (zones && layer) layer.render(minute, force);
     if (!force && details === key && (zones || painted === minute)) return;
     const stamp = new Date(minute).toISOString();
-    setText(utc,stamp.slice(0,10)+" "+stamp.slice(11,16)+" UTC");
-    if(changes||!window.Astronomy){if(!zones)sub.textContent=t("Sunlight unavailable","日照数据暂不可用");force=false;details=key;return}
+    setText(utc, stamp.slice(0, 10) + " " + stamp.slice(11, 16) + " UTC");
+    if (changes || !window.Astronomy) {
+      if (!zones)
+        sub.textContent = t("Sunlight unavailable", "日照数据暂不可用");
+      force = false;
+      details = key;
+      return;
+    }
     const sun = subsolar(minute);
     if (!zones) {
       if (painted !== minute) {

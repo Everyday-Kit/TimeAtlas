@@ -16,10 +16,12 @@ export function mountProfiles({
   commitSelection,
   device,
   moveTo,
+  instant,
   requestRemoval,
   onSaved,
 }: Pick<
   Ports,
+  | "instant"
   | "state"
   | "lockedShare"
   | "name"
@@ -81,6 +83,24 @@ export function mountProfiles({
   }
   function showClock(draft: ClockDraft) {
     const c = clock(draft.id);
+    document.querySelector("#city-clock-changes")?.remove();
+    const details = document.createElement("details"),
+      summary = document.createElement("summary"),
+      body = document.createElement("div");
+    details.id = "city-clock-changes";
+    details.className = "clock-tools";
+    summary.textContent = t("Clock Changes", "时钟变更");
+    details.append(summary, body);
+    $("profile-source").closest(".atlas-profile-clock")!.after(details);
+    details.ontoggle = async () => {
+      if (!details.open) return;
+      try {
+        const mod = await import("./forecast");
+        if (details.isConnected) mod.cityYear(body, c, instant());
+      } catch {
+        body.textContent = t("Reopen to retry", "请重新打开重试");
+      }
+    };
     $("profile-city").textContent = name(c);
     const source =
       draft.mode === "browser"
@@ -97,7 +117,9 @@ export function mountProfiles({
     $("profile-source").textContent = [
       source,
       zh() ? c.regionZh : c.region,
-      c.lat==null?t("Estimated sky · 06:00–18:00","天空按 06:00–18:00 估算"):"",
+      c.lat == null
+        ? t("Estimated sky · 06:00–18:00", "天空按 06:00–18:00 估算")
+        : "",
       zone,
     ]
       .filter(Boolean)

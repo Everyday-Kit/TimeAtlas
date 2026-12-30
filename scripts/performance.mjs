@@ -24,12 +24,21 @@ export function checkPerformance(html, files, read, total) {
     "Geometry budget",
   );
   // Keep the app and geography budgets. Meter the offline IANA table separately.
-  const dataFile=files.find(path=>path.startsWith("assets/tzdb-")&&path.endsWith(".js"));
-  assert.ok(dataFile && !entry.includes(dataFile.slice(7)) && !html.includes(dataFile));
-  const data=read(dataFile,true), dataGzip=gzipSync(data).length;
-  assert.ok(data.length<=28000 && dataGzip<=12000,"Offline civil rules budget");
+  const dataFile = files.find(
+    (path) => path.startsWith("assets/tzdb-") && path.endsWith(".js"),
+  );
   assert.ok(
-    total - geometry.length - data.length <= 1000000 && total - data.length <= 1330000,
+    dataFile && !entry.includes(dataFile.slice(7)) && !html.includes(dataFile),
+  );
+  const data = read(dataFile, true),
+    dataGzip = gzipSync(data).length;
+  assert.ok(
+    data.length <= 28000 && dataGzip <= 12000,
+    "Offline civil rules budget",
+  );
+  assert.ok(
+    total - geometry.length - data.length <= 1000000 &&
+      total - data.length <= 1330000,
     `Offline package grew to ${total} bytes`,
   );
   const compressed = files.reduce(

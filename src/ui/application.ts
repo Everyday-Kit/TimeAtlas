@@ -282,6 +282,7 @@ export function mount(signal: AbortSignal) {
     openSky,
   });
   const { openProfile } = mountProfiles({
+    instant,
     state,
     lockedShare,
     name,

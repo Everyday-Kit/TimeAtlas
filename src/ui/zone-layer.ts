@@ -73,20 +73,32 @@ export function zoneLayer(
   details.setAttribute("role", "status");
   foot.className = "hint";
   box.replaceChildren(scale, select, details, foot);
-  let civil:ReturnType<typeof import("./clock-map").changeMap>|undefined,changes=false;
-  function mode(on:boolean,module?:typeof import("./clock-map")){
-    if(on&&module&&!civil){
-      civil=module.changeMap(names,ports,zone=>{area=zone;selected=true;scheduler.request();canvasFocus()})
-      box.append(civil.tools)
+  let civil: ReturnType<typeof import("./clock-map").changeMap> | undefined,
+    changes = false;
+  function mode(on: boolean, module?: typeof import("./clock-map")) {
+    if (on && module && !civil) {
+      civil = module.changeMap(names, ports, (zone) => {
+        area = zone;
+        selected = true;
+        scheduler.request();
+        canvasFocus();
+      });
+      box.append(civil.tools);
     }
-    if(civil)civil.tools.hidden=!on
-    changes=on;lastLanguage=undefined;lastInfo="";last="";scheduler.request()
+    if (civil) civil.tools.hidden = !on;
+    changes = on;
+    lastLanguage = undefined;
+    lastInfo = "";
+    last = "";
+    scheduler.request();
   }
-  function canvasFocus(){ctx.canvas.scrollIntoView({block:"nearest"})}
+  function canvasFocus() {
+    ctx.canvas.scrollIntoView({ block: "nearest" });
+  }
   function labels() {
     if (lastLanguage === zh()) return;
     lastLanguage = zh();
-    const selectedArea=area;
+    const selectedArea = area;
     select.setAttribute("aria-label", t("IANA region", "IANA 区域"));
     select.replaceChildren(new Option(t("Choose a region", "选择区域"), ""));
     select.append(...names.map((zone) => new Option(zone, zone)));
@@ -97,8 +109,9 @@ export function zoneLayer(
       item.style.borderTopColor = color(h * 60);
       scale.append(item);
     }
-    scale.prepend("UTC ");select.value=selectedArea??"";
-    if(changes)civil?.legend(scale)
+    scale.prepend("UTC ");
+    select.value = selectedArea ?? "";
+    if (changes) civil?.legend(scale);
     foot.textContent = t(
       "Approximate modern boundaries, including some coastal waters. Local civil rules at the selected time, independent of card DST settings. ",
       "当代近似边界，含部分近海水域。按所选时刻的实际民用时间显示，不受卡片夏令时设置影响。",
@@ -136,43 +149,43 @@ export function zoneLayer(
         : t("Select land or an IANA region.", "点按陆地或选择 IANA 区域。");
       return;
     }
-    if(changes&&civil)details.textContent=civil.info(area)
+    if (changes && civil) details.textContent = civil.info(area);
     else {
-    const offset = offsets.get(area);
-    if (offset === undefined) {
-      details.textContent =
-        area + " · " + t("Zone unsupported by browser", "浏览器不支持该时区");
-      return;
-    }
-    const wall = local(ms, { zone: area }, true);
-    const delta = offset - effective(ms, clock(state.home), true);
-    if (
-      !transition ||
-      transition.area !== area ||
-      ms < transition.from ||
-      ms >= (transition.value?.at ?? transition.from + DAY)
-    ) {
-      transition = {
-        area,
-        from: ms,
-        value: nextChange(ms, { zone: area }, 370),
-      };
-    }
-    const next = transition.value;
-    const change = next
-      ? new Date(next.at).toISOString().slice(0, 16).replace("T", " ") +
-        " UTC → UTC" +
-        offsetLabel(next.to)
-      : t("None found in 370 days", "370 天内未发现切换");
-    details.textContent = [
-      dateText(wall, true) + " · " + clockLabel(wall),
-      "UTC" +
-        offsetLabel(offset) +
-        " · " +
-        t("vs home ", "相比主城市 ") +
-        offsetLabel(delta),
-      t("Next change · ", "下次变更 · ") + change,
-    ].join("\n");
+      const offset = offsets.get(area);
+      if (offset === undefined) {
+        details.textContent =
+          area + " · " + t("Zone unsupported by browser", "浏览器不支持该时区");
+        return;
+      }
+      const wall = local(ms, { zone: area }, true);
+      const delta = offset - effective(ms, clock(state.home), true);
+      if (
+        !transition ||
+        transition.area !== area ||
+        ms < transition.from ||
+        ms >= (transition.value?.at ?? transition.from + DAY)
+      ) {
+        transition = {
+          area,
+          from: ms,
+          value: nextChange(ms, { zone: area }, 370),
+        };
+      }
+      const next = transition.value;
+      const change = next
+        ? new Date(next.at).toISOString().slice(0, 16).replace("T", " ") +
+          " UTC → UTC" +
+          offsetLabel(next.to)
+        : t("None found in 370 days", "370 天内未发现切换");
+      details.textContent = [
+        dateText(wall, true) + " · " + clockLabel(wall),
+        "UTC" +
+          offsetLabel(offset) +
+          " · " +
+          t("vs home ", "相比主城市 ") +
+          offsetLabel(delta),
+        t("Next change · ", "下次变更 · ") + change,
+      ].join("\n");
     }
     if (!representatives.has(area)) {
       const id = canonical(area);
@@ -211,16 +224,22 @@ export function zoneLayer(
       )
         continue;
       const off = offsets.get(zone);
-      const style=changes?civil?.styles.get(zone):undefined;
-      target.fillStyle=style?.fill??(off===undefined?"#9ba3ab":color(off))
-      target.strokeStyle=style?.soon?"#381938":"#233d5488";target.lineWidth=(style?.soon?2.2:0.7)/width
+      const style = changes ? civil?.styles.get(zone) : undefined;
+      target.fillStyle =
+        style?.fill ?? (off === undefined ? "#9ba3ab" : color(off));
+      target.strokeStyle = style?.soon ? "#381938" : "#233d5488";
+      target.lineWidth = (style?.soon ? 2.2 : 0.7) / width;
       target.fill(path, "evenodd");
       target.stroke(path);
     }
   }
   function render(ms: number, force: boolean) {
     const width = ctx.canvas.width * view.zoom;
-    const sourceKey = [changes,changes&&civil?civil.update(ms):update(ms), width].join("/");
+    const sourceKey = [
+      changes,
+      changes && civil ? civil.update(ms) : update(ms),
+      width,
+    ].join("/");
     const key = [sourceKey, view.revision, area].join("/");
     if (force || last !== key) {
       last = key;
@@ -252,7 +271,8 @@ export function zoneLayer(
   }
   labels();
   return {
-    mode,render,
+    mode,
+    render,
     choose,
     dispose() {
       bitmap.width = bitmap.height = 0;
