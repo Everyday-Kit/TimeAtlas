@@ -108,12 +108,13 @@ export function mountSky(
         if (ref.visible !== false) paintSky(ref, ms, dark);
     });
   }
+  const observed = new Map<Element, CardRef>();
   const visibleSky =
     window.IntersectionObserver &&
     new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const ref = getCards().find((r) => r.a === entry.target);
+          const ref = observed.get(entry.target);
           if (ref) ref.visible = entry.isIntersecting;
         }
         if (getCards().some((r) => r.pendingTime && r.visible)) update();
@@ -122,8 +123,16 @@ export function mountSky(
       { rootMargin: "100px" },
     );
   function observeCards() {
-    visibleSky?.disconnect();
-    for (const ref of getCards()) {
+    const active = new Set(getCards());
+    for (const [node, ref] of observed) {
+      if (!active.has(ref)) {
+        visibleSky?.unobserve(node);
+        observed.delete(node);
+      }
+    }
+    for (const ref of active) {
+      if (observed.has(ref.a)) continue;
+      observed.set(ref.a, ref);
       ref.visible = !visibleSky;
       visibleSky?.observe(ref.a);
     }
@@ -380,7 +389,7 @@ export function mountSky(
   cardGrid.addEventListener(
     "atlas-art",
     (event) => {
-      const ref = getCards().find((r) => r.a === event.target);
+      const ref = event.target instanceof Element ? observed.get(event.target) : undefined;
       if (ref) ref.skyKey = null;
       queueSky();
     },
@@ -909,6 +918,7 @@ export function mountSky(
     disposeSky() {
       observer.disconnect();
       visibleSky?.disconnect();
+      observed.clear();
       cancelAnimationFrame(skyFrame);
       locationRequest++;
     },

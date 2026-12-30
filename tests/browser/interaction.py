@@ -28,6 +28,7 @@ with sync_playwright() as pw:
   assert guide.evaluate('e=>e.open') and p.locator('#atlas-install-steps li').count()>=3
   click('lang')
   assert '安装 TimeAtlas' in guide.locator('summary').inner_text()
+  assert p.text_content('#sort-label')=='排序'
   click('lang')
   guide.locator('summary').click()
   assert not guide.evaluate('e=>e.open')
@@ -96,7 +97,10 @@ with sync_playwright() as pw:
   click('meeting-run')
   p.wait_for_selector('#meeting-results .atlas-meeting-slot',state='attached')
   p.evaluate("document.querySelector('#meeting-dialog').close()")
-  click('sort');p.locator('[data-city-id=new-york]').press('ArrowDown');click('sort')
+  click('sort')
+  assert p.locator('#cards .modify').first.is_disabled()
+  p.locator('[data-city-id=new-york]').press('ArrowDown');click('sort')
+  assert p.locator('#cards .modify').first.is_enabled()
   assert p.locator('.atlas-card').nth(1).get_attribute('data-city-id')=='london'
   saved=p.evaluate('JSON.stringify(localStorage)')
   p.evaluate("(hash)=>location.hash=hash", '#QWLT2ZPWI')
@@ -105,6 +109,59 @@ with sync_playwright() as pw:
   assert p.evaluate('JSON.stringify(localStorage)')==saved
   click('shared-exit')
   p.wait_for_function("!location.hash && document.querySelectorAll('.atlas-card').length===6 && document.querySelector('#shared-notice').hidden")
+  # Keep the SVG and its astronomical layer alive across profile and city changes.
+  p.wait_for_function("document.querySelectorAll('#cards > [data-art=ready]').length===6")
+  p.evaluate("""() => {
+   const grid = document.getElementById('cards')
+   const previous = [...grid.children]
+   const skyline = previous.map(card => card.querySelector('.atlas-sky'))
+   const click = id => document.getElementById(id).click()
+   const check = (ok, message) => {if(!ok) throw Error(message)}
+   const verify = () => previous.forEach((card,i) => {
+     check(grid.children[i] === card && skyline[i] === card.querySelector('.atlas-sky'), 'Replaced '+card.dataset.cityId)
+   })
+   const home = previous[0]
+   const note = () => home.querySelector('.atlas-city-note').textContent
+   const contacts = () => home.querySelector('.atlas-city-contacts').textContent
+   click('settings'); click('show-work'); click('settings-close')
+   click('profiles-open')
+   document.getElementById('profile-note').value='Team A'
+   document.getElementById('profile-contacts').value='Alice'
+   document.querySelectorAll('#profile-days input').forEach(el=>el.checked=false)
+   click('profile-save')
+   verify()
+   check(note()==='Team A' && contacts()==='Alice', 'Profile was not updated')
+   check(home.querySelector('.atlas-work-status').dataset.status==='off', 'Work status is stale')
+   function choose(city) {
+     const option = [...document.querySelectorAll('#city-results .city-option')].find(b=>b.textContent.includes(city))
+     check(option, 'Unavailable city '+city)
+     option.click()
+     click('city-save')
+   }
+   click('add'); choose('Almaty')
+   verify()
+   check(grid.lastElementChild.dataset.cityId==='almaty', 'Clock missing')
+   click('add'); choose('Almaty')
+   verify()
+   check(grid.children.length===6, 'Clock not removed')
+   document.getElementById('group-name').value='Test'
+   click('group-new')
+   check(grid.children.length===1 && grid.firstElementChild===home, 'Home clock not reused')
+   check(!note() && !contacts(), 'Profile leaked into a different group')
+   const select = document.getElementById('group-select')
+   select.value='default'; select.dispatchEvent(new Event('change'))
+   check(note()==='Team A' && contacts()==='Alice' && grid.firstElementChild===home, 'Lost original profile')
+   const london = grid.querySelector('[data-city-id=london]')
+   const tokyo = grid.querySelector('[data-city-id=tokyo]')
+   home.querySelector('.modify').click()
+   document.querySelector('#home-source [data-source=manual]').click()
+   choose('London')
+   check(!london.isConnected && grid.firstElementChild.dataset.cityId==='london','Home role did not change')
+   check(grid.querySelectorAll('.atlas-phase-slot').length===1 && tokyo.isConnected, 'Unexpected home controls')
+   grid.firstElementChild.querySelector('.modify').click()
+   check(document.getElementById('city-dialog').open, 'New home still has a remove action')
+   click('city-close')
+  }""")
   assert not errors,errors
   print(b.version,'passed')
   b.close()

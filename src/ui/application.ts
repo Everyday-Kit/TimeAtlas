@@ -1,6 +1,6 @@
 import { mountPicker } from "./city-picker";
 import { mountSharing } from "./sharing";
-import { CARD_MARKUP, renderLandmark } from "./card-layout";
+import { createCardGrid, nonGeo } from "./card-grid";
 import { qrShareParam } from "../domain/qr-codec";
 import { mountMeeting } from "./meeting";
 import { mountRuler } from "./ruler";
@@ -18,7 +18,7 @@ import {
 import * as C from "../domain/clock-change";
 import { createSession } from "../state/session";
 import { mountDialogs } from "./dialogs";
-import { $, t, zh, setText, svg, targetOf } from "./dom";
+import { $, t, zh, setText, targetOf } from "./dom";
 import { mountSky, type CardRef } from "./sky";
 import { createArtwork } from "../data/artwork";
 type Change = ReturnType<typeof C.nextChange>;
@@ -65,8 +65,7 @@ export function mount(signal: AbortSignal) {
   } = createSession();
   const { openDialog } = mountDialogs(signal);
   const M = E.MIN,
-    name = (c: Clock) => (zh() ? c.zh : c.en),
-    nonGeo = (c: Clock) => c.type === "zone" || c.type === "fixed";
+    name = (c: Clock) => (zh() ? c.zh : c.en);
   $("shared-notice").hidden = shareParam === null;
   document.body.classList.toggle("atlas-locked-share", !!lockedShare);
   if (shareParam !== null && !sharedView) {
@@ -388,6 +387,7 @@ export function mount(signal: AbortSignal) {
     // Persist immediately; animation is only presentation, never the deletion itself.
     state.others = state.others.filter((v) => v !== id);
     cardRefs = cardRefs.filter((ref) => ref.a !== card);
+    observeCards();
     persist();
     if (card.contains(document.activeElement)) {
       const next = card.nextElementSibling || card.previousElementSibling;
@@ -466,17 +466,7 @@ export function mount(signal: AbortSignal) {
       "button",
     ))
       b.disabled = on;
-    for (const card of cardGrid.querySelectorAll<HTMLElement>(
-      ":scope > .atlas-card",
-    )) {
-      const movable = card.dataset.cityId !== state.home;
-      card.classList.toggle("atlas-movable", on && movable);
-      card.tabIndex = on && movable ? 0 : -1;
-      for (const b of card.querySelectorAll<HTMLButtonElement>("button"))
-        b.disabled =
-          on ||
-          (!!lockedShare && !b.matches(".atlas-phase-slot,.atlas-sky-details"));
-    }
+    for (const { a } of cardRefs) cards.syncControls(a);
   }
   function stopCardDrag(commit = false) {
     if (!cardDrag) return;
@@ -669,33 +659,6 @@ export function mount(signal: AbortSignal) {
     { signal },
   );
   $("sort").onclick = () => setSortMode(!sortMode);
-  const cardIcons = {
-    calendar:
-      "M8 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v3M7 2v4m9-4v4M3 9h12M22 16.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 1 1 11 0M16.5 14v2.8l1.9 1.1",
-    pencil:
-      "M4 15.5 16 3.5a2.1 2.1 0 0 1 3 0L20.5 5a2.1 2.1 0 0 1 0 3l-12 12L3 21zM14 5.5l4.5 4.5",
-    remove: "M6 6l12 12M18 6 6 18",
-  };
-  function setCardIcon(
-    button: HTMLElement,
-    icon: keyof typeof cardIcons,
-    label: string,
-  ) {
-    const graphic = svg("svg", {
-      viewBox: "0 0 24 24",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": 1.8,
-      "stroke-linejoin": "round",
-      "stroke-linecap": "round",
-      "aria-hidden": "true",
-    });
-    graphic.append(svg("path", { d: cardIcons[icon] }));
-    button.append(graphic);
-    button.title = label;
-    button.setAttribute("aria-label", label);
-  }
-
   const {
     observeCards,
     queueSky,
@@ -726,205 +689,19 @@ export function mount(signal: AbortSignal) {
       device.point = p;
     },
   });
-  function localizeLandmark(landmark: HTMLElement, c: Clock) {
-    renderLandmark(landmark, zh() ? c.landmarkZh || "当地城市景观" : c.landmark);
-  }
-  function localizeCards() {
-    for (const ref of cardRefs) {
-      const { c, a } = ref,
-        isHome = c.id === state.home,
-        city = name(c),
-        q = (s: string) => a.querySelector<HTMLElement>(s)!;
-      const title = q("h2"),
-        trigger = title.querySelector(".atlas-city-details-trigger"),
-        host = trigger || title;
-      const node = Array.from(host.childNodes).find((n) => n.nodeType === 3);
-      if (node) node.textContent = city;
-      else host.append(document.createTextNode(city));
-      if (trigger)
-        trigger.setAttribute(
-          "aria-label",
-          t("City Details: ", "城市详情：") + city,
-        );
-      if (title.querySelector(".atlas-location-pin"))
-        title.title = t("Using device location", "使用设备定位");
-      if (isHome) {
-        const mark = q(".atlas-home span");
-        if (mark)
-          setText(
-            mark,
-            nonGeo(c)
-              ? t("HOME CLOCK", "当前时钟")
-              : t("HOME CITY", "当前城市"),
-          );
-      }
-      localizeLandmark(q(".atlas-landmark"), c);
-      for (const [button, label] of [
-        [
-          q(".edit"),
-          t("Set Date And Time For " + city, "设置" + city + "的日期时间"),
-        ],
-        [
-          q(".modify"),
-          isHome
-            ? t("Change Home City", "修改当前城市")
-            : t("Remove " + city, "移除" + city),
-        ],
-      ] as const) {
-        button.title = label;
-        button.setAttribute("aria-label", label);
-      }
-    }
-  }
+  const cards = createCardGrid(cardGrid, {
+    state, clock, lockedShare, name, openDate, sky, bundles,
+    addSolarRows, openSky, diskIcon, sorting: () => sortMode, openProfile,
+    openHome: () => openCity("home"), removeCityCard,
+  });
   function renderCards() {
     if (device.point && device.point.id !== state.home) device.point = null;
     finishCardRemovals();
     stopCardDrag();
-    const frag = document.createDocumentFragment();
-    cardRefs = [];
-    for (const id of [state.home, ...state.others]) {
-      const c = clock(id),
-        isHome = id === state.home,
-        a = document.createElement("article");
-      a.className = "atlas-card";
-      a.dataset.cityId = id;
-      a.dataset.clockType = c.type || "city";
-      a.innerHTML = CARD_MARKUP;
-      a.append(sky(c));
-      if (c.bundle && bundles.get(c.bundle)?.[id]) a.dataset.art = "ready";
-      const q = (s: string) => a.querySelector<HTMLElement>(s)!;
-      q("h2").textContent = name(c);
-      if (isHome && device.point?.id === id && !sharedView) {
-        const pin = svg("svg", {
-          viewBox: "0 0 24 24",
-          fill: "none",
-          stroke: "currentColor",
-          "stroke-width": "1.9",
-          "stroke-linecap": "round",
-          "stroke-linejoin": "round",
-          class: "atlas-location-pin",
-          "aria-hidden": "true",
-        });
-        pin.append(
-          svg("path", { d: "M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" }),
-          svg("circle", { cx: "12", cy: "10", r: "2.5" }),
-        );
-        q("h2").prepend(pin);
-        q("h2").title = t("Using device location", "使用设备定位");
-      }
-      if (!lockedShare) {
-        const title = q("h2"),
-          button = document.createElement("button");
-        button.type = "button";
-        button.className = "atlas-city-details-trigger";
-        button.setAttribute(
-          "aria-label",
-          t("City Details: ", "城市详情：") + name(c),
-        );
-        button.append(...title.childNodes);
-        title.append(button);
-        button.onclick = (e) => {
-          e.stopPropagation();
-          if (!sortMode) openProfile(id);
-        };
-      }
-      const pr = G.profile(state, id);
-      q(".atlas-city-note").textContent = pr.note;
-      q(".atlas-city-contacts").textContent = pr.contacts.join(" · ");
-      if (isHome) {
-        const mark = q(".atlas-home"),
-          house = svg("svg", {
-            viewBox: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            "stroke-width": "1.8",
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round",
-            "aria-hidden": "true",
-            class: "atlas-home-icon",
-          }),
-          label = document.createElement("span");
-        house.append(
-          svg("path", { d: "M3 10.5 12 3l9 7.5M5.5 9v11h13V9M10 20v-6h4v6" }),
-        );
-        label.textContent = nonGeo(c)
-          ? t("HOME CLOCK", "当前时钟")
-          : t("HOME CITY", "当前城市");
-        mark.append(house, label);
-      }
-      const homeOffset = isHome ? document.createElement("span") : null;
-      if (homeOffset) {
-        homeOffset.className = "atlas-home-time-offset";
-        homeOffset.hidden = true;
-        const amount = document.createElement("span"),
-          caption = document.createElement("small");
-        amount.className = "atlas-home-offset-amount";
-        caption.className = "atlas-home-offset-caption";
-        homeOffset.append(amount, caption);
-        q(".atlas-clock-line").append(homeOffset);
-      }
-      localizeLandmark(q(".atlas-landmark"), c);
-      const edit = q(".edit"),
-        modify = q(".modify"),
-        city = name(c);
-      setCardIcon(
-        edit,
-        "calendar",
-        t("Set Date And Time For " + city, "设置" + city + "的日期时间"),
-      );
-      setCardIcon(
-        modify,
-        isHome ? "pencil" : "remove",
-        isHome
-          ? t("Change Home City", "修改当前城市")
-          : t("Remove " + city, "移除" + city),
-      );
-      if (lockedShare) q(".atlas-action-group").hidden = true;
-      edit.onclick = () => openDate(c);
-      modify.onclick = () => {
-        if (lockedShare) return;
-        if (isHome) openCity("home");
-        else removeCityCard(id, a);
-      };
-      const solar = document.createElement("div");
-      solar.className = "atlas-solar";
-      solar.classList.toggle("atlas-solar-home", isHome);
-      addSolarRows(solar, c);
-      q(".atlas-card-actions").before(solar);
-      const phase = isHome ? document.createElement("button") : null;
-      if (phase) {
-        phase.type = "button";
-        phase.onclick = () => openSky(c);
-        phase.setAttribute(
-          "aria-label",
-          name(c) + t(" · Sun & Moon", " · 日月详情"),
-        );
-        phase.className = "atlas-phase-slot";
-        phase.append(diskIcon(), document.createTextNode(""));
-        solar.append(phase);
-      }
-      cardRefs.push({
-        c,
-        a,
-        phase,
-        solar,
-        time: q(".atlas-time span"),
-        ampm: q(".atlas-time small"),
-        date: q(".atlas-date-text"),
-        relation: q(".atlas-day-relation"),
-        offset: q(".atlas-offset"),
-        work: q(".atlas-work-status"),
-        changeLabel: q(".atlas-clock-change"),
-        meetingEnd: q(".atlas-meeting-end"),
-        homeOffset,
-      });
-      frag.append(a);
-    }
-    $("cards").replaceChildren(frag);
+    cardRefs = cards.reconcile(cardRefs, !!device.point && !sharedView);
     observeCards();
     loadSelected();
     syncSky();
-    setSortMode(sortMode);
   }
   let lastDisplayMinute: number | null = null;
 
@@ -1009,7 +786,7 @@ export function mount(signal: AbortSignal) {
         // Only defer high-frequency previews. A settled selection always updates every clock.
         ref.pendingTime = !force && !state.live && ref.visible === false;
         if (ref.pendingTime) continue;
-        const { c, a, time, ampm, date, relation, offset, work, meetingEnd } =
+        const { c, a, time, ampm, date, relation, offset, meetingEnd } =
           ref;
         const o = E.effective(ms, c, state.dst),
           p = E.parts(ms + o * M, "UTC");
@@ -1066,17 +843,7 @@ export function mount(signal: AbortSignal) {
         setText(offset, (abbr ? abbr + " · " : "") + offsetText);
         const nextPeriod = period(p);
         if (a.dataset.period !== nextPeriod) a.dataset.period = nextPeriod;
-        if (work.hidden !== !state.showWork) work.hidden = !state.showWork;
-        if (state.showWork) {
-          const status = G.status(p, G.profile(state, c.id));
-          work.dataset.status = status;
-          work.textContent = {
-            work: t("Working", "工作中"),
-            contact: t("Available", "可联系"),
-            rest: t("Rest", "休息"),
-            off: t("Day Off", "休息日"),
-          }[status];
-        }
+        cards.syncWork(ref, p);
       }
       if (force || state.live) updateClockChanges();
       $("dock-date").textContent = dateText(homeParts, !state.dockCollapsed);
@@ -1110,6 +877,7 @@ export function mount(signal: AbortSignal) {
     if (lockedShare) renderLockedShare();
   }
   function localizeOptions() {
+    $("sort-label").textContent = sortMode ? t("Done", "完成") : t("Sort", "排序");
     $("step").setAttribute("aria-label", t("Ruler Step", "刻度步长"));
     for (const option of document.querySelectorAll<HTMLOptionElement>(
       "#settings-dialog option[data-en], #step option[data-en]",
@@ -1688,10 +1456,14 @@ export function mount(signal: AbortSignal) {
         ),
         restDates: [...new Set(lines($("profile-rest").value))],
       });
-      state.profiles[$("profile-city").value] = pr;
+      const id = $("profile-city").value;
+      state.profiles[id] = pr;
       persist();
-      renderCards();
-      update();
+      const ref = cardRefs.find((card) => card.c.id === id);
+      if (ref) {
+        cards.syncProfile(ref);
+        if (state.showWork) cards.syncWork(ref, E.local(instant(), ref.c, state.dst));
+      }
       $("profile-dialog").close();
     } catch {
       $("profile-status").textContent = t(
@@ -1825,7 +1597,7 @@ export function mount(signal: AbortSignal) {
       syncDock();
       localizeOptions();
       syncGroups();
-      localizeCards();
+      cards.localizeCards(cardRefs);
       localizeSky();
       update();
       showStorage();
