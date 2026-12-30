@@ -19,7 +19,6 @@ export function mountSettings(
     resetLocation,
     resetSelection,
     refreshGroup,
-    sorting,
   }: Pick<
     Ports,
     "state" | "lockedShare" | "openDialog" | "update" | "finishMotion"
@@ -37,9 +36,9 @@ export function mountSettings(
     },
 ) {
   function localizeOptions() {
-    $("sort-label").textContent = sorting()
-      ? t("Done", "完成")
-      : t("Sort", "排序");
+    $("sort-label").textContent = t("Done", "完成");
+    $("sort").title = t("Finish Reordering", "完成排序");
+    $("sort").setAttribute("aria-label", $("sort").title);
     $("step").setAttribute("aria-label", t("Ruler Step", "刻度步长"));
     for (const option of document.querySelectorAll<HTMLOptionElement>(
       "#settings-dialog option[data-en], #step option[data-en]",

@@ -223,7 +223,10 @@ export function mountCardInteractions(
     stopCardDrag(true);
     sortMode = on;
     cardGrid.classList.toggle("atlas-sort-mode", on);
-    $("sort-label").textContent = on ? t("Done", "完成") : t("Sort", "排序");
+    $("sort").hidden = !on;
+    $("sort-label").textContent = t("Done", "完成");
+    $("sort").title = t("Finish Reordering", "完成排序");
+    $("sort").setAttribute("aria-label", $("sort").title);
     $("sort").classList.toggle("primary", on);
     $("sort").setAttribute("aria-pressed", String(on));
     for (const id of [
@@ -480,7 +483,17 @@ export function mountCardInteractions(
     },
     { signal },
   );
-  $("sort").onclick = () => setSortMode(!sortMode);
+  $("reorder-cities").onclick = () => {
+    if (lockedShare || sortMode) return;
+    $("settings-dialog").close();
+    setSortMode(true);
+    $("sort").focus({ preventScroll: true });
+  };
+  $("sort").onclick = () => {
+    if (!sortMode) return;
+    setSortMode(false);
+    $("settings").focus({ preventScroll: true });
+  };
   return {
     sorting: () => sortMode,
     syncCompactView,

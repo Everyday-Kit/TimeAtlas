@@ -52,7 +52,10 @@ with sync_playwright() as pw:
     expect(revealed).to_have_count(0)
     swipe(1, -80)
     expect(p.locator("dialog[open]")).to_have_count(0)
-    p.locator("#sort").click()
+    p.locator("#settings").click()
+    p.locator("#city-cards-section summary").click()
+    p.locator("#reorder-cities").click()
+    expect(p.locator("#sort")).to_be_visible()
     expect(revealed).to_have_count(0)
     assert city(1) == "new-york"
     p.evaluate("""document.getElementById("cards").addEventListener('pointerdown',
@@ -65,6 +68,7 @@ with sync_playwright() as pw:
     drag()
     p.mouse.up()
     p.locator("#sort").click()
+    expect(p.locator("#sort")).to_be_hidden()
     assert saved()["others"][:2] == ["london", "new-york"]
     p.reload()
     expect(cards.nth(2)).to_have_attribute("data-city-id","new-york")

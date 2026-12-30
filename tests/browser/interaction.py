@@ -28,7 +28,8 @@ with sync_playwright() as pw:
   assert guide.evaluate('e=>e.open') and p.locator('#atlas-install-steps li').count()>=3
   click('lang')
   assert '安装 TimeAtlas' in guide.locator('summary').inner_text()
-  assert p.text_content('#sort-label')=='排序'
+  assert p.locator('#sort').is_hidden()
+  assert p.text_content('#sort-label')=='完成'
   click('lang')
   guide.locator('summary').click()
   assert not guide.evaluate('e=>e.open')
@@ -97,9 +98,15 @@ with sync_playwright() as pw:
   click('meeting-run')
   p.wait_for_selector('#meeting-results .atlas-meeting-slot',state='attached')
   p.evaluate("document.querySelector('#meeting-dialog').close()")
-  click('sort')
+  click('settings')
+  assert not p.locator('#city-cards-section').evaluate('e=>e.open')
+  p.locator('#city-cards-section summary').click()
+  p.locator('#reorder-cities').click()
+  assert p.locator('#settings-dialog').is_hidden()
+  assert p.locator('#sort').is_visible()
   assert p.locator('#cards .atlas-time').first.is_disabled()
   p.locator('[data-city-id=new-york]').press('ArrowDown');click('sort')
+  assert p.locator('#sort').is_hidden()
   assert p.locator('#cards .atlas-time').first.is_enabled()
   assert p.locator('.atlas-card').nth(1).get_attribute('data-city-id')=='london'
   saved=p.evaluate('JSON.stringify(localStorage)')

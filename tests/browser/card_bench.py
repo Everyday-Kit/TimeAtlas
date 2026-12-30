@@ -71,7 +71,9 @@ def run(browser, url, count):
             const box = tail.getBoundingClientRect()
             if(box.top >= innerHeight || box.bottom <= 0 || !tail.querySelector('.atlas-time span').offsetHeight)
                 throw Error('Clock did not render after scrolling')
-            click('sort')
+            click('settings')
+            document.querySelector('#city-cards-section').open=true
+            click('reorder-cities')
             if([...grid.children].some(el => !el.offsetHeight || getComputedStyle(el).contentVisibility==='auto'))
                 throw Error('Unmeasured row during sorting')
             click('sort')

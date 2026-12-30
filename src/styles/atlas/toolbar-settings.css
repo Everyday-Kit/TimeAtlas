@@ -169,3 +169,23 @@
     transition: transform 160ms ease;
   }
 }
+
+/* Sorting is opt-in from Settings; keep the toolbar slot out of the layout. */
+#sort[hidden] {
+  display: none !important;
+}
+.atlas-reorder-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  text-align: left;
+}
+.atlas-reorder-entry .atlas-reorder-chevron {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: auto;
+  flex: none;
+}

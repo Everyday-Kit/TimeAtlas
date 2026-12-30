@@ -34,7 +34,9 @@ with sync_playwright() as pw:
   assert '日出' in p.inner_text('#sky-events') and '夏令时' in p.inner_text('#sky-context')
   assert p.locator('#sky-dialog').evaluate('d=>d.scrollWidth<=d.clientWidth')
   click('#sky-dialog button[data-dialog-close]')
-  click('#sort');p.locator('[data-city-id=new-york]').press('ArrowDown');click('#sort')
+  click('#settings');click('#city-cards-section summary');click('#reorder-cities')
+  p.locator('[data-city-id=new-york]').press('ArrowDown');click('#sort')
+  assert p.locator('#sort').is_hidden()
   ids=lambda:p.evaluate('[...document.querySelectorAll(".atlas-card")].map(c=>c.dataset.cityId)')
   assert ids()[1]=='london'
   click('[data-city-id=london] .atlas-city-details-trigger');click('#profile-delete');click('#remove-confirm');p.wait_for_timeout(600)

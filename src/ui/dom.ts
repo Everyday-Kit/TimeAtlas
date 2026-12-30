@@ -9,6 +9,7 @@ const tags = {
   "atlas-preferences": "div",
   settings: "button",
   sort: "button",
+  "reorder-cities": "button",
   "sort-label": "span",
   compact: "button",
   share: "button",
