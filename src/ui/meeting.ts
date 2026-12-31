@@ -1,5 +1,4 @@
 import * as E from "../domain/engine";
-import { resolveDay } from "../domain/calendar";
 import * as G from "../domain/planner";
 import * as Q from "../domain/meeting";
 import { createMeetingChart, type RunCache } from "./meeting-chart";
@@ -487,18 +486,6 @@ export function mountMeeting(
       })
       .catch(() => {});
     try {
-      calendarNote.textContent = ids.some((id) => {
-        const pr = G.profile(state, id),
-          c = clock(id);
-        return [meetingSliderBounds!.start, meetingSliderBounds!.end - 1].some(
-          (ms) => !resolveDay(G.dateKey(E.local(ms, c, state.dst)), pr).known,
-        );
-      })
-        ? t(
-            "Holiday coverage is incomplete. Unlisted dates use normal schedules.",
-            "部分假日数据不完整，未收录日期按常规排班计算。",
-          )
-        : "";
       const b = meetingSliderBounds;
       if (meetingTrackCache.size > Math.max(64, ids.length * 3))
         meetingTrackCache.clear();
@@ -513,6 +500,7 @@ export function mountMeeting(
         }
         return track;
       });
+      explainEstimates(tracks, ids);
       const s = Q.scoreSlot(b, tracks, target, duration);
       if (s)
         renderMeetingSlot(
@@ -535,6 +523,19 @@ export function mountMeeting(
   const allow = document.createElement("input"),
     option = document.createElement("label"),
     calendarNote = document.createElement("small");
+  function explainEstimates(
+    tracks: ReturnType<typeof Q.timeline>[],
+    ids: string[],
+  ) {
+    calendarNote.textContent = tracks.some(
+      (track, i) => track.estimated && clock(ids[i]!).type === "city",
+    )
+      ? t(
+          "Some dates use holiday estimates or weekly schedules. Check availability before booking.",
+          "部分日期按假日推算或常规排班计算，请在预约前确认。",
+        )
+      : "";
+  }
   allow.type = "checkbox";
   allow.id = "meeting-allow-off";
   allow.onchange = invalidateMeeting;
@@ -864,6 +865,7 @@ export function mountMeeting(
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
       if (job !== meetingGeneration) return;
+      explainEstimates(tracks, ids);
       const ranked = Q.recommend(
           bounds,
           tracks,

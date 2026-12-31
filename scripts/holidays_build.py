@@ -19,32 +19,42 @@ FIRST, LAST = 2020, 2035
 WORK = ("Adjusted Workday", "调休上班", "work")
 OFFICIAL = json.loads(Path("scripts/holiday-official.json").read_text())
 CORRECTIONS = json.loads(Path("scripts/holiday-corrections.json").read_text())
-PARTIAL = {
-    "UA",
-    "NP",
-    "AF",
-    "MM",
-    "IR",
-    "MY",
-    "SA",
-    "QA",
-    "EG",
-    "MA",
-    "PK",
-    "BD",
-    "LK",
-    "ID",
-    "KZ",
-    "IN",
-    "AE",
-    "RU",
-    "TW",
-    "VN",
-    "TH",
-    "PH",
-    "HU",
-    "PT",
-}
+EVIDENCE = json.loads(Path("scripts/holiday-evidence.json").read_text())
+
+
+def assess(area, year, records, spec, patch):
+    evidence = EVIDENCE.get(area, {})
+    limited = evidence.get("limited", (0, 0))
+    annual = {}
+    quality = "partial" if limited[0] <= year <= limited[1] else "rules"
+    if not records:
+        quality = "unknown"
+    if spec:
+        if not records:
+            raise ValueError("Empty announcement requires explicit evidence")
+        return dict(quality="confirmed", source=spec["source"])
+    if year in evidence.get("verified", []):
+        if not records:
+            raise ValueError((area, year, "Missing statutory dates"))
+        quality = "verified"
+        annual["source"] = evidence["ref"]
+    if period := evidence.get("suspension"):
+        first, last = date(year, 1, 1), date(year, 12, 31)
+        start = max(first, date.fromisoformat(period["from"]))
+        end = min(last, date.fromisoformat(period["through"]))
+        if start <= end:
+            if any(start <= d <= end for d in records):
+                raise ValueError((area, year, "Conflicting statutory suspension"))
+            annual.update(suspended=[str(start), str(end)], source=period["source"])
+            quality = "verified" if (start, end) == (first, last) else "partial"
+    for key in ("fixed", "checked"):
+        if days := evidence.get(key, {}).get(str(year)):
+            if not set(days) <= {d.strftime("%m%d") for d in records}:
+                raise ValueError((area, year, key))
+            annual[key] = days
+    if patch:
+        annual.update(correction=patch["source"], checked=sorted(patch["add"]))
+    return dict(quality=quality, **annual)
 
 
 def announced(year, spec):
@@ -92,7 +102,6 @@ def dataset(area, inventory):
     labels, years = [], {}
     for year in range(FIRST, LAST + 1):
         spec = OFFICIAL.get(area, {}).get(str(year))
-        quality = "partial" if cc in PARTIAL or cc == "CN" and not spec and year > 2027 else "rules"
         records = {}
         for day, name in en.items():
             if day.year != year:
@@ -120,10 +129,8 @@ def dataset(area, inventory):
                 corrected.add(day)
         if spec:
             records = announced(year, spec)
-            quality = "confirmed"
-        if not records:
-            quality = "unknown"
-        inventory.coverage[quality] += 1
+        annual = assess(area, year, records, spec, patch)
+        inventory.coverage[annual["quality"]] += 1
         days = {}
         for day, source in sorted(records.items()):
             language = (
@@ -142,13 +149,12 @@ def dataset(area, inventory):
             if label not in labels:
                 labels.append(label)
             days[day.isoformat()] = labels.index(label)
-        years[str(year)] = dict(quality=quality, days=days)
-        if patch:
-            years[str(year)].update(correction=patch["source"], corrected=sorted(patch["add"]))
-        if spec:
-            years[str(year)]["source"] = spec["source"]
+        quality = annual.pop("quality")
+        years[str(year)] = dict(quality=quality, days=days, **annual)
+    evidence = EVIDENCE.get(area, {})
     return dict(
         area=area,
+        **{k: evidence[k] for k in ("limit", "ref") if k in evidence},
         labelVersion=2,
         updated=UPDATED,
         source="python-holidays " + VERSION,
@@ -171,6 +177,9 @@ def generate(report=None):
         if area in files:
             raise ValueError(area)
         files[area] = dataset(area, inventory)
+    for table in (OFFICIAL, CORRECTIONS, EVIDENCE):
+        if missing := table.keys() - files.keys():
+            raise ValueError(missing)
     inventory.finish(report)
     cities = set(re.findall(r'id: "([^"]+)"', Path("src/data/cities.ts").read_text()))
     if index.keys() != cities:
@@ -235,11 +244,11 @@ def unpack(files, strict=False):
         seen = set()
         for year, annual in data["years"].items():
             quality = annual["quality"]
-            if quality not in {"confirmed", "rules", "partial", "unknown"}:
+            if quality not in {"confirmed", "verified", "rules", "partial", "unknown"}:
                 raise ValueError(quality)
-            if quality == "confirmed" and not annual.get("source", "").startswith("https://"):
+            if quality in ("confirmed", "verified") and not annual.get("source", "").startswith("https://"):
                 raise ValueError((area, year))
-            if (quality == "unknown") != (not annual["days"]):
+            if (quality == "unknown") != (not annual["days"] and not annual.get("suspended")):
                 raise ValueError((area, year))
             coverage[area, year] = (quality, annual.get("source", data["source"]))
             for iso, idx in annual["days"].items():

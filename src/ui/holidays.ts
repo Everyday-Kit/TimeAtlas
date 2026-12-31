@@ -41,6 +41,7 @@ export function holidays(
     first = year + "-01-01",
     last = year + "-12-31";
   const quality = {
+    verified: t("Verified Rules", "规则已核实"),
     confirmed: t("Confirmed", "已公告"),
     rules: t("Rule-Based Estimate", "按规则推算"),
     partial: t("Partial Coverage", "部分覆盖"),

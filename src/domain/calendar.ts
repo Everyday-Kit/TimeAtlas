@@ -32,11 +32,24 @@ export interface Dataset {
   source: string;
   updated: string;
   labels: Label[];
+  limit?:
+    | "transfers"
+    | "regional"
+    | "employer"
+    | "announcements"
+    | "lunar"
+    | "suspension"
+    | "statutory";
+  ref?: string;
   years: Record<
     string,
     {
-      quality: "confirmed" | "rules" | "partial" | "unknown";
+      quality: "confirmed" | "verified" | "rules" | "partial" | "unknown";
       source?: string;
+      correction?: string;
+      checked?: string[];
+      fixed?: string[];
+      suspended?: [string, string];
       days: Record<string, number>;
     }
   >;
@@ -146,15 +159,36 @@ export function resolveDay(key: string, pr: Schedule) {
   const working = forced
     ? forced === "work"
     : days.includes(new Date(key + "T00:00Z").getUTCDay());
-  const known =
-    !!manual ||
-    !!official ||
-    !!(y && y.quality !== "unknown" && y.quality !== "partial") ||
-    !!(c && !c.holidays && !c.adjustments);
+  // Annual scope and the evidence for this particular decision are independent.
+  const md = key.slice(5, 7) + key.slice(8);
+  const suspended =
+    y?.suspended && y.suspended[0] <= key && key <= y.suspended[1];
+  const disabled = c && !c.holidays && !c.adjustments;
+  const certain = y?.quality === "confirmed" || y?.quality === "verified";
+  const checked = certain || y?.checked?.includes(md) || y?.fixed?.includes(md);
+  const tentative = official && /[eb]/.test(label?.[3]?.flags ?? "");
+  function decision() {
+    if (manual) return "manual";
+    if (disabled || (label && !official)) return "schedule";
+    if (suspended) return "suspended";
+    if (tentative) return "tentative";
+    if (official === "work") return "adjustment";
+    if (official && label?.[2] === "observed") return "observed";
+    if (official && y?.fixed?.includes(md)) return "fixed";
+    if (official) return checked ? "official" : "rule";
+    if (certain) return "schedule";
+    return y?.quality === "rules" ? "projection" : "fallback";
+  }
+  const basis = decision();
+  const known = basis !== "fallback" && basis !== "tentative";
+  const estimated =
+    !known || basis === "projection" || (!manual && !!official && !checked);
   return {
     working,
     forced,
     known,
+    estimated,
+    basis,
     label,
     custom,
     manual,
@@ -170,9 +204,12 @@ export function shiftDate(key: string, days: number) {
 export function countdown(key: string, pr: Schedule) {
   const today = resolveDay(key, pr);
   if (!today.known) return;
+  let estimated = today.estimated;
   for (let days = 1; days <= 3660; days++) {
     const target = resolveDay(shiftDate(key, days), pr);
     if (!target.known) return;
-    if (today.working !== target.working) return { days, work: target.working };
+    estimated ||= target.estimated;
+    if (today.working !== target.working)
+      return { days, work: target.working, estimated };
   }
 }

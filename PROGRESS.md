@@ -8,3 +8,5 @@ P0 after 1a1f590. Cold baseline Chromium showed display:block and identical tab 
 P1 after 6b8efa8. Ran comparison 3.40.1 against all 102 × 16 years and both provider catalogues. Scope, license and commands in docs/calendar-review.md. Review 112 cities, 26 partial/unknown in each target year. PT-20 candidate differs across APIs. Next validate official notices and correct supported records.
 
 P2 after 209ba05. See docs/calendar-review.md for 26 target cities and notices. HK, SG, ID, KZ, LK annual additions, targeted MM/EG corrections and PT-20 split. Checked all 103 datasets, 23547 dates and 553 keys, 0 unresolved. Build verifies lossless MM-DD packing in batches, 492901/86049 bytes, budget unchanged. Generator, name tests and types checked. Next P3 evidence and day semantics.
+
+P3 after e4be80f. Replaced country confidence with jurisdiction evidence, protected announcement priority, scoped empty Kyiv period and date-level fixed/checked/conditional flags. Meetings inspect all local days used, countdown stops on unknown/tentative and marks projections. npm check + 61 unit tests passed, including regional, manual and cutover cases. Next P4 archival review.

@@ -354,10 +354,15 @@ export function createCardGrid(
           (days === 1 ? " tomorrow" : " in " + days + "d"),
         (days === 1 ? "明天" : days + "天后") + (work ? "上班" : "休息"),
       );
-      setText(next.lastElementChild, text);
+      const display = (result.estimated ? "≈ " : "") + text;
+      setText(next.lastElementChild, display);
       next.setAttribute(
         "aria-label",
-        name(c) + " · " + text + t(" · Holidays", " · 节假日"),
+        name(c) +
+          " · " +
+          (result.estimated ? t("Estimated · ", "预计 · ") : "") +
+          text +
+          t(" · Holidays", " · 节假日"),
       );
     }
   }

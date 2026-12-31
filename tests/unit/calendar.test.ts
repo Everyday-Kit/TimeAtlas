@@ -50,8 +50,16 @@ test("New Year, observed dates and jurisdictions", () => {
 });
 test("Calendar days, overnight shifts, adjustments and missing data", () => {
   const pr = work("CN");
-  assert.deepEqual(countdown("2026-12-31", pr), { days: 1, work: false });
-  assert.deepEqual(countdown("2027-02-05", pr), { days: 9, work: true });
+  assert.deepEqual(countdown("2026-12-31", pr), {
+    days: 1,
+    work: false,
+    estimated: false,
+  });
+  assert.deepEqual(countdown("2027-02-05", pr), {
+    days: 9,
+    work: true,
+    estimated: false,
+  });
   assert.equal(status(parseInput("2027-02-14T10:00")!, pr), "work");
   assert.equal(status(parseInput("2027-02-14T23:00")!, pr), "rest");
   pr.calendar.adjustments = false;
@@ -65,6 +73,7 @@ test("Calendar days, overnight shifts, adjustments and missing data", () => {
   assert.deepEqual(countdown("2027-03-13", work("US-NY")), {
     days: 2,
     work: true,
+    estimated: true,
   });
 });
 test("City overrides are inclusive, conflict checked and never change source data", () => {
@@ -155,4 +164,71 @@ test("Calendar presentation preserves source, local meaning and compact labels",
     assert.equal(countdown("2030-01-01", work(area)), undefined);
     assert.equal(resolveDay("2030-01-01", work(area)).quality, "unknown");
   }
+});
+
+test("Annual coverage is independent of date evidence and private choices", () => {
+  const mh = work("IN-MH");
+  const day = (s: string) => resolveDay(s, mh);
+  assert.equal(day("2027-01-26").basis, "fixed");
+  assert.equal(day("2027-01-26").estimated, false);
+  assert.equal(day("2027-01-27").known, false);
+  assert.equal(day("2027-01-27").working, true);
+  assert.equal(day("2027-02-19").known, true);
+  assert.equal(day("2027-02-19").estimated, true);
+  assert.equal(countdown("2027-01-26", mh), undefined);
+  const id = work("ID");
+  assert.equal(resolveDay("2027-03-10", id).basis, "tentative");
+  assert.equal(countdown("2027-03-09", id), undefined);
+  id.calendar.holidays = false;
+  assert.equal(resolveDay("2027-03-10", id).basis, "schedule");
+  const mm = work("MM");
+  assert.equal(resolveDay("2026-01-10", mm).estimated, false);
+  assert.equal(resolveDay("2026-01-10", mm).basis, "adjustment");
+  mm.calendar.adjustments = false;
+  assert.equal(resolveDay("2026-01-10", mm).working, false);
+  mm.calendar.adjustments = true;
+  mm.restDates.push("2026-01-10");
+  assert.equal(resolveDay("2026-01-10", mm).working, false);
+  mm.calendar.entries.push({
+    name: "shift",
+    id: "w",
+    start: "2026-01-10",
+    end: "2026-01-10",
+    type: "work",
+  });
+  assert.equal(resolveDay("2026-01-10", mm).working, true);
+  assert.equal(resolveDay("2026-01-10", mm).basis, "manual");
+  assert.equal(resolveDay("2026-05-07", work("EG")).basis, "observed");
+  assert.equal(resolveDay("2026-05-01", work("EG")).forced, undefined);
+});
+
+test("Regional and time-limited evidence stops at local boundaries", () => {
+  const index = JSON.parse(readFileSync("public/holidays/index.json", "utf8"));
+  for (const [city, area] of Object.entries({
+    azores: "PT-20",
+    lisbon: "PT",
+    "new-delhi": "IN-DL",
+    mumbai: "IN-MH",
+    "kuala-lumpur": "MY-14",
+  }))
+    assert.equal(index[city], area);
+  assert.equal(resolveDay("2026-05-25", work("PT")).working, true);
+  assert.equal(
+    resolveDay("2026-05-25", work("PT-20")).label?.[1],
+    "亚速尔自治区日",
+  );
+  const ua = work("UA");
+  assert.equal(resolveDay("2026-12-31", ua).quality, "verified");
+  assert.equal(resolveDay("2027-01-01", ua).basis, "suspended");
+  assert.equal(resolveDay("2027-01-28", ua).estimated, false);
+  assert.equal(resolveDay("2027-01-29", ua).known, false);
+  assert.equal(countdown("2027-01-28", ua), undefined);
+  const end = Date.parse("2027-01-28T22:30Z");
+  assert.equal(
+    timeline({ start: end - 3600000, end }, { zone: "Europe/Kyiv" }, ua, true)
+      .estimated,
+    true,
+  );
+  ua.calendar.holidays = ua.calendar.adjustments = false;
+  assert.equal(resolveDay("2027-01-29", ua).estimated, false);
 });

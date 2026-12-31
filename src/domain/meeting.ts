@@ -50,7 +50,14 @@ function timeline(
   dst: boolean,
   allowDaysOff = false,
 ) {
-  const day = G.queryDays(pr);
+  const lookup = G.queryDays(pr);
+  let estimated = false;
+  // Inspect only dates actually used, including previous-day overnight shifts.
+  const day = (key: string) => {
+    const value = lookup(key);
+    estimated ||= value.estimated;
+    return value;
+  };
   const n = Math.round((bounds.end - bounds.start) / M),
     cost = new Int32Array(n + 1),
     outside = new Int32Array(n + 1),
@@ -78,7 +85,7 @@ function timeline(
     after[i + 1] =
       after[i]! + (code > 0 && code !== 3 && untilStart > sinceEnd ? 1 : 0);
   }
-  return { cost, outside, hard, excluded, codes, before, after };
+  return { cost, outside, hard, excluded, codes, before, after, estimated };
 }
 function rank(bounds: Bounds, tracks: Track[], duration: number, limit = 5) {
   if (
