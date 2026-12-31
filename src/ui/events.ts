@@ -1,3 +1,4 @@
+import { eclipseDetails } from "./events-eclipse";
 import { $, t, zh } from "./dom";
 import { el, button } from "./elements";
 import { showDialogStatus } from "./dialogs";
@@ -20,6 +21,10 @@ type Panel = Pick<
 >;
 const labels = () => ({
   all: t("All Events", "全部天象"),
+  lunar: t("Lunar Eclipses", "月食"),
+  total: t("Total Lunar Eclipse", "月全食"),
+  partial: t("Partial Lunar Eclipse", "月偏食"),
+  penumbral: t("Penumbral Lunar Eclipse", "半影月食"),
   phase: t("Moon Phases", "主要月相"),
   supermoon: t("Supermoon", "超级月亮"),
   newMoon: t("New Moon", "新月"),
@@ -77,7 +82,7 @@ export function openEvents(
     })),
     String(year),
   );
-  const types = ["all", "phase", "supermoon", "season"] as const;
+  const types = ["all", "phase", "supermoon", "season", "lunar"] as const;
   dropdown(
     filter,
     types.map((value) => ({ value, label: labels()[value] })),
@@ -108,7 +113,7 @@ export function openEvents(
       dateText(wall) +
       " · " +
       clockLabel(wall) +
-      (utc ? " UTC" : " " + offsetLabel(effective(ms, city, true)))
+      (utc ? " UTC" : " UTC" + offsetLabel(effective(ms, city, true)))
     );
   };
   function details(e: EventRow) {
@@ -117,7 +122,10 @@ export function openEvents(
     const diff = Math.round((e.peak - reference) / 60000);
     list.append(
       heading,
-      el("p", stamp(e.peak)),
+      el(
+        "p",
+        (e.local ? t("Global Maximum · ", "全球食甚 · ") : "") + stamp(e.peak),
+      ),
       el("p", stamp(e.peak, true), "event-reference"),
       el(
         "p",
@@ -130,15 +138,23 @@ export function openEvents(
           t("m", "分"),
       ),
     );
-    list.append(
-      el(
-        "p",
-        t(
-          "Global instant. Local visibility does not apply.",
-          "全球同一时刻，无需判断当地可见性。",
+    if (e.type === "lunar")
+      clean = eclipseDetails(
+        list,
+        e,
+        stamp,
+        city.type === "city" ? city : undefined,
+      );
+    else
+      list.append(
+        el(
+          "p",
+          t(
+            "Global instant. Local visibility does not apply.",
+            "全球同一时刻，无需判断当地可见性。",
+          ),
         ),
-      ),
-    );
+      );
     if (e.type === "phase")
       list.append(
         el(

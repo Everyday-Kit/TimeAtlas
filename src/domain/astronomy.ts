@@ -8,6 +8,7 @@ type Vector = { x: number; y: number; z: number; t: Time };
 type Rotation = { rot: number[][] };
 type Quarter = {quarter:number;time:{date:Date}};
 interface Ephemeris {
+  SearchLunarEclipse(from:Date):{kind:string;peak:{date:Date};sd_penum:number;sd_partial:number;sd_total:number};
   SearchMoonQuarter(from: Date): Quarter;
   NextMoonQuarter(previous: Quarter): Quarter;
   GeoMoon(time:Time):Vector;

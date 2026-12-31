@@ -1,7 +1,8 @@
+import { lunar } from "./events-lunar";
 import type { Site } from "./types";
 import { model } from "./astronomy";
 export const revision = model + "/events-1";
-export type Category = "season" | "phase";
+export type Category = "season" | "phase" | "lunar";
 export type Contact = { name: string; at: number };
 export type Circumstances = {
   status: "visible" | "part" | "below" | "none" | "uncertain" | "unsupported";
@@ -20,6 +21,7 @@ export type EventRow = {
   start?: number;
   end?: number;
   contacts?: Contact[];
+  magnitude?: number;
   distance?: number;
   local?: Circumstances;
 };
@@ -35,7 +37,7 @@ export function event(type: Category, subtype: string, peak: number): EventRow {
     precision: "minute",
   };
 }
-export function* calculate({ year }: Job): Generator<void, EventRow[]> {
+export function* calculate({ year, site }: Job): Generator<void, EventRow[]> {
   if (!Number.isInteger(year) || year < 1900 || year > 2100)
     throw RangeError("year");
   const rows: EventRow[] = [];
@@ -60,6 +62,18 @@ export function* calculate({ year }: Job): Generator<void, EventRow[]> {
       e.distance = Math.hypot(x, y, z) * 149597870.7;
     }
     rows.push(e);
+    yield;
+  }
+  for (let at = from - 86400000; at < until; ) {
+    const x = Astronomy.SearchLunarEclipse(new Date(at)),
+      peak = +x.peak.date;
+    if (peak >= until) break;
+    if (peak >= from) {
+      const e = event("lunar", "eclipse", peak);
+      lunar(e, x, site);
+      rows.push(e);
+    }
+    at = peak + 86400000 * 10;
     yield;
   }
   return rows.sort((a, b) => a.peak - b.peak);

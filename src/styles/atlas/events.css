@@ -63,3 +63,43 @@
 #events-body > div:last-child > .atlas-drop {
   width: 100%;
 }
+.event-world {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.event-world canvas {
+  display: block;
+  aspect-ratio: 2;
+  width: 100%;
+  height: auto;
+}
+.event-world:focus-within {
+  outline: 2px solid var(--brand);
+}
+.event-bar,
+.event-bar .map-tools,
+.event-key,
+.event-key span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.event-bar,
+.event-key {
+  justify-content: space-between;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+.event-bar > .atlas-drop {
+  flex: 1;
+  min-width: 105px;
+}
+.event-key {
+  font-size: 12px;
+}
+.event-key i {
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}

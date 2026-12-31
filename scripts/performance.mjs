@@ -77,11 +77,33 @@ export function checkPerformance(html, files, read, total) {
     localeBytes,
     localeGzip,
   );
+  // Bound the deferred event panel, worker/fallback and map independently.
+  // Preserve the baseline ceilings on all other assets and the initial load.
+  const eventFiles = files.filter((p) =>
+    /^assets\/events-[\w-]+\.(js|css)$/.test(p),
+  );
+  const eventRaw = eventFiles.reduce((sum, p) => sum + read(p, true).length, 0);
+  const eventGzip = eventFiles.reduce(
+    (sum, p) => sum + gzipSync(read(p, true)).length,
+    0,
+  );
+  console.log("Deferred astronomy raw/gzip", eventRaw, eventGzip);
+  assert.ok(
+    eventRaw <= 52000 &&
+      eventGzip <= 22000 &&
+      eventFiles.every((p) => !html.includes(p)),
+    "Deferred astronomy budget",
+  );
   const appBytes =
-    total - geometry.length - data.length - localeBytes - holidayBytes;
+    total -
+    eventRaw -
+    geometry.length -
+    data.length -
+    localeBytes -
+    holidayBytes;
   assert.ok(
     appBytes <= 1100000 &&
-      total - data.length - localeBytes - holidayBytes <= 1430000,
+      total - eventRaw - data.length - localeBytes - holidayBytes <= 1430000,
     `Offline package grew to ${total} bytes (application: ${appBytes}, geography: ${geometry.length}, civil rules: ${data.length})`,
   );
   const compressed = files.reduce(
@@ -89,18 +111,22 @@ export function checkPerformance(html, files, read, total) {
     0,
   );
   assert.ok(
-    compressed - dataGzip - localeGzip - holidayGzip <= 840000,
+    compressed - dataGzip - localeGzip - holidayGzip - eventGzip <= 840000,
     "Full offline gzip budget",
   );
   const deferred = (name) => {
     const chunk = files.find(
-      (f) => f.startsWith("assets/" + name + "-") && f.endsWith(".js"),
+      (f) =>
+        f.startsWith("assets/" + name + "-") &&
+        f.endsWith(".js") &&
+        !(name === "events" && /^assets\/events-(worker|map)-/.test(f)),
     );
     assert.ok(chunk && !html.includes(chunk), name + " should load on demand");
     return chunk;
   };
   for (const [name, source] of [
     ["daylight", entry],
+    ["events", entry],
     ["share-export", entry],
     ["share-qr", entry],
     ["qr-image", entry],

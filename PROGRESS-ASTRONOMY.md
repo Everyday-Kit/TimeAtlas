@@ -10,3 +10,5 @@ P0 verified. npm run check, 79 unit tests, production hash/build and Chromium te
 
 P0 GitHub eeff59b. P1 implementation uses a 360000 km geocentric cutoff at full phase, geocentric quarters and the existing Seasons API. Independent Moshier five-year maximum errors 80.228 s phase, 125.621 s seasons.
 P1 verified: npm run check, 80 tests, build and offline events browser passed. 1813625/921660 bytes. Next lunar contacts, horizon and map.
+
+P1 GitHub 25d8621. P2 verified npm run check, 81 tests, production build/verify and Chromium offline tests/browser/events.py. Swiss/Moshier 459 lunar eclipses and GSFC corrections for eight grazing cases. Max peak 112.628 s, contacts 175.627 s, 22 geometric crossings 2.95 s and longitude boundary 0.00460°. Six-entry cache, 2-minute-or-finer map sweep. Deferred chunks 17836/9592, total 1823085/926844. Legacy app raw budget left 13284 bytes at base, inadequate for these chunks. Separate bounded deferred astronomy inventory, retain existing ceilings on all other assets and startup. Next solar local and path verification.
