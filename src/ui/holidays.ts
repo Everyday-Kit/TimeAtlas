@@ -1,6 +1,6 @@
 import { holidayName, sourceName } from "./holiday-name";
 import { el, button } from "./elements";
-import { t, zh } from "./dom";
+import { svg, t, zh } from "./dom";
 import {
   resolveDay,
   shiftDate,
@@ -283,7 +283,7 @@ export function holidays(
     break;
   }
   if (detailBody.childElementCount) info.append(details);
-  const tools = el("div", "", "holiday-tools"),
+  const tools = el("div", "", "holiday-tools astro-tabs holiday-filter-tabs"),
     list = el("div", "", "holiday-list"),
     editor = el("div", "", "holiday-editor");
   const settings = el("details", "", "holiday-settings"),
@@ -330,8 +330,31 @@ export function holidays(
   );
   const add = button(t("+ Add", "+ 添加"), () => edit());
   add.id = "holiday-add";
+  for (const control of [...filters, add]) control.classList.remove("atlas-btn");
+  tools.setAttribute("role", "group");
+  tools.setAttribute("aria-label", t("Holiday Filters and Actions", "节假日筛选与操作"));
+  add.setAttribute("aria-haspopup", "dialog");
   tools.append(...filters, add);
   function edit(e?: Exception) {
+    if (editor.childElementCount) return;
+    const trigger = document.activeElement instanceof HTMLElement
+      ? document.activeElement : add;
+    const dialog = el("dialog", "", "atlas-dialog");
+    dialog.id = "holiday-edit-dialog";
+    dialog.setAttribute("aria-labelledby", "holiday-edit-title");
+    const header = el("div", "", "atlas-dialog-header");
+    const heading = el("h2", e ? t("Edit Calendar Entry", "编辑日历记录") : t("Add Calendar Entry", "添加日历记录"));
+    heading.id = "holiday-edit-title";
+    heading.tabIndex = -1;
+    heading.autofocus = true;
+    const closeButton = button("", () => close(), t("Close", "关闭"));
+    closeButton.classList.add("atlas-dialog-x");
+    const icon = svg("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "aria-hidden": "true" });
+    icon.append(svg("path", { d: "m6 6 12 12M18 6 6 18" }));
+    closeButton.append(icon);
+    header.append(heading, closeButton);
+    const fields = el("div", "", "atlas-dialog-body holiday-edit-fields");
+    dialog.append(header, fields);
     const field = (title: string, type: string, value: string, id: string) => {
       const l = el("label", title, "field"),
         input = el("input");
@@ -343,18 +366,29 @@ export function holidays(
         input.max = "2100-12-31";
       }
       l.append(input);
-      editor.append(l);
+      fields.append(l);
       return input;
     };
     const name = field(t("Name", "名称"), "text", e?.name ?? "", "name");
     name.maxLength = 120;
-    const kind = el("select");
-    kind.id = "holiday-type";
-    kind.setAttribute("aria-label", t("Day Type", "日期类型"));
-    kind.add(new Option(t("Day Off", "休息日"), "off"));
-    kind.add(new Option(t("Working Day", "工作日"), "work"));
-    kind.value = e?.type ?? "off";
-    editor.append(kind);
+    const kind = el("fieldset", "", "atlas-duration-field");
+    kind.append(el("legend", t("Day Type", "日期类型")));
+    const choices = el("div", "", "atlas-duration-options");
+    choices.id = "holiday-type";
+    for (const [value, title] of [
+      ["off", t("Day Off", "休息日")],
+      ["work", t("Working Day", "工作日")],
+    ] as const) {
+      const label = el("label"), input = el("input");
+      input.type = "radio";
+      input.name = "holiday-type";
+      input.value = value;
+      input.checked = value === (e?.type ?? "off");
+      label.append(input, el("span", title));
+      choices.append(label);
+    }
+    kind.append(choices);
+    fields.append(kind);
     const start = field(
       t("Start Date", "开始日期"),
       "date",
@@ -374,18 +408,23 @@ export function holidays(
     };
     const error = el("small");
     error.setAttribute("role", "alert");
-    const close = () => {
-      editor.replaceChildren();
-      settings.hidden = list.hidden = tools.hidden = false;
-      add.focus();
-    };
+    function cleanup() {
+      if (!dialog.isConnected) return;
+      dialog.remove();
+      (trigger.isConnected && trigger !== document.body ? trigger : add).focus({ preventScroll: true });
+    }
+    function close() {
+      dialog.close();
+      cleanup();
+    }
+    dialog.addEventListener("close", cleanup, { once: true });
     const apply = button(t("Apply", "应用"), () => {
       try {
         const item = {
           id: e?.id ?? crypto.randomUUID(),
           start: start.value,
           end: end.value,
-          type: kind.value,
+          type: choices.querySelector<HTMLInputElement>("input:checked")!.value,
           name: name.value,
         };
         calendar.entries = validateCalendar({
@@ -409,12 +448,13 @@ export function holidays(
     });
     apply.id = "holiday-apply";
     apply.classList.add("primary");
-    const actions = el("div", "", "holiday-tools");
-    actions.append(button(t("Cancel Edit", "取消编辑"), close), apply);
-    editor.append(error, actions);
-    settings.hidden = tools.hidden = list.hidden = true;
-    editor.scrollIntoView({ block: "nearest" });
-    name.focus({ preventScroll: true });
+    const actions = el("div", "", "dialog-actions atlas-fixed-footer");
+    actions.append(button(t("Cancel", "取消"), close, t("Cancel Edit", "取消编辑")), apply);
+    fields.append(error);
+    dialog.append(actions);
+    editor.append(dialog);
+    dialog.showModal();
+    heading.focus({ preventScroll: true });
   }
   function draw() {
     filters.forEach((b, i) =>
