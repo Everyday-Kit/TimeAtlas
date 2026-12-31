@@ -12,7 +12,7 @@ export type Ports = ReturnType<typeof createSession> &
   ReturnType<typeof mountDialogs> & {
     name: (c: Clock) => string;
     update: (force?: boolean) => void;
-    openDate: (c: Clock) => void;
+    openDate: (c: Clock, trigger?: HTMLElement) => void;
     localLabel: (ms: number, id: string) => string;
     clockLabel: (p: Wall) => string;
     dateText: (p: Wall, short?: boolean) => string;

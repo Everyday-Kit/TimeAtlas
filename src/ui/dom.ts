@@ -211,10 +211,8 @@ const tags = {
   "location-reselect": "button",
   "date-dialog": "dialog",
   "date-title": "h2",
-  "date-value": "input",
-  "overlap-field": "div",
-  "overlap-choice": "select",
-  "date-error": "p",
+  "date-body": "div",
+  "date-reset": "button",
   "date-close": "button",
   "date-apply": "button",
 } as const;

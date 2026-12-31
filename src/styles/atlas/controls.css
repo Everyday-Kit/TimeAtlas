@@ -136,56 +136,6 @@
   }
 }
 
-/* Keep native iOS date controls within the dialog content box. */
-#date-dialog {
-  box-sizing: border-box;
-  width: min(460px, calc(100% - 28px));
-  padding: 22px;
-  overflow-x: hidden;
-}
-#date-dialog .field {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  width: 100%;
-}
-#date-value {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  margin: 0;
-  align-self: stretch;
-}
-#date-value::-webkit-datetime-edit {
-  padding: 0;
-  min-width: 0;
-}
-#date-value::-webkit-date-and-time-value {
-  min-width: 0;
-  margin: 0;
-  text-align: center;
-}
-
-/* Replace the native rectangular focus ring with a rounded border state. */
-#date-value:focus,
-#date-value:focus-visible {
-  outline: none;
-  box-shadow: none;
-  border-color: var(--brand);
-}
-#date-value::-webkit-datetime-edit,
-#date-value::-webkit-date-and-time-value {
-  outline: none;
-  box-shadow: none;
-  border: 0;
-}
-
 /* Keep the translated labels available to screen readers on small screens. */
 #compact[aria-pressed="true"] .atlas-expand,
 #compact[aria-pressed="false"] .atlas-compress {

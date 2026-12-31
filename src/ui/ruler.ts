@@ -529,7 +529,7 @@ export function mountRuler(
     selectTime(E.shiftDay(instant(), home(), state.dst, -1));
   $("next-day").onclick = () =>
     selectTime(E.shiftDay(instant(), home(), state.dst, 1));
-  $("dock-date").onclick = () => openDate(home());
+  $("dock-date").onclick = () => openDate(home(), $("dock-date"));
 
   return {
     ruler,

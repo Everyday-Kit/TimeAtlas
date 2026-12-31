@@ -202,7 +202,7 @@ export function createCardGrid(
     const time = q(".atlas-time");
     labelTime(time, name(c));
     time.onclick = () => {
-      if (!lockedShare && !sorting()) openDate(c);
+      if (!lockedShare && !sorting()) openDate(c, time);
     };
     const solar = document.createElement("div");
     solar.className = "atlas-solar";

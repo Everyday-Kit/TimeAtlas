@@ -313,7 +313,8 @@ export function calculator({
       at: r.at,
       choices: (v) => D.choices(c, v),
       offset: (at) => D.offset(c, at),
-      today: D.timeAt(c, Date.now()).slice(0, 10),
+      wall: (at) => D.timeAt(c, at),
+      trigger: () => document.getElementById("duration-point-" + p.id),
       accept: (at) => {
         D.absolute(p, c, at);
         commit();
@@ -529,6 +530,7 @@ export function calculator({
             () => editTime(r),
           ),
         );
+        data.lastElementChild!.id = "duration-point-" + p.id;
         card.append(
           head,
           data,

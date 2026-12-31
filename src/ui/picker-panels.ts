@@ -1,0 +1,274 @@
+import {
+  addMonths,
+  bounds,
+  civilDate,
+  grid,
+  increments,
+  pad,
+  type Source,
+} from "../domain/picker";
+import { dateText, monthName } from "../domain/preferences";
+import { button, el } from "./elements";
+import { svg, t, zh } from "./dom";
+
+function numeric(label: string, role: string) {
+  const input = el("input");
+  input.inputMode = "numeric";
+  input.autocomplete = "off";
+  input.dataset.part = role;
+  input.setAttribute("aria-label", label);
+  input.onfocus = () => input.select();
+  return input;
+}
+function arrow(right: boolean, title: string, run: () => void) {
+  const b = button("", run, title);
+  const icon = svg("svg", {
+    viewBox: "0 0 24 24",
+    width: 18,
+    height: 18,
+    stroke: "currentColor",
+    "stroke-width": 1.8,
+    fill: "none",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-hidden": true,
+  });
+  icon.append(svg("path", { d: right ? "m9 5 7 7-7 7" : "m15 5-7 7 7 7" }));
+  b.append(icon);
+  return b;
+}
+
+export function calendarPanel(
+  source: Source,
+  today: string,
+  change: (date?: string) => void,
+) {
+  const root = el("div", "", "picker-calendar"),
+    nav = el("div", "", "picker-nav"),
+    days = el("div", "", "picker-days");
+  const year = numeric(t("Year", "年份"), "year"),
+    years = el("select"),
+    months = el("select"),
+    group = el("div", "", "picker-year");
+  const { min, max } = bounds(source),
+    lo = min.slice(0, 7),
+    hi = max.slice(0, 7);
+  let view = "",
+    selected = "",
+    valid = true;
+  const prev = arrow(false, t("Previous Month", "上个月"), () => move(-1)),
+    next = arrow(true, t("Next Month", "下个月"), () => move(1));
+  for (let y = +min.slice(0, 4); y <= +max.slice(0, 4); y++)
+    years.add(new Option(y + t("", "年"), String(y)));
+  years.setAttribute("aria-label", t("Choose Year", "选择年份"));
+  months.setAttribute("aria-label", t("Month", "月份"));
+  for (let m = 1; m <= 12; m++)
+    months.add(new Option(zh() ? m + "月" : monthName(m), pad(m)));
+  group.append(year, years);
+  nav.append(prev, group, months, next);
+  for (const day of zh()
+    ? "一二三四五六日"
+    : ["Mo", "Tu", "We", "Th", "Fr", "Sa"])
+    days.append(el("span", day));
+  const cells = Array.from({ length: 42 }, () => {
+    const b = button("", () => change(b.dataset.day!));
+    days.append(b);
+    return b;
+  });
+  function mark() {
+    for (const b of cells) {
+      const active = b.dataset.day === selected;
+      b.setAttribute("aria-pressed", String(active));
+      b.classList.toggle("primary", active);
+    }
+  }
+  function show(month: string) {
+    valid = true;
+    year.setAttribute("aria-invalid", "false");
+    view = month < lo ? lo : month > hi ? hi : month;
+    years.value = year.value = view.slice(0, 4);
+    months.value = view.slice(5);
+    for (const opt of months.options) {
+      const key = year.value + "-" + opt.value;
+      opt.disabled = key < lo || key > hi;
+    }
+    prev.disabled = view === lo;
+    next.disabled = view === hi;
+    months.disabled = false;
+    grid(view).forEach((day, i) => {
+      const b = cells[i]!;
+      b.dataset.day = day;
+      b.textContent = String(+day.slice(8));
+      b.setAttribute("aria-label", dateText(civilDate(day), zh()));
+      b.classList.toggle("outside", !day.startsWith(view));
+      if (day === today) b.setAttribute("aria-current", "date");
+      else b.removeAttribute("aria-current");
+      b.disabled = day < min || day > max;
+    });
+    mark();
+  }
+  function move(delta: number) {
+    if (valid) show(addMonths(view + "-01", delta).slice(0, 7));
+  }
+  years.onchange = months.onchange = () => {
+    show(years.value + "-" + months.value);
+    change();
+  };
+  year.oninput = () => {
+    const n = year.value;
+    if (/^\d{4}$/.test(n) && n >= lo.slice(0, 4) && n <= hi.slice(0, 4))
+      show(n + "-" + months.value);
+    else {
+      year.setAttribute("aria-invalid", "true");
+      valid = false;
+      prev.disabled = next.disabled = months.disabled = true;
+      for (const b of cells) b.disabled = true;
+    }
+    change();
+  };
+  root.append(nav, days);
+  return {
+    root,
+    valid: () => valid,
+    select(day: string) {
+      selected = day;
+      if (!valid || !view || !day.startsWith(view)) show(day.slice(0, 7));
+      else mark();
+    },
+  };
+}
+
+function repeating(b: HTMLButtonElement, run: () => void) {
+  let timer = 0,
+    held = false;
+  function stop() {
+    clearTimeout(timer);
+    window.removeEventListener("blur", stop);
+    b.closest("dialog")?.removeEventListener("close", stop);
+  }
+  b.onpointerdown = (e) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    stop();
+    held = false;
+    b.setPointerCapture(e.pointerId);
+    window.addEventListener("blur", stop);
+    b.closest("dialog")?.addEventListener("close", stop);
+    let n = 0;
+    function repeat() {
+      if (!b.isConnected || !b.getClientRects().length || b.disabled) {
+        stop();
+        return;
+      }
+      held = true;
+      run();
+      timer = window.setTimeout(repeat, ++n < 6 ? 135 : 60);
+    }
+    timer = window.setTimeout(repeat, 400);
+  };
+  b.onpointerup = b.onlostpointercapture = b.onpointercancel = b.onblur = stop;
+  b.onclick = (e) => {
+    if (!held || e.detail === 0) run();
+    held = false;
+  };
+  return stop;
+}
+
+export function timePanel(adjust: (delta: number) => void, change: () => void) {
+  const root = el("div", "", "picker-time");
+  const stops: Array<() => void> = [];
+  function unit(hour: boolean) {
+    const input = numeric(
+      hour
+        ? t("Hour (00–23)", "小时（00–23）")
+        : t("Minute (00–59)", "分钟（00–59）"),
+      hour ? "hour" : "minute",
+    );
+    const by = hour ? 60 : 1;
+    function side(right: boolean) {
+      const act = () => adjust(right ? by : -by);
+      const b = arrow(
+        right,
+        hour
+          ? right
+            ? t("Add an Hour", "加一时")
+            : t("Subtract an Hour", "减一时")
+          : right
+            ? t("Add a Minute", "加一分钟")
+            : t("Subtract a Minute", "减一分钟"),
+        act,
+      );
+      stops.push(repeating(b, act));
+      return b;
+    }
+    input.oninput = change;
+    input.onblur = () => {
+      if (/^\d$/.test(input.value)) input.value = pad(+input.value);
+    };
+    input.onkeydown = (e) => {
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        adjust(e.key === "ArrowUp" ? by : -by);
+      }
+    };
+    root.append(side(false), input, side(true));
+    return input;
+  }
+  const h = unit(true);
+  root.append(el("strong", ":"));
+  const m = unit(false);
+  function read(input: HTMLInputElement, max: number) {
+    const ok = /^\d{1,2}$/.test(input.value) && +input.value <= max;
+    input.setAttribute("aria-invalid", String(!ok));
+    return ok ? pad(+input.value) : undefined;
+  }
+  return {
+    root,
+    read() {
+      const hour = read(h, 23),
+        minute = read(m, 59);
+      return hour && minute ? hour + ":" + minute : undefined;
+    },
+    write(time: string) {
+      h.value = time.slice(0, 2);
+      m.value = time.slice(3);
+    },
+    stop: () => stops.forEach((stop) => stop()),
+  };
+}
+
+export function quickPanel(
+  mode: Source["mode"],
+  adjust: (delta: number) => void,
+) {
+  const root = el("div", "", "picker-quick");
+  const controls = increments(mode).map((delta) => {
+    const n = Math.abs(delta),
+      sign = delta < 0 ? "−" : "+";
+    const date = mode === "date",
+      label = date
+        ? n === 12
+          ? t("1y", "1年")
+          : n + t("mo", "月")
+        : n === 60
+          ? t("1h", "1时")
+          : n + t("m", "分");
+    const full =
+      date && !zh()
+        ? n === 12
+          ? "1 Year"
+          : n === 6
+            ? "6 Months"
+            : "1 Month"
+        : label;
+    const b = button(sign + label, () => adjust(delta), sign + full);
+    b.dataset.delta = String(delta);
+    root.append(b);
+    return { delta, b };
+  });
+  return {
+    root,
+    enable(can: (n: number) => boolean) {
+      for (const { delta, b } of controls) b.disabled = !can(delta);
+    },
+  };
+}

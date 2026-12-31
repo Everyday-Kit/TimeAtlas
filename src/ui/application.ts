@@ -2,7 +2,7 @@ import calculatorCSS from "../styles/atlas/duration.css?url";
 import toolsCSS from "../styles/tools.css?url";
 import { toolStyle } from "../services/tool-style";
 import { mountCardInteractions } from "./card-interactions";
-import { mountDatePicker } from "./date-picker";
+import { mountDatePicker, pickerStyle } from "./date-picker";
 import { createTimeDisplay } from "./time-display";
 import { createTimeFormats } from "./time-formats";
 
@@ -167,11 +167,10 @@ export function mount(signal: AbortSignal) {
     locale,
     actions,
     update,
-    openDate: (c) => openDate(c),
+    openDate: (c, trigger) => openDate(c, undefined, trigger),
   });
   const { openDate, localizeDate } = mountDatePicker({
     lockedShare,
-    finishMotion,
     name,
     state,
     instant,
@@ -338,7 +337,7 @@ export function mount(signal: AbortSignal) {
   async function ensureTools() {
     if (profiles) return;
     const tools = (
-      await Promise.all([import("./tools"), toolStyle(toolsCSS)])
+      await Promise.all([import("./tools"), toolStyle(toolsCSS), pickerStyle()])
     )[0];
     if (profiles || signal.aborted) return;
     insertDialogs(tools.html);
@@ -429,7 +428,7 @@ export function mount(signal: AbortSignal) {
     clock,
     lockedShare,
     name,
-    openDate,
+    openDate: (c, trigger) => openDate(c, undefined, trigger),
     sky,
     bundles,
     addSolarRows,
