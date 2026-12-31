@@ -1,3 +1,4 @@
+import "../styles/atlas/astro-tabs.css";
 import skyCSS from "../styles/atlas/altitude-chart.css?url";
 import { toolStyle } from "../services/tool-style";
 import { cardColor, cardInk } from "../domain/card-color";

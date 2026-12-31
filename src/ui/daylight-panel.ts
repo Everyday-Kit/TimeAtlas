@@ -1,3 +1,4 @@
+import "../styles/atlas/astro-tabs.css";
 import daylightCSS from "../styles/map.css?url";
 import { toolStyle } from "../services/tool-style";
 import { $, t } from "./dom";
