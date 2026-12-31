@@ -36,6 +36,7 @@ export function holidays(
   calendar: Calendar,
   jump: (key: string) => void,
   setYear: (n: number) => void,
+  detailsOpen = false,
 ) {
   const { data } = pr,
     y = data?.years[year],
@@ -52,6 +53,18 @@ export function holidays(
   info.append(
     el("strong", [year, data?.area, quality].filter(Boolean).join(" · ")),
   );
+  const details = el("details", "", "holiday-details"),
+    summary = el("summary"),
+    detailBody = el("div", "", "holiday-details-body");
+  details.open = detailsOpen;
+  const syncSummary = () => {
+    summary.textContent = details.open
+      ? t("Hide Details", "收起详情")
+      : t("Show Details", "显示详情");
+  };
+  syncSummary();
+  details.ontoggle = syncSummary;
+  details.append(summary, detailBody);
   if (data) {
     const meta = el(
       "small",
@@ -82,9 +95,10 @@ export function holidays(
       y?.quality !== "confirmed"
     )
       link(data.ref, t("Scope Reference", "适用范围参考"));
-    info.append(meta);
+    detailBody.append(meta);
   }
-  const note = (en: string, cn: string) => info.append(el("small", t(en, cn)));
+  const note = (en: string, cn: string) =>
+    detailBody.append(el("small", t(en, cn)));
   if (y?.suspended) {
     const range = y.suspended.map((d) => format(d, year)).join(" → ");
     note(
@@ -177,7 +191,7 @@ export function holidays(
         ? t("Projected Substitute", "推算补假")
         : t("Verified Substitute", "已核实补假"),
     }[day.basis];
-    info.append(el("small", format(selected) + " · " + reason));
+    detailBody.append(el("small", format(selected) + " · " + reason));
   }
   const rows: Row[] = [];
   for (const key of Object.keys(y?.days ?? {})) {
@@ -249,17 +263,15 @@ export function holidays(
     const name =
       day.custom?.map((e) => e.name).join(" / ") ||
       (label && holidayName(label, zh()));
-    const next = button(
-      t("Next Listed Holiday", "下一收录假日") +
-        " · " +
-        name +
-        " · " +
-        format(key),
-      () => jump(key),
-    );
+    const heading = t("Next Listed Holiday: ", "下一收录假日：") + format(key);
+    const next = button("", () => jump(key), heading + " · " + (name ?? ""));
     next.classList.add("next-holiday");
+    next.append(
+      el("span", heading),
+      el("strong", name ?? ""),
+    );
     if (!selected.startsWith(year + "-"))
-      info.append(
+      detailBody.append(
         el(
           "small",
           t("From selected date · ", "从所选日期起 · ") + format(selected),
@@ -268,6 +280,7 @@ export function holidays(
     info.append(next);
     break;
   }
+  if (detailBody.childElementCount) info.append(details);
   const tools = el("div", "", "holiday-tools"),
     list = el("div", "", "holiday-list"),
     editor = el("div", "", "holiday-editor");
@@ -275,7 +288,7 @@ export function holidays(
   let filter = 0;
   const filters = [
     t("All", "全部"),
-    t("Public Calendar", "公共日历"),
+    t("Public", "公共日历"),
     t("Custom", "自定义"),
   ].map((s, i) =>
     button(s, () => {

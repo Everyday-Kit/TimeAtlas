@@ -145,7 +145,9 @@ export function mountProfiles({
       year: number,
       tab = 0;
     const body = dialog.querySelector<HTMLElement>(".atlas-dialog-body")!;
+    let holidayDetailsOpen = false;
     function reset() {
+      holidayDetailsOpen = false;
       const c = clock(draft.id);
       calendar = state.calendars?.[c.id]
         ? (structuredClone(state.calendars[c.id]) as Calendar)
@@ -200,6 +202,8 @@ export function mountProfiles({
         );
         return;
       }
+      const holidayDetails = view.querySelector<HTMLDetailsElement>(".holiday-details");
+      if (holidayDetails) holidayDetailsOpen = holidayDetails.open;
       if (i !== 0) $("profile-status").textContent = "";
       const ticket = ++generation,
         c = clock(draft.id);
@@ -263,6 +267,7 @@ export function mountProfiles({
               calendar,
               jump,
               setYear,
+              holidayDetailsOpen,
             );
         } else
           view.textContent = t(

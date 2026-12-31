@@ -20,6 +20,9 @@
   padding: 10px 14px 4px;
   align-items: stretch;
 }
+.holiday-tools {
+  align-items: stretch;
+}
 .calendar-tabs .atlas-btn,
 .holiday-tools .atlas-btn {
   flex: 1;
@@ -104,6 +107,35 @@
   font-size: 13px;
   line-height: 1.4;
   overflow-wrap: anywhere;
+}
+.holiday-info .next-holiday {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 2px;
+  min-height: var(--button-height-small);
+  padding: 2px 0;
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+.holiday-info .next-holiday > span {
+  font-weight: 500;
+}
+.holiday-info .next-holiday > strong {
+  font-weight: 650;
+}
+.holiday-details > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 2;
+  min-height: 24px;
+}
+.holiday-details-body {
+  display: grid;
+  gap: 7px;
+  margin-top: 4px;
 }
 .holiday-row .holiday-jump {
   border: none;
