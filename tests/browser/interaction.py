@@ -223,7 +223,30 @@ with sync_playwright() as pw:
   click('settings')
   assert p.evaluate("document.activeElement.tagName==='H2' && document.documentElement.classList.contains('atlas-modal-open')")
   assert p.locator('#settings-close').bounding_box()['height']==40
-  p.select_option('#hour-format','12');click('settings-close')
+  for language in ('en','zh-CN'):
+   if p.evaluate('document.documentElement.lang') != language:click('lang')
+   for width in (320,390,430,1280):
+    p.set_viewport_size({'width':width,'height':844})
+    assert p.evaluate("""()=>{
+      const groups=[...document.querySelectorAll('.atlas-clock-settings-pair .atlas-duration-options')];
+      const rects=groups.map(g=>g.getBoundingClientRect());
+      return groups.length===2 && Math.abs(rects[0].width-rects[1].width)<1 &&
+        Math.abs(rects[0].top-rects[1].top)<1 &&
+        groups.every(g=>g.querySelectorAll('input:checked').length===1 &&
+          [...g.querySelectorAll('label > span')].every(s=>s.scrollWidth<=s.clientWidth+1)) &&
+        document.querySelector('#settings-dialog').scrollWidth<=document.querySelector('#settings-dialog').clientWidth;
+    }"""),(language,width)
+  if p.evaluate('document.documentElement.lang')!='en':click('lang')
+  p.set_viewport_size(original_viewport)
+  p.locator('#hour-format input[value="12"] + span').click()
+  expect(p.locator('#hour-format input[value="12"]')).to_be_checked()
+  p.locator('#offset-mode input[value="utc"] + span').click()
+  expect(p.locator('#offset-mode input[value="utc"]')).to_be_checked()
+  click('settings-close');click('settings')
+  expect(p.locator('#hour-format input[value="12"]')).to_be_checked()
+  expect(p.locator('#offset-mode input[value="utc"]')).to_be_checked()
+  p.locator('#offset-mode input[value="home"] + span').click()
+  click('settings-close')
   click('theme');click('lang')
   click('next-step');click('play-time');click('compact')
   assert p.get_attribute('#play-time','aria-pressed')=='true'

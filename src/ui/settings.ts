@@ -55,6 +55,13 @@ export function mountSettings(
     ).querySelectorAll<HTMLInputElement>('input[name="atlas-typography"]'))
       radio.checked = radio.value === mode;
   }
+  function syncRadio(id: "hour-format" | "offset-mode", value: string) {
+    for (const input of $(id).querySelectorAll<HTMLInputElement>('input[type="radio"]'))
+      input.checked = input.value === value;
+  }
+  function radioValue(id: "hour-format" | "offset-mode") {
+    return $(id).querySelector<HTMLInputElement>("input:checked")?.value;
+  }
   function syncSettings() {
     syncTypography();
     syncCompactView();
@@ -68,9 +75,9 @@ export function mountSettings(
     $("show-dst").checked = state.showDst;
     $("animate-sky").checked = state.animateSky;
     $("step").value = String(state.step);
-    $("hour-format").value = String(state.format);
+    syncRadio("hour-format", String(state.format));
     $("dst").checked = state.dst;
-    $("offset-mode").value = state.offsetMode;
+    syncRadio("offset-mode", state.offsetMode);
   }
   function openSettings() {
     if (lockedShare) return;
@@ -132,8 +139,8 @@ export function mountSettings(
     $(id).onchange = () => {
       actions.preferences({
         step: Number($("step").value),
-        format: $("hour-format").value === "12" ? 12 : 24,
-        offsetMode: $("offset-mode").value === "utc" ? "utc" : "home",
+        format: radioValue("hour-format") === "12" ? 12 : 24,
+        offsetMode: radioValue("offset-mode") === "utc" ? "utc" : "home",
         dst: $("dst").checked,
         minimalCards: $("minimal-cards").checked,
         showWork: $("show-work").checked,

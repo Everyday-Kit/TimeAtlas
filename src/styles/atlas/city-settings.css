@@ -5,13 +5,25 @@
   gap: 12px;
   align-items: end;
 }
-.atlas-clock-settings-pair .field {
-  min-width: 0;
+.atlas-clock-settings-pair .atlas-duration-field {
+  margin: 14px 0;
 }
-.atlas-clock-settings-pair select {
-  width: 100%;
-  min-width: 0;
+.atlas-clock-settings-pair .atlas-duration-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.atlas-clock-settings-pair .atlas-duration-options label > span {
+  min-height: calc(var(--button-height-normal) - 2px);
+  height: auto;
+  padding: 2px;
   box-sizing: border-box;
+  font-size: 12px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 360px) {
+  .atlas-clock-settings-pair {
+    gap: 8px;
+  }
 }
 
 #home-source[hidden],

@@ -64,7 +64,7 @@ for mobile in [False,True]:
   for lang in ['en','zh-CN']:
    if lang!='en':click('#lang')
    for fmt in ['12','24']:
-    click('#settings');p.select_option('#hour-format',fmt);click('#settings-close')
+    click('#settings');p.locator(f'#hour-format input[value="{fmt}"] + span').click();click('#settings-close')
     for w in [320,390,720,1280]:
      p.set_viewport_size(dict(width=w,height=1050))
      for _ in range(2):
