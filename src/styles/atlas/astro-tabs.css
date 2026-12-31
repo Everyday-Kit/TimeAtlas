@@ -22,7 +22,7 @@
   color: inherit;
   cursor: pointer;
 }
-.astro-tabs button[aria-pressed="true"] {
+.astro-tabs button:is([aria-pressed="true"], [aria-selected="true"]) {
   background: var(--paper);
   color: var(--brand);
   box-shadow: 0 1px 4px #1232;

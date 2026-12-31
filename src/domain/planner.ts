@@ -21,7 +21,6 @@ const defaultProfile = (): Profile => ({
   contactStart: 420,
   contactEnd: 1320,
   days: [1, 2, 3, 4, 5],
-  restDates: [],
 });
 const own = (o: object, k: string) =>
   Object.prototype.hasOwnProperty.call(o, k);
@@ -45,13 +44,7 @@ function validateProfile(p: unknown): Profile {
     !Array.isArray(p.days) ||
     p.days.length > 7 ||
     p.days.some((d) => !Number.isInteger(d) || d < 0 || d > 6) ||
-    new Set(p.days).size !== p.days.length ||
-    !Array.isArray(p.restDates) ||
-    p.restDates.length > 366 ||
-    p.restDates.some(
-      (s) => typeof s !== "string" || !E.parseInput(s + "T00:00"),
-    ) ||
-    new Set(p.restDates).size !== p.restDates.length
+    new Set(p.days).size !== p.days.length
   )
     throw Error("profile");
   return {
@@ -62,7 +55,6 @@ function validateProfile(p: unknown): Profile {
     contactStart: p.contactStart,
     contactEnd: p.contactEnd,
     days: [...p.days],
-    restDates: [...p.restDates],
   };
 }
 type Legacy = Omit<

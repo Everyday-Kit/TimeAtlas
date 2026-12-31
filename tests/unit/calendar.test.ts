@@ -187,8 +187,16 @@ test("Annual coverage is independent of date evidence and private choices", () =
   mm.calendar.adjustments = false;
   assert.equal(resolveDay("2026-01-10", mm).working, false);
   mm.calendar.adjustments = true;
-  mm.restDates.push("2026-01-10");
+  mm.calendar.entries.push({
+    name: "personal day off",
+    id: "off",
+    start: "2026-01-10",
+    end: "2026-01-10",
+    type: "off",
+  });
   assert.equal(resolveDay("2026-01-10", mm).working, false);
+  assert.equal(resolveDay("2026-01-10", mm).basis, "manual");
+  mm.calendar.entries.length = 0;
   mm.calendar.entries.push({
     name: "shift",
     id: "w",

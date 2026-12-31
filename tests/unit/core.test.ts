@@ -39,11 +39,16 @@ test("civil-time boundaries, leap years, gaps, folds, skipped date", () => {
     "2026-01-01T00:00",
   );
 });
-test("overnight work belongs to starting day and observes rest dates", () => {
+test("overnight work belongs to starting day and observes custom days off", () => {
   const p = { ...G.defaultProfile(), start: 1320, end: 120, days: [5] };
   const t = E.parseInput("2026-01-03T01:00")!;
   assert.equal(G.status(t, p), "work");
-  assert.equal(G.status(t, { ...p, restDates: ["2026-01-02"] }), "off");
+  assert.equal(G.status(t, {
+    ...p,
+    calendar: { holidays: true, adjustments: true, entries: [
+      { id: "off", name: "Day Off", start: "2026-01-02", end: "2026-01-02", type: "off" },
+    ] },
+  }), "off");
 });
 test("alignment, minimum lead, timeline and alternative costs", () => {
   const now = Date.UTC(2026, 2, 9, 12, 1),

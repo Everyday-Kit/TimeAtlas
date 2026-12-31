@@ -145,8 +145,7 @@ export function resolveDay(key: string, pr: Schedule) {
   const k = y?.days[key],
     label = k === undefined ? undefined : data?.labels[k];
   const custom = c?.entries.filter((e) => e.start <= key && key <= e.end);
-  const manual =
-    custom?.[0]?.type ?? (pr.restDates.includes(key) ? "off" : undefined);
+  const manual = custom?.[0]?.type;
   const official =
     label?.[2] === "work"
       ? c?.adjustments !== false

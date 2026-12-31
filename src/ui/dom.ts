@@ -171,7 +171,6 @@ const tags = {
   "contact-start": "input",
   "contact-end": "input",
   "profile-days": "div",
-  "profile-rest": "textarea",
   "profile-status": "p",
   "profile-cancel": "button",
   "profile-save": "button",

@@ -81,7 +81,7 @@ export function mountProfiles({
       b.checked = pr.days.includes(day);
       l.append(
         b,
-        document.createTextNode(
+        el("span",
           (zh()
             ? ["日", "一", "二", "三", "四", "五", "六"]
             : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"])[day]!,
@@ -89,7 +89,6 @@ export function mountProfiles({
       );
       $("profile-days").append(l);
     }
-    $("profile-rest").value = pr.restDates.join("\n");
     $("profile-status").textContent = "";
   }
   function showClock(draft: ClockDraft) {
@@ -123,9 +122,11 @@ export function mountProfiles({
     basic = dialog.querySelector<HTMLElement>("#details-panel")!,
     annual = dialog.querySelector<HTMLElement>("#year-panel")!,
     nav = annual.querySelector<HTMLElement>(".city-year")!,
-    view = annual.querySelector<HTMLElement>(".year-view")!,
-    include = dialog.querySelector<HTMLInputElement>("#include-holidays")!,
-    adjust = dialog.querySelector<HTMLInputElement>("#include-adjustments")!;
+    view = annual.querySelector<HTMLElement>(".year-view")!;
+  const readDays = () => Array.from(
+    $("profile-days").querySelectorAll<HTMLInputElement>("input:checked"),
+    (b) => +b.value,
+  );
   let generation = 0;
   function openProfile(original: string, holidays = false) {
     const home = original === state.home,
@@ -145,19 +146,13 @@ export function mountProfiles({
       year: number,
       tab = 0;
     const body = dialog.querySelector<HTMLElement>(".atlas-dialog-body")!;
-    let holidayDetailsOpen = false;
+    let holidayDetailsOpen = false, calendarSettingsOpen = false;
     function reset() {
-      holidayDetailsOpen = false;
+      holidayDetailsOpen = calendarSettingsOpen = false;
       const c = clock(draft.id);
       calendar = state.calendars?.[c.id]
         ? (structuredClone(state.calendars[c.id]) as Calendar)
         : emptyCalendar();
-      include.checked = calendar.holidays;
-      adjust.checked = calendar.adjustments;
-      include.onchange = () => (calendar.holidays = include.checked);
-      adjust.onchange = () => (calendar.adjustments = adjust.checked);
-      dialog.querySelector<HTMLElement>("#calendar-options")!.hidden =
-        c.type !== "city";
       year = E.local(instant(), c, state.dst).year;
       view.replaceChildren();
       fillProfile(draft.id);
@@ -204,6 +199,8 @@ export function mountProfiles({
       }
       const holidayDetails = view.querySelector<HTMLDetailsElement>(".holiday-details");
       if (holidayDetails) holidayDetailsOpen = holidayDetails.open;
+      const calendarSettings = view.querySelector<HTMLDetailsElement>(".holiday-settings");
+      if (calendarSettings) calendarSettingsOpen = calendarSettings.open;
       if (i !== 0) $("profile-status").textContent = "";
       const ticket = ++generation,
         c = clock(draft.id);
@@ -254,20 +251,25 @@ export function mountProfiles({
             loadCalendars([c.id]),
           ]);
           if (loaded) calendarReady();
+          const savedProfile = G.profile(state, c.id), days = readDays();
           if (ticket === generation)
             mod.holidays(
               view,
               year,
               G.dateKey(E.local(instant(), c, state.dst)),
               {
-                ...G.profile(state, c.id),
-                restDates: lines($("profile-rest").value),
+                ...savedProfile,
+                days,
+                defaultDays: savedProfile.defaultDays &&
+                  days.length === savedProfile.days.length &&
+                  days.every((day) => savedProfile.days.includes(day)),
                 calendar,
               },
               calendar,
               jump,
               setYear,
               holidayDetailsOpen,
+              calendarSettingsOpen,
             );
         } else
           view.textContent = t(
@@ -381,11 +383,7 @@ export function mountProfiles({
         end: parseMinute($("work-end").value),
         contactStart: parseMinute($("contact-start").value),
         contactEnd: parseMinute($("contact-end").value),
-        days: Array.from(
-          $("profile-days").querySelectorAll<HTMLInputElement>("input:checked"),
-          (b) => +b.value,
-        ),
-        restDates: [...new Set(lines($("profile-rest").value))],
+        days: readDays(),
       });
       if (
         !actions.saveCard(
@@ -405,8 +403,8 @@ export function mountProfiles({
       }
     } catch {
       $("profile-status").textContent = t(
-        "Check the time ranges, contact lengths and dates.",
-        "请检查时间范围、联系人长度和日期格式。",
+        "Check the time ranges and contact lengths.",
+        "请检查时间范围及联系人长度。",
       );
       return;
     }

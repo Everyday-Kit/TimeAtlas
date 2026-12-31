@@ -68,7 +68,6 @@ export interface Profile {
   contactStart: Minutes;
   contactEnd: Minutes;
   days: number[];
-  restDates: string[];
 }
 export interface Config {
   home: string;

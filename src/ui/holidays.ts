@@ -37,6 +37,8 @@ export function holidays(
   jump: (key: string) => void,
   setYear: (n: number) => void,
   detailsOpen = false,
+  settingsOpen = false,
+  initialFilter = 0,
 ) {
   const { data } = pr,
     y = data?.years[year],
@@ -258,7 +260,7 @@ export function holidays(
       if (key >= selected) nextKeys.add(key);
   for (const key of [...nextKeys].sort()) {
     const day = resolveDay(key, pr);
-    if (day.forced !== "off" || (day.manual && !day.custom?.length)) continue;
+    if (day.forced !== "off") continue;
     const label = day.label;
     const name =
       day.custom?.map((e) => e.name).join(" / ") ||
@@ -284,8 +286,38 @@ export function holidays(
   const tools = el("div", "", "holiday-tools"),
     list = el("div", "", "holiday-list"),
     editor = el("div", "", "holiday-editor");
-  body.replaceChildren(info, tools, editor, list);
-  let filter = 0;
+  const settings = el("details", "", "holiday-settings"),
+    settingsSummary = el("summary"),
+    settingsStatus = el("small", "", "holiday-settings-status"),
+    settingsBody = el("div", "", "holiday-settings-body");
+  settings.open = settingsOpen;
+  settingsSummary.append(
+    el("strong", t("Calendar Settings", "日历设置")),
+    settingsStatus,
+  );
+  const onOff = (value: boolean) => value ? t("On", "开启") : t("Off", "关闭");
+  settingsStatus.textContent =
+    t("Public Holidays: ", "公共假日：") + onOff(calendar.holidays) +
+    t(" · Adjustments: ", " · 调休：") + onOff(calendar.adjustments);
+  settings.append(settingsSummary, settingsBody);
+  for (const [key, id, title] of [
+    ["holidays", "include-holidays", t("Include Public Holidays", "计入公共假日")],
+    ["adjustments", "include-adjustments", t("Include Official Workday Adjustments", "计入官方调休上班")],
+  ] as const) {
+    const label = el("label", "", "holiday-check"), check = el("input");
+    check.type = "checkbox";
+    check.id = id;
+    check.checked = calendar[key];
+    label.append(check, document.createTextNode(title));
+    settingsBody.append(label);
+    check.onchange = () => {
+      calendar[key] = check.checked;
+      holidays(body, year, selected, pr, calendar, jump, setYear, details.open, true, filter);
+      body.querySelector<HTMLInputElement>("#" + id)?.focus({ preventScroll: true });
+    };
+  }
+  body.replaceChildren(info, settings, tools, editor, list);
+  let filter = initialFilter;
   const filters = [
     t("All", "全部"),
     t("Public", "公共日历"),
@@ -344,7 +376,7 @@ export function holidays(
     error.setAttribute("role", "alert");
     const close = () => {
       editor.replaceChildren();
-      list.hidden = tools.hidden = false;
+      settings.hidden = list.hidden = tools.hidden = false;
       add.focus();
     };
     const apply = button(t("Apply", "应用"), () => {
@@ -380,7 +412,7 @@ export function holidays(
     const actions = el("div", "", "holiday-tools");
     actions.append(button(t("Cancel Edit", "取消编辑"), close), apply);
     editor.append(error, actions);
-    tools.hidden = list.hidden = true;
+    settings.hidden = tools.hidden = list.hidden = true;
     editor.scrollIntoView({ block: "nearest" });
     name.focus({ preventScroll: true });
   }
