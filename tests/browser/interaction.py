@@ -41,7 +41,7 @@ with sync_playwright() as pw:
   def verify_home_baseline():
    # Content-visibility can defer offscreen cards. Check the first visible secondary status.
    assert p.locator('.atlas-card-top > div > .atlas-work-status').first.evaluate("""e=>
-     e.clientWidth>0 && e.getBoundingClientRect().right<=e.closest('.atlas-card-top').querySelector('.atlas-city').getBoundingClientRect().left+1
+     e.clientWidth>0 && e.getBoundingClientRect().right<=e.closest('.atlas-card-top').getBoundingClientRect().right+1
    """)
    assert p.locator('.atlas-home').first.evaluate("""e=>{
      const label=e.querySelector(':scope > span'),status=e.querySelector('.atlas-work-status');
@@ -53,15 +53,41 @@ with sync_playwright() as pw:
    assert p.locator('.atlas-home').first.evaluate("""e=>{
      const status=e.querySelector('.atlas-work-status'), city=e.closest('.atlas-card-top').querySelector('.atlas-city');
      const original=status.textContent;
-     const before=city.getBoundingClientRect(), row=e.getBoundingClientRect();
+     const top=e.closest('.atlas-card-top'), left=top.firstElementChild;
+     const before=city.getBoundingClientRect();
      try {
        status.textContent='A very long holiday name '.repeat(20);
        const after=city.getBoundingClientRect(), r=status.getBoundingClientRect();
-       const style=getComputedStyle(status);
+       const style=getComputedStyle(status), row=e.getBoundingClientRect();
        return Math.abs(before.left-after.left)<1 && Math.abs(before.width-after.width)<1
-         && Math.abs(r.right-row.right)<1 && r.right<=city.getBoundingClientRect().left+1
+         && Math.abs(r.right-row.right)<1 && r.right>left.getBoundingClientRect().right+1
+         && r.right<=top.getBoundingClientRect().right+1
          && style.textOverflow==='ellipsis' && status.scrollWidth>status.clientWidth;
      } finally { status.textContent=original; }
+   }""")
+   assert p.locator('.atlas-card-top').first.evaluate("""top=>{
+     const [left,right]=top.children, title=right.querySelector('h2');
+     const probe=document.createElement('div');
+     const initial=top.getBoundingClientRect();
+     const a=left.getBoundingClientRect(), b=right.getBoundingClientRect();
+     if (getComputedStyle(top).display!=='grid' || Math.abs(a.width-b.width)>1) return false;
+     // A long right-aligned city title may use the left track without moving either track.
+     const original=title.style.width;
+     title.style.width='100cqi';
+     try {
+       const t=title.getBoundingClientRect();
+       if (t.left>=b.left-1 || Math.abs(t.right-b.right)>1) return false;
+     } finally { title.style.width=original; }
+     // Each column contributes in-flow height independently.
+     for (const column of [left,right]) {
+       probe.style.height=(initial.height+32)+'px';
+       column.append(probe);
+       const height=top.getBoundingClientRect().height;
+       const expected=Math.max(left.getBoundingClientRect().height,right.getBoundingClientRect().height);
+       probe.remove();
+       if (height<initial.height+31 || Math.abs(height-expected)>1) return false;
+     }
+     return true;
    }""")
   original_compact=p.locator('#cards').evaluate("e=>e.classList.contains('atlas-compact')")
   for compact in (False,True):

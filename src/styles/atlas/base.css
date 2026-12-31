@@ -120,12 +120,40 @@ html {
   color: #623e31;
 }
 .atlas-card .atlas-card-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 12px;
   position: relative;
   z-index: 1;
+}
+/* Both columns contribute their natural height. Their content may cross the
+   center line, but the outer card still clips artwork and swipe overflow. */
+.atlas-card-top > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: visible;
+}
+.atlas-card-top > div:first-child {
+  align-items: flex-start;
+  text-align: left;
+}
+.atlas-card-top > .atlas-city {
+  align-items: flex-end;
+}
+.atlas-card-top :is(.atlas-clock-line, .atlas-home, .atlas-meeting-end,
+  .atlas-city h2, .atlas-date, .atlas-offset, .atlas-clock-change) {
+  width: max-content;
+  max-width: 100cqi;
+}
+/* Only actual children, not the empty half-column, should intercept a click
+   on content extending from the other column. */
+.atlas-card-top > div {
+  pointer-events: none;
+}
+.atlas-card-top > div > * {
+  pointer-events: auto;
 }
 .atlas-time {
   font-size: clamp(41px, 6vw, 62px);

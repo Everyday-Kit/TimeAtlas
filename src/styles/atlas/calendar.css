@@ -7,8 +7,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  /* A long status must not determine the width of the card's left column. */
-  contain: inline-size;
+  /* Intrinsic width can cross the fixed grid track, but never the card edge. */
+  width: max-content;
+  max-width: 100cqi;
   min-width: 0;
 }
 .atlas-card .atlas-work-status::before {
@@ -19,23 +20,19 @@
   top: -1px;
   box-sizing: border-box;
 }
-/* Fill only the existing row; keep the home label and the right column intact. */
+/* Keep the home label intact; truncate status only at the outer card edge. */
 .atlas-home > span {
   flex: none;
 }
 .atlas-home .atlas-work-status:not([hidden]) {
-  flex: 1 1 0;
-}
-/* When the right column does not already fill the remaining space, let the
-   left column use the otherwise empty flex gap without changing its structure. */
-.atlas-card-top:not(:has(.atlas-home-time-offset:not([hidden]))) > div:first-child:has(.atlas-work-status:not([hidden])) {
-  flex-grow: 1;
+  flex: 0 1 auto;
 }
 .atlas-countdown {
   display: flex;
   flex: none;
   margin: 2px 0 0 auto;
-  max-width: 100%;
+  width: max-content;
+  max-width: 100cqi;
   align-items: center;
   justify-content: end;
   gap: 3px;
@@ -76,16 +73,6 @@
   min-height: 0;
   padding-block: 8px;
   justify-content: flex-start;
-}
-/* A visible countdown occupies the right column. Keep compact astronomy
-   in the left column rather than letting it flow underneath the countdown. */
-.atlas-compact .atlas-card:has(.atlas-countdown:not([hidden])) .atlas-solar-anchor {
-  width: auto;
-}
-.atlas-compact .atlas-card:has(.atlas-countdown:not([hidden])) .atlas-solar {
-  width: auto;
-  max-width: 100%;
-  flex-wrap: wrap;
 }
 /* Keep the same status footprint when a weekly fallback replaces loading. */
 .atlas-card .atlas-work-status[data-incomplete]::before {
