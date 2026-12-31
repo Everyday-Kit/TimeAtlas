@@ -95,6 +95,8 @@ def dataset(area, inventory):
             language=lang,
             observed=True,
             categories="public",
+            # SA disables estimates by default even beyond its confirmed moon dates.
+            **({"islamic_show_estimated": True} if cc == "SA" else {}),
             expand=False,
         )
 

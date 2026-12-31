@@ -145,5 +145,129 @@
         "0606": "Islamic New Year (estimated)"
       }
     }
+  },
+  "BR-SP": {
+    "2026": {
+      "source": "https://temasselecionados.tse.jus.br/temas-selecionados/temas-diversos/parte-i-atos-preparatorios-da-votacao/comercio-funcionamento-no-dia-da-eleicao",
+      "remove": {},
+      "add": {
+        "1004": "Election Day",
+        "1025": "Election Day"
+      }
+    }
+  },
+  "BR-PE": {
+    "2026": {
+      "source": "https://temasselecionados.tse.jus.br/temas-selecionados/temas-diversos/parte-i-atos-preparatorios-da-votacao/comercio-funcionamento-no-dia-da-eleicao",
+      "remove": {},
+      "add": {
+        "1004": "Election Day",
+        "1025": "Election Day"
+      }
+    }
+  },
+  "BR-RJ": {
+    "2026": {
+      "source": "https://temasselecionados.tse.jus.br/temas-selecionados/temas-diversos/parte-i-atos-preparatorios-da-votacao/comercio-funcionamento-no-dia-da-eleicao",
+      "remove": {},
+      "add": {
+        "1004": "Election Day",
+        "1025": "Election Day"
+      }
+    }
+  },
+  "GH": {
+    "2026": {
+      "source": "https://www.mint.gov.gh/public/media/press-releases/declaration-of-friday-25th-december-and-monday-28th-december-2026-as-public-holidays",
+      "remove": {},
+      "add": {
+        "0323": "Shaqq Day (observed)",
+        "1228": "Boxing Day (observed)"
+      }
+    }
+  },
+  "NG": {
+    "2026": {
+      "source": "https://interior.gov.ng/author/woulf-imomotimi/",
+      "remove": {
+        "0528": "Eid al-Adha (estimated)",
+        "0529": "Eid al-Adha Holiday (estimated)",
+        "0826": "Prophet's Birthday (estimated)"
+      },
+      "add": {
+        "0527": "Eid al-Adha",
+        "0528": "Eid al-Adha Holiday",
+        "0825": "Prophet's Birthday"
+      }
+    }
+  },
+  "KE": {
+    "2026": {
+      "source": "https://www.standardmedia.co.ke/national/article/2001548672/wednesday-declared-public-holiday-for-eid-ul-adha",
+      "remove": {},
+      "add": {
+        "0527": "Eid al-Adha"
+      }
+    }
+  },
+  "IN-MH": {
+    "2027": {
+      "source": "https://maharashtra.gov.in/site/Upload/pdf/Public-Holidays-2027.pdf#page=5",
+      "remove": {
+        "0310": "Eid al-Fitr",
+        "0517": "Eid al-Adha",
+        "0616": "Ashura",
+        "0815": "Independence Day; Parsi New Year (Shahenshahi); Prophet's Birthday"
+      },
+      "add": {
+        "0310": "Eid al-Fitr (estimated)",
+        "0517": "Eid al-Adha (estimated)",
+        "0616": "Ashura (estimated)",
+        "0815": "Independence Day; Parsi New Year (Shahenshahi); Prophet's Birthday (estimated)"
+      }
+    }
+  },
+  "IN-DL": {
+    "2027": {
+      "source": "https://gad.delhi.gov.in/sites/default/files/gad/circulars-orders/holidays_2027_gnctd_1.pdf#page=1",
+      "remove": {
+        "0310": "Eid al-Fitr",
+        "0517": "Eid al-Adha",
+        "0616": "Ashura",
+        "0815": "Independence Day; Prophet's Birthday"
+      },
+      "add": {
+        "0310": "Eid al-Fitr (estimated)",
+        "0517": "Eid al-Adha (estimated)",
+        "0616": "Ashura (estimated)",
+        "0815": "Independence Day; Prophet's Birthday (estimated)"
+      }
+    }
+  },
+  "VN": {
+    "2026": {
+      "source": "https://xaydungchinhsach.chinhphu.vn/de-xuat-phuong-an-nghi-tet-am-lich-nghi-le-quoc-khanh-nam-2026-119251002130522291.htm",
+      "remove": {
+        "0102": "Day off (substituted from 01/10/2026)",
+        "0110": "Adjusted Workday",
+        "0219": "Third Day of Lunar New Year",
+        "0220": "Fourth Day of Lunar New Year",
+        "0822": "Adjusted Workday",
+        "0831": "Day off (substituted from 08/22/2026)",
+        "0901": "National Day"
+      },
+      "add": {}
+    },
+    "2027": {
+      "source": "https://xaydungchinhsach.chinhphu.vn/lich-nghi-tet-am-lich-nghi-le-quoc-khanh-2027-cua-ha-noi-119261016101131358.htm",
+      "remove": {
+        "0204": "29 of Lunar New Year",
+        "0208": "Third Day of Lunar New Year",
+        "0209": "Fourth Day of Lunar New Year",
+        "0210": "Fifth Day of Lunar New Year",
+        "0903": "National Day"
+      },
+      "add": {}
+    }
   }
 }

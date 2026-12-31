@@ -330,3 +330,23 @@ test("Dhaka office orders, manual leave and uncertain meeting dates", () => {
     true,
   );
 });
+
+test("Regional notices and sector limits apply even to custom weeks", () => {
+  const day = (area: string, key: string) => resolveDay(key, work(area));
+  assert.equal(day("ES-MD", "2027-05-03").forced, undefined);
+  assert.equal(day("ES-MD", "2027-08-16").basis, "observed");
+  assert.equal(day("FJ", "2027-05-14").basis, "official");
+  assert.equal(day("FJ", "2027-05-17").forced, undefined);
+  for (const key of ["2026-01-10", "2026-08-22", "2027-09-03"])
+    assert.equal(day("VN", key).known, false);
+  assert.equal(day("VN", "2027-09-02").basis, "fixed");
+  const br = work("BR-SP");
+  br.days = [0];
+  assert.equal(resolveDay("2026-10-25", br).working, false);
+  assert.equal(resolveDay("2026-10-18", br).working, true);
+  assert.equal(day("KE", "2026-05-27").forced, "off");
+  assert.equal(day("NG", "2026-05-29").forced, undefined);
+  assert.equal(day("GH", "2026-12-28").basis, "observed");
+  assert.equal(day("SA", "2027-03-14").basis, "tentative");
+  assert.equal(day("IN-MH", "2027-08-15").label?.[3]?.flags, "ppe");
+});

@@ -69,7 +69,15 @@
       2035
     ],
     "limit": "employer",
-    "ref": "https://www.mol.go.th/wp-content/uploads/sites/2/1998/01/Labour_Protection_Act_BE2541.pdf#page=16"
+    "ref": "https://www.mol.go.th/wp-content/uploads/sites/2/1998/01/Labour_Protection_Act_BE2541.pdf#page=16",
+    "fixed": {
+      "2026": [
+        "0501"
+      ],
+      "2027": [
+        "0501"
+      ]
+    }
   },
   "VN": {
     "limited": [
@@ -77,7 +85,29 @@
       2035
     ],
     "limit": "employer",
-    "ref": "https://xaydungchinhsach.chinhphu.vn/chi-tiet-quy-dinh-ve-thoi-gian-nghi-ngoi-nghi-le-nghi-tet-cua-nguoi-lao-dong-119261228085248288.htm"
+    "ref": "https://xaydungchinhsach.chinhphu.vn/chi-tiet-quy-dinh-ve-thoi-gian-nghi-ngoi-nghi-le-nghi-tet-cua-nguoi-lao-dong-119261228085248288.htm",
+    "fixed": {
+      "2026": [
+        "0101",
+        "0216",
+        "0217",
+        "0218",
+        "0426",
+        "0430",
+        "0501",
+        "0902"
+      ],
+      "2027": [
+        "0101",
+        "0205",
+        "0206",
+        "0207",
+        "0416",
+        "0430",
+        "0501",
+        "0902"
+      ]
+    }
   },
   "PH": {
     "limited": [
@@ -201,7 +231,22 @@
       2035
     ],
     "limit": "lunar",
-    "ref": "https://www.uaelegislation.gov.ae/en/legislations/2595/download#page=1"
+    "ref": "https://www.uaelegislation.gov.ae/en/legislations/2595/download#page=1",
+    "checked": {
+      "2026": [
+        "0101",
+        "0319",
+        "0320",
+        "0321",
+        "0322",
+        "0526",
+        "0527",
+        "0528",
+        "0529",
+        "1202",
+        "1203"
+      ]
+    }
   },
   "SA": {
     "limited": [
@@ -209,7 +254,12 @@
       2035
     ],
     "limit": "lunar",
-    "ref": "https://www.hrsd.gov.sa/sites/default/files/2023-02/The%20Implementing%20Regulations%20of%20Labor%20Law%20and%20its%20Annexes.pdf#page=48"
+    "ref": "https://www.hrsd.gov.sa/sites/default/files/2023-02/The%20Implementing%20Regulations%20of%20Labor%20Law%20and%20its%20Annexes.pdf#page=48",
+    "checked": {
+      "2026": [
+        "0222"
+      ]
+    }
   },
   "QA": {
     "limited": [
@@ -225,7 +275,15 @@
       2035
     ],
     "limit": "lunar",
-    "ref": "https://maroc.ma/en/morocco/religious-and-national-holidays"
+    "ref": "https://maroc.ma/en/morocco/religious-and-national-holidays",
+    "checked": {
+      "2026": [
+        "1031"
+      ],
+      "2027": [
+        "1031"
+      ]
+    }
   },
   "EG": {
     "limited": [

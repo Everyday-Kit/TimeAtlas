@@ -346,5 +346,75 @@
     ["1231", "1231", "New Year's Eve", ""]],
    "work":[]
   }
+ },
+ "ES-MD": {
+  "2026": {
+   "source":"https://www.bocm.es/boletin/CM_Orden_BOCM/2025/09/25/BOCM-20250925-16.PDF#page=2",
+   "periods":[
+    ["0101", "0101", "New Year's Day", ""],
+    ["0106", "0106", "Epiphany", ""],
+    ["0402", "0402", "Maundy Thursday", ""],
+    ["0403", "0403", "Good Friday", ""],
+    ["0501", "0501", "Labor Day", ""],
+    ["0502", "0502", "Madrid Day", ""],
+    ["0815", "0815", "Assumption Day", ""],
+    ["1012", "1012", "National Day", ""],
+    ["1102", "1102", "Monday following All Saints' Day", ""],
+    ["1207", "1207", "Monday following Constitution Day", ""],
+    ["1208", "1208", "Immaculate Conception", ""],
+    ["1225", "1225", "Christmas Day", ""]],
+   "work":[]
+  },
+  "2027": {
+   "source":"https://www.comunidad.madrid/noticias/2026/09/30/comunidad-madrid-aprueba-calendario-laboral-2027-12-festivos-dos-fijaran-ayuntamientos",
+   "periods":[
+    ["0101", "0101", "New Year's Day", ""],
+    ["0106", "0106", "Epiphany", ""],
+    ["0319", "0319", "Saint Joseph's Day", ""],
+    ["0325", "0325", "Maundy Thursday", ""],
+    ["0326", "0326", "Good Friday", ""],
+    ["0501", "0501", "Labor Day", ""],
+    ["0816", "0816", "Assumption Day (observed)", ""],
+    ["1012", "1012", "National Day", ""],
+    ["1101", "1101", "All Saints' Day", ""],
+    ["1206", "1206", "Constitution Day", ""],
+    ["1208", "1208", "Immaculate Conception", ""],
+    ["1225", "1225", "Christmas Day", ""]],
+   "work":[]
+  }
+ },
+ "FJ": {
+  "2026": {
+   "source":"https://www.parliament.gov.fj/wp-content/uploads/2026/10/GN-95-Declaration-of-Public-Holidays-for-2026-.pdf?ver=1794354122#page=1",
+   "periods":[
+    ["0101", "0101", "New Year's Day", ""],
+    ["0403", "0403", "Good Friday", ""],
+    ["0404", "0404", "Easter Saturday", ""],
+    ["0406", "0406", "Easter Monday", ""],
+    ["0515", "0515", "Girmit Day", ""],
+    ["0529", "0529", "Ratu Sir Lala Sukuna Day", ""],
+    ["0824", "0824", "Prophet's Birthday", ""],
+    ["1012", "1012", "Fiji Day (observed)", ""],
+    ["1109", "1109", "Diwali (observed)", ""],
+    ["1225", "1225", "Christmas Day", ""],
+    ["1228", "1228", "Boxing Day (observed)", ""]],
+   "work":[]
+  },
+  "2027": {
+   "source":"https://www.fiji.gov.fj/Public-Holidays/",
+   "periods":[
+    ["0101", "0101", "New Year's Day", ""],
+    ["0326", "0326", "Good Friday", ""],
+    ["0327", "0327", "Easter Saturday", ""],
+    ["0329", "0329", "Easter Monday", ""],
+    ["0514", "0514", "Girmit Day", ""],
+    ["0528", "0528", "Ratu Sir Lala Sukuna Day", ""],
+    ["0816", "0816", "Prophet's Birthday", ""],
+    ["1011", "1011", "Fiji Day (observed)", ""],
+    ["1029", "1029", "Diwali", ""],
+    ["1227", "1227", "Christmas Day (observed)", ""],
+    ["1228", "1228", "Boxing Day (observed)", ""]],
+   "work":[]
+  }
  }
 }
