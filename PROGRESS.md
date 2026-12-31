@@ -6,3 +6,4 @@ Base 14b5df7. Quick build baseline 179175 entry bytes / 68332 gzip, offline 1931
 3. Replace dock, groups, map, annual and holiday selectors. Migrate browser drivers and audit source/rendered controls.
 4. Check types, units, release inventory, focused Chromium interactions/offline and Pages.
 P0 foundation added. Type checks and placement unit passed. Next integrate year/month and time.
+Picker integration complete. Direct edits clamp the selected date. Previous/next browse only. Shared time input retains projection/step logic. Type and three picker tests passed.

@@ -1,3 +1,4 @@
+import { dropdown } from "./dropdown";
 import {
   addMonths,
   bounds,
@@ -46,8 +47,8 @@ export function calendarPanel(
     nav = el("div", "", "picker-nav"),
     days = el("div", "", "picker-days");
   const year = numeric(t("Year", "年份"), "year"),
-    years = el("select"),
-    months = el("select"),
+    years = el("button"),
+    months = el("button"),
     group = el("div", "", "picker-year");
   const { min, max } = bounds(source),
     lo = min.slice(0, 7),
@@ -57,25 +58,27 @@ export function calendarPanel(
     valid = true;
   const prev = arrow(false, t("Previous Month", "上个月"), () => move(-1)),
     next = arrow(true, t("Next Month", "下个月"), () => move(1));
-  for (let y = +min.slice(0, 4); y <= +max.slice(0, 4); y++)
-    years.add(new Option(y + t("", "年"), String(y)));
+  group.append(year, years);
   years.setAttribute("aria-label", t("Choose Year", "选择年份"));
   months.setAttribute("aria-label", t("Month", "月份"));
-  for (let m = 1; m <= 12; m++)
-    months.add(new Option(zh() ? m + "月" : monthName(m), pad(m)));
-  const down = svg("svg", {
-    viewBox: "0 0 24 24",
-    width: 18,
-    height: 18,
-    fill: "none",
-    stroke: "currentColor",
-    "stroke-width": 1.8,
-    "stroke-linecap": "round",
-    "stroke-linejoin": "round",
-    "aria-hidden": true,
+  year.maxLength = 4;
+  const yearItems = Array.from(
+    { length: +hi.slice(0, 4) - +lo.slice(0, 4) + 1 },
+    (_, i) => {
+      const value = String(+lo.slice(0, 4) + i);
+      return { value, label: value + t("", "年") };
+    },
+  );
+  const monthItems = Array.from({ length: 12 }, (_, i) => ({
+    value: pad(i + 1),
+    label: zh() ? i + 1 + "月" : monthName(i + 1),
+    disabled: false,
+  }));
+  const setYear = dropdown(years, yearItems, "", { input: year, width: "fit" });
+  const setMonth = dropdown(months, monthItems, "", {
+    divider: true,
+    width: "fit",
   });
-  down.append(svg("path", { d: "m6 9 6 6 6-6" }));
-  group.append(year, years, down);
   nav.append(prev, group, months, next);
   for (const day of zh()
     ? "一二三四五六日"
@@ -97,9 +100,10 @@ export function calendarPanel(
     valid = true;
     year.setAttribute("aria-invalid", "false");
     view = month < lo ? lo : month > hi ? hi : month;
-    years.value = year.value = view.slice(0, 4);
-    months.value = view.slice(5);
-    for (const opt of months.options) {
+    if (year.value !== view.slice(0, 4)) year.value = view.slice(0, 4);
+    setYear(year.value);
+    setMonth(view.slice(5));
+    for (const opt of monthItems) {
       const key = year.value + "-" + opt.value;
       opt.disabled = key < lo || key > hi;
     }
@@ -121,23 +125,29 @@ export function calendarPanel(
   function move(delta: number) {
     if (valid) show(addMonths(view + "-01", delta).slice(0, 7));
   }
-  years.onchange = months.onchange = () => {
-    const recovering = !valid;
-    show(years.value + "-" + months.value);
-    if (recovering) change();
-  };
+  function selectMonth(month: string) {
+    show(month);
+    const delta =
+      (+view.slice(0, 4) - +selected.slice(0, 4)) * 12 +
+      +view.slice(5) -
+      +selected.slice(5, 7);
+    const date = addMonths(selected, delta);
+    change(date < min ? min : date > max ? max : date);
+  }
+  years.onchange = months.onchange = () =>
+    selectMonth(years.value + "-" + months.value);
   year.oninput = () => {
     const wasValid = valid,
       n = year.value;
     if (/^\d{4}$/.test(n) && n >= lo.slice(0, 4) && n <= hi.slice(0, 4))
-      show(n + "-" + months.value);
+      selectMonth(n + "-" + months.value);
     else {
       year.setAttribute("aria-invalid", "true");
       valid = false;
       prev.disabled = next.disabled = months.disabled = true;
       for (const b of cells) b.disabled = true;
     }
-    if (valid !== wasValid) change();
+    if (!valid && wasValid) change();
   };
   root.append(nav, days);
   return {
@@ -187,7 +197,6 @@ function repeating(b: HTMLButtonElement, run: () => void) {
 }
 
 export function timePanel(
-  mode: "time" | "datetime",
   twelve: boolean,
   adjust: (delta: number) => void,
   change: () => void,
@@ -203,16 +212,6 @@ export function timePanel(
           ? t("Hour (01–12)", "小时（01–12）")
           : t("Hour (00–23)", "小时（00–23）")
         : t("Minute (00–59)", "分钟（00–59）");
-    if (mode === "time") {
-      const select = el("select");
-      select.dataset.part = part;
-      select.setAttribute("aria-label", label);
-      for (let i = hour ? firstHour : 0; i <= (hour ? lastHour : 59); i++)
-        select.add(new Option(pad(i), pad(i)));
-      select.onchange = change;
-      root.append(select);
-      return select;
-    }
     const input = numeric(label, part);
     const by = hour ? 60 : 1;
     function side(right: boolean) {
@@ -231,6 +230,7 @@ export function timePanel(
       stops.push(repeating(b, act));
       return b;
     }
+    input.maxLength = 2;
     input.oninput = change;
     input.onblur = () => {
       if (/^\d$/.test(input.value)) input.value = pad(+input.value);
@@ -249,30 +249,24 @@ export function timePanel(
   const h = unit(true);
   root.append(el("strong", ":"));
   const m = unit(false);
-  const period = el("div", "", "atlas-duration-options picker-period");
-  function radio(value: string, text: string) {
-    const label = el("label"),
-      input = el("input");
-    input.type = "radio";
-    input.name = "picker-period";
-    input.value = value;
-    input.onchange = change;
-    label.append(input, el("span", text));
-    period.append(label);
-    return input;
+  let pm = false;
+  const period = button("", () => {
+    setPeriod(!pm);
+    change();
+  });
+  function setPeriod(next: boolean) {
+    pm = next;
+    const text = pm ? t("PM", "下午") : t("AM", "上午");
+    period.textContent = period.title = text;
+    period.setAttribute("aria-label", text);
+    period.dataset.period = pm ? "pm" : "am";
   }
-  const am = twelve && radio("am", t("AM", "上午")),
-    pm = twelve && radio("pm", t("PM", "下午"));
   if (twelve) {
-    period.setAttribute("role", "radiogroup");
-    period.setAttribute("aria-label", t("AM or PM", "上午或下午"));
-    root.append(period);
+    period.className = "picker-period";
+    if (zh()) h.parentElement!.prepend(period);
+    else m.parentElement!.append(period);
   }
-  function read(
-    input: HTMLInputElement | HTMLSelectElement,
-    min: number,
-    max: number,
-  ) {
+  function read(input: HTMLInputElement, min: number, max: number) {
     const n = +input.value;
     const ok = /^\d{1,2}$/.test(input.value) && n >= min && n <= max;
     input.setAttribute("aria-invalid", String(!ok));
@@ -284,14 +278,14 @@ export function timePanel(
       const hour = read(h, firstHour, lastHour),
         minute = read(m, 0, 59);
       if (hour === undefined || minute === undefined) return;
-      const canonical = pm ? (hour % 12) + (pm.checked ? 12 : 0) : hour;
+      const canonical = twelve ? (hour % 12) + (pm ? 12 : 0) : hour;
       return pad(canonical) + ":" + pad(minute);
     },
     write(time: string) {
       const hour = +time.slice(0, 2);
       h.value = pad(twelve ? hour % 12 || 12 : hour);
       m.value = time.slice(3);
-      if (am && pm) (hour < 12 ? am : pm).checked = true;
+      if (twelve) setPeriod(hour >= 12);
     },
     stop: () => stops.forEach((stop) => stop()),
   };

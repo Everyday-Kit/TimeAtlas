@@ -60,7 +60,7 @@ function content(
           refresh();
         });
   const time =
-    s.mode === "date" ? undefined : timePanel(s.mode, twelve, adjust, refresh);
+    s.mode === "date" ? undefined : timePanel(twelve, adjust, refresh);
   if (calendar) box.append(calendar.root);
   if (time) box.append(time.root);
   box.append(error, options);
@@ -160,7 +160,10 @@ function content(
     const next = value && step(s, value, n);
     if (next) write(next);
   }
-  load(s.value, s.mode === "datetime" ? s.at : undefined);
+  load(
+    s.mode === "time" && !s.value ? "00:00" : s.value,
+    s.mode === "datetime" ? s.at : undefined,
+  );
   return {
     read: () => value,
     reset: () => write(current(s)),

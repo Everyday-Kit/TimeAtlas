@@ -152,7 +152,6 @@
   padding-inline: 4px;
 }
 #date-dialog[data-mode="time"] {
-  --clock-columns: 1fr 18px 1fr;
   min-width: 0;
   width: 224px;
 }
@@ -161,7 +160,7 @@
 }
 #date-dialog[data-mode="time"] .atlas-fixed-footer {
   display: grid;
-  grid-template-columns: var(--clock-columns);
+  grid-template-columns: 1fr 18px 1fr;
   gap: 0;
   border: 0;
   padding-top: 0;
@@ -174,6 +173,5 @@
   grid-column: 3;
 }
 #date-dialog[data-mode="time"] .atlas-fixed-footer .atlas-btn {
-  min-height: var(--button-height-normal);
   width: 100%;
 }

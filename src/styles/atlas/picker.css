@@ -6,7 +6,7 @@
   font-variant-numeric: tabular-nums;
   container-type: inline-size;
 }
-.atlas-picker :is(button, input:where(:not([type="radio"])), select),
+.atlas-picker :is(button:not(.atlas-drop), input),
 .atlas-dialog .picker-trigger {
   box-sizing: border-box;
   min-width: 0;
@@ -23,7 +23,7 @@
   min-height: var(--button-height-normal);
   text-align: center;
 }
-.atlas-picker button,
+.atlas-picker button:not(.atlas-drop),
 .atlas-dialog .picker-trigger {
   display: grid;
   place-items: center;
@@ -46,13 +46,13 @@
   border-right: 1.8px solid currentColor;
   border-bottom: 1.8px solid currentColor;
 }
-.atlas-picker :is(input:where(:not([type="radio"])), select) {
+.atlas-picker input {
   font-size: 16px;
   width: 100%;
   font-weight: 600;
   text-align-last: center;
 }
-.atlas-picker input:where(:not([type="radio"])) {
+.atlas-picker input {
   padding-inline: 2px;
 }
 .atlas-picker input[aria-invalid="true"],
@@ -78,31 +78,23 @@
       --button-height-normal
     );
 }
-.picker-year {
-  display: grid;
-  grid-template-columns: 1fr 28px;
+.picker-nav .atlas-drop {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
-.picker-year input {
-  border-radius: 8px 0 0 8px;
-  border-right: 0;
-}
-.picker-year svg {
-  grid-area: 1/2;
-  place-self: center;
-  pointer-events: none;
-  z-index: 1;
-}
-.picker-year select {
-  grid-area: 1/2;
-  appearance: none;
-  -webkit-appearance: none;
-  border-radius: 0 8px 8px 0;
-  color: transparent;
+.atlas-picker .picker-year :is(input, button.drop-toggle) {
+  border: none;
+  background: transparent;
+  min-height: 0;
   padding: 0;
-  background-position: center;
 }
-.picker-year option {
-  color: var(--ink);
+.atlas-picker .picker-year .drop-toggle {
+  place-items: stretch;
+}
+.picker-year:has([aria-invalid="true"]) {
+  border-color: var(--danger);
 }
 .picker-days {
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -148,22 +140,16 @@
   color: var(--button-fill-primary-text);
 }
 .picker-time {
-  grid-template-columns: var(--clock-columns, 1fr 18px 1fr);
+  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
   align-items: center;
   text-align: center;
   gap: 0;
 }
-#date-dialog[data-format="12"] {
-  --clock-columns: 1fr 16px 1fr 88px;
-}
-.picker-time .picker-period {
-  margin-left: 6px;
-  grid-template-columns: 1fr 1fr;
-}
 .picker-unit {
   min-width: 0;
   display: grid;
-  grid-template-columns: 1fr minmax(28px, 1.25fr) 1fr;
+  --unit-columns: minmax(24px, 1fr) minmax(26px, 1.25fr) minmax(24px, 1fr);
+  grid-template-columns: var(--unit-columns);
   align-items: stretch;
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--line);
@@ -173,6 +159,20 @@
   background: transparent;
   padding: 0;
   font-size: 18px;
+}
+.picker-unit:has(> .picker-period:first-child) {
+  grid-template-columns: 36px var(--unit-columns);
+}
+.picker-unit:has(> .picker-period:last-child) {
+  grid-template-columns: var(--unit-columns) 36px;
+}
+.atlas-picker .picker-unit button.picker-period {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--brand);
+  background: transparent;
+  touch-action: manipulation;
 }
 .picker-unit:has([aria-invalid="true"]) {
   box-shadow: inset 0 0 0 1px var(--danger);
@@ -202,8 +202,8 @@
   .picker-days {
     gap: 2px;
   }
-  .picker-year {
-    grid-template-columns: 1fr 24px;
+  .picker-nav .atlas-drop {
+    --drop-end: 24px;
   }
   .picker-days button {
     min-height: var(--button-height-small);

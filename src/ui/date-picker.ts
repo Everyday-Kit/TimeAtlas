@@ -53,8 +53,7 @@ export function mountDatePicker({
     restore?.()?.focus({ preventScroll: true });
     restore = undefined;
   };
-  // A native select can finish a gesture outside the dialog. Only dismiss
-  // when the press and click both occurred on the backdrop.
+  // Only dismiss when the press and click both occurred on the backdrop.
   let backdrop = false;
   function outside(e: MouseEvent) {
     if (e.target !== dialog) return false;
@@ -97,7 +96,7 @@ export function mountDatePicker({
     backdrop = false;
     dialog.dataset.mode = mode;
     dialog.dataset.format = String(state.format);
-    $("date-title").parentElement!.hidden = $("date-close").hidden =
+    $("date-title").parentElement!.hidden = $("date-reset").hidden =
       mode === "time";
     $("date-title").textContent = heading ?? t("Loading…", "加载中…");
     $("date-apply").disabled = $("date-reset").disabled = true;
