@@ -6,7 +6,7 @@
 /* A real, readable home symbol in both card layouts. */
 .atlas-home:not(:empty) {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 5px;
 }
 .atlas-home:empty {
