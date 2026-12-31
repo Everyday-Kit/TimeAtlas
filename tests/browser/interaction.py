@@ -1,6 +1,7 @@
 import os,sys,threading,re
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from picker_helpers import pick_option
 from playwright.sync_api import sync_playwright,expect
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -19,6 +20,15 @@ with sync_playwright() as pw:
   p.goto(url)
   def click(id):p.eval_on_selector('#'+id,'e=>e.click()')
   assert p.locator('.atlas-card').count()==6
+  assert not p.locator("select,datalist,input[list]").count()
+  if mobile:
+   p.tap("#dock-date")
+   p.tap(".drop-toggle")
+   expect(p.locator(".drop-panel")).to_be_visible()
+   p.touchscreen.tap(4,4)
+   expect(p.locator(".drop-panel")).to_have_count(0)
+   expect(p.locator("#date-dialog")).to_be_visible()
+   p.tap("#date-close")
   original_viewport=p.viewport_size
   for width in (320,390,430,1280):
    p.set_viewport_size({'width':width,'height':844})
@@ -305,11 +315,11 @@ with sync_playwright() as pw:
   expect(public_filter).to_have_text(expected_public)
   details.locator('summary').click()
   expect(details.locator('.holiday-details-body')).to_be_visible()
-  year=p.locator('.city-year select')
-  original_year=year.input_value()
-  year.select_option(str(int(original_year)-1))
+  year=p.locator('.city-year .atlas-drop')
+  original_year=year.get_attribute("value")
+  pick_option(year, str(int(original_year)-1))
   expect(details).to_have_js_property('open',True)
-  year.select_option(original_year)
+  pick_option(year, original_year)
   expect(details).to_have_js_property('open',True)
   details.locator('summary').click()
   expect(details.locator('.holiday-details-body')).to_be_hidden()
@@ -396,7 +406,7 @@ with sync_playwright() as pw:
   expect(p.locator('#duration-dialog')).to_be_hidden()
   click('daylight-toggle')
   p.wait_for_selector('#daylight .day-pins button[data-city=london]',state='attached')
-  assert p.locator('#daylight .day-info select').input_value()=='london'
+  assert p.locator('#daylight .day-info .map-city').get_attribute("value")=='london'
   zoom=p.locator('.map-tools button')
   expect(zoom.locator('svg')).to_have_count(3)
   expect(zoom.nth(1)).to_be_disabled()

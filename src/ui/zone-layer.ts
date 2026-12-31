@@ -1,3 +1,4 @@
+import { dropdown } from "./dropdown";
 import { mapPaths } from "./map-paths";
 import { zoneOffsets } from "../domain/zone-offsets";
 import {
@@ -49,7 +50,8 @@ export function zoneLayer(
   const scale = document.createElement("div"),
     details = document.createElement("div"),
     foot = document.createElement("div");
-  const select = document.createElement("select");
+  const select = document.createElement("button");
+  let setRegion: ReturnType<typeof dropdown>;
   select.className = "region-picker";
   select.onchange = () => {
     area = select.value || undefined;
@@ -88,9 +90,14 @@ export function zoneLayer(
     lastLanguage = zh();
     const selectedArea = area;
     select.setAttribute("aria-label", t("IANA Region", "IANA 区域"));
-    select.replaceChildren(new Option(t("Choose a Region", "选择区域"), ""));
-    select.append(
-      ...names.map((zone) => new Option(zoneName(zone, zh()), zone)),
+    setRegion = dropdown(
+      select,
+      [
+        { label: t("Choose a Region", "选择区域"), value: "" },
+        ...names.map((zone) => ({ label: zoneName(zone, zh()), value: zone })),
+      ],
+      selectedArea ?? "",
+      { width: "fit" },
     );
     scale.replaceChildren();
     for (const h of [-12, -8, -4, 0, 4, 8, 12, 14]) {
@@ -100,7 +107,6 @@ export function zoneLayer(
       scale.append(item);
     }
     scale.prepend("UTC ");
-    select.value = selectedArea ?? "";
     scale.classList.toggle("clock-key", changes);
     if (changes) civil?.legend(scale);
     foot.textContent = t(
@@ -132,7 +138,7 @@ export function zoneLayer(
     ].join("/");
     if (lastInfo === key) return;
     lastInfo = key;
-    select.value = area ?? "";
+    if (select.value !== (area ?? "")) setRegion(area ?? "");
     details.replaceChildren();
     if (!area) {
       details.textContent = selected

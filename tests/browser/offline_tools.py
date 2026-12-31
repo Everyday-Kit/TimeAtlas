@@ -3,6 +3,7 @@
 import json
 from urllib.parse import quote
 import bench as h
+from picker_helpers import pick_option
 from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as pw:
@@ -71,7 +72,7 @@ with sync_playwright() as pw:
     click("#daylight-toggle")
     p.locator(".map-zones").wait_for()
     click(".map-zones")
-    p.select_option(".region-picker", "Asia/Kathmandu")
+    pick_option(p.locator(".region-picker"), "Asia/Kathmandu")
     expect(p.locator(".region-info button")).to_be_disabled()
     assert p.url == link and saved == p.evaluate("JSON.stringify(localStorage)")
     assert not errors, errors

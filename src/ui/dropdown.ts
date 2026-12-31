@@ -51,7 +51,10 @@ export function dropdown(
   control.setAttribute("role", "combobox");
   control.setAttribute("aria-expanded", "false");
   control.setAttribute("aria-haspopup", "listbox");
-  if (input) trigger.setAttribute("aria-haspopup", "listbox");
+  if (input) {
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+  }
   const empty = !items.some((i) => !i.disabled);
   trigger.setAttribute("aria-disabled", String(empty));
   function write(next: string) {
@@ -129,6 +132,7 @@ export function dropdown(
       else if (bottom > panel.scrollTop + panel.clientHeight)
         panel.scrollTop = bottom - panel.clientHeight;
     }
+    let lastHeight = 0;
     function position() {
       const x = viewport?.offsetLeft ?? 0,
         y = viewport?.offsetTop ?? 0;
@@ -158,6 +162,14 @@ export function dropdown(
       }
       for (const [key, n] of Object.entries(rect))
         panel.style.setProperty(key, n + "px");
+      if (rect.height !== lastHeight) {
+        if (!lastHeight)
+          panel.scrollTop =
+            rows[active]!.offsetTop -
+            (rect.height - rows[active]!.offsetHeight) / 2;
+        lastHeight = rect.height;
+        reveal();
+      }
     }
     const observer = new ResizeObserver(position);
     const visible = new IntersectionObserver(([entry]) => {
@@ -174,7 +186,7 @@ export function dropdown(
         node.removeAttribute("aria-activedescendant");
       }
       dismiss = close = undefined;
-      if (focus && trigger.isConnected) trigger.focus({ preventScroll: true });
+      if (focus && owner.isConnected) owner.focus({ preventScroll: true });
     };
     dismiss = close;
     function choose(i: number) {
@@ -254,16 +266,18 @@ export function dropdown(
       },
       capture,
     );
-    window.addEventListener(
-      "click",
-      (e) => {
-        if (outside(e)) {
-          consume(e);
-          close?.(true);
-        }
-      },
-      capture,
-    );
+    function dismissOutside(e: Event) {
+      if (!outside(e)) return;
+      consume(e);
+      close?.(true);
+    }
+    // WebKit may omit click on the modal backdrop. Cancel the touch here
+    // to prevent a synthesized click reaching the underlying dialog.
+    window.addEventListener("touchstart", dismissOutside, {
+      ...capture,
+      passive: false,
+    });
+    window.addEventListener("click", dismissOutside, capture);
     panel.onmousedown = (e) => e.preventDefault();
     dialog?.addEventListener(
       "cancel",
@@ -284,6 +298,13 @@ export function dropdown(
     window.addEventListener("resize", position, { signal });
     viewport?.addEventListener("resize", position, { signal });
     viewport?.addEventListener("scroll", position, { signal });
+    window.addEventListener(
+      "focusin",
+      (e) => {
+        if (outside(e) && e.target !== input) close?.();
+      },
+      capture,
+    );
     window.addEventListener("pagehide", () => close?.(), { signal });
     observer.observe(anchor);
     visible.observe(anchor);
@@ -292,4 +313,11 @@ export function dropdown(
     if (prefix) search(prefix);
   }
   return write;
+}
+
+export function yearChoices() {
+  return Array.from({ length: 201 }, (_, i) => {
+    const value = String(1900 + i);
+    return { value, label: value };
+  });
 }

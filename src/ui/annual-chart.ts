@@ -1,3 +1,4 @@
+import { dropdown, yearChoices } from "./dropdown";
 import { calendar, type Day, type YearData } from "../domain/annual";
 import type { Location } from "../domain/astronomy";
 import { seasons } from "../domain/paths";
@@ -33,7 +34,7 @@ export function annualChart(
   const seasonKey = seasonNames.map((name, i) =>
     `<span><svg viewBox="0 0 12 16" aria-hidden="true"><circle cx="6" cy="3" r="2.2" fill="${seasonColors[i]}"/><path d="M6 6V15" fill="none" stroke="${seasonColors[i]}" stroke-width="0.9"/></svg>${name}</span>`,
   ).join("");
-  box.innerHTML = `<div class="astro-controls annual-options"><select id="annual-year" aria-label="${t("Year", "年份")}"></select>
+  box.innerHTML = `<div class="astro-controls annual-options"><button type="button" id="annual-year" aria-label="${t("Year", "年份")}"></button>
  <div class="annual-toggles"><label><input id="annual-show-seasons" type="checkbox" checked>${t("Seasons", "二分二至")}</label><label><input id="annual-show-twilight" type="checkbox">${t("Civil Twilight", "民用晨昏")}</label></div></div>
  <div class="annual-plot"><div class="annual-status" role="status" aria-live="polite"></div></div>
  <div class="hint annual-chart-key"><div class="annual-key-items">
@@ -44,11 +45,11 @@ export function annualChart(
  </div><div class="annual-key-seasons">${seasonKey}</div>
  <div>${t("Hours elapsed since local day began", "纵轴为当地当日起经过的小时数")}</div></div>
  <div class="astro-values"></div><div class="annual-legend"></div>
- <div class="astro-controls"><select id="compare-city" aria-label="${t("Compare City", "对比城市")}"></select></div>
+ <div class="astro-controls"><button type="button" id="compare-city" aria-label="${t("Compare City", "对比城市")}"></button></div>
  <div class="hint annual-extremes"></div><div class="hint annual-seasons season-grid"></div>
  <div class="astro-controls annual-actions"><button class="atlas-btn">${t("Daily Details", "当日详情")}</button><button class="atlas-btn">${t("Use Time", "使用此时间")}</button></div>`;
-  const yearBox = box.querySelector("select")!,
-    compare = box.querySelector<HTMLSelectElement>("#compare-city")!,
+  const yearBox = box.querySelector<HTMLButtonElement>("#annual-year")!,
+    compare = box.querySelector<HTMLButtonElement>("#compare-city")!,
     showSeasons = box.querySelector<HTMLInputElement>("#annual-show-seasons")!,
     twilight = box.querySelector<HTMLInputElement>("#annual-show-twilight")!;
   const seasonLegend = box.querySelector<HTMLElement>(".annual-key-seasons")!,
@@ -61,10 +62,9 @@ export function annualChart(
   const status = box.querySelector<HTMLElement>("[role=status]")!,
     values = box.querySelector<HTMLElement>(".astro-values")!,
     legend = box.querySelector<HTMLElement>(".annual-legend")!;
-  const [details, use] = Array.from(box.querySelectorAll("button")) as [
-    HTMLButtonElement,
-    HTMLButtonElement,
-  ];
+  const [details, use] = Array.from(
+    box.querySelectorAll(".annual-actions button"),
+  ) as [HTMLButtonElement, HTMLButtonElement];
   use.hidden = !!ports.lockedShare;
   const plot = svg("svg", {
     viewBox: "0 0 400 224",
@@ -88,9 +88,7 @@ export function annualChart(
     marks = seasons(year, site.zone),
     index = dates.indexOf(day),
     frame = 0;
-  for (let y = 1900; y <= 2100; y++)
-    yearBox.add(new Option(String(y), String(y)));
-  yearBox.value = String(year);
+  dropdown(yearBox, yearChoices(), String(year), { width: "fit" });
   type Track = {
     site: Location;
     name: string;
@@ -101,7 +99,7 @@ export function annualChart(
   };
   const tracks: Track[] = [];
   function options() {
-    compare.replaceChildren(new Option(t("+ Compare City", "+ 对比城市"), ""));
+    const items = [{ label: t("+ Compare City", "+ 对比城市"), value: "" }];
     for (const c of cities)
       if (
         !tracks.some(
@@ -111,7 +109,8 @@ export function annualChart(
             r.site.zone === c.zone,
         )
       )
-        compare.add(new Option(zh() ? c.zh : c.en, c.id));
+        items.push({ label: zh() ? c.zh : c.en, value: c.id });
+    dropdown(compare, items, "", { width: "fit" });
     compare.hidden = tracks.length >= 4;
   }
   function add(site: Location, name: string) {

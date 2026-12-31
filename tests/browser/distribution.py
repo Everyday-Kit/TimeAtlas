@@ -2,6 +2,7 @@
 
 import json,sys
 from urllib.parse import urljoin,quote,urlparse,parse_qs
+from picker_helpers import pick_option
 from playwright.sync_api import sync_playwright
 import bench as h
 
@@ -53,8 +54,10 @@ with sync_playwright() as pw:
  p.locator("#sky-dialog [data-dialog-close]").first.click()
  p.locator("#daylight-toggle").click()
  p.locator(".map-zones").click()
- h.poll(p,"document.querySelectorAll('.region-picker option').length===420")
- p.locator(".region-picker").select_option("Asia/Kathmandu")
+ p.locator(".region-picker").click()
+ assert p.locator(".drop-panel [role=option]").count()==420
+ p.keyboard.press("Escape")
+ pick_option(p.locator(".region-picker"), "Asia/Kathmandu")
  h.poll(p,"document.querySelector('.region-info').textContent.includes('+05:45')")
  assert not errors, errors
  print('fresh offline sky path, annual worker and Kathmandu zone passed')

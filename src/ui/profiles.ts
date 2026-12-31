@@ -1,3 +1,4 @@
+import { dropdown, yearChoices } from "./dropdown";
 import { field } from "./picker";
 import { emptyCalendar, type Calendar } from "../domain/calendar";
 import { loadCalendars } from "../services/calendars";
@@ -213,9 +214,10 @@ export function mountProfiles({
         if (!dialog.open) selectTime(choices[0]!);
       }
     }
+    let showYear: ReturnType<typeof dropdown>;
     function setYear(n: number, nextFilter?: number) {
       if (view.querySelector("#holiday-name")) {
-        nav.querySelector("select")!.value = String(year);
+        showYear(String(year));
         return;
       }
       year = n;
@@ -251,13 +253,16 @@ export function mountProfiles({
       annual.setAttribute("aria-labelledby", tabs[i]!.id);
       if (!i) return;
       if (i === 2 && view.querySelector("#holiday-name")) return;
-      const select = el("select");
+      const select = el("button");
       select.setAttribute("aria-label", t("Year", "年份"));
-      for (let n = 1900; n <= 2100; n++)
-        select.add(new Option(String(n), String(n), false, n === year));
+      showYear = dropdown(select, yearChoices(), String(year), {
+        width: "fit",
+      });
       select.onchange = () => {
         setYear(+select.value);
-        nav.querySelector("select")?.focus({ preventScroll: true });
+        nav
+          .querySelector<HTMLButtonElement>(".atlas-drop")
+          ?.focus({ preventScroll: true });
       };
       nav.replaceChildren(
         el("strong", name(c)),

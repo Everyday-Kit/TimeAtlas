@@ -20,13 +20,13 @@ with sync_playwright() as pw:
     ctx.set_offline(True)
     click("#daylight-toggle")
     h.poll(page, "document.querySelectorAll('.day-pins button').length===6")
-    assert page.locator("#daylight .day-info select").input_value() == 'shanghai'
+    assert page.locator("#daylight .day-info .map-city").get_attribute("value") == 'shanghai'
     assert page.evaluate("""()=>{
       const sizes=[...document.querySelectorAll('.map-tools button')].map(b=>b.getBoundingClientRect());
       return sizes.length===3 && sizes.every(r=>r.width===sizes[0].width && r.height===sizes[0].height);
     }""")
     click('[data-city=london]')
-    assert page.locator("#daylight .day-info select").input_value() == 'london'
+    assert page.locator("#daylight .day-info .map-city").get_attribute("value") == 'london'
     dock_time(page, "2026-06-21T20:00")
     h.poll(page,"document.querySelector('#daylight time').textContent.includes('12:00 UTC')")
     assert '13:00' in page.inner_text('.day-local')
@@ -59,7 +59,7 @@ with sync_playwright() as pw:
         h.poll(page,"document.querySelector('.day-sub').textContent.includes('直射')")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
         assert page.evaluate("""()=>{
-          const select=document.querySelector('.day-info select').getBoundingClientRect();
+          const select=document.querySelector('.day-info .map-city').getBoundingClientRect();
           const alt=document.querySelector('.day-alt').getBoundingClientRect();
           const more=document.querySelector('.day-more').getBoundingClientRect();
           const local=document.querySelector('.day-local').getBoundingClientRect();
@@ -78,7 +78,7 @@ with sync_playwright() as pw:
           return Math.abs(tabs.top-tools.top)<1 && tools.left>=tabs.right;
         }"""),width
         assert page.evaluate("""()=>{
-          const a=document.querySelector('.day-info select').getBoundingClientRect();
+          const a=document.querySelector('.day-info .map-city').getBoundingClientRect();
           const b=document.querySelector('.day-more').getBoundingClientRect();
           return Math.abs(a.height-b.height)<1 && Math.abs(a.height-34)<1;
         }"""),width

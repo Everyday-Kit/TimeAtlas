@@ -1,4 +1,5 @@
 import bench as h
+from picker_helpers import pick_option
 from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as pw:
@@ -47,7 +48,7 @@ with sync_playwright() as pw:
         print(b.version, "cold year", end(), workers)
         assert workers and all("?v=" in w for w in workers)
         year = p.locator("#annual-year")
-        original = year.input_value()
+        original = year.get_attribute("value")
         assert p.evaluate("""()=>{
           const row=document.querySelector('.annual-options').getBoundingClientRect();
           const year=document.querySelector('#annual-year').getBoundingClientRect();
@@ -90,7 +91,7 @@ with sync_playwright() as pw:
           return Math.abs(before.top-after.top)<1 && Math.abs(before.height-after.height)<1;
         }""")
         start()
-        year.select_option("2024")
+        pick_option(year, "2024")
         print("cancel and switch", end())
         done()
         chart = p.locator(".annual")
@@ -170,14 +171,14 @@ with sync_playwright() as pw:
         expect(chart.locator("circle[data-season]")).to_have_count(4)
         count = len(workers)
         start()
-        year.select_option(original)
+        pick_option(year, original)
         done()
         print("cache", end())
         assert len(workers) == count
-        p.locator("#compare-city").select_option("sydney")
+        pick_option(p.locator("#compare-city"), "sydney")
         done()
         assert p.locator(".annual-legend button").count() == 1
-        p.locator("#compare-city").select_option("new-york")
+        pick_option(p.locator("#compare-city"), "new-york")
         done()
         assert p.locator(".annual-legend button").count() == 2
         assert p.locator(".annual-legend").evaluate("""e=>{
@@ -191,7 +192,7 @@ with sync_playwright() as pw:
         p.locator("#sky-altitude-chart").wait_for()
         assert p.locator("#sky-dialog .atlas-dialog-body").evaluate("e=>e.scrollTop===0")
         click("#tab-annual")
-        year.select_option("1990")
+        pick_option(year, "1990")
         click("#sky-dialog [data-dialog-close]")
         h.poll(p, "!document.querySelector('#sky-dialog').open")
         p.wait_for_timeout(400)

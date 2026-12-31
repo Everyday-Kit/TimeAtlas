@@ -66,15 +66,14 @@ textarea,
   flex-wrap: wrap;
   margin: 0 0 12px;
 }
-.atlas-group-bar select {
+.atlas-group-bar .atlas-drop {
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   max-width: 45%;
   min-width: 90px;
   box-sizing: border-box;
-  height: var(--button-height-small);
-  padding: 0 8px;
+  min-height: var(--button-height-small);
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);

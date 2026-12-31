@@ -194,17 +194,6 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-#astro-panel select {
-  max-width: 100%;
-  min-height: var(--button-height-normal);
-  font: inherit;
-  color: inherit;
-  background: var(--paper);
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  padding: 6px;
-}
-
 #astro-panel .annual-options {
   justify-content: space-between;
   flex-wrap: nowrap;
@@ -214,7 +203,6 @@
   min-width: 76px;
   flex: 0 1 100px;
   text-align: start;
-  text-align-last: start;
 }
 .annual-toggles {
   display: flex;

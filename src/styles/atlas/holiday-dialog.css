@@ -118,13 +118,12 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
-.city-year select,
-.city-year button {
+.city-year button:not(.atlas-drop) {
   font: inherit;
   min-height: var(--button-height-normal);
   padding: 4px 8px;
 }
-.city-year select {
+.city-year .atlas-drop {
   max-width: 6em;
   width: auto;
 }

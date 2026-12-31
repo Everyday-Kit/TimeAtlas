@@ -1,7 +1,7 @@
 """First offline map, actual canvas output, gestures and high-DPI lifecycle."""
 from playwright.sync_api import sync_playwright, expect
 import bench as h
-from picker_helpers import dock_time
+from picker_helpers import pick_option, dock_time
 
 with sync_playwright() as pw:
     b = h.launch(pw, False)
@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     reset = p.locator(".map-tools button").last
     pin = p.locator('.day-pins [data-city=london]')
     pin.click()
-    expect(p.locator(".day-info select")).to_have_value("london")
+    expect(p.locator(".day-info .map-city")).to_have_attribute("value", "london")
     p.evaluate("""()=>{
       const el=document.querySelector('.day-world canvas'), g=el.getContext('2d');
       window.world=el;
@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     # halves of the map. No time or palette update should rebuild the mask.
     counts = []
     for mode in ["civil","nautical","astronomical","blue","golden",""]:
-        p.select_option(".day-band select", mode)
+        pick_option(p.locator(".day-band"), mode)
         frames()
         n = p.evaluate("pixels().reduce((n,v,i)=>n+(v!==base[i]),0)")
         if mode:
@@ -104,7 +104,9 @@ with sync_playwright() as pw:
         "buttons=>buttons.every(b=>b.scrollWidth<=b.clientWidth+1)")
     click("#lang")
     click("#theme")
-    h.poll(p, "document.querySelector('.day-band select').options[1].text.includes('民用')")
+    p.locator(".day-band").click()
+    expect(p.locator('.drop-panel [data-value="civil"]')).to_contain_text("民用")
+    p.keyboard.press("Escape")
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     p.evaluate("world.parentElement.style.display='none'")
     frames()

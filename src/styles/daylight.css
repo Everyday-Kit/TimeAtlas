@@ -27,15 +27,6 @@
   cursor: pointer;
   font-weight: 650;
 }
-.clock-tools select {
-  font: inherit;
-  color: inherit;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  padding: 7px;
-  border-radius: 8px;
-  max-width: 100%;
-}
 .clock-event {
   display: block;
   width: 100%;

@@ -76,7 +76,7 @@ with sync_playwright() as pw:
         print(
             "map",
             action("#daylight-toggle", ".day-world"),
-            action(".map-zones", ".region-picker option"),
+            action(".map-zones", ".region-picker.atlas-drop"),
         )
         if not i:
             # Include redraw and a second frame after each zoom change.

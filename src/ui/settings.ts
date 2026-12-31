@@ -1,5 +1,6 @@
+import { dropdown } from "./dropdown";
 import type { Ports, Commands } from "./ports";
-import { $, t, zh } from "./dom";
+import { $, t } from "./dom";
 
 import * as P from "../domain/preferences";
 export function mountSettings(
@@ -42,10 +43,24 @@ export function mountSettings(
     $("sort").title = t("Finish Reordering", "完成排序");
     $("sort").setAttribute("aria-label", $("sort").title);
     $("step").setAttribute("aria-label", t("Ruler Step", "刻度步长"));
-    for (const option of document.querySelectorAll<HTMLOptionElement>(
-      "#settings-dialog option[data-en], #step option[data-en]",
-    ))
-      option.textContent = zh() ? option.dataset.zh! : option.dataset.en!;
+    dropdown(
+      $("step"),
+      [
+        { value: "1", label: t("1 Min", "1 分钟") },
+        { value: "5", label: t("5 Mins", "5 分钟") },
+        { value: "10", label: t("10 Mins", "10 分钟") },
+        { value: "15", label: t("15 Mins", "15 分钟") },
+        { value: "30", label: t("30 Mins", "30 分钟") },
+        { value: "60", label: t("60 Mins", "60 分钟") },
+        { value: "120", label: t("2 Hours", "2 小时") },
+        { value: "240", label: t("4 Hours", "4 小时") },
+        { value: "360", label: t("6 Hours", "6 小时") },
+        { value: "720", label: t("12 Hours", "12 小时") },
+        { value: "1440", label: t("1 Day", "1 天") },
+      ],
+      String(state.step),
+      { width: "fit" },
+    );
   }
   function syncTypography() {
     const mode = P.typography(state.typography);
@@ -74,7 +89,6 @@ export function mountSettings(
     $("show-phase").checked = state.showPhase;
     $("show-dst").checked = state.showDst;
     $("animate-sky").checked = state.animateSky;
-    $("step").value = String(state.step);
     syncRadio("hour-format", String(state.format));
     $("dst").checked = state.dst;
     syncRadio("offset-mode", state.offsetMode);

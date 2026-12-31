@@ -1,3 +1,5 @@
+import { zoneName } from "../data/zone-names-zh";
+import { dropdown } from "./dropdown";
 import { groupForecast } from "./forecast";
 import { calendarText } from "../domain/forecast";
 import { download } from "./elements";
@@ -80,13 +82,23 @@ export function changeMap(
       run: (v: string) => void,
       label: string,
     ) {
-      const input = el("select");
+      const input = el("button");
       input.setAttribute("aria-label", label);
-      for (const [v, k] of items) input.add(new Option(k!, v));
-      input.value = value;
+      dropdown(
+        input,
+        items.map(([v, k]) => ({ value: v!, label: k! })),
+        value,
+        { width: "fit" },
+      );
       input.onchange = () => {
+        const index = Array.from(nav.querySelectorAll(".atlas-drop")).indexOf(
+          input,
+        );
         run(input.value);
         draw();
+        body
+          .querySelectorAll<HTMLButtonElement>(".atlas-drop")
+          [index]?.focus({ preventScroll: true });
       };
       nav.append(input);
     }
@@ -94,7 +106,7 @@ export function changeMap(
       [
         ["all", t("Global", "全球")],
         ["group", t("Current Group", "当前分组")],
-        ...regions.map((r) => [r, r]),
+        ...regions.map((r) => [r, zoneName(r, zh())]),
       ],
       scope,
       (v) => (scope = v),

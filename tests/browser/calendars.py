@@ -2,7 +2,7 @@
 import json
 
 import bench as h
-from picker_helpers import choose
+from picker_helpers import pick_option, choose
 from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as pw:
@@ -60,19 +60,19 @@ with sync_playwright() as pw:
     details.locator("summary").click()
     expect(details.locator(".holiday-details-body")).to_be_visible()
     expect(details.locator(".holiday-details-body")).to_contain_text("Reviewed")
-    p.select_option(".city-year select","2026")
+    pick_option(p.locator(".city-year .atlas-drop"), "2026")
     expect(details).to_have_js_property("open", True)
-    p.select_option(".city-year select","2027")
+    pick_option(p.locator(".city-year .atlas-drop"), "2027")
     expect(details).to_have_js_property("open", True)
     details.locator("summary").click()
     expect(details.locator(".holiday-details-body")).to_be_hidden()
     p.click("#changes-tab")
     expect(p.locator(".forecast-strip")).to_be_visible()
     expect(p.locator(".year-view")).to_contain_text("No change this year")
-    p.select_option(".city-year select","2036")
+    pick_option(p.locator(".city-year .atlas-drop"), "2036")
     p.click("#holidays-tab")
     expect(p.locator(".holiday-info")).to_contain_text("Coverage Unknown")
-    p.select_option(".city-year select","2027")
+    pick_option(p.locator(".city-year .atlas-drop"), "2027")
 
     filter_tabs = p.locator(".holiday-filter-tabs")
 
@@ -108,7 +108,7 @@ with sync_playwright() as pw:
 
     entry("work", "Private Shift")
     selected_filter("Custom")
-    expect(p.locator(".city-year select")).to_have_value("2026")
+    expect(p.locator(".city-year .atlas-drop")).to_have_attribute("value", "2026")
     expect(p.locator(".holiday-list")).to_contain_text("Private Shift")
     p.click("#profile-cancel")
     expect(work).to_have_text("New Year's Day")

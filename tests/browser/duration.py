@@ -1,6 +1,6 @@
 """Focused offline duration and clock-change checks. Run with the project root as argv[1]."""
 import bench as h
-from picker_helpers import choose
+from picker_helpers import pick_option, choose
 from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as pw:
@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     click(".atlas-time")
     choose(page, "2026-12-30T23:43")
     click("#date-apply")
-    page.select_option("#step", "120")
+    pick_option(page.locator("#step"), "120")
     click("#next-step")
     click(".atlas-time")
     expect(page.locator("#date-body .picker-days .primary")).to_have_attribute("data-day","2026-12-31")
@@ -95,10 +95,10 @@ with sync_playwright() as pw:
     page.keyboard.press("Escape")
     click("#daylight-toggle")
     click(".map-changes")
-    page.select_option(".region-picker", "Europe/London")
+    pick_option(page.locator(".region-picker"), "Europe/London")
     expect(page.locator(".region-info")).to_contain_text("London")
     click(".clock-tools > details:first-child > summary")
-    page.select_option('[aria-label="Region"]', "group")
+    pick_option(page.locator('[aria-label="Region"]'), "group")
     with page.expect_download() as calendar:
         click('button[title="Export .ics"]')
     assert "DTSTART:20260308T070000Z" in calendar.value.path().read_text()

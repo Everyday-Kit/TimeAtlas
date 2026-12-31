@@ -342,7 +342,6 @@ html {
   font-size: 14px;
 }
 .atlas-dialog input,
-.atlas-dialog select,
 .atlas-dialog textarea {
   background: var(--bg);
   color: var(--ink);
@@ -355,7 +354,6 @@ html {
   width: 100%;
   max-width: 100%;
 }
-.atlas-dialog select { min-height: var(--button-height-normal); padding-block: 4px; }
 .atlas-dialog input[type="checkbox"] {
   width: auto;
 }

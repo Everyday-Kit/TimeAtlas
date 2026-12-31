@@ -21,7 +21,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .atlas-dialog .field > input,
-.atlas-dialog .field > select,
 .atlas-dialog .field > textarea {
   display: block;
   box-sizing: border-box;

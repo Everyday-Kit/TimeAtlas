@@ -1,3 +1,4 @@
+import { dropdown } from "./dropdown";
 import type { Ports, Commands } from "./ports";
 import { $, t } from "./dom";
 
@@ -46,17 +47,18 @@ export function mountGroups(
   function syncGroups() {
     const select = $("group-select"),
       tabs = $("group-tabs");
-    select.replaceChildren();
+    dropdown(
+      select,
+      state.groups.map((g) => ({ value: g.id, label: g.name })),
+      state.activeGroup,
+      { width: "fit" },
+    );
     tabs.replaceChildren();
     const quick = state.groups.length <= 5;
     select.hidden = quick;
     tabs.hidden = !quick;
     tabs.setAttribute("aria-label", t("City Group", "城市分组"));
     for (const g of state.groups) {
-      const o = document.createElement("option");
-      o.value = g.id;
-      o.textContent = g.name;
-      select.append(o);
       if (quick) {
         const b = document.createElement("button");
         b.type = "button";
@@ -71,7 +73,6 @@ export function mountGroups(
         tabs.append(b);
       }
     }
-    select.value = state.activeGroup;
     select.setAttribute("aria-label", t("City Group", "城市分组"));
     syncGroupBar();
   }

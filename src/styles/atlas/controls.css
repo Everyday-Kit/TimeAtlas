@@ -80,12 +80,27 @@
   line-height: 1.2;
   border-radius: 10px;
 }
-.atlas-dock-step {
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  padding: 0 8px;
-  max-width: 100%;
+#step {
+  font-size: 13px;
+  font-weight: 600;
+  width: 102px;
+}
+#step .drop-caption {
+  padding-inline: 3px 0;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  #step {
+    font-size: 12px;
+    width: 90px;
+    --drop-end: 24px;
+  }
+}
+@media (max-width: 390px) {
+  #step {
+    font-size: 11px;
+    width: 79px;
+  }
 }
 .atlas-dock-head .atlas-btn {
   padding: 0 10px;
@@ -94,7 +109,6 @@
   .atlas-dock-head {
     gap: 8px;
   }
-  .atlas-dock-step,
   .atlas-dock-head .atlas-btn {
     font-size: 12px;
     padding: 0 7px;
@@ -120,8 +134,7 @@
   .atlas-dock-head {
     gap: 4px;
   }
-  .atlas-dock-head .atlas-btn,
-  .atlas-dock-step {
+  .atlas-dock-head .atlas-btn {
     font-size: 11px;
     padding-inline: 5px;
   }
