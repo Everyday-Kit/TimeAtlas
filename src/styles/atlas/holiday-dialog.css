@@ -29,8 +29,10 @@
   padding-top: 10px;
   margin-top: 12px;
 }
-#profile-dialog .profile-section h3 {
+#profile-dialog :is(.profile-section h3, .atlas-position h3) {
   font-size: 15px;
+}
+#profile-dialog .profile-section h3 {
   margin: 0 0 8px;
 }
 #profile-dialog .profile-section .field {

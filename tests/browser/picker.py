@@ -46,6 +46,13 @@ with sync_playwright() as pw:
         boxes = [b.bounding_box() for b in footer.all()]
         assert len(boxes) == (2 if compact else 3)
         assert len({(b["width"], b["height"], b["y"]) for b in boxes}) == 1
+        assert boxes[-1]["height"] == 34
+        assert dialog.locator(".picker-actions").evaluate("""e => {
+            const r=e.getBoundingClientRect(), f=e.parentElement.getBoundingClientRect();
+            const style=getComputedStyle(e.parentElement);
+            return Math.abs(f.right-r.right-parseFloat(style.paddingRight))<1 &&
+                r.width < f.width-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+        }""")
         if compact:
             if not twelve:
                 assert 200 <= dialog.bounding_box()["width"] <= 240
@@ -119,6 +126,24 @@ with sync_playwright() as pw:
     page.keyboard.press("Escape")
     expect(page.locator("#dock-date")).to_be_focused()
 
+    # The home clock does not expose reordering; inspect a movable clock.
+    page.locator(".atlas-city-details-trigger").nth(1).click()
+    order = page.locator(".atlas-position")
+    expect(order).to_be_visible()
+    expect(order.locator("button")).to_have_count(4)
+    expect(order.locator("button svg")).to_have_count(4)
+    assert order.evaluate("""e => {
+        const title=e.querySelector('h3'), count=e.querySelector('.atlas-position-count');
+        const heading=document.querySelector('#profile-dialog .profile-section h3');
+        const buttons=[...e.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
+        const group=e.querySelector('.atlas-position-actions').getBoundingClientRect();
+        return getComputedStyle(title).fontSize===getComputedStyle(heading).fontSize &&
+            getComputedStyle(count).fontSize===getComputedStyle(title).fontSize &&
+            Number(getComputedStyle(count).fontWeight)===400 &&
+            buttons.every(b=>Math.abs(b.width-buttons[0].width)<1 && Math.abs(b.height-buttons[0].height)<1) &&
+            Math.abs(group.right-e.getBoundingClientRect().right)<1;
+    }""")
+    page.click("#profile-cancel")
     page.locator(".atlas-city-details-trigger").first.click()
     page.fill("#profile-note", "draft")
     for field in ["work-start", "work-end", "contact-start", "contact-end"]:

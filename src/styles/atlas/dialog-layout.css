@@ -148,8 +148,13 @@
 }
 #date-dialog .atlas-fixed-footer .atlas-btn {
   min-width: 0;
-  width: clamp(74px, 22vw, 88px);
-  padding-inline: 4px;
+  min-height: var(--button-height-normal);
+  width: clamp(64px, 20vw, 80px);
+  padding: 4px;
+  font-size: 13px;
+}
+#date-dialog .picker-actions {
+  margin-inline-start: auto;
 }
 #date-dialog[data-mode="time"] {
   min-width: 0;
@@ -159,19 +164,9 @@
   width: 316px;
 }
 #date-dialog[data-mode="time"] .atlas-fixed-footer {
-  display: grid;
-  grid-template-columns: 1fr 18px 1fr;
-  gap: 0;
+  display: flex;
+  justify-content: flex-end;
   border: 0;
   padding-top: 0;
   padding-bottom: 14px;
-}
-#date-dialog[data-mode="time"] .picker-actions {
-  display: contents;
-}
-#date-dialog[data-mode="time"] #date-apply {
-  grid-column: 3;
-}
-#date-dialog[data-mode="time"] .atlas-fixed-footer .atlas-btn {
-  width: 100%;
 }

@@ -105,17 +105,46 @@ button.atlas-time {
 .atlas-position:not([hidden]) {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   flex-wrap: wrap;
   margin-block: 10px;
 }
-.atlas-position .atlas-btn {
-  min-height: var(--button-height-small);
-  padding: 3px 8px;
-  min-width: 0;
+.atlas-position h3 {
+  margin: 0;
+  white-space: nowrap;
 }
-.atlas-position small {
-  margin-right: auto;
+.atlas-position-count {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-position-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+.atlas-position .atlas-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: var(--button-height-small);
+  padding: 3px 4px;
+  min-width: 0;
+  font-size: 12px;
+}
+.atlas-position .atlas-button-icon {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 420px) {
+  .atlas-position .atlas-btn {
+    flex-direction: column;
+    gap: 1px;
+    padding-block: 3px;
+  }
 }
 .atlas-swipeable {
   -webkit-touch-callout: none;

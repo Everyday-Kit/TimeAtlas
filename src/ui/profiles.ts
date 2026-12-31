@@ -8,7 +8,7 @@ import { button, el } from "./elements";
 import { showDialogStatus } from "./dialogs";
 import type { ClockDraft, mountPicker } from "./city-picker";
 import type { Ports, Commands } from "./ports";
-import { $, t, zh } from "./dom";
+import { $, svg, t, zh } from "./dom";
 import * as G from "../domain/planner";
 
 export function mountProfiles({
@@ -370,17 +370,32 @@ export function mountProfiles({
     document.querySelector(".atlas-position")?.remove();
     $("profile-source").closest(".atlas-profile-clock")!.after(row);
     const last = state.others.length - 1;
-    const label = document.createElement("small");
+    const label = el("h3", t("Order", "排序")),
+      count = el("span", "", "atlas-position-count"),
+      controls = el("div", "", "atlas-position-actions");
+    label.append(" ", count);
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", t("Order", "排序"));
     const buttons = [
-      t("Top", "置顶"),
-      t("Up", "上移"),
-      t("Down", "下移"),
-      t("Bottom", "置底"),
-    ].map((title, i) => {
-      const b = document.createElement("button");
+      [t("Top", "置顶"), "M5 4h14M12 20V8m-5 5 5-5 5 5"],
+      [t("Up", "上移"), "M12 20V4m-5 5 5-5 5 5"],
+      [t("Down", "下移"), "M12 4v16m-5-5 5 5 5-5"],
+      [t("Bottom", "置底"), "M5 20h14M12 4v12m-5-5 5 5 5-5"],
+    ].map(([title, path], i) => {
+      const b = el("button", "", "atlas-btn");
       b.type = "button";
-      b.className = "atlas-btn";
-      b.textContent = title;
+      const icon = svg("svg", {
+        class: "atlas-button-icon",
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": 1.8,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "aria-hidden": true,
+      });
+      icon.append(svg("path", { d: path! }));
+      b.append(icon, el("span", title!));
       b.onclick = () => {
         pos = [0, pos - 1, pos + 1, last][i]!;
         refresh();
@@ -388,10 +403,11 @@ export function mountProfiles({
       return b;
     });
     function refresh() {
-      label.textContent = t("Order ", "排序 ") + (pos + 1) + "/" + (last + 1);
+      count.textContent = (pos + 1) + "/" + (last + 1);
       buttons.forEach((b, i) => (b.disabled = pos === (i < 2 ? 0 : last)));
     }
-    row.append(label, ...buttons);
+    controls.append(...buttons);
+    row.append(label, controls);
     refresh();
     $("profile-save").onclick = () => {
       if (view.querySelector("#holiday-name")) {
