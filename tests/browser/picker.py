@@ -86,6 +86,19 @@ with sync_playwright() as pw:
         }""")
         assert boxes[1]["x"] - boxes[0]["x"] > boxes[2]["x"] - boxes[1]["x"]
         check_time(body.locator(".inline-time"), int(mode == "datetime"))
+        row = body.locator(".picker-time-row")
+        expect(row).to_have_count(int(mode == "datetime"))
+        if mode == "datetime":
+            label = "时间" if page.locator("html").get_attribute("lang") == "zh-CN" else "Time"
+            expect(row.locator("span")).to_have_text(label)
+            expect(row.get_by_role("group", name=label)).to_be_visible()
+            assert row.evaluate("""(e, width) => {
+                const r=e.getBoundingClientRect(), l=e.firstElementChild.getBoundingClientRect(),
+                    t=e.lastElementChild.getBoundingClientRect();
+                return Math.abs(t.width-width)<1 && Math.abs(t.right-r.right)<1 &&
+                    Math.abs(t.left-l.right-8)<1 &&
+                    Math.abs(l.top+l.height/2-t.top-t.height/2)<1;
+            }""", 148 if twelve else 104)
         expect(body.locator(".inline-time button:not(.picker-period)")).to_have_count(0)
 
     page.click("#dock-date")
@@ -126,6 +139,8 @@ with sync_playwright() as pw:
     expect(panel).to_have_count(0)
     expect(dialog).to_be_visible()
     choose(page, "2026-12-31T23:59")
+    hour.focus()
+    expect(hour).to_have_css("background-color", "rgba(0, 0, 0, 0)")
     hour.fill("1x")
     minute.fill("abc")
     expect(hour).to_have_value("00")
@@ -243,6 +258,7 @@ with sync_playwright() as pw:
     expect(start).to_have_attribute("inputmode", "numeric")
     start.click()
     assert start.evaluate("e=>e.selectionStart===0 && e.selectionEnd===2")
+    expect(start).to_have_css("background-color", "rgba(0, 0, 0, 0)")
     expect(dialog).not_to_be_visible()
     # Simulate a software keyboard that resizes only the visual viewport.
     assert start.evaluate("""input => {

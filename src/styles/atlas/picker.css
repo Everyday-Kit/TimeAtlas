@@ -171,7 +171,11 @@
   }
 }
 /* Keep a single border on the whole editor, including during keyboard entry. */
-.inline-time :is(input:focus, button:focus-visible) {
+.inline-time input:focus {
+  outline: none;
+  background: transparent;
+}
+.inline-time button:focus-visible {
   outline: none;
   background: var(--soft);
 }
@@ -187,7 +191,7 @@
 /* Announce invalid fields without shifting the dialog. Keep DST choices visible. */
 #work-error,
 #contact-error,
-.inline-time:has([aria-invalid="true"]) + .picker-error {
+.picker-time-row:has(.inline-time [aria-invalid="true"]) + .picker-error {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -195,9 +199,26 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-.picker-calendar + .inline-time,
+.picker-time-row,
 .picker-options:not(:empty) {
   margin-top: 10px;
+}
+.picker-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.picker-time-row > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.picker-time-row > .inline-time {
+  flex: none;
+  width: 104px;
+}
+.picker-time-row > .inline-time:has(.picker-period) {
+  width: 148px;
 }
 .picker-error:not(:empty) {
   margin-top: 8px;

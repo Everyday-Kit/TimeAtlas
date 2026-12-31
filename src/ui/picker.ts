@@ -51,7 +51,14 @@ function content(
   });
   const time = s.mode === "datetime" ? inlineTime(twelve, refresh) : undefined;
   box.append(calendar.root);
-  if (time) box.append(time.root);
+  if (time) {
+    const row = el("div", "", "picker-time-row"),
+      timeLabel = t("Time", "时间");
+    time.root.setAttribute("role", "group");
+    time.root.setAttribute("aria-label", timeLabel);
+    row.append(el("span", timeLabel), time.root);
+    box.append(row);
+  }
   box.append(error, options);
   root.replaceChildren(box);
   function resolve(): Selection | undefined {
