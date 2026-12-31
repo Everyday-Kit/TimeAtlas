@@ -2,6 +2,15 @@ import { t } from "./dom";
 import { el } from "./elements";
 import type { EventRow, Contact } from "../domain/events";
 import type { Site } from "../domain/types";
+export function solarName(kind: string) {
+  return kind === "total"
+    ? t("Total Solar Eclipse", "日全食")
+    : kind === "annular"
+      ? t("Annular Solar Eclipse", "日环食")
+      : kind === "hybrid"
+        ? t("Hybrid Solar Eclipse", "全环食")
+        : t("Partial Solar Eclipse", "日偏食");
+}
 export function eclipseDetails(
   root: HTMLElement,
   e: EventRow,
@@ -28,6 +37,55 @@ export function eclipseDetails(
             : c.name;
       p(name + " · " + stamp(c.at));
     }
+  }
+  const path = [
+    "2023-04-20",
+    "2023-10-14",
+    "2024-04-08",
+    "2025-03-29",
+    "2026-08-12",
+    "2027-08-02",
+  ].includes(new Date(e.peak).toISOString().slice(0, 10));
+  if (e.type === "solar") {
+    p(
+      t(
+        "Always use a certified solar viewer (ISO 12312-2). Never look through unfiltered optics or use this estimate to remove protection.",
+        "全程使用符合 ISO 12312-2 的日食观测镜。严禁通过未装专用滤镜的光学设备观日，切勿依此预测摘下防护。",
+      ),
+    );
+    if (v.peak !== undefined) {
+      p(
+        t("Local Geometry", "当地几何食象") +
+          " · " +
+          solarName(v.kind!) +
+          " · " +
+          t("Magnitude", "食分") +
+          " ≈ " +
+          v.magnitude!.toFixed(2),
+      );
+      p(t("Local Maximum", "当地食甚") + " · " + stamp(v.peak));
+      if (v.central)
+        p(
+          t("Central Phase", "中心食阶段") +
+            " ≈ " +
+            Math.round(v.central / 1000) +
+            t("s", "秒"),
+        );
+    }
+    if (path)
+      p(
+        t(
+          "GSFC model at sea level. Narrow segments can be smaller than a pixel. Use local estimates away from the limits.",
+          "按 GSFC 海平面模型计算。狭窄食带可能小于一个像素，边界附近请勿据图判断。",
+        ),
+      );
+    else
+      p(
+        t(
+          "No validated global path for this event.",
+          "本次日食暂无通过验证的全球路径。",
+        ),
+      );
   }
   p(status[v.status]);
   if (v.altitude !== undefined)
@@ -63,9 +121,11 @@ export function eclipseDetails(
       );
     }
     times(e.contacts);
+  }
+  if (e.type === "lunar" || path) {
     import("./events-map")
       .then((m) => {
-        if (!controller.signal.aborted) dispose = m.lunarMap(panel, e, site);
+        if (!controller.signal.aborted) dispose = m.eclipseMap(panel, e, site);
       })
       .catch(() => {
         panel.textContent = t("Map unavailable.", "地图暂不可用。");

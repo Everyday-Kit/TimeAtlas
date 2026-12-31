@@ -1,3 +1,4 @@
+import pathURL from "../worker/events-path.ts?worker&url";
 import { moonFrame, rowLimits } from "../domain/events-lunar";
 import type { EventRow } from "../domain/events";
 import type { Site } from "../domain/types";
@@ -9,7 +10,8 @@ import { dropdown } from "./dropdown";
 import { el } from "./elements";
 import { showDialogStatus } from "./dialogs";
 const colors = ["#172944", "#9971ac", "#f5ca76"];
-export function lunarMap(root: HTMLElement, e: EventRow, site?: Site) {
+export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
+  const solar = e.type === "solar";
   const controller = new AbortController(),
     { signal } = controller;
   const map = el("div", "", "event-map");
@@ -27,26 +29,30 @@ export function lunarMap(root: HTMLElement, e: EventRow, site?: Site) {
     const start = e.start!,
       end = e.end!,
       n = Math.ceil((end - start) / 120000);
-    const frames = Array.from({ length: n + 1 }, (_, i) =>
-      moonFrame(start + ((end - start) * i) / n),
-    );
+    const frames = solar
+      ? []
+      : Array.from({ length: n + 1 }, (_, i) =>
+          moonFrame(start + ((end - start) * i) / n),
+        );
     const toolbar = el("div", "", "event-bar"),
       select = el("button"),
       tools = el("div", "", "map-tools");
     for (const label of ["+", "−", "↺"])
       tools.append(el("button", label, "atlas-btn"));
     select.setAttribute("aria-label", t("Map Interval", "地图时段"));
-    dropdown(
-      select,
-      [
-        { value: "all", label: t("Whole Eclipse", "全程") },
-        { value: String(e.peak), label: t("Greatest Eclipse", "食甚") },
-        ...e.contacts!.map((c) => ({ value: String(c.at), label: c.name })),
-      ],
-      "all",
-      { width: "fit" },
-    );
-    toolbar.append(select, tools);
+    if (!solar)
+      dropdown(
+        select,
+        [
+          { value: "all", label: t("Whole Eclipse", "全程") },
+          { value: String(e.peak), label: t("Greatest Eclipse", "食甚") },
+          ...e.contacts!.map((c) => ({ value: String(c.at), label: c.name })),
+        ],
+        "all",
+        { width: "fit" },
+      );
+    if (!solar) toolbar.append(select);
+    toolbar.append(tools);
     const world = el("div", "", "event-world"),
       canvas = el("canvas"),
       key = el("div", "", "event-key");
@@ -64,25 +70,100 @@ export function lunarMap(root: HTMLElement, e: EventRow, site?: Site) {
     const { view } = mapInput(map, canvas, request, () => {}, signal);
     const measure = mapSize(canvas, view, request, signal);
     let times = frames;
+    let worker: Worker | undefined,
+      busy = false,
+      queued = false;
+    const shades = solar
+      ? ["#172944", "#7076ae", "#ff916c", "#f6d260", "#ffffff"]
+      : colors;
+    if (solar) {
+      const fail = () => {
+        controller.abort();
+        map.textContent = t(
+          "Path calculation unavailable.",
+          "路径计算暂不可用。",
+        );
+      };
+      worker = new Worker(pathURL + "?v=" + import.meta.env.VITE_VERSION);
+      signal.addEventListener("abort", () => worker?.terminate(), {
+        once: true,
+      });
+      worker.onerror = fail;
+      worker.onmessage = ({ data }) => {
+        busy = false;
+        if (!data.pixels) {
+          fail();
+          return;
+        }
+        if (data.revision === view.revision) {
+          ctx.putImageData(
+            new ImageData(
+              new Uint8ClampedArray(data.pixels.buffer),
+              canvas.width,
+            ),
+            0,
+            0,
+          );
+          overlay(data.line);
+        }
+        if (queued) {
+          queued = false;
+          request();
+        }
+      };
+      map.append(
+        el(
+          "p",
+          "Eclipse Predictions by Fred Espenak, NASA's GSFC",
+          "event-reference",
+        ),
+      );
+    }
     select.onchange = () => {
-      times = select.value === "all" ? frames : [moonFrame(+select.value)];
-      const legend = [
-        t("Below", "不可见"),
-        t("Part of the Event", "部分时段"),
-        times === frames ? t("Entire Event", "全程可见") : t("Above", "可见"),
-      ];
+      times = solar
+        ? []
+        : select.value === "all"
+          ? frames
+          : [moonFrame(+select.value)];
+      const legend = solar
+        ? [
+            t("Outside", "食区外"),
+            t("Partial", "偏食"),
+            t("Total", "全食"),
+            t("Annular", "环食"),
+            t("Centerline", "中心线"),
+          ]
+        : [
+            t("Below", "不可见"),
+            t("Part of the Event", "部分时段"),
+            times === frames
+              ? t("Entire Event", "全程可见")
+              : t("Above", "可见"),
+          ];
       key.replaceChildren();
       legend.forEach((text, i) => {
-        if (i === 1 && times !== frames) return;
+        if (!solar && i === 1 && times !== frames) return;
+        if (
+          solar &&
+          i > 1 &&
+          (e.subtype === "partial" ||
+            (i === 2 && e.subtype === "annular") ||
+            (i === 3 && e.subtype === "total"))
+        )
+          return;
         const item = el("span", text),
           icon = el("i");
-        icon.style.background = colors[i]!;
+        icon.style.background = shades[i]!;
         item.prepend(icon);
         key.append(item);
       });
       canvas.setAttribute(
         "aria-label",
-        t("Moon above the horizon", "月心在地平线上方") + " · " + select.title,
+        solar
+          ? t("Solar eclipse visibility and path", "日食可见范围与路径")
+          : t("Moon above the horizon", "月心在地平线上方") +
+              " · " +
+              select.title,
       );
       request();
     };
@@ -91,11 +172,28 @@ export function lunarMap(root: HTMLElement, e: EventRow, site?: Site) {
       frame = 0;
       if (!measure()) return;
       const { pixelsX: w, pixelsY: h, zoom } = view;
-      const image = ctx.createImageData(w, h),
-        pixels = new Uint32Array(image.data.buffer);
-      const palette = colors.map((hex) =>
+      const palette = shades.map((hex) =>
         parseInt("ff" + hex.slice(5) + hex.slice(3, 5) + hex.slice(1, 3), 16),
       );
+      if (worker) {
+        if (busy) {
+          queued = true;
+          return;
+        }
+        busy = true;
+        worker.postMessage({
+          w,
+          h,
+          zoom,
+          palette,
+          revision: view.revision,
+          ...view.bounds,
+          key: new Date(e.peak).toISOString().slice(0, 10),
+        });
+        return;
+      }
+      const image = ctx.createImageData(w, h),
+        pixels = new Uint32Array(image.data.buffer);
       const changes = new Int16Array(w + 1),
         left = view.bounds.left * 360 - 180;
       // Add the visible longitude interval of every sample to a difference
@@ -129,6 +227,10 @@ export function lunarMap(root: HTMLElement, e: EventRow, site?: Site) {
         }
       }
       ctx.putImageData(image, 0, 0);
+      overlay([]);
+    }
+    function overlay(line: [number, number, boolean][]) {
+      const { pixelsX: w, pixelsY: h, zoom } = view;
       view.paint(ctx, (bounds) => {
         ctx.lineWidth = 1 / (w * zoom);
         ctx.strokeStyle = "#ffffffbc";
@@ -138,6 +240,21 @@ export function lunarMap(root: HTMLElement, e: EventRow, site?: Site) {
           ctx.stroke(path);
         }
       });
+      if (line.length) {
+        ctx.lineWidth = 1.2 * view.ratio;
+        for (const shift of [0, -w * zoom]) {
+          ctx.beginPath();
+          let prev = Infinity;
+          for (const [x, y] of line) {
+            if (Math.abs(x - prev) > (w * zoom) / 2) ctx.moveTo(x + shift, y);
+            else ctx.lineTo(x + shift, y);
+            prev = x;
+          }
+          ctx.strokeStyle = "white";
+          ctx.stroke();
+        }
+      }
+      canvas.dataset.drawn = String(view.revision);
       if (site) {
         const { x, y } = view.locate(site);
         ctx.beginPath();

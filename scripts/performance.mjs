@@ -119,7 +119,7 @@ export function checkPerformance(html, files, read, total) {
       (f) =>
         f.startsWith("assets/" + name + "-") &&
         f.endsWith(".js") &&
-        !(name === "events" && /^assets\/events-(worker|map)-/.test(f)),
+        !(name === "events" && /^assets\/events-(worker|map|path)-/.test(f)),
     );
     assert.ok(chunk && !html.includes(chunk), name + " should load on demand");
     return chunk;

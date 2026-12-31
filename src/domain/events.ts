@@ -1,12 +1,16 @@
+import { globalSolar, solarSite } from "./events-solar";
 import { lunar } from "./events-lunar";
 import type { Site } from "./types";
 import { model } from "./astronomy";
 export const revision = model + "/events-1";
-export type Category = "season" | "phase" | "lunar";
+export type Category = "season" | "phase" | "lunar" | "solar";
 export type Contact = { name: string; at: number };
 export type Circumstances = {
   status: "visible" | "part" | "below" | "none" | "uncertain" | "unsupported";
   peak?: number;
+  kind?: string;
+  central?: number;
+  magnitude?: number;
   altitude?: number;
   contacts?: Contact[];
 };
@@ -71,6 +75,21 @@ export function* calculate({ year, site }: Job): Generator<void, EventRow[]> {
     if (peak >= from) {
       const e = event("lunar", "eclipse", peak);
       lunar(e, x, site);
+      rows.push(e);
+    }
+    at = peak + 86400000 * 10;
+    yield;
+  }
+  for (let at = from - 86400000; at < until; ) {
+    const x = Astronomy.SearchGlobalSolarEclipse(new Date(at)),
+      peak = +x.peak.date;
+    if (peak >= until) break;
+    if (peak >= from) {
+      const e = event("solar", "eclipse", peak);
+      globalSolar(x, e);
+      e.local = site
+        ? yield* solarSite(e.peak, site)
+        : { status: "unsupported" };
       rows.push(e);
     }
     at = peak + 86400000 * 10;

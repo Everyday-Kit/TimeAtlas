@@ -49,6 +49,8 @@ with sync_playwright() as pw:
         p.keyboard.press("ArrowLeft")
         p.keyboard.press("Home")
         assert canvas.evaluate("e=>!!e.getContext('2d').getImageData(5,5,1,1).data[3]")
+        pick_option(p.locator("#events-filter"),"solar")
+        dialog.locator("canvas[data-drawn]").wait_for()
         p.keyboard.press("Escape")
         dialog.wait_for(state="hidden")
         assert p.evaluate('document.activeElement.id')=='events-open'

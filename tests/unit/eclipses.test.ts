@@ -66,3 +66,63 @@ test("all lunar eclipses, geometric moonrise/set, horizon limits and polar cases
     peak <= 120 && contact <= 180 && edge <= 0.1 && rise <= 120 && count > 0,
   );
 });
+import { globalSolar, solarSite } from "../../src/domain/events-solar";
+test("global solar catalog, noncentral and hybrid corrections", () => {
+  let at = Date.UTC(1899, 11, 30),
+    max = 0;
+  for (const [kind, ms] of refs.solar) {
+    const x = Astronomy.SearchGlobalSolarEclipse(new Date(at)),
+      e = event("solar", "eclipse", +x.peak.date);
+    globalSolar(x, e);
+    at = e.peak + 864000000;
+    // GSFC lists these borderline events as annular, Swiss as hybrid.
+    const key = x.peak.date.toISOString().slice(0, 10);
+    assert.equal(
+      e.subtype,
+      ["1927-01-03", "1948-05-09"].includes(key) ? "annular" : kind,
+      key,
+    );
+    max = Math.max(max, Math.abs(e.peak - ms) / 1000);
+  }
+  assert.ok(
+    +Astronomy.SearchGlobalSolarEclipse(new Date(at)).peak.date >=
+      Date.UTC(2101, 0, 2),
+  );
+  console.log({ max });
+  assert.ok(max < 120);
+});
+test("local solar geometry, sunrise/set, uncertain edge and below-horizon cases", () => {
+  let maximum = 0,
+    contact = 0,
+    magnitude = 0;
+  for (const [at, lon, lat, kind, peak, times, mag, cut] of refs.local) {
+    const it = solarSite(at, { lon, lat });
+    let step;
+    do {
+      step = it.next();
+    } while (!step.done);
+    const v = step.value;
+    if (kind === "none") {
+      assert.ok(["none", "below"].includes(v.status));
+      continue;
+    }
+    if (lon === -21.94 && kind === "total") {
+      assert.equal(v.status, "uncertain");
+      continue;
+    }
+    assert.equal(v.kind, kind);
+    assert.equal(v.status, cut ? "part" : "visible");
+    const contacts = v.contacts.filter((c) => c.name.startsWith("C"));
+    assert.equal(contacts.length, times.length);
+    contacts.forEach(
+      (c, i) => (contact = Math.max(contact, Math.abs(c.at - times[i]) / 1000)),
+    );
+    // Swiss reports the visible maximum clipped at sunrise for Boston.
+    if (v.altitude >= 0) {
+      maximum = Math.max(maximum, Math.abs(v.peak - peak) / 1000);
+      magnitude = Math.max(magnitude, Math.abs(v.magnitude - mag));
+    } else assert.ok(cut);
+  }
+  console.log({ maximum, contact, magnitude });
+  assert.ok(maximum < 120 && contact < 180 && magnitude < 0.01);
+});

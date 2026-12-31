@@ -50,4 +50,22 @@ def catalog(solar=False):
         d=t[0]+10
     return rows
 
-Path(__file__).with_suffix('.json').write_text(json.dumps(dict(lunar=catalog()),separators=(',',':'))+'\n')
+
+def solar_cases():
+    for y,m,d,lon,lat in [
+        (2024,4,8,-96.8,32.78),(2024,4,8,-74,40.7),(2024,4,8,-21.94,64.15),
+        (2023,10,14,-106.65,35.08),(2023,4,20,114.13,-21.93),
+        (2026,8,12,-21.94,64.15),(2027,8,2,32.64,25.69),
+        (2025,3,29,-0.12,51.5),(2025,3,29,-71.06,42.36),
+        (2024,4,8,113.3,23.1),(2024,4,8,151,-34),
+        (2021,6,10,-74,40.7),(2023,4,20,179.99,3)]:
+        jd=s.julday(y,m,d,0)
+        r,t,a=s.sol_eclipse_when_loc(jd-0.5,(lon,lat,0),flags)
+        peak=s.sol_eclipse_when_glob(jd-0.5,flags)[1][0]
+        assert abs(peak-jd)<1.2
+        if abs(t[0]-peak)>1:
+            yield [ms(peak),lon,lat,"none"]
+        else:
+            yield [ms(peak),lon,lat,"total" if r&s.ECL_TOTAL else "annular" if r&s.ECL_ANNULAR else "partial",
+                   ms(t[0]),[ms(i) for i in t[1:5] if i],round(a[8],5),bool(t[5] or t[6])]
+Path(__file__).with_suffix('.json').write_text(json.dumps(dict(lunar=catalog(),solar=catalog(True),local=list(solar_cases())),separators=(',',':'))+'\n')

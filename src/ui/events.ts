@@ -1,4 +1,4 @@
-import { eclipseDetails } from "./events-eclipse";
+import { eclipseDetails, solarName } from "./events-eclipse";
 import { $, t, zh } from "./dom";
 import { el, button } from "./elements";
 import { showDialogStatus } from "./dialogs";
@@ -21,6 +21,7 @@ type Panel = Pick<
 >;
 const labels = () => ({
   all: t("All Events", "全部天象"),
+  solar: t("Solar Eclipses", "日食"),
   lunar: t("Lunar Eclipses", "月食"),
   total: t("Total Lunar Eclipse", "月全食"),
   partial: t("Partial Lunar Eclipse", "月偏食"),
@@ -38,6 +39,7 @@ const labels = () => ({
   dec_solstice: t("December Solstice", "十二月至点"),
 });
 function title(e: EventRow) {
+  if (e.type === "solar") return solarName(e.subtype);
   return (
     (labels()[e.subtype as keyof ReturnType<typeof labels>] ?? e.subtype) +
     (supermoon(e) ? " · " + labels().supermoon : "")
@@ -82,7 +84,14 @@ export function openEvents(
     })),
     String(year),
   );
-  const types = ["all", "phase", "supermoon", "season", "lunar"] as const;
+  const types = [
+    "all",
+    "phase",
+    "supermoon",
+    "season",
+    "lunar",
+    "solar",
+  ] as const;
   dropdown(
     filter,
     types.map((value) => ({ value, label: labels()[value] })),
@@ -138,7 +147,7 @@ export function openEvents(
           t("m", "分"),
       ),
     );
-    if (e.type === "lunar")
+    if (e.type === "lunar" || e.type === "solar")
       clean = eclipseDetails(
         list,
         e,
