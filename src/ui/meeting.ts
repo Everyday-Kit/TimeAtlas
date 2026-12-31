@@ -21,6 +21,7 @@ export function mountMeeting(
     localLabel,
     selectTime,
     finishMotion,
+    openPicker,
     openDialog,
     openShare,
     downloadCalendar,
@@ -39,6 +40,7 @@ export function mountMeeting(
     | "localLabel"
     | "selectTime"
     | "finishMotion"
+    | "openPicker"
     | "openDialog"
     | "openShare"
     | "downloadCalendar"
@@ -89,6 +91,7 @@ export function mountMeeting(
       max: "2100-12-30",
     };
     editor = field(
+      openPicker,
       trigger,
       source,
       t("Preferred Local Date and Time", "期望当地日期和时间"),
@@ -96,7 +99,7 @@ export function mountMeeting(
       (v) => {
         if (
           v?.mode === "datetime" &&
-          setMeetingStart(v.at, { recenter: true, editing: true })
+          setMeetingStart(v.at, { recenter: true })
         ) {
           if (preferred !== v.at)
             $("meeting-status").textContent = t(
@@ -112,14 +115,6 @@ export function mountMeeting(
       },
     );
     preferred = editor.read() ? target : NaN;
-    trigger.addEventListener("click", syncClosed, { signal });
-  }
-  function syncClosed() {
-    if (
-      $("meeting-date").getAttribute("aria-expanded") === "false" &&
-      Number.isFinite(preferred)
-    )
-      editor?.write({ mode: "datetime", at: preferred });
   }
   const meetingDuration = () =>
     Number(
@@ -231,7 +226,7 @@ export function mountMeeting(
   }
   function setMeetingStart(
     target: number | null,
-    { recenter = false, within = false, exact = false, editing = false } = {},
+    { recenter = false, within = false, exact = false } = {},
   ) {
     if (!Number.isFinite(target) || (!Number.isFinite(preferred) && !recenter))
       return false;
@@ -286,7 +281,7 @@ export function mountMeeting(
       return false;
     }
     preferred = target;
-    if (!editing) editor?.write({ mode: "datetime", at: target });
+    editor?.write({ mode: "datetime", at: target });
     const outside = window && Math.abs(target - window.anchor) > 720 * M;
     syncMeetingSlider(target, recenter || !!outside);
     invalidateMeeting();

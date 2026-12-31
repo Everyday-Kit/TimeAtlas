@@ -17,6 +17,7 @@ export function mountProfiles({
   clock,
   pad,
   actions,
+  openPicker,
   openDialog,
   finishMotion,
   chooseClock,
@@ -40,6 +41,7 @@ export function mountProfiles({
   | "name"
   | "clock"
   | "pad"
+  | "openPicker"
   | "openDialog"
   | "finishMotion"
 > &
@@ -91,7 +93,7 @@ export function mountProfiles({
         now: () => E.inputValue(E.local(Date.now(), city, state.dst)).slice(11),
       };
       const label = trigger.labels![0]!.querySelector(zh() ? ".zh" : ".en")!.textContent!;
-      times.push(field(trigger, source, label,
+      times.push(field(openPicker, trigger, source, label,
         v => v.mode === "time"
           ? clockLabel({hour: +v.time.slice(0, 2), minute: +v.time.slice(3)})
           : "",
@@ -288,6 +290,7 @@ export function mountProfiles({
           const savedProfile = G.profile(state, c.id), days = readDays();
           if (ticket === generation)
             mod.holidays(
+              openPicker,
               view,
               year,
               G.dateKey(E.local(instant(), c, state.dst)),

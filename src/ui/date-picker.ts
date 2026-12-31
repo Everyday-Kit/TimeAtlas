@@ -14,6 +14,7 @@ type Editor = Projection & {
   trigger: () => HTMLElement | null;
 };
 export function mountDatePicker({
+  clockLabel,
   lockedShare,
   name,
   state,
@@ -22,7 +23,13 @@ export function mountDatePicker({
   selectTime,
 }: Pick<
   Ports,
-  "lockedShare" | "name" | "state" | "instant" | "openDialog" | "selectTime"
+  | "clockLabel"
+  | "lockedShare"
+  | "name"
+  | "state"
+  | "instant"
+  | "openDialog"
+  | "selectTime"
 >) {
   const dialog = $("date-dialog"),
     body = $("date-body");
@@ -46,12 +53,35 @@ export function mountDatePicker({
     restore?.()?.focus({ preventScroll: true });
     restore = undefined;
   };
+  // A native select can finish a gesture outside the dialog. Only dismiss
+  // when the press and click both occurred on the backdrop.
+  let backdrop = false;
+  function outside(e: MouseEvent) {
+    if (e.target !== dialog) return false;
+    const r = dialog.getBoundingClientRect();
+    return (
+      e.clientX < r.left ||
+      e.clientX >= r.right ||
+      e.clientY < r.top ||
+      e.clientY >= r.bottom
+    );
+  }
+  dialog.onpointerdown = (e) => {
+    backdrop = e.isPrimary && e.button === 0 && outside(e);
+  };
+  dialog.onpointercancel = () => {
+    backdrop = false;
+  };
+  dialog.onclick = (e) => {
+    if (backdrop && outside(e)) dialog.close();
+    backdrop = false;
+  };
   // Resolve clock projections only after the dialog shell is visible.
   async function openPicker(
     source: Source | ((domain: typeof import("../domain/picker")) => Source),
     accept: (selection: Selection) => void,
     returnTo?: () => HTMLElement | null,
-    context?: Clock,
+    context?: Clock | string,
   ) {
     if (lockedShare || dialog.open) return;
     cleanup();
@@ -61,13 +91,18 @@ export function mountDatePicker({
         ? document.activeElement
         : null;
     restore = returnTo ?? (() => active);
-    city = context;
-    $("date-title").textContent = city ? name(city) : t("Loading…", "加载中…");
+    city = typeof context === "string" ? undefined : context;
+    const mode = typeof source === "function" ? "datetime" : source.mode;
+    const heading = typeof context === "string" ? context : city && name(city);
+    backdrop = false;
+    dialog.dataset.mode = mode;
+    dialog.dataset.format = String(state.format);
+    $("date-title").parentElement!.hidden = $("date-close").hidden =
+      mode === "time";
+    $("date-title").textContent = heading ?? t("Loading…", "加载中…");
     $("date-apply").disabled = $("date-reset").disabled = true;
     $("date-reset").textContent =
-      typeof source !== "function" && source.mode === "date"
-        ? t("Today", "今天")
-        : t("Now", "现在");
+      mode === "date" ? t("Today", "今天") : t("Now", "现在");
     showDialogStatus(body);
     openDialog("date-dialog");
     try {
@@ -78,7 +113,13 @@ export function mountDatePicker({
       ]);
       if (!dialog.open || ticket !== id) return;
       const draft = typeof source === "function" ? source(domain) : source;
-      dispose = ui.modal(body, draft, accept, city ? name(city) : undefined);
+      dispose = ui.modal(
+        body,
+        draft,
+        accept,
+        { twelve: state.format === 12, clockLabel },
+        heading,
+      );
     } catch (err) {
       if (!dialog.open || ticket !== id) return;
       console.error(err);

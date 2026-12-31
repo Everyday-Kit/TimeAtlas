@@ -169,7 +169,8 @@ export function mount(signal: AbortSignal) {
     update,
     openDate: (c, trigger) => openDate(c, undefined, trigger),
   });
-  const { openDate, localizeDate } = mountDatePicker({
+  const { openDate, openPicker, localizeDate } = mountDatePicker({
+    clockLabel,
     lockedShare,
     name,
     state,
@@ -246,6 +247,7 @@ export function mount(signal: AbortSignal) {
       )
         return;
       meeting ??= mod.mountMeeting(signal, {
+        openPicker,
         state,
         instant,
         lockedShare,
@@ -343,6 +345,7 @@ export function mount(signal: AbortSignal) {
     insertDialogs(tools.html);
     bindShare();
     profiles = tools.mountProfiles({
+      openPicker,
       selectTime,
       clockLabel,
       update,

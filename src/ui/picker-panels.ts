@@ -3,7 +3,6 @@ import {
   bounds,
   civilDate,
   grid,
-  increments,
   pad,
   type Source,
 } from "../domain/picker";
@@ -187,16 +186,34 @@ function repeating(b: HTMLButtonElement, run: () => void) {
   return stop;
 }
 
-export function timePanel(adjust: (delta: number) => void, change: () => void) {
+export function timePanel(
+  mode: "time" | "datetime",
+  twelve: boolean,
+  adjust: (delta: number) => void,
+  change: () => void,
+) {
   const root = el("div", "", "picker-time");
   const stops: Array<() => void> = [];
+  const firstHour = twelve ? 1 : 0,
+    lastHour = twelve ? 12 : 23;
   function unit(hour: boolean) {
-    const input = numeric(
-      hour
-        ? t("Hour (00–23)", "小时（00–23）")
-        : t("Minute (00–59)", "分钟（00–59）"),
-      hour ? "hour" : "minute",
-    );
+    const part = hour ? "hour" : "minute",
+      label = hour
+        ? twelve
+          ? t("Hour (01–12)", "小时（01–12）")
+          : t("Hour (00–23)", "小时（00–23）")
+        : t("Minute (00–59)", "分钟（00–59）");
+    if (mode === "time") {
+      const select = el("select");
+      select.dataset.part = part;
+      select.setAttribute("aria-label", label);
+      for (let i = hour ? firstHour : 0; i <= (hour ? lastHour : 59); i++)
+        select.add(new Option(pad(i), pad(i)));
+      select.onchange = change;
+      root.append(select);
+      return select;
+    }
+    const input = numeric(label, part);
     const by = hour ? 60 : 1;
     function side(right: boolean) {
       const act = () => adjust(right ? by : -by);
@@ -224,65 +241,58 @@ export function timePanel(adjust: (delta: number) => void, change: () => void) {
         adjust(e.key === "ArrowUp" ? by : -by);
       }
     };
-    root.append(side(false), input, side(true));
+    const group = el("div", "", "picker-unit");
+    group.append(side(false), input, side(true));
+    root.append(group);
     return input;
   }
   const h = unit(true);
   root.append(el("strong", ":"));
   const m = unit(false);
-  function read(input: HTMLInputElement, max: number) {
-    const ok = /^\d{1,2}$/.test(input.value) && +input.value <= max;
+  const period = el("div", "", "atlas-duration-options picker-period");
+  function radio(value: string, text: string) {
+    const label = el("label"),
+      input = el("input");
+    input.type = "radio";
+    input.name = "picker-period";
+    input.value = value;
+    input.onchange = change;
+    label.append(input, el("span", text));
+    period.append(label);
+    return input;
+  }
+  const am = twelve && radio("am", t("AM", "上午")),
+    pm = twelve && radio("pm", t("PM", "下午"));
+  if (twelve) {
+    period.setAttribute("role", "radiogroup");
+    period.setAttribute("aria-label", t("AM or PM", "上午或下午"));
+    root.append(period);
+  }
+  function read(
+    input: HTMLInputElement | HTMLSelectElement,
+    min: number,
+    max: number,
+  ) {
+    const n = +input.value;
+    const ok = /^\d{1,2}$/.test(input.value) && n >= min && n <= max;
     input.setAttribute("aria-invalid", String(!ok));
-    return ok ? pad(+input.value) : undefined;
+    return ok ? n : undefined;
   }
   return {
     root,
     read() {
-      const hour = read(h, 23),
-        minute = read(m, 59);
-      return hour && minute ? hour + ":" + minute : undefined;
+      const hour = read(h, firstHour, lastHour),
+        minute = read(m, 0, 59);
+      if (hour === undefined || minute === undefined) return;
+      const canonical = pm ? (hour % 12) + (pm.checked ? 12 : 0) : hour;
+      return pad(canonical) + ":" + pad(minute);
     },
     write(time: string) {
-      h.value = time.slice(0, 2);
+      const hour = +time.slice(0, 2);
+      h.value = pad(twelve ? hour % 12 || 12 : hour);
       m.value = time.slice(3);
+      if (am && pm) (hour < 12 ? am : pm).checked = true;
     },
     stop: () => stops.forEach((stop) => stop()),
-  };
-}
-
-export function quickPanel(
-  mode: Source["mode"],
-  adjust: (delta: number) => void,
-) {
-  const root = el("div", "", "picker-quick");
-  const controls = increments(mode).map((delta) => {
-    const n = Math.abs(delta),
-      sign = delta < 0 ? "−" : "+";
-    const date = mode === "date",
-      label = date
-        ? n === 12
-          ? t("1y", "1年")
-          : n + t("mo", "月")
-        : n === 60
-          ? t("1h", "1时")
-          : n + t("m", "分");
-    const full =
-      date && !zh()
-        ? n === 12
-          ? "1 Year"
-          : n === 6
-            ? "6 Months"
-            : "1 Month"
-        : label;
-    const b = button(sign + label, () => adjust(delta), sign + full);
-    b.dataset.delta = String(delta);
-    root.append(b);
-    return { delta, b };
-  });
-  return {
-    root,
-    enable(can: (n: number) => boolean) {
-      for (const { delta, b } of controls) b.disabled = !can(delta);
-    },
   };
 }

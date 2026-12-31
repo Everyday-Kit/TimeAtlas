@@ -1,4 +1,5 @@
 import { civilDate } from "../domain/picker";
+import type { Ports } from "./ports";
 import { field } from "./picker";
 import { holidayName, sourceName } from "./holiday-name";
 import { el, button } from "./elements";
@@ -30,6 +31,7 @@ type Row = {
 };
 
 export function holidays(
+  openPicker: Ports["openPicker"],
   body: HTMLElement,
   year: number,
   selected: string,
@@ -314,7 +316,7 @@ export function holidays(
     settingsBody.append(label);
     check.onchange = () => {
       calendar[key] = check.checked;
-      holidays(body, year, selected, pr, calendar, jump, setYear, details.open, true, filter, today);
+      holidays(openPicker, body, year, selected, pr, calendar, jump, setYear, details.open, true, filter, today);
       body.querySelector<HTMLInputElement>("#" + id)?.focus({ preventScroll: true });
     };
   }
@@ -391,7 +393,7 @@ export function holidays(
       trigger.value = value;
       group.append(caption, trigger);
       fields.append(group);
-      const picker = field(trigger, {mode:"date", value, today}, label,
+      const picker = field(openPicker, trigger, {mode:"date", value, today}, label,
         v => v.mode === "date" ? format(v.date) : "",
         v => {
           if (v?.mode === "date") {

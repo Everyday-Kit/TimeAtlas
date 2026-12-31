@@ -102,8 +102,8 @@ with sync_playwright() as pw:
         for key, day in [("start","2026-12-31"), ("end","2027-01-02")]:
             trigger = "#holiday-" + key
             p.click(trigger)
-            choose(p, day, trigger+"-panel")
-            p.click(trigger)
+            choose(p, day)
+            p.click("#date-apply")
         p.click("#holiday-apply")
 
     entry("work", "Private Shift")

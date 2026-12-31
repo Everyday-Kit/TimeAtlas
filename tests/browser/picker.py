@@ -1,25 +1,61 @@
-"""Focused tests of the released components and host transactions, after caching."""
+"""Exercise the shared popup through its real hosts, including first offline use."""
+import re
 from playwright.sync_api import expect, sync_playwright
 import bench as h
 from picker_helpers import choose
 
 with sync_playwright() as pw:
     browser = h.launch(pw, False)
-    context = h.context(browser, False, 6)
+    context = browser.new_context(timezone_id="Asia/Shanghai", reduced_motion="reduce",
+                                  viewport={"width": 320, "height": 780})
     page = h.page(context)
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    h.load(page, h.url)
+    page.goto(h.url)
     h.ready(page)
     context.set_offline(True)
-    page.emulate_media(reduced_motion="reduce")
-    page.click("#dock-date")
+    page.reload()
+    dialog = page.locator("#date-dialog")
     body = page.locator("#date-body")
-    expect(body.locator(".picker-days button")).to_have_count(42)
-    expect(body.locator(".picker-days span")).to_have_count(7)
+    hour = body.locator("[data-part=hour]")
+    minute = body.locator("[data-part=minute]")
+    apply = page.locator("#date-apply")
+
+    def popup(mode, twelve=False):
+        expect(body.locator(".atlas-picker")).to_be_visible()
+        expect(dialog).to_have_accessible_name(re.compile(r"\S"))
+        expect(dialog).to_have_attribute("data-mode", mode)
+        expect(page.locator(".picker-inline, .picker-quick, [data-delta]")).to_have_count(0)
+        compact = mode == "time"
+        for selector in [".atlas-dialog-header", ".atlas-dialog-x", "#date-close"]:
+            assert dialog.locator(selector).is_visible() != compact
+        expect(body.locator(".picker-days button")).to_have_count(0 if compact else 42)
+        expect(body.locator(".picker-days span")).to_have_count(0 if compact else 7)
+        expect(body.locator(".picker-time")).to_have_count(int(mode != "date"))
+        expect(body.locator(".picker-period input")).to_have_count(2 if twelve and mode != "date" else 0)
+        assert not page.evaluate("document.activeElement.matches('input,select')")
+        assert dialog.evaluate("""d => [...d.querySelectorAll('.atlas-dialog-body,.atlas-fixed-footer,.picker-time,.picker-unit,button,.picker-period span')]
+            .every(e => e.scrollWidth <= e.clientWidth + 1)""")
+        footer = dialog.locator(".atlas-fixed-footer button:visible")
+        boxes = [b.bounding_box() for b in footer.all()]
+        assert len(boxes) == (2 if compact else 3)
+        assert len({(b["width"], b["height"], b["y"]) for b in boxes}) == 1
+        if compact:
+            if not twelve:
+                assert 200 <= dialog.bounding_box()["width"] <= 240
+            for select, box, count in zip([hour, minute], boxes, [12 if twelve else 24, 60]):
+                expect(select.locator("option")).to_have_count(count)
+                assert all(select.bounding_box()[k] == box[k] for k in ["x", "width", "height"])
+        else:
+            assert boxes[1]["x"] - boxes[0]["x"] > boxes[2]["x"] - boxes[1]["x"]
+            expect(body.locator(".picker-unit button")).to_have_count(4 if mode == "datetime" else 0)
+
+    page.click("#dock-date")
+    popup("datetime")
     choose(page, "2026-12-31T23:59")
     body.locator(".picker-time button").last.click()
-    expect(body.locator("[data-day='2027-01-01']")).to_have_attribute("aria-pressed","true")
+    expect(body.locator("[data-day='2027-01-01']")).to_have_attribute("aria-pressed", "true")
+    expect(hour).to_have_value("00")
     body.locator(".picker-nav button").last.click()
     expect(body.locator(".picker-days .primary")).to_have_count(0)
     body.locator(".picker-nav button").first.click()
@@ -27,125 +63,137 @@ with sync_playwright() as pw:
     body.locator(".picker-days .outside").first.click()
     expect(body.locator(".picker-nav > select")).to_have_value("12")
     body.locator("[data-part=year]").fill("1899")
-    expect(page.locator("#date-apply")).to_be_disabled()
+    expect(apply).to_be_disabled()
     page.keyboard.press("Escape")
     expect(page.locator("#dock-date")).to_be_focused()
 
-    # Use the actual versioned bundles to exercise combinations without dedicated host screens.
-    page.evaluate(r"""async () => {
-      const paths = performance.getEntriesByType('resource')
-        .map(r=>r.name).filter(url=>/picker-.*\.js\?/.test(url));
-      const api = Object.assign({}, ...await Promise.all(paths.map(path=>import(path))));
-      const zone = api.projection({zone:'America/New_York'},true);
-      const cases = [
-        {mode:'date',value:'2027-01-31',today:()=> '2028-02-29'},
-        {mode:'time',value:'14:30',now:()=> '03:09'},
-        {mode:'datetime',value:'2026-11-01T01:30',zone,at:1793514600000}
-      ];
-      const form = document.createElement('form');
-      document.body.prepend(form);
-      const events=[], commits=[];
-      form.onsubmit=e=>{e.preventDefault();events.push('submit')};
-      form.onkeydown=e=>events.push(e.key);
-      const inline = cases.map((source,i)=>{
-        const panel=document.createElement('div'); panel.id='inline-'+i;form.append(panel);
-        return api.inline(panel,source,'Test '+i,()=>events.push(i))
-      });
-      window.fixture={inline,form,events,commits,open(i){
-        const d=document.querySelector('#date-dialog');
-        document.querySelector('#date-title').textContent='';
-        const dispose=api.modal(document.querySelector('#date-body'),cases[i],v=>commits.push(v));
-        d.addEventListener('close',dispose,{once:true});d.showModal()
-      }};
-    }""")
-    assert page.evaluate("fixture.inline[2].read().at") == 1793514600000
-    for i, actions in enumerate([[-12,-6,-1,1,6,12],[-60,-30,-15,15,30,60],[-60,-30,-15,15,30,60]]):
-        page.evaluate("i=>fixture.open(i)", i)
-        assert body.locator("[data-delta]").evaluate_all("bs=>bs.map(b=>+b.dataset.delta)") == actions
-        assert body.locator(".picker-calendar").count() == (i != 1)
-        assert body.locator(".picker-time").count() == (i != 0)
-        body.locator("[data-delta]").last.click()
-        if i == 0:
-            page.click("#date-close")
-        elif i == 1:
-            page.click("#date-dialog .atlas-dialog-x")
-        else:
+    page.locator(".atlas-city-details-trigger").first.click()
+    page.fill("#profile-note", "draft")
+    for field in ["work-start", "work-end", "contact-start", "contact-end"]:
+        trigger = page.locator("#" + field)
+        original = trigger.get_attribute("value")
+        trigger.click()
+        popup("time")
+        page.click("#date-reset")
+        hour.select_option("23")
+        minute.select_option("58")
+        expect(trigger).to_have_attribute("value", original)
+        page.mouse.click(3, 3)
+        expect(trigger).to_be_focused()
+        expect(trigger).to_have_attribute("value", original)
+        expect(page.locator("#profile-note")).to_have_value("draft")
+    page.click("#work-start")
+    hour.select_option("00")
+    minute.select_option("01")
+    apply.click()
+    expect(page.locator("#work-start")).to_have_attribute("value", "00:01")
+    page.click("#holidays-tab")
+    page.click("#holiday-add")
+    page.fill("#holiday-name", "draft")
+    for key in ["start", "end"]:
+        trigger = page.locator("#holiday-" + key)
+        original = trigger.get_attribute("value")
+        trigger.click()
+        popup("date")
+        expect(page.locator("#date-reset")).to_have_text("Today")
+        page.click("#date-reset")
+        choose(page, "2028-02-29")
+        if key == "start":
             page.keyboard.press("Escape")
-        expect(page.locator("#date-dialog")).to_be_hidden()
-        assert page.evaluate("fixture.commits.length") == 0
-    page.evaluate("fixture.open(1)")
-    body.locator("[data-part=minute]").press("Enter")
-    assert page.evaluate("fixture.commits") == [{"mode":"time","time":"14:30"}]
-    assert page.locator("form .atlas-fixed-footer,form dialog").count() == 0
-    page.click('#inline-0 [data-delta="1"]')
-    assert page.evaluate("fixture.inline[0].read().date") == "2027-02-28"
-    page.click("#inline-0 .picker-reset")
-    assert page.evaluate("fixture.inline[0].read().date") == "2028-02-29"
-    page.click('#inline-1 [data-delta="30"]')
-    page.click('#inline-1 [data-delta="-15"]')
-    assert page.evaluate("fixture.inline[1].read().time") == "14:45"
-    hour = page.locator("#inline-1 [data-part=hour]")
-    hour.fill("24")
-    expect(page.locator("#inline-1 [data-delta]").first).to_be_disabled()
-    assert not page.evaluate("fixture.form.checkValidity()")
-    hour.press("Escape")
-    hour.press("Enter")
-    assert page.evaluate("fixture.events.slice(-2)") == ["Escape","Enter"]
-    page.click("#inline-1 .picker-reset")
-    assert page.evaluate("fixture.form.checkValidity()")
-    choose(page, "2026-03-08T02:30","#inline-2")
-    assert not page.evaluate("fixture.form.checkValidity()")
-    page.locator("#inline-2 .picker-options button").last.click()
-    assert page.evaluate("fixture.form.checkValidity()")
-    assert page.evaluate("fixture.inline[1].read().time") == "03:09"
-    assert not page.evaluate("fixture.events.includes('submit')")
-    plus = page.locator("#inline-1 .picker-time button").last
-    plus.hover()
-    page.mouse.down()
-    h.poll(page, "fixture.inline[1].read().time !== '03:09'")
-    plus.dispatch_event("pointercancel")
-    stopped = page.evaluate("fixture.inline[1].read().time")
-    page.wait_for_timeout(260)
-    page.mouse.up()
-    assert page.evaluate("fixture.inline[1].read().time") == stopped
-    page.evaluate("fixture.inline.forEach(p=>p.dispose());fixture.form.remove()")
+        else:
+            dialog.locator(".atlas-dialog-x").click()
+        expect(trigger).to_be_focused()
+        expect(trigger).to_have_attribute("value", original)
+        expect(page.locator("#holiday-name")).to_have_value("draft")
+    page.click("#holiday-start")
+    choose(page, "2028-02-29")
+    apply.click()
+    expect(page.locator("#holiday-end")).to_have_attribute("value", "2028-02-29")
+    page.keyboard.press("Escape")
+    page.click("#profile-cancel")
 
-    page.locator(".atlas-city-details-trigger").first.click()
-    page.click("#work-start")
-    start = page.locator("#work-start-panel [data-part=hour]")
-    initial = start.input_value()
-    start.fill("25")
-    expect(page.locator("#profile-save")).to_be_disabled()
-    start.fill("23")
-    expect(page.locator("#profile-save")).to_be_enabled()
-    page.click("#profile-cancel")
-    page.locator(".atlas-city-details-trigger").first.click()
-    page.click("#work-start")
-    expect(start).to_have_value(initial)
-    page.click("#profile-cancel")
     page.click("#meeting-open")
-    page.click("#meeting-date")
-    page.fill("#meeting-date-panel [data-part=minute]","65")
-    expect(page.locator("#meeting-run")).to_be_disabled()
-    page.click("#meeting-date-panel .picker-reset")
+    page.fill("#meeting-name", "draft")
+    meeting = page.locator("#meeting-date")
+    original = meeting.text_content()
+    meeting.click()
+    popup("datetime")
+    minute.fill("65")
+    expect(apply).to_be_disabled()
+    page.click("#date-reset")
+    expect(apply).to_be_enabled()
+    page.click("#date-close")
+    expect(meeting).to_be_focused()
+    expect(meeting).to_have_text(original)
+    expect(page.locator("#meeting-name")).to_have_value("draft")
+    meeting.click()
+    choose(page, "2090-04-05T09:30")
+    apply.click()
+    expect(meeting).not_to_have_text(original)
     expect(page.locator("#meeting-run")).to_be_enabled()
     page.keyboard.press("Escape")
+
+    page.set_viewport_size({"width": 1280, "height": 780})
     page.click("#duration-open")
-    point = page.locator('[id^=duration-point-]').first
-    point.click()
-    page.click("#date-close")
-    expect(point).to_be_focused()
+    for independent in [False, True]:
+        if independent:
+            page.click('.duration-tabs button[title="Independent Intervals"]')
+        point = page.locator('[id^=duration-point-]').first
+        point.click()
+        popup("datetime")
+        page.click("#date-close")
+        expect(point).to_be_focused()
+    page.keyboard.press("Escape")
+
+    page.click("#settings")
+    page.click('#hour-format input[value="12"] + span')
+    page.click("#settings-close")
+    # A skipped wall time also needs localized 12-hour alternatives.
+    page.locator('[data-city-id="new-york"] .atlas-time').click()
+    choose(page, "2026-03-08T02:30")
+    page.click('.picker-period input[value="am"] + span')
+    expect(apply).to_be_disabled()
+    alternatives = body.locator(".picker-options button")
+    expect(alternatives).to_have_count(2)
+    expect(alternatives.first).to_contain_text("01:30 AM")
+    expect(alternatives.last).to_contain_text("03:30 AM")
+    alternatives.last.click()
+    expect(apply).to_be_enabled()
     page.keyboard.press("Escape")
     page.click("#lang")
-    page.emulate_media(color_scheme="dark")
-    page.click("#dock-date")
-    for width in [320,390,430,1280]:
-        page.set_viewport_size({"width":width,"height":780})
-        assert body.locator(".picker-quick").evaluate("""row=>{
-          const b=[...row.children];
-          return b.length===6 && row.scrollWidth<=row.clientWidth &&
-            b.every(x=>x.offsetTop===b[0].offsetTop && x.clientWidth>=x.scrollWidth)
-        }""")
+    page.click("#theme")
+    page.set_viewport_size({"width": 320, "height": 780})
+    card = page.locator(".atlas-time").first
+    card.click()
+    popup("datetime", True)
+    hour.fill("00")
+    expect(apply).to_be_disabled()
+    hour.fill("11")
+    minute.fill("59")
+    page.click('.picker-period input[value="am"] + span')
+    body.locator(".picker-time button").last.click()
+    expect(hour).to_have_value("12")
+    expect(minute).to_have_value("00")
+    expect(body.locator('input[value="pm"]')).to_be_checked()
+    apply.click()
+    card.click()
+    expect(hour).to_have_value("12")
+    expect(body.locator('input[value="pm"]')).to_be_checked()
+    page.keyboard.press("Escape")
+    page.locator(".atlas-city-details-trigger").first.click()
+    for period, canonical in [("am", "00:09"), ("pm", "12:09")]:
+        page.click("#work-end")
+        popup("time", True)
+        hour.select_option("12")
+        minute.select_option("09")
+        page.click(f'.picker-period input[value="{period}"] + span')
+        apply.click()
+        expect(page.locator("#work-end")).to_have_attribute("value", canonical)
+    page.click("#holidays-tab")
+    page.click("#holiday-add")
+    page.click("#holiday-end")
+    popup("date", True)
+    expect(page.locator("#date-reset")).to_have_text("今天")
     assert not errors, errors
-    print("Picker presentations, offline hosts, invalid input, focus, press and layout passed")
+    print("Offline picker hosts, draft isolation, focus, clock formats and layouts passed")
     browser.close()
