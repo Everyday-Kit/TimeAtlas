@@ -33,3 +33,15 @@
     contain-intrinsic-block-size: auto 0px;
   }
 }
+
+/* Keep footer metadata visually separated in both languages. */
+.atlas-main .atlas-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 4px;
+}
+.atlas-footer > span {
+  max-width: 100%;
+}
