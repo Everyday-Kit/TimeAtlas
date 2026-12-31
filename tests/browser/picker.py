@@ -209,7 +209,7 @@ with sync_playwright() as pw:
         expect(order.locator("button svg")).to_have_count(4)
         expect(page.locator(".inline-time .picker-period")).to_have_count(2 if twelve else 0)
         expect(page.locator("#details-panel .inline-time[data-time-mode='" +
-                            ("12-time-center" if twelve else "24-center") + "']")).to_have_count(2)
+                            ("12-full-center" if twelve else "24-center") + "']")).to_have_count(2)
         if twelve:
             side = ".inline-half:first-child > button:first-child" if chinese else ".inline-half:last-child > button:last-child"
             expect(page.locator("#work-start " + side)).to_have_text("上午" if chinese else "AM")

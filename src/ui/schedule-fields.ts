@@ -31,7 +31,7 @@ export function scheduleFields(
   twelve: boolean,
   clockLabel: Ports["clockLabel"],
 ) {
-  const mode = twelve ? "12-time-center" : "24-center";
+  const mode = twelve ? "12-full-center" : "24-center";
   const start = inlineTime(mode, validate, { id: "work-start" });
   const end = inlineTime(mode, validate, { id: "work-end" });
   start.setMinutes(pr.start);
