@@ -64,6 +64,7 @@
   width: 100%;
 }
 .event-world {
+  position: relative;
   border-radius: 12px;
   overflow: hidden;
 }
@@ -102,4 +103,17 @@
   height: 13px;
   border: 1px solid var(--line);
   border-radius: 4px;
+}
+
+.event-world .atlas-dialog-status {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--soft);
+}
+
+#events-body > div:last-child > .atlas-btn {
+  margin: 4px 6px 4px 0;
+  min-height: var(--button-height-normal);
+  white-space: normal;
 }

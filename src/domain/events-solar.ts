@@ -1,5 +1,5 @@
 import type { Site } from "./types";
-import type { Circumstances, EventRow } from "./events";
+import type { Circumstances, EventRow } from "./events-model";
 import { horizon } from "./events-lunar";
 // Five Millennium Catalog types include noncentral eclipses that miss the
 // axis-intersection test. Keep the catalog's annular 1927 and 1948 cases.

@@ -25,8 +25,8 @@ self.onmessage = ({ data }) => {
     if (
       (width > 1 || height > 1) &&
       (radius > 0.05 ||
-        delta < radius * (m && m.alt < 0.05 ? 10 : 1.6) ||
-        (!m && radius > 0.007))
+        delta < radius * (m && m.alt >= 0 && m.alt < 0.05 ? 10 : 1.6) ||
+        (!m && radius > 0.025))
     ) {
       const a = Math.floor(width / 2),
         b = Math.floor(height / 2);

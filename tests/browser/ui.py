@@ -21,7 +21,8 @@ with sync_playwright() as pw:
   assert p.locator('#sky-events dd').count()==4
   assert p.locator('#sky-twilight tbody tr').count()==3
   assert p.locator('#sky-photo tbody tr').count()==2
-  assert p.locator('#sky-moon-events dd').count()==2
+  assert p.locator('#sky-moon-events > div:not(.moon-phase-event) dd').count()==2
+  assert p.locator('#sky-moon-events .moon-phase-event dd').count()==2
   assert p.locator('#sky-events').evaluate('e=>e.children[0].offsetHeight===e.children[1].offsetHeight')
   if not mobile:
    click('#sky-locate');h.poll(p,'document.querySelector("#sky-context").textContent.includes("device")')

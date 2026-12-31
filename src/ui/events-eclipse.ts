@@ -38,14 +38,8 @@ export function eclipseDetails(
       p(name + " · " + stamp(c.at));
     }
   }
-  const path = [
-    "2023-04-20",
-    "2023-10-14",
-    "2024-04-08",
-    "2025-03-29",
-    "2026-08-12",
-    "2027-08-02",
-  ].includes(new Date(e.peak).toISOString().slice(0, 10));
+  const year = new Date(e.peak).getUTCFullYear();
+  const path = e.type === "solar" && year >= 2023 && year <= 2028;
   if (e.type === "solar") {
     p(
       t(
@@ -53,6 +47,13 @@ export function eclipseDetails(
         "全程使用符合 ISO 12312-2 的日食观测镜。严禁通过未装专用滤镜的光学设备观日，切勿依此预测摘下防护。",
       ),
     );
+    if (v.status === "uncertain")
+      p(
+        t(
+          "Too close to a model limit to classify locally.",
+          "接近模型边界，无法可靠判定当地食象。",
+        ),
+      );
     if (v.peak !== undefined) {
       p(
         t("Local Geometry", "当地几何食象") +
@@ -64,11 +65,17 @@ export function eclipseDetails(
           v.magnitude!.toFixed(2),
       );
       p(t("Local Maximum", "当地食甚") + " · " + stamp(v.peak));
+      const contacts = v.contacts!.filter((c) => c.name.startsWith("C"));
+      p(
+        "C1–C4 · " +
+          Math.round((contacts.at(-1)!.at - contacts[0]!.at) / 60000) +
+          t("m", "分"),
+      );
       if (v.central)
         p(
           t("Central Phase", "中心食阶段") +
             " ≈ " +
-            Math.round(v.central / 1000) +
+            Math.round(v.central / 10000) * 10 +
             t("s", "秒"),
         );
     }
@@ -82,14 +89,22 @@ export function eclipseDetails(
     else
       p(
         t(
-          "No validated global path for this event.",
-          "本次日食暂无通过验证的全球路径。",
+          "Verified paths cover 2023–2028 only.",
+          "仅提供 2023–2028 年已验证的全球路径。",
         ),
       );
   }
   p(status[v.status]);
   if (v.altitude !== undefined)
-    p(t("Altitude at Maximum", "食甚高度") + " " + v.altitude.toFixed(1) + "°");
+    p(
+      t("Altitude at Maximum", "食甚高度") +
+        " " +
+        v.altitude.toFixed(1) +
+        "° · " +
+        (v.altitude >= 0
+          ? t("Above", "在地平线上方")
+          : t("Below", "在地平线下方")),
+    );
   times(v.contacts);
   p(
     t(

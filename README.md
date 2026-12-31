@@ -7,6 +7,7 @@ A standalone, bilingual world clock and meeting planner. The root URL opens the 
 - Compare 112 cities, 25 regional clocks and 105 fixed UTC offsets. IANA rules come from the browser. The default group uses your browser location plus New York, London, Sydney, Tokyo and Hong Kong, skipping duplicates.
 - Drag the ruler or use its keyboard controls, tap a clock’s time to set its local date and time or play through time at one step per second. A step is between one minute and one day. Now resumes real time.
 - Select a clock’s name to open **City Details**. Choose **Change** to pick a replacement, then save in **City Details** to apply it. To remove a clock, swipe left or use **Delete** in its details and confirm. The home clock can be changed but cannot be deleted.
+- Open **Astronomy** for upcoming events, a monthly list and local visibility. Select a city, year and event type. Predictions cover 1900–2100. Verified solar maps cover 2023–2028. Meteor shower dates are typical. See [methods and accuracy](ASTRONOMY.md#astronomy-panel).
 - Open **World Maps** between **Plan Meeting** and **Add Clock**. **Daylight** shows the subsolar point and city markers. Use the **Twilight** selector to highlight a twilight interval, Golden Hour or Blue Hour. Zoom with the wheel or pinch around the point of interest up to 8×. **Time Zones** lets you select any mapped land region, inspect its civil time, difference from home and next detected offset change, and add a matching catalog clock. Switch layers without losing playback, zoom or selection. Pan with arrow keys, zoom with +/−, reset with Home and select the center with Enter.
 - The 419 IANA regions use simplified modern boundaries, including on historical dates. Browser time-zone rules supply offsets even when cards use standard time. Empty ocean has no inferred time zone. Border hits are approximate. See [Geography](GEOGRAPHY.md) for the downloadable Open Database License data, derived from Timezone Boundary Builder and © OpenStreetMap contributors.
 - Open **City Details → Holidays** for annual coverage, adjustments and named days off or working days shared across groups. Enable **Show Work Status** for the countdown. **Minimal Cards** and playback hide it. See [calendar sources and refresh](HOLIDAYS.md).
@@ -26,6 +27,7 @@ TimeAtlas 是中英文世界时钟和会议规划工具。默认组包括浏览�
 - 点击卡片上的时间可设置当地日期和时间。拖动时间轴或播放时间后，点击「现在」恢复实时模式。按组设置工作日、跨夜时段和休假，选择会议时间并导出日历。
 - 点击城市名或旁边的箭头打开「城市详情」。点击「修改」选择新时钟，回到详情页保存后生效。左滑卡片或在详情页点击「删除」，确认后即可从当前分组移除。当前城市可以修改，不能删除。
 - 点击日出、日落或当前城市月相打开「日月详情」。太阳部分列出日出日落、三种晨昏和摄影时段，下方是月相、亮面比例和月升月落。在高度图、天空轨迹上拖动预览，可叠加二分二至的太阳轨迹。全年日照支持 1900–2100 年、民用晨昏和最多四地比较。选中日期可返回当天详情。锁定分享仅允许预览。
+- 打开「天文」，按城市、年份和天象类型查看近期天象、月度日历及当地可见性。天象计算覆盖 1900–2100 年，已验证的日食地图覆盖 2023–2028 年。流星雨只列典型日期。详见[算法与误差](ASTRONOMY.md#astronomy-panel)。
 - 点击「会议规划」和「添加时钟」之间的「全球地图」按钮。在昼夜和时区之间切换时，保留时间、播放状态、城市和视野。选择陆地区域可查看当地时间、与主城市的时差、未来偏移变化和可添加的城市。使用方向键平移，+/− 缩放，Home 复位，Enter 选择中心点。
 - 419 个时区以简化的现代边界展示，历史时差由浏览器的时区规则计算。边界附近的命中有误差，未覆盖的海域不推算时区。数据来源、授权和复现方法见[地理说明](GEOGRAPHY.md)。
 - 首次联网请等待页面提示离线就绪。此后即使从未在线打开过，也能断网首次使用地图、天文图表和带二维码的 PNG 导出。点击页脚版本号可检查更新。浏览器清除存储后需联网恢复。定位、剪贴板和安装仍取决于系统支持和权限。

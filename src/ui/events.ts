@@ -210,12 +210,25 @@ export function openEvents(
         ),
       );
     list.append(el("p", e.source + " · " + e.coverage, "event-reference"));
-    if (!p.lockedShare && e.type !== "meteor")
+    if (e.local?.peak !== undefined && !p.lockedShare) {
       list.append(
-        button(t("Use Time", "使用此时间"), () => {
-          p.selectTime(e.peak);
+        button(t("Use Local Maximum", "使用当地食甚"), () => {
+          p.selectTime(e.local!.peak!);
           $("events-dialog").close();
         }),
+      );
+    }
+    if (!p.lockedShare && e.type !== "meteor")
+      list.append(
+        button(
+          e.type === "solar"
+            ? t("Use Global Maximum", "使用全球食甚")
+            : t("Use Time", "使用此时间"),
+          () => {
+            p.selectTime(e.peak);
+            $("events-dialog").close();
+          },
+        ),
       );
   }
   function render() {

@@ -7,6 +7,7 @@ export function mapSize(
   view: Viewport,
   request: () => void,
   signal: AbortSignal,
+  deferResize = false,
 ) {
   let width = canvas.clientWidth,
     height = canvas.clientHeight;
@@ -63,6 +64,7 @@ export function mapSize(
     )
       return false;
     revision = view.revision;
+    if (deferResize) return true;
     if (canvas.width !== view.pixelsX) canvas.width = view.pixelsX;
     if (canvas.height !== view.pixelsY) canvas.height = view.pixelsY;
     return true;

@@ -20,15 +20,17 @@ test("all lunar eclipses, geometric moonrise/set, horizon limits and polar cases
   let at = Date.UTC(1899, 11, 30),
     peak = 0,
     contact = 0,
+    magnitude = 0,
     edge = 0,
     rise = 0,
     count = 0;
-  for (const [kind, ms, times, sites, limits] of refs.lunar) {
+  for (const [kind, ms, times, mag, sites, limits] of refs.lunar) {
     const x = Astronomy.SearchLunarEclipse(new Date(at));
     const e = event("lunar", "eclipse", +x.peak.date);
     lunar(e, x);
     at = e.peak + 864000000;
     assert.equal(e.subtype, kind);
+    magnitude = Math.max(magnitude, Math.abs(e.magnitude - mag));
     peak = Math.max(peak, Math.abs(e.peak - ms) / 1000);
     assert.equal(e.contacts.length, times.length);
     e.contacts.forEach(
@@ -61,7 +63,8 @@ test("all lunar eclipses, geometric moonrise/set, horizon limits and polar cases
     +Astronomy.SearchLunarEclipse(new Date(at)).peak.date >=
       Date.UTC(2101, 0, 2),
   );
-  console.log({ peak, contact, rise, edge, count });
+  console.log({ peak, contact, rise, edge, count, magnitude });
+  assert.ok(magnitude < 0.01);
   assert.ok(
     peak <= 120 && contact <= 180 && edge <= 0.1 && rise <= 120 && count > 0,
   );

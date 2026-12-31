@@ -1,5 +1,5 @@
 import type { Site } from "./types";
-import type { Contact, Circumstances, EventRow } from "./events";
+import type { Contact, Circumstances, EventRow } from "./events-model";
 
 const rad = Math.PI / 180,
   au = 149597870.7;

@@ -68,7 +68,7 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
       once: true,
     });
     const { view } = mapInput(map, canvas, request, () => {}, signal);
-    const measure = mapSize(canvas, view, request, signal);
+    const measure = mapSize(canvas, view, request, signal, solar);
     let times = frames;
     let worker: Worker | undefined,
       busy = false,
@@ -77,6 +77,8 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
       ? ["#172944", "#7076ae", "#ff916c", "#f6d260", "#ffffff"]
       : colors;
     if (solar) {
+      const loading = showDialogStatus(el("div"), "calculating");
+      world.append(loading);
       const fail = () => {
         controller.abort();
         map.textContent = t(
@@ -96,6 +98,9 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
           return;
         }
         if (data.revision === view.revision) {
+          loading.remove();
+          if (canvas.width !== view.pixelsX) canvas.width = view.pixelsX;
+          if (canvas.height !== view.pixelsY) canvas.height = view.pixelsY;
           ctx.putImageData(
             new ImageData(
               new Uint8ClampedArray(data.pixels.buffer),

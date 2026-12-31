@@ -25,7 +25,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  print('112 offline cities',h.stats(h.logs))
  p.evaluate("""()=>{document.querySelector('#group-name').value='Test';document.querySelector('#group-new').click()}""")
  expect("document.querySelectorAll('.atlas-card').length===1")
- click('#meeting-open');expect("document.querySelector('#meeting-dialog').open")
+ click('#meeting-open');expect("document.querySelector('#meeting-dialog')?.open")
  p.evaluate("document.querySelector('#meeting-dialog').close()")
  p.evaluate("()=>{const s=document.querySelector('#group-select');s.value='default';s.dispatchEvent(new Event('change'))}")
  expect('document.querySelectorAll("[data-art=ready]").length===112')

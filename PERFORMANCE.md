@@ -165,3 +165,21 @@ The preceding UI copy and astronomy refinements measured 1,010,256 application b
 ### Offline feature-growth headroom (31-Dec-2026)
 
 Build 261231-171 (Actions run 52861960032) measured 1,012,415 application-only raw bytes and 1,372,248 total offline raw bytes; the application ceiling was exceeded by 415 bytes. At the maintainer's request, replace repeated tiny adjustments with bounded headroom: application raw 1,100,000 bytes (previously 1,012,000); combined core and geometry raw 1,430,000 (previously 1,333,000); combined core and geometry gzip 840,000 (previously 780,000). As before, civil-rule and region-name assets are excluded from these combined limits and separately checked. Startup JS (210,000 raw / 82,000 gzip), geography, civil rules, region translation, deferred-import and integrity checks remain unchanged. These are ceilings, not measured new bundle sizes. P3 startup and package optimization remains planned in TODO.md; reassess the ceilings after that work rather than treating this allowance as a size target.
+
+### Astronomy panel (01-Jan-2027)
+
+Compared with `3385500` (270101-269), the integrated 270101-275 distribution has the following sizes in bytes. Node 24.24.0 uses each resource's own gzip stream. The simulated browser connection separately uses Python gzip level 6.
+
+| Resource | Before raw | After raw | Before gzip | After gzip |
+| --- | ---: | ---: | ---: | ---: |
+| Entry JavaScript | 186,725 | 187,660 | 71,093 | 71,335 |
+| Deferred events JS, CSS and workers | 0 | 36,312 | 0 | 18,076 |
+| Full offline inventory | 1,803,227 | 1,841,582 | 916,504 | 935,347 |
+
+The inventory grows from 68 to 75 resources (+2.13% raw, +2.06% gzip). The baseline had 13,489 raw application bytes and 7,602 compressed bytes of combined headroom. Keeping the year worker, interruptible fallback, path renderer and verified coefficients available on first use offline costs more than that headroom. The release checks isolate only deferred `events-*` JS and CSS under a new 52,000 raw / 22,000 gzip cap with no HTML preload. All prior ceilings still apply to their existing scopes, including shared modules and the launcher. The initial script retains its 210,000 / 82,000 limits. The map uses the existing coastline data. No ephemeris dependency or test fixtures are added to the initial download.
+
+In Chromium 158, the five required responses (HTML, entry CSS and JS, two fonts) changed from 423,450 / 217,309 to 425,380 / 217,685 raw / gzip. The first candidate trial also logged an early background artwork request before the second animation frame, totaling 447,193 / 224,241 over six responses. The difference matches east.json (21,813 / 6,556). This timing-based request count can vary. No event computation is required for clock paint.
+
+Run `python tests/browser/events_bench.py .` after building to exercise a fresh offline tab. The two uncached year responses took 178 and 411 ms. The first two solar viewport responses took 154 and 153 ms, followed by 46, 28, 27, 25, 25 and 43 ms during two keyboard zooms and four pans. These are worker message times, excluding final composition. Reopening reused the home result. Six other years evicted it, and zero workers remained after close. A single viewport is capped at 1.5 million pixels (600,000 on reported devices at or below 2 GB) with at most one path computation in flight. This bounds raster work, without claiming a measured browser heap ceiling.
+
+Run `python tests/browser/startup.py . /path/to/previous/dist` with six clocks, 55 ms simulated latency and 420,000 compressed bytes/s per response. Six alternating cold profiles per build gave a median two-frame clock paint of 533.5 → 535.5 ms (+2 ms, within trial variation). Offline readiness was 2,905 → 3,090.5 ms (+185.5 ms). Clock paint is a startup proxy. These timings measure neither physical phones nor user-input latency.

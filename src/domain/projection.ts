@@ -1,9 +1,9 @@
+import { project, unproject } from "./map-coordinates";
 import type { Site } from "./types";
 
 type Point = { x: number; y: number };
 const wrap = (x: number) => x - Math.floor(x);
-import {project,unproject} from "./map-coordinates";
-export {project,unproject};
+export { project, unproject };
 export const maxZoom = 8;
 const clampZoom = (z: number) => Math.max(1, Math.min(maxZoom, z));
 

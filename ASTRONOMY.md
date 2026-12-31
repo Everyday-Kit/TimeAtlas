@@ -51,3 +51,50 @@ Run `node --import tsx scripts/check-annual.mjs` after building to compare the b
 ### Sun & Moon overview
 
 The overview reuses the daily geometric altitude search for nautical (−12°) and astronomical (−18°) twilight. Photography uses the [PhotoPills convention](https://www.photopills.com/articles/sunrise-photography-guide) of −6° to −4° for blue hour and −4° to +6° for golden hour. These are solar elevation ranges. Weather and terrain can change the light you see. When either endpoint is missing or the interval crosses the local date boundary, the table reports no full interval. The daylight bar spans the actual local day, including DST changes.
+
+## Astronomy Panel
+
+**Events** starts at the selected instant in the home city's civil year. A wholly past year shows its past events. **Calendar** includes every month with matching events. **Visibility** gives geometry or observing conditions for the selected clock. Switching clocks preserves the chosen year and filter. Use Time changes the shared timeline only on explicit selection in an unlocked session. A global eclipse maximum and a city's geometric maximum can differ. The latter can be below the horizon.
+
+The model identifier is `AE-2.1.19/events-2`. Global rows use UTC epoch milliseconds with a one-day margin on either side of 1900–2100 year queries, then pass through the city's civil-year filter. Region and fixed clocks still get global events without a made-up observer. The panel uses only catalog positions. It never requests GPS or uploads observing data. Predictions depend on the ephemeris, Earth rotation (ΔT) and civil rules. Historic dates, far-future times, near-horizon and grazing events have additional uncertainty. Times are planning estimates.
+
+### Definitions
+
+- Principal lunar phases use successive geocentric quarter crossings. Equinoxes and solstices use the existing Seasons calculation with global month names. A supermoon here is a full Moon with center-to-center distance at most 360,000 km at that instant. This round cutoff selects near-perigee full Moons. It is a convention without a guaranteed perceptible change.
+- Lunar eclipses use the engine's greatest eclipse and symmetric semi-durations for P1/P4, U1/U4 and U2/U3 when present. Magnitude is the fraction of the lunar diameter inside the relevant shadow at maximum, potentially above one. The similar-triangle shadow uses radii of 6,459 km (Earth including an atmospheric allowance), 695,700 km (Sun) and 1,737.4 km (Moon). Eight grazing cases use catalog durations and magnitudes in `events-lunar.ts`.
+- Solar classification supplements the global search with catalog hybrid and noncentral cases. GSFC takes precedence for the 1927-01-03 and 1948-05-09 annular events classified as hybrid by Swiss Ephemeris. The 2098-10-24 maximum uses catalog TT minus 200 seconds. Local search minimizes outer disk clearance within five hours of greatest eclipse and brackets external and internal contacts. Within 0.0015° of either limit the panel withholds a definitive local classification. Partial magnitude measures the covered fraction of the solar diameter. Central magnitude is the lunar to solar angular radius ratio. Neither is obscured area.
+- Local visibility uses topocentric center crossings of 0° throughout the contact interval at sea level. It excludes refraction, weather, terrain and elevation. Never use a prediction or a map as a cue to remove eye protection. See [NASA eclipse safety](https://science.nasa.gov/eclipses/safety/).
+- Mars through Neptune use apparent geocentric longitude difference of 180° refined around the heliocentric opposition. Mercury and Venus use greatest elongation. Venus–Jupiter approaches are local minima of geocentric angular separation within 3°, bracketed at two-day intervals and refined numerically. Times are approximate to the hour. Sun and planet altitudes describe conditions at the modeled instant.
+- The three recurring showers use nominal activity dates, peak dates and peak radiants from the [IMO 2027 Meteor Shower Calendar, Table 5](https://www.imo.net/files/meteor-shower/cal2027.pdf). Only the numerical facts are transcribed. No calendar text, graphics or annual forecasts are bundled. For each year the sample uses local 02:00 on the nominal date, first occurrence in a fold, then 03:00, 01:00, 00:00, 04:00 or noon if skipped. The sample is omitted if none exist. It describes twilight, lunar altitude and illumination and a fixed radiant without daily drift. No hourly rates, weather or skyglow estimates are implied.
+
+### Eclipse Maps and Sources
+
+Eclipse Predictions by Fred Espenak, NASA's GSFC. The [solar](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html) and [lunar](https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html) catalogs, Besselian elements and path tables are used with the requested acknowledgment. See the source URLs in `scripts/eclipse-elements.py`. The application ships numeric coefficients and selected catalog facts. The much larger verification tables stay in tests.
+
+Lunar layers evaluate the Moon's direction and distance against the WGS84 geodetic horizon at intervals of at most two minutes from P1 to P4. All, some or no samples above the horizon determine the three map classes. Single-contact and maximum layers are instantaneous. Brief grazing crossings can be missed between samples. The local readout solves crossings separately.
+
+Solar maps cover **all 12 UTC events in 2023–2028**. Outside those dates only the global and local calculations are available. A global greatest point alone cannot supply a shadow footprint. The map worker projects the observer onto the Besselian fundamental plane, finds closest approach within daylight including sunrise/set limits, and compares distance with the outer and signed inner radii. The sign distinguishes total and annular segments of a hybrid. Intersecting the axis with the near side of WGS84 gives the central line where applicable. The map shares projection, coastlines, viewport and pan/zoom controls with World Maps. It refines screen tiles near the limits. The figures below are **model errors before rasterization**. Narrow bands can disappear below a pixel. The compact map and the separate topocentric calculation can disagree near an edge.
+
+### Verification
+
+Independent numerical fixtures use pyswisseph 2.10.3.2 with the Moshier ephemeris and SciPy 1.17.0. Swiss Ephemeris is used in standalone validation under its AGPL terms. No Swiss engine or ephemeris files are linked into the app. These are maximum differences on the specified samples, not guaranteed bounds.
+
+| Check | Sample | Maximum difference | Test limit |
+| --- | --- | ---: | ---: |
+| Quarters / seasons | 1900, 2000, 2024, 2027, 2100 | 80.228 / 125.621 s | 180 s |
+| Lunar maximum / contacts | 459 eclipses | 112.628 / 175.627 s | 120 / 180 s |
+| Lunar magnitude | Same catalog | 0.00699 | 0.01 |
+| Lunar rise/set and horizon longitude | 2022–2025, 8 sites including poles and date line, 22 crossings | 2.95 s / 0.00460° | 120 s / 0.1° |
+| Solar greatest eclipse | 454 eclipses | 116.607 s | 120 s |
+| Solar local maximum / contacts / magnitude | 13 cases including no visibility, sunrise and uncertain limits | 8.417 s / 10.646 s / 0.00024 | 120 s / 180 s / 0.01 |
+| Solar axis / inner limits | 878 / 1,756 published GSFC points | 2.876 / 0.218 km | 5 / 10 km |
+| Solar partial limits | 80 independent Moshier roots | 6.853 km | 10 km |
+| Planet times / separation | 63 events across five years | 1,234.414 s / 0.00185° | 1,800 s / 0.05° |
+
+The GSFC path tables independently check implementation of the published elements but share their underlying model. Partial limits use independently solved topocentric disk contacts. Local maxima exclude the below-horizon Boston case where the reference clips at sunrise. Near-edge Reykjavík is explicitly indeterminate.
+
+For regeneration run `python scripts/eclipse-elements.py` with English month parsing and network access to GSFC. Then run `python tests/fixtures/NAME.py` for events, eclipses, partial and planets from the repository root. Normal verification is offline with committed fixtures. Run `npm run check`, `npm test`, `npm run build` and `sh scripts/regression.sh --built /path/to/previous/dist` with Playwright Chromium and WebKit installed.
+
+### Offline Execution
+
+The initial page only installs the launcher. The service worker precaches versioned deferred modules, both workers, engine and map resources after the clock is interactive. Annual requests share a six-entry in-memory LRU keyed by model, year and observer. Filters reuse results. The last subscriber cancels obsolete work. Worker startup failure or timeout falls back to yielding calculation slices with a 5 ms target between generator steps. A failed path worker reports unavailability. The path renderer keeps only the current viewport and coalesces input while a frame is running. Closing the dialog terminates workers and cancels pending requests.

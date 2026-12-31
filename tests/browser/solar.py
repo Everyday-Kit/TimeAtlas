@@ -17,7 +17,7 @@ for mobile in [False,True]:
   def frames():p.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))")
   h.load(p,h.url)
   h.ready(p)
-  h.poll(p,'document.querySelectorAll("[data-art=ready]").length===4&&document.querySelector(".atlas-card .atlas-sky-moon")')
+  h.poll(p,'document.querySelectorAll("[data-clock-type=city][data-art=ready]").length===4&&document.querySelector(".atlas-card .atlas-sky-moon")')
   p.evaluate("""window.card=document.querySelector('.atlas-card');window.art=card.querySelector('.atlas-sky');window.sun=card.querySelector('.atlas-day-art')""")
   assert p.evaluate("""[...document.querySelectorAll('[data-clock-type=zone],[data-clock-type=fixed]')].every(e=>!e.dataset.solar&&!e.querySelector('.atlas-day-art,.atlas-sky-moon'))""")
   def check_card_borders():

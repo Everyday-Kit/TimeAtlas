@@ -40,6 +40,13 @@ def run(browser, url, count):
             const grid = document.getElementById('cards')
             const click = id => document.getElementById(id).click()
             const frames = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))
+            async function opened(id) {
+                for(let frame=0;frame<240;frame++){
+                    if(document.getElementById(id)?.open) return
+                    await frames()
+                }
+                throw Error('Dialog did not open: '+id)
+            }
             async function save(id) {
                 await frames()
                 const original = [...grid.children].map(a => a.querySelector('.atlas-sky'))
@@ -53,15 +60,17 @@ def run(browser, url, count):
             const samples = []
             for(let i=0; i<4; i++) {
                 grid.querySelector('.atlas-city-details-trigger').click()
+                await opened('profile-dialog')
                 document.getElementById('profile-note').value = 'Note ' + i
                 const profile = await save('profile-save')
                 if(grid.querySelector('.atlas-city-note').textContent !== 'Note '+i) throw Error('profile')
                 click('add')
+                await opened('city-dialog')
                 const option = [...document.querySelectorAll('#city-results .city-option')]
                     .find(b => b.textContent.includes('Almaty'))
                 option.click()
                 const add = await save('city-save')
-                grid.querySelector('[data-city-id="almaty"] .atlas-city-details-trigger').click(); click('profile-delete'); click('remove-confirm')
+                grid.querySelector('[data-city-id="almaty"] .atlas-city-details-trigger').click(); await opened('profile-dialog'); click('profile-delete'); click('remove-confirm')
                 await frames()
                 if(i) samples.push({profile,add})
             }

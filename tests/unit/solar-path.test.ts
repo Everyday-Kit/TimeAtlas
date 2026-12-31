@@ -3,6 +3,20 @@ import assert from "node:assert/strict";
 import { bessel } from "../../src/domain/bessel";
 import paths from "../fixtures/solar-path.json";
 import partial from "../fixtures/partial.json";
+import catalog from "../../src/data/bessel.json";
+import eclipses from "../fixtures/eclipses.json";
+test("the advertised map interval is complete and has no unverified entries", () => {
+  const dates = eclipses.solar
+    .map(([, ms]) => new Date(Number(ms)).toISOString().slice(0, 10))
+    .filter((date) => date >= "2023" && date < "2029");
+  assert.equal(dates.length, 12);
+  assert.deepEqual(Object.keys(catalog).sort(), dates);
+  assert.deepEqual(Object.keys(partial).sort(), dates);
+  for (const [kind, ms] of eclipses.solar) {
+    const key = new Date(Number(ms)).toISOString().slice(0, 10);
+    if (dates.includes(key)) assert.equal(key in paths, kind !== "partial");
+  }
+});
 const cos = (lat: number) => Math.cos((lat * Math.PI) / 180);
 function root(f: (x: number) => number, limit = 10) {
   let a = -limit,

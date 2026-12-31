@@ -124,7 +124,9 @@ export function bessel(key: string) {
       if (Math.abs(step) < 0.00001) break;
     }
     const best = at(t);
-    if (best.alt >= 0) return best;
+    // If even the unconstrained closest approach misses by over 0.02
+    // Earth radii, neither horizon can restore contact.
+    if (best.alt >= 0 || best.dist > best.outer + 0.02) return best;
     // A below-horizon maximum can leave a visible segment at sunrise/set.
     // Compare both ends in polar regions where the Sun dips briefly.
     let result: ReturnType<typeof at> | undefined;

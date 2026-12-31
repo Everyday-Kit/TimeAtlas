@@ -110,7 +110,7 @@ with sync_playwright() as pw:
             assert row.evaluate("""e => {
                 const r=e.getBoundingClientRect(), l=e.firstElementChild.getBoundingClientRect(),
                     t=e.lastElementChild.getBoundingClientRect();
-                const children=[...t.querySelectorAll('input,strong,button')].map(n=>n.getBoundingClientRect());
+                const children=[...e.lastElementChild.querySelectorAll('input,strong,button')].map(n=>n.getBoundingClientRect());
                 const expected=2+children.reduce((sum,n)=>sum+n.width,0);
                 return Math.abs(t.width-expected)<1 && Math.abs(t.right-r.right)<1 &&
                     Math.abs(t.left-l.right-8)<1 &&

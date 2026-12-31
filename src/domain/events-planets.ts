@@ -1,5 +1,5 @@
 import type { Site } from "./types";
-import { event, type EventRow } from "./events";
+import { event, type EventRow } from "./events-model";
 const day = 86400000;
 export function* planets(rows: EventRow[], from: number, until: number) {
   const A = Astronomy;

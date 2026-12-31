@@ -1,5 +1,5 @@
 """Exercise a real worker update with two internally consistent release fixtures."""
-import hashlib,json,re,sys,time,threading,mimetypes
+import os,hashlib,json,re,sys,time,threading,mimetypes
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from playwright.sync_api import sync_playwright,expect
@@ -38,7 +38,7 @@ url=f'http://127.0.0.1:{server.server_port}/TimeAtlas/'
 with sync_playwright() as pw:
  for mobile in [False,True]:
   published=original;slow=False
-  b=pw.webkit.launch() if mobile else pw.chromium.launch()
+  b=pw.webkit.launch() if mobile else pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
   context=b.new_context(timezone_id='Asia/Shanghai')
   p=context.new_page()
   p.goto(url)

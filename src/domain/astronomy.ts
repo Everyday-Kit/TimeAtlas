@@ -6,17 +6,30 @@ type Time = Date | { date: Date };
 type Observer = { latitude: number; longitude: number; height: number };
 type Vector = { x: number; y: number; z: number; t: Time };
 type Rotation = { rot: number[][] };
-type Quarter = {quarter:number;time:{date:Date}};
+type Quarter = { quarter: number; time: { date: Date } };
 interface Ephemeris {
-  AngleBetween(a:Vector,b:Vector):number;
-  SearchMaxElongation(body:string,time:Date):{time:{date:Date};visibility:string;elongation:number};
-  SearchRelativeLongitude(body:string,target:number,time:Date):{date:Date};
-  PairLongitude(a:string,b:string,time:Date):number;
-  SearchGlobalSolarEclipse(from:Date):{kind:string;peak:{date:Date}};
-  SearchLunarEclipse(from:Date):{kind:string;peak:{date:Date};sd_penum:number;sd_partial:number;sd_total:number};
+  AngleBetween(a: Vector, b: Vector): number;
+  SearchMaxElongation(
+    body: string,
+    time: Date,
+  ): { time: { date: Date }; visibility: string; elongation: number };
+  SearchRelativeLongitude(
+    body: string,
+    target: number,
+    time: Date,
+  ): { date: Date };
+  PairLongitude(a: string, b: string, time: Date): number;
+  SearchGlobalSolarEclipse(from: Date): { kind: string; peak: { date: Date } };
+  SearchLunarEclipse(from: Date): {
+    kind: string;
+    peak: { date: Date };
+    sd_penum: number;
+    sd_partial: number;
+    sd_total: number;
+  };
   SearchMoonQuarter(from: Date): Quarter;
   NextMoonQuarter(previous: Quarter): Quarter;
-  GeoMoon(time:Time):Vector;
+  GeoMoon(time: Time): Vector;
   Seasons(
     year: number,
   ): Record<
@@ -35,7 +48,7 @@ interface Ephemeris {
     o: Observer,
     ofDate: boolean,
     aberration: boolean,
-  ): { ra: number; dec: number; dist:number };
+  ): { ra: number; dec: number; dist: number };
   Horizon(
     time: Time,
     o: Observer,
@@ -45,7 +58,11 @@ interface Ephemeris {
   Refraction(mode: string, alt: number): number;
   MakeTime(date: Date): Time;
   MoonPhase(time: Time): number;
-  SearchMoonPhase(angle: number, from: Time, days: number): { date: Date } | null;
+  SearchMoonPhase(
+    angle: number,
+    from: Time,
+    days: number,
+  ): { date: Date } | null;
   Illumination(body: string, time: Time): { phase_fraction: number };
   SearchAltitude(
     body: string,
