@@ -14,6 +14,7 @@ const coordinate = (v: number, positive: string, negative: string) =>
 export function showMap(
   panel: HTMLElement,
   ports: MapPorts,
+  coast: Uint8Array,
   close: () => void,
 ) {
   const { scheduler, state, clock, name, clockLabel, dateText, openSky } =
@@ -62,7 +63,7 @@ export function showMap(
     if (zones) layer?.choose(p);
   });
   const measure = mapSize(canvas, view, scheduler.request, controller.signal);
-  const draw = terrain(ctx, view);
+  const draw = terrain(ctx, view, coast);
   let band: Band | undefined;
   function bandLabels() {
     const titles = {
@@ -165,7 +166,6 @@ export function showMap(
       if (zones) layer.mode(changes, clockModule);
       scheduler.request();
     } catch {
-      layer?.dispose();
       layer = undefined;
       if (!controller.signal.aborted)
         zoneBox.textContent = t(
@@ -320,7 +320,6 @@ export function showMap(
   scheduler.request();
   return () => {
     controller.abort();
-    layer?.dispose();
     layer = undefined;
     markers.clear();
     off();

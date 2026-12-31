@@ -1,4 +1,4 @@
-import { decode } from "../domain/zone-geometry";
+import { mapPaths } from "./map-paths";
 import { zoneOffsets } from "../domain/zone-offsets";
 import {
   canonical,
@@ -9,7 +9,7 @@ import {
 } from "../domain/engine";
 import { nextChange } from "../domain/clock-change";
 import type { Site } from "../domain/types";
-import { project, unproject, type Viewport } from "../domain/projection";
+import type { Viewport } from "../domain/projection";
 import { cities } from "../data/cities";
 import type { MapPorts } from "./daylight-panel";
 import { t, zh } from "./dom";
@@ -30,20 +30,8 @@ export function zoneLayer(
   ports: MapPorts,
 ) {
   const { state, clock, name, clockLabel, dateText, scheduler } = ports;
-  const { regions, names, hit } = decode(bytes);
+  const { visible, names, hit } = mapPaths(bytes);
   const { offsets, update } = zoneOffsets(names);
-  const shapes = regions.map((region) => {
-    const path = new Path2D();
-    for (const ring of region.rings) {
-      for (let i = 0; i < ring.length; i += 2) {
-        const { x, y } = project({ lon: ring[i]!, lat: ring[i + 1]! });
-        if (i === 0) path.moveTo(x, y);
-        else path.lineTo(x, y);
-      }
-      path.closePath();
-    }
-    return { path, zone: region.zone, region };
-  });
   let area: string | undefined,
     selected = false,
     last = "",
@@ -211,13 +199,9 @@ export function zoneLayer(
   function paint(
     target: CanvasRenderingContext2D,
     width: number,
-    bounds: Viewport["bounds"],
+    shapes: ReturnType<typeof visible>,
   ) {
-    const { lon: west, lat: north } = unproject(bounds.left, bounds.top);
-    const { lon: east, lat: south } = unproject(bounds.right, bounds.bottom);
-    for (const { path, zone, region: r } of shapes) {
-      if (r.east < west || r.west > east || r.south > north || r.north < south)
-        continue;
+    for (const { path, zone } of shapes) {
       const off = offsets.get(zone);
       const style = changes ? civil?.styles.get(zone) : undefined;
       target.fillStyle =
@@ -241,7 +225,8 @@ export function zoneLayer(
       ctx.fillStyle = "#dae5ed";
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       view.paint(ctx, (bounds) => {
-        paint(ctx, width, bounds);
+        const shapes = visible(bounds);
+        paint(ctx, width, shapes);
         if (area) {
           ctx.fillStyle = "#ffe47480";
           ctx.lineWidth = 2.4 / width;
@@ -262,8 +247,5 @@ export function zoneLayer(
     mode,
     render,
     choose,
-    dispose() {
-      shapes.length = 0;
-    },
   };
 }

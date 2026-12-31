@@ -128,6 +128,9 @@ export function checkPerformance(html, files, read, total) {
   );
   assert.ok(read(deferred("zone-layer")).includes("zones.bin?v=" + version));
   assert.ok(read(deferred("daylight")).includes("zones.bin?v=" + version));
+  assert.ok(
+    files.includes("coast.bin") && entry.includes("coast.bin?v=" + version),
+  );
   console.log("Total gzip", compressed);
   console.log(
     "Entry JS",

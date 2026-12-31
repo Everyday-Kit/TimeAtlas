@@ -66,7 +66,7 @@ The [session](src/state/session.ts) exposes a deeply read-only state type to the
 
 [Card interactions](src/ui/card-interactions.ts), [date selection](src/ui/date-picker.ts) and [clock display](src/ui/time-display.ts) are wired in application.ts. The [sky renderer](src/ui/sky.ts), [Sun & Moon dialog](src/ui/sky-dialog.ts) and [altitude chart](src/ui/altitude-chart.ts) own separate rendering and input lifetimes. [atlas.css](src/styles/atlas.css) declares module order to preserve the cascade. Vite emits one application stylesheet.
 
-See [performance measurements](PERFORMANCE.md) and the [archived rewrite plan](https://github.com/Everyday-Kit/TimeAtlas/blob/13851863545845d22545c2a332acd19f829a12bc/TimeAtlas-rewrite-todo.md). The [coastline converter](scripts/coastline.cjs) is only needed to regenerate the checked-in outlines.
+See [performance measurements](PERFORMANCE.md) and the [archived rewrite plan](https://github.com/Everyday-Kit/TimeAtlas/blob/13851863545845d22545c2a332acd19f829a12bc/TimeAtlas-rewrite-todo.md). The [coastline converter](scripts/coastline.py) is only needed to regenerate the checked-in outlines.
 
 scripts/version.mjs uses the maximum first-parent commit date in UTC+8 (YYMMDD) and a strictly increasing count from the pinned migration baseline. Keep main history append-only. Each commit after the inventory gets a fresh release. Re-running the same commit reproduces the same bytes. The release script stamps HTML, CSS, module and manifest URLs, counts the final package with a fixed-width byte field, hashes the complete directory, then compiles the worker. Verification re-reads the files and checks references. Browser acceptance checks the served requests and cached responses independently.
 

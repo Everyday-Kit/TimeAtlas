@@ -52,3 +52,17 @@ test("viewport wraps either side of 180 degrees and inverts markers", () => {
     assert.ok(Math.abs(v.at(p.x, p.y).lon - lon) < 0.00001);
   }
 });
+
+test("offline coast preserves the Caspian hole, small islands, date line and south pole", () => {
+  const coast = decode(readFileSync("public/coast.bin"));
+  assert.equal(coast.regions.length, 1412);
+  assert.deepEqual(coast.hit({ lon: 51, lat: 42 }), []);
+  for (const [lon, lat] of [
+    [6.62, 0.25],
+    [8.7, 3.5],
+    [-179.99, 68.5],
+    [179.99, 68.5],
+    [0, -89.99],
+  ] as const)
+    assert.deepEqual(coast.hit({ lon, lat }), ["land"]);
+});

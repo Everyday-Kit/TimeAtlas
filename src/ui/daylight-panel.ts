@@ -21,6 +21,7 @@ export type MapPorts = Pick<
 export function mountDaylight(signal: AbortSignal, ports: MapPorts) {
   const button = $("daylight-toggle"),
     panel = $("daylight");
+  let loading: AbortController | undefined;
   let generation = 0,
     dispose: (() => void) | undefined;
   function label() {
@@ -31,6 +32,7 @@ export function mountDaylight(signal: AbortSignal, ports: MapPorts) {
   window.addEventListener("dwk-language", label, { signal });
   function close() {
     generation++;
+    loading?.abort();
     dispose?.();
     dispose = undefined;
     panel.replaceChildren();
@@ -46,12 +48,21 @@ export function mountDaylight(signal: AbortSignal, ports: MapPorts) {
       const ready = window.Astronomy
         ? undefined
         : ports.initAstronomy().catch(() => {});
-      const map = (
-        await Promise.all([import("./daylight"), toolStyle(daylightCSS), ready])
-      )[0];
+      loading = new AbortController();
+      const [map, coast] = await Promise.all([
+        import("./daylight"),
+        fetch("./coast.bin?v=" + import.meta.env.VITE_VERSION, {
+          signal: loading.signal,
+        }).then((response) => {
+          if (!response.ok) throw Error("Coastline");
+          return response.arrayBuffer();
+        }),
+        toolStyle(daylightCSS),
+        ready,
+      ]);
       if (request !== generation) return;
 
-      dispose = map.showMap(panel, ports, () => {
+      dispose = map.showMap(panel, ports, new Uint8Array(coast), () => {
         close();
         button.focus({ preventScroll: true });
       });

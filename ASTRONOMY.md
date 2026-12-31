@@ -28,7 +28,7 @@ The map uses an equirectangular projection. Astronomy Engine supplies the appare
 
 Map time is rounded down to the minute. Selecting a geographic clock displays its reference location, local time and UTC offset. The selector also works for overlapping markers. Region aliases and fixed offsets have no unique point. Closing the map removes the frame subscription and releases its raster.
 
-Land outlines come from [Natural Earth](https://www.naturalearthdata.com/) via [world-atlas 2.0.2](https://github.com/topojson/world-atlas) land-110m, simplified to tenths of a degree for display. See [license](public/world-atlas-LICENSE.txt). These are illustrative coastlines. No map tiles or location data are sent to a map provider.
+Land outlines come from [Natural Earth](https://www.naturalearthdata.com/) via [world-atlas 2.0.2](https://github.com/topojson/world-atlas) land-50m, simplified at 0.035° and rounded to 0.01°. Regenerate with [the coastline script](scripts/coastline.py) and its pinned dependencies. The single local shape set retains São Tomé and Bioko at 8×. The Twilight selector highlights one geometric interval on the continuous gradient, using the same thresholds as the overview. Civil covers −6° to 0°, nautical −12° to −6°, astronomical −18° to −12°, blue −6° to −4° and golden −4° to +6°. See [license](public/world-atlas-LICENSE.txt). These are illustrative coastlines. No map tiles or location data are sent to a map provider.
 
 ## Sky Path
 

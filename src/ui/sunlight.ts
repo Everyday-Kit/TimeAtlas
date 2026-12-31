@@ -1,7 +1,7 @@
 import { unproject, type Viewport } from "../domain/projection";
 import { sunlight, levels, bands, type Band } from "../domain/solar-light";
 import type { Site } from "../domain/types";
-import coastline from "../data/coastline.txt?raw";
+import { mapPaths } from "./map-paths";
 const radians = Math.PI / 180;
 const rgb = (hex: string) =>
   [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -40,7 +40,6 @@ function palette(land: boolean) {
 const sea = palette(false),
   land = palette(true);
 
-const coast = new Path2D(coastline);
 function blend(a: number, b: number, t: number) {
   // Blend the byte lanes separately. Alpha is always opaque.
   const other = 255 - t;
@@ -67,7 +66,12 @@ function graticule(ctx: CanvasRenderingContext2D, view: Viewport) {
   ctx.stroke();
 }
 
-export function terrain(ctx: CanvasRenderingContext2D, view: Viewport) {
+export function terrain(
+  ctx: CanvasRenderingContext2D,
+  view: Viewport,
+  coast: Uint8Array,
+) {
+  const { visible } = mapPaths(coast);
   let revision = -1;
   let mask = new Uint8Array(0),
     hour = new Float64Array(0);
@@ -78,10 +82,15 @@ export function terrain(ctx: CanvasRenderingContext2D, view: Viewport) {
       // Reuse the visible surface for the vector pass. Save fractional edge
       // coverage, then overwrite the readback in place with the lit pixels.
       ctx.clearRect(0, 0, w, h);
-      view.paint(ctx, () => {
-        ctx.scale(1 / 3600, 1 / 1800);
-        ctx.fill(coast, "evenodd");
+      // Fill both halves together so antialiasing never cuts a hairline
+      // through a polygon that continues across the date line.
+      const maskPath = new Path2D();
+      view.paint(ctx, (bounds) => {
+        const transform = ctx.getTransform();
+        for (const { path } of visible(bounds))
+          maskPath.addPath(path, transform);
       });
+      ctx.fill(maskPath, "evenodd");
       image = ctx.getImageData(0, 0, w, h);
       if (mask.length !== w * h) mask = new Uint8Array(w * h);
       if (hour.length !== w) hour = new Float64Array(w);

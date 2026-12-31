@@ -19,3 +19,7 @@ Next: size one visible canvas by CSS and DPR, redraw a cached vector coverage ma
 ## P1 / P3 · viewport and lighting
 
 Shared projection, sizing and visible bounds, 1.5 MP cap (600k on devices reporting ≤2 GB), one canvas, cached 8-bit coverage, geometric per-pixel lighting and optional band selection. Type checks, build and 15 astronomy/geography tests passed. Intermediate capture resolved square pixels but exposed straight segments and missing Gulf of Guinea islands at 8×. Pan medians 3.7 / 6.1 / 14.7 ms respectively. Evaluate 50m with a single offline shape set within existing limits. Next implement anchored interaction, then acceptance and cleanup.
+
+## P2 · geography
+
+Changed the licensed World Atlas input to land-50m. 0.035° simplification corresponds to 0.63 CSS px at 814 px × 8, plus quantization. One 58,736-byte offline database, shared decoder, cached paths and viewport culling. Verified the Caspian hole, date line, pole and two previously missing islands. Combined fill avoids antialias gaps. Build stayed within limits. Intermediate DPR 2 pan dropped to 23 fps in this run, so bound pixel count during rapid movement and restore on idle.
