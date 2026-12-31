@@ -49,7 +49,10 @@ function content(
     calendar.select(date);
     refresh();
   });
-  const time = s.mode === "datetime" ? inlineTime(twelve, refresh) : undefined;
+  const time =
+    s.mode === "datetime"
+      ? inlineTime(twelve ? "12-time-center" : "24-center", refresh)
+      : undefined;
   box.append(calendar.root);
   if (time) {
     const row = el("div", "", "picker-time-row"),

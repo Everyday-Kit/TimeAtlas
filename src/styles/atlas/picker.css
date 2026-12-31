@@ -117,8 +117,10 @@
   color: var(--button-fill-primary-text);
 }
 .inline-time {
+  --inline-time-track: minmax(24px, 1fr);
+  --inline-time-period-padding: 12px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 6px minmax(0, 1fr);
+  grid-template-columns: var(--inline-time-track) 6px var(--inline-time-track);
   text-align: center;
   box-sizing: border-box;
   min-height: var(--button-height-normal);
@@ -132,6 +134,22 @@
 }
 .inline-half {
   display: flex;
+  min-width: 0;
+}
+/* Mode B: reserve the period's intrinsic width, then center the time area. */
+.inline-time[data-time-mode="12-time-center"] .inline-half {
+  display: contents;
+}
+.inline-time[data-time-mode="12-time-center"][data-period-side="start"] {
+  grid-template-columns: max-content var(--inline-time-track) 6px var(--inline-time-track);
+}
+.inline-time[data-time-mode="12-time-center"][data-period-side="end"] {
+  grid-template-columns: var(--inline-time-track) 6px var(--inline-time-track) max-content;
+}
+/* Mode C: keep both half-tracks equal and the colon at the outer center. */
+.inline-time[data-time-mode="12-full-center"] {
+  --inline-time-period-padding: 4px;
+  grid-template-columns: minmax(0, 1fr) 6px minmax(0, 1fr);
 }
 .inline-time :is(input, button) {
   margin: 0;
@@ -153,17 +171,20 @@
 .inline-time input[data-part="hour"] {
   text-align: right;
 }
+.inline-time[data-time-mode="12-time-center"] input {
+  box-sizing: border-box;
+  width: 100%;
+}
 .inline-time .picker-period {
   flex: none;
-  padding-inline: 0 12px;
+  box-sizing: border-box;
+  padding-inline: var(--inline-time-period-padding);
+  text-align: center;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   color: var(--brand);
   touch-action: manipulation;
-}
-.inline-time .picker-period:first-child {
-  padding-inline: 12px 0;
 }
 @media (max-width: 360px) {
   .inline-time .picker-period {
@@ -217,8 +238,15 @@
   flex: none;
   width: 104px;
 }
-.picker-time-row > .inline-time:has(.picker-period) {
-  width: 136px;
+.picker-time-row > .inline-time[data-time-mode="12-time-center"] {
+  /* Two comfortable digit targets plus colon and localized period text. */
+  --inline-time-track: 28px;
+  --inline-time-period-padding: 8px;
+  width: max-content;
+}
+.picker-time-row > .inline-time[data-time-mode="12-full-center"] {
+  --inline-time-period-padding: 8px;
+  width: 148px;
 }
 .picker-error:not(:empty) {
   margin-top: 8px;

@@ -31,8 +31,9 @@ export function scheduleFields(
   twelve: boolean,
   clockLabel: Ports["clockLabel"],
 ) {
-  const start = inlineTime(twelve, validate, "work-start");
-  const end = inlineTime(twelve, validate, "work-end");
+  const mode = twelve ? "12-time-center" : "24-center";
+  const start = inlineTime(mode, validate, { id: "work-start" });
+  const end = inlineTime(mode, validate, { id: "work-end" });
   start.setMinutes(pr.start);
   end.setMinutes(pr.end);
   $("work-start").replaceChildren(start.root);

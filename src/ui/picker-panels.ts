@@ -170,8 +170,19 @@ function revealInput(input: HTMLInputElement) {
   );
 }
 
-export function inlineTime(twelve: boolean, change: () => void, id?: string) {
+export type InlineTimeMode = "24-center" | "12-time-center" | "12-full-center";
+
+export function inlineTime(
+  mode: InlineTimeMode,
+  change: () => void,
+  options: { id?: string; periodPadding?: number } = {},
+) {
+  const { id, periodPadding } = options;
+  const twelve = mode !== "24-center";
   const root = el("div", "", "inline-time");
+  root.dataset.timeMode = mode;
+  if (periodPadding !== undefined)
+    root.style.setProperty("--inline-time-period-padding", periodPadding + "px");
   const firstHour = twelve ? 1 : 0,
     lastHour = twelve ? 12 : 23;
   function unit(hour: boolean) {
@@ -230,6 +241,7 @@ export function inlineTime(twelve: boolean, change: () => void, id?: string) {
   }
   if (twelve) {
     period.className = "picker-period";
+    root.dataset.periodSide = zh() ? "start" : "end";
     if (zh()) h.parentElement!.prepend(period);
     else m.parentElement!.append(period);
   }

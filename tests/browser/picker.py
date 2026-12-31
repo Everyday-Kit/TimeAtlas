@@ -32,15 +32,23 @@ with sync_playwright() as pw:
             const r=e.getBoundingClientRect(), colon=e.querySelector('strong').getBoundingClientRect();
             const inputs=[...e.querySelectorAll('input')], period=e.querySelector('button');
             const controls=[...e.querySelectorAll('input,button')].map(n=>n.getBoundingClientRect());
+            const mode=e.dataset.timeMode;
+            let left=r.left, right=r.right;
             if(period){
                 const zh=document.documentElement.lang==='zh-CN';
                 const range=document.createRange();
                 range.selectNodeContents(period);
-                const text=range.getBoundingClientRect();
-                const inset=zh?text.left-r.left:r.right-text.right;
-                if(inset<12 || inset>16) return false;
+                const text=range.getBoundingClientRect(), p=period.getBoundingClientRect();
+                const style=getComputedStyle(period);
+                if(Math.abs(text.left+text.width/2-p.left-p.width/2)>1 ||
+                    style.paddingLeft!==style.paddingRight ||
+                    Math.abs((zh?p.left-r.left:r.right-p.right)-1)>1) return false;
+                if(mode==='12-time-center'){
+                    if(zh) left=p.right-1;
+                    else right=p.left+1;
+                }
             }
-            return Math.abs(colon.left+colon.width/2-r.left-r.width/2)<0.1 &&
+            return Math.abs(colon.left+colon.width/2-(left+right)/2)<0.6 &&
                 inputs.every((n,i)=>n.inputMode==='numeric' && getComputedStyle(n).textAlign===(i?'left':'right')
                     && getComputedStyle(n).borderTopWidth==='0px' && n.scrollWidth<=n.clientWidth+1) &&
                 controls.every((b,i)=>b.width>=24 && b.height>=24 && b.left>=r.left && b.right<=r.right &&
@@ -92,13 +100,22 @@ with sync_playwright() as pw:
             label = "时间" if page.locator("html").get_attribute("lang") == "zh-CN" else "Time"
             expect(row.locator("span")).to_have_text(label)
             expect(row.get_by_role("group", name=label)).to_be_visible()
-            assert row.evaluate("""(e, width) => {
+            assert row.evaluate("""(e, twelve) => {
                 const r=e.getBoundingClientRect(), l=e.firstElementChild.getBoundingClientRect(),
                     t=e.lastElementChild.getBoundingClientRect();
-                return Math.abs(t.width-width)<1 && Math.abs(t.right-r.right)<1 &&
+                const period=e.querySelector('.picker-period');
+                const expected=twelve?64+period.getBoundingClientRect().width:104;
+                return Math.abs(t.width-expected)<1 && Math.abs(t.right-r.right)<1 &&
                     Math.abs(t.left-l.right-8)<1 &&
                     Math.abs(l.top+l.height/2-t.top-t.height/2)<1;
-            }""", 136 if twelve else 104)
+            }""", twelve)
+            if twelve:
+                editor = row.locator(".inline-time")
+                expect(editor).to_have_attribute("data-time-mode", "12-time-center")
+                editor.evaluate("e=>e.dataset.timeMode='12-full-center'")
+                check_time(editor, 1)
+                editor.evaluate("e=>e.dataset.timeMode='12-time-center'")
+                check_time(editor, 1)
         expect(body.locator(".inline-time button:not(.picker-period)")).to_have_count(0)
 
     page.click("#dock-date")
@@ -191,6 +208,8 @@ with sync_playwright() as pw:
         assert not page.evaluate("document.activeElement.matches('input,textarea')")
         expect(order.locator("button svg")).to_have_count(4)
         expect(page.locator(".inline-time .picker-period")).to_have_count(2 if twelve else 0)
+        expect(page.locator("#details-panel .inline-time[data-time-mode='" +
+                            ("12-time-center" if twelve else "24-center") + "']")).to_have_count(2)
         if twelve:
             side = ".inline-half:first-child > button:first-child" if chinese else ".inline-half:last-child > button:last-child"
             expect(page.locator("#work-start " + side)).to_have_text("上午" if chinese else "AM")
