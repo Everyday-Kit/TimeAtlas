@@ -31,10 +31,10 @@ export function annualChart(
     t("Winter Solstice", "冬至"),
   ];
   const seasonKey = seasonNames.map((name, i) =>
-    `<span style="color:${seasonColors[i]}"><svg viewBox="0 0 12 16" aria-hidden="true"><circle cx="6" cy="3" r="2.2" fill="currentColor"/><path d="M6 6V15" fill="none" stroke="currentColor" stroke-width="0.9"/></svg>${name}</span>`,
+    `<span><svg viewBox="0 0 12 16" aria-hidden="true"><circle cx="6" cy="3" r="2.2" fill="${seasonColors[i]}"/><path d="M6 6V15" fill="none" stroke="${seasonColors[i]}" stroke-width="0.9"/></svg>${name}</span>`,
   ).join("");
   box.innerHTML = `<div class="astro-controls annual-options"><select id="annual-year" aria-label="${t("Year", "年份")}"></select>
- <label><input type="checkbox">${t("Civil Twilight", "民用晨昏")}</label></div>
+ <div class="annual-toggles"><label><input id="annual-show-seasons" type="checkbox" checked>${t("Seasons", "二分二至")}</label><label><input id="annual-show-twilight" type="checkbox">${t("Civil Twilight", "民用晨昏")}</label></div></div>
  <div class="annual-plot"><div class="annual-status" role="status" aria-live="polite"></div></div>
  <div class="hint annual-chart-key"><div class="annual-key-items">
  <span><i class="annual-key-gold" aria-hidden="true"></i>${t("Daylight", "白昼")}</span>
@@ -49,7 +49,15 @@ export function annualChart(
  <div class="astro-controls annual-actions"><button class="atlas-btn">${t("Daily Details", "当日详情")}</button><button class="atlas-btn">${t("Use Time", "使用此时间")}</button></div>`;
   const yearBox = box.querySelector("select")!,
     compare = box.querySelector<HTMLSelectElement>("#compare-city")!,
-    twilight = box.querySelector("input")!;
+    showSeasons = box.querySelector<HTMLInputElement>("#annual-show-seasons")!,
+    twilight = box.querySelector<HTMLInputElement>("#annual-show-twilight")!;
+  const seasonLegend = box.querySelector<HTMLElement>(".annual-key-seasons")!,
+    seasonDates = box.querySelector<HTMLElement>(".annual-seasons")!;
+  // CSP blocks style attributes parsed from HTML; CSSOM property assignments
+  // preserve the site's strict style-src policy.
+  seasonLegend.querySelectorAll<HTMLElement>(":scope > span").forEach((entry, i) => {
+    entry.style.color = seasonColors[i]!;
+  });
   const status = box.querySelector<HTMLElement>("[role=status]")!,
     values = box.querySelector<HTMLElement>(".astro-values")!,
     legend = box.querySelector<HTMLElement>(".annual-legend")!;
@@ -267,7 +275,8 @@ export function annualChart(
     box.querySelector<HTMLElement>(".annual-key-twilight")!.hidden = !twilight.checked;
     if (twilight.checked) band("twilight", "#b9a7de");
     band("intervals", "#edbd5b");
-    box.querySelector(".annual-seasons")!.replaceChildren(...marks.map((m, i) => {
+    seasonLegend.hidden = seasonDates.hidden = !showSeasons.checked;
+    seasonDates.replaceChildren(...(showSeasons.checked ? marks : []).map((m, i) => {
       const item = document.createElement("span");
       item.style.color = seasonColors[i]!;
       item.textContent = seasonNames[i]! + " " + m.slice(5);
@@ -300,7 +309,7 @@ export function annualChart(
     // Draw the seasonal lines first, then offset changes; coincident dates
     // retain a red line and the colored season dot above it.
     const dots: SVGElement[] = [];
-    marks.forEach((date, i) => {
+    if (showSeasons.checked) marks.forEach((date, i) => {
       const dayIndex = dates.indexOf(date);
       if (dayIndex < 0) return;
       const xx = x(dayIndex), color = seasonColors[i]!;
@@ -350,7 +359,7 @@ export function annualChart(
       draw();
     }
   };
-  twilight.onchange = request;
+  twilight.onchange = showSeasons.onchange = request;
   chartInput(
     plot,
     signal,
@@ -376,7 +385,7 @@ export function annualChart(
           return best;
         };
         const jump = nearest(tracks[0]?.data.flatMap((d, i) => d?.jump ? [i] : []) ?? []);
-        const season = jump < 0 ? nearest(marks.map((date) => dates.indexOf(date))) : -1;
+        const season = jump < 0 && showSeasons.checked ? nearest(marks.map((date) => dates.indexOf(date))) : -1;
         if (jump >= 0) next = jump;
         else if (season >= 0) next = season;
       }

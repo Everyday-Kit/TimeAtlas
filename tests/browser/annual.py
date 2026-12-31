@@ -51,12 +51,15 @@ with sync_playwright() as pw:
         assert p.evaluate("""()=>{
           const row=document.querySelector('.annual-options').getBoundingClientRect();
           const year=document.querySelector('#annual-year').getBoundingClientRect();
-          const label=document.querySelector('.annual-options label').getBoundingClientRect();
+          const label=document.querySelector('.annual-toggles').getBoundingClientRect();
           return year.width<=105 && Math.abs(year.left-row.left)<1 &&
             Math.abs(label.right-row.right)<1 && label.left>=year.right &&
             Math.abs((year.top+year.bottom-label.top-label.bottom)/2)<1 &&
             [...document.querySelectorAll('.annual-actions button:not([hidden])')].every(b=>Math.abs(b.getBoundingClientRect().height-34)<1);
         }""")
+        assert p.locator("#annual-show-seasons").is_checked()
+        assert not p.locator("#annual-show-twilight").is_checked()
+        assert p.evaluate("""()=>document.querySelector('.annual-toggles input')?.id==='annual-show-seasons'""")
         assert p.locator(".annual-key-items > span:not([hidden])").count() == 3
         assert p.locator(".annual-seasons > span").count()==4
         assert p.locator(".annual-key-seasons > span").count()==4
@@ -72,6 +75,8 @@ with sync_playwright() as pw:
             ['start','left','auto'].includes(yearStyle.textAlignLast) && new Set(colors).size===4 &&
             entries.every((e,i)=>getComputedStyle(e.querySelector('svg')).color===colors[i] &&
               getComputedStyle(dates[i]).color===colors[i] &&
+              getComputedStyle(e.querySelector('circle')).fill===colors[i] &&
+              getComputedStyle(e.querySelector('path')).stroke===colors[i] &&
               getComputedStyle(dots[i]).fill===colors[i]);
         }""")
         assert p.locator(".annual-key-items svg path[d='M6 1V11M14 1V11']").count()==1
@@ -142,6 +147,27 @@ with sync_playwright() as pw:
           }
           return true;
         }""")
+        # Hidden seasonal markers must not attract pointer releases.
+        summer_x = chart.locator('circle[data-season="1"]').get_attribute("cx")
+        p.locator("#annual-show-seasons").uncheck()
+        expect(p.locator(".annual-key-seasons")).to_be_hidden()
+        expect(p.locator(".annual-seasons")).to_be_hidden()
+        expect(chart.locator("circle[data-season]")).to_have_count(0)
+        assert chart.evaluate("""(chart,x)=>{
+          const m=chart.getScreenCTM();
+          const point=new DOMPoint(Number(x),100).matrixTransform(m);
+          const selected=()=>Number(chart.getAttribute('aria-valuenow'));
+          const send=type=>chart.dispatchEvent(new PointerEvent(type,{
+            pointerId:99,isPrimary:true,button:0,clientX:point.x+5,clientY:point.y
+          }));
+          send('pointerdown');
+          const free=selected();
+          send('pointerup');
+          return selected()===free && chart.querySelectorAll('path[stroke="#c64648"]').length===2;
+        }""", summer_x)
+        p.locator("#annual-show-seasons").check()
+        expect(p.locator(".annual-key-seasons")).to_be_visible()
+        expect(chart.locator("circle[data-season]")).to_have_count(4)
         count = len(workers)
         start()
         year.select_option(original)

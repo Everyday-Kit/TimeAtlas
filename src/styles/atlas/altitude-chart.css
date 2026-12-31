@@ -211,10 +211,19 @@
 }
 #astro-panel #annual-year {
   width: 100px;
-  min-width: 0;
+  min-width: 76px;
   flex: 0 1 100px;
   text-align: start;
   text-align-last: start;
+}
+.annual-toggles {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 8px;
 }
 .annual-options label {
   flex: none;
