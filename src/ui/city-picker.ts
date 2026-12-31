@@ -182,22 +182,31 @@ export function mountPicker(
     );
     openDialog("location-review-dialog");
   }
-  function refreshHomeLocation() {
+  async function refreshHomeLocation() {
     const serial = ++autoLocationSerial,
       group = state.activeGroup,
       id = state.home;
     pendingLocationReview = null;
-    if (sharedView || state.homeMode !== "location" || !navigator.geolocation)
+    const current = () =>
+      !signal.aborted &&
+      !sharedView &&
+      serial === autoLocationSerial &&
+      state.activeGroup === group &&
+      state.home === id &&
+      state.homeMode === "location";
+    if (!current() || !navigator.geolocation) return;
+    // Automatic refresh must never intentionally ask for permission.
+    // An unavailable or unsupported permission query is not authorization.
+    let permission: PermissionStatus;
+    try {
+      permission = await navigator.permissions.query({ name: "geolocation" });
+    } catch {
       return;
+    }
+    if (!current() || permission.state !== "granted") return;
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        if (
-          serial !== autoLocationSerial ||
-          state.activeGroup !== group ||
-          state.home !== id ||
-          state.homeMode !== "location"
-        )
-          return;
+        if (!current() || permission.state !== "granted") return;
         const lat = coords.latitude,
           lon = coords.longitude;
         if (

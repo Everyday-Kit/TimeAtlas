@@ -1,4 +1,4 @@
-import os,sys,threading,re
+import os,sys,threading,re,json
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from picker_helpers import pick_option
@@ -21,6 +21,50 @@ with sync_playwright() as pw:
   def click(id):p.eval_on_selector('#'+id,'e=>e.click()')
   assert p.locator('.atlas-card').count()==6
   assert not p.locator("select,datalist,input[list]").count()
+  # Automatic geolocation may read an already granted permission, never prompt.
+  saved=p.evaluate("JSON.parse(localStorage.getItem('dwk-time-atlas-v1'))")
+  saved["homeMode"]="location"
+  for group in saved["groups"]:
+   if group["id"]==saved["activeGroup"]:
+    group["config"]["homeMode"]="location"
+  geo_context=b.new_context(timezone_id='Asia/Shanghai')
+  geo=geo_context.new_page()
+  geo.add_init_script("""
+    const mode=sessionStorage.getItem('geo-test-mode') || 'prompt';
+    window.geoCalls=0; window.permissionQueries=0;
+    Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
+      getCurrentPosition(ok,fail){window.geoCalls++;fail({code:1});}
+    }});
+    Object.defineProperty(navigator,'permissions',{configurable:true,get(){
+      if(mode==='missing'){window.permissionQueries++;return undefined;}
+      return {query:async({name})=>{
+        if(name!=='geolocation')throw Error('unexpected permission');
+        window.permissionQueries++;
+        if(mode==='error')throw Error('unsupported');
+        return {state:mode};
+      }};
+    }});
+    if(!localStorage.getItem('dwk-time-atlas-v1'))
+      localStorage.setItem('dwk-time-atlas-v1',JSON.stringify("""+json.dumps(saved)+"""));
+  """)
+  try:
+   geo.goto(url)
+   for mode in ['prompt','denied','missing','error','granted','denied']:
+    geo.evaluate("(mode)=>sessionStorage.setItem('geo-test-mode',mode)",mode)
+    geo.reload()
+    geo.wait_for_function("window.permissionQueries===1")
+    geo.evaluate("() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+    assert geo.evaluate("window.geoCalls")==int(mode=='granted'),mode
+    assert geo.evaluate("JSON.parse(localStorage.getItem('dwk-time-atlas-v1')).homeMode")=='location'
+    assert geo.evaluate("JSON.parse(localStorage.getItem('dwk-time-atlas-v1')).home")==saved['home']
+   geo.locator('.atlas-city-details-trigger').first.click()
+   geo.locator('#profile-change').click()
+   geo.locator('#home-source [data-source=location]').click()
+   geo.locator('#home-locate').click()
+   expect(geo.locator('#home-location-result')).to_contain_text('Location unavailable')
+   assert geo.evaluate("window.geoCalls")==1
+  finally:
+   geo_context.close()
   # Compare whole UTC minutes, not seconds or a clock's minute-of-hour.
   p.evaluate("""() => {
     window.originalNow = Date.now;
