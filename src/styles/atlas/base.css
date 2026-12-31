@@ -190,7 +190,7 @@ html {
 }
 .atlas-landmark {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 400;
   opacity: 1;
   flex: 1 1 0;
   min-width: 0;
@@ -203,6 +203,7 @@ html {
 .atlas-home {
   font-size: 11px;
   font-weight: 600;
+  line-height: 1.25;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   margin-top: 4px;
@@ -465,14 +466,19 @@ html {
   }
 }
 
-/* The home label and work indicator share a single line. */
+/* Align the labels by their text baselines, not their box centers. */
 .atlas-home:has(> .atlas-work-status) {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 5px;
   white-space: nowrap;
 }
+.atlas-home > .atlas-home-icon {
+  align-self: center;
+  flex: none;
+}
 .atlas-home > .atlas-work-status {
+  font: inherit;
   margin: 0;
   text-transform: none;
   letter-spacing: normal;

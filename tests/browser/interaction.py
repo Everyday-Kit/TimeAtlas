@@ -38,18 +38,29 @@ with sync_playwright() as pw:
   click('groups-toggle')
   p.set_viewport_size(original_viewport)
   # Minimal presentation must not mutate either saved stretch state.
+  def verify_home_baseline():
+   assert p.locator('.atlas-home').first.evaluate("""e=>{
+     const label=e.querySelector(':scope > span'),status=e.querySelector('.atlas-work-status');
+     if (!label || !status || status.hidden) return false;
+     const a=getComputedStyle(label),b=getComputedStyle(status);
+     return a.fontSize===b.fontSize && a.fontWeight===b.fontWeight && a.lineHeight===b.lineHeight
+       && getComputedStyle(e).alignItems==='baseline';
+   }""")
   original_compact=p.locator('#cards').evaluate("e=>e.classList.contains('atlas-compact')")
   for compact in (False,True):
    if p.locator('#cards').evaluate("e=>e.classList.contains('atlas-compact')")!=compact:
     click('compact')
    click('settings')
    p.locator('#city-cards-section summary').click()
+   p.check('#show-work')
+   verify_home_baseline()
    p.check('#minimal-cards')
    expect(p.locator('#compact')).to_be_hidden()
    expect(p.locator('#cards')).to_have_class(re.compile(r'\batlas-minimal\b'))
    expect(p.locator('#cards')).to_have_class(re.compile(r'\batlas-compact\b'))
    expect(p.locator('.atlas-card').first).to_have_css('min-height','0px')
    expect(p.locator('.atlas-card-actions').first).to_be_hidden()
+   verify_home_baseline()
    click('compact')  # Even a programmatic click must not mutate the saved mode.
    p.uncheck('#minimal-cards')
    expect(p.locator('#compact')).to_be_visible()
@@ -74,12 +85,16 @@ with sync_playwright() as pw:
   p.evaluate('window.first=document.querySelector(".atlas-card")')
   assert p.title()=='TimeAtlas' and not p.locator('body>header,.atlas-back').count()
   assert re.fullmatch(r'[0-9]{6}-[1-9][0-9]*',p.inner_text('#atlas-footer-version'))
+  assert p.locator('.atlas-footer').evaluate("e=>getComputedStyle(e).justifyContent==='center'")
+  assert '© TimeAtlas' in p.locator('.atlas-footer').inner_text()
   guide=p.locator('#atlas-install-guide')
   assert guide.is_visible() and not guide.evaluate('e=>e.open')
   guide.locator('summary').click()
   assert guide.evaluate('e=>e.open') and p.locator('#atlas-install-steps li').count()>=3
   click('lang')
   assert '安装 TimeAtlas' in guide.locator('summary').inner_text()
+  assert '版权：TimeAtlas' in p.locator('.atlas-footer').inner_text()
+  assert '开发者：ChrisLee0' in p.locator('.atlas-footer').inner_text()
   assert p.locator('#sort').is_hidden()
   assert p.text_content('#sort-label')=='完成'
   click('lang')
