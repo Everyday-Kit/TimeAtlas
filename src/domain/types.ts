@@ -67,6 +67,7 @@ export interface Profile {
   end: Minutes;
   contactStart: Minutes;
   contactEnd: Minutes;
+  contactAllDay?: boolean;
   days: number[];
 }
 export interface Config {

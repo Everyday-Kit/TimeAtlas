@@ -126,43 +126,148 @@ with sync_playwright() as pw:
     page.keyboard.press("Escape")
     expect(page.locator("#dock-date")).to_be_focused()
 
-    # The home clock does not expose reordering; inspect a movable clock.
-    page.locator(".atlas-city-details-trigger").nth(1).click()
+    # Exercise the actual profile controls on first offline use.
+    cards = page.locator(".atlas-city-details-trigger")
     order = page.locator(".atlas-position")
-    expect(order).to_be_visible()
-    expect(order.locator("button")).to_have_count(4)
-    expect(order.locator("button svg")).to_have_count(4)
-    assert order.evaluate("""e => {
-        const title=e.querySelector('h3'), count=e.querySelector('.atlas-position-count');
-        const heading=document.querySelector('#profile-dialog .profile-section h3');
-        const buttons=[...e.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
-        const group=e.querySelector('.atlas-position-actions').getBoundingClientRect();
-        return getComputedStyle(title).fontSize===getComputedStyle(heading).fontSize &&
-            getComputedStyle(count).fontSize===getComputedStyle(title).fontSize &&
-            Number(getComputedStyle(count).fontWeight)===400 &&
-            buttons.every(b=>Math.abs(b.width-buttons[0].width)<1 && Math.abs(b.height-buttons[0].height)<1) &&
-            Math.abs(group.right-e.getBoundingClientRect().right)<1;
+    count = order.locator(".atlas-position-count")
+    save = page.locator("#profile-save")
+    start = page.locator("#work-start-hour")
+    mins = page.locator("#work-start-minute")
+    contact = page.locator("#contact-start")
+    until = page.locator("#contact-end")
+    all_day = page.locator("#contact-all-day")
+    overnight = page.locator("#contact-overnight")
+
+    def layout(twelve, chinese):
+        cards.nth(1).click()
+        expect(order).to_be_visible()
+        assert not page.evaluate("document.activeElement.matches('input,textarea')")
+        expect(order.locator("button svg")).to_have_count(4)
+        expect(page.locator(".inline-time .picker-period")).to_have_count(2 if twelve else 0)
+        if twelve:
+            side = ".inline-half:first-child > button:first-child" if chinese else ".inline-half:last-child > button:last-child"
+            expect(page.locator("#work-start " + side)).to_have_text("上午" if chinese else "AM")
+            expect(contact).to_contain_text("上午 07:00" if chinese else "07:00 AM")
+        else:
+            expect(contact).to_contain_text("07:00")
+        # Stress two-digit positions even in the short default group.
+        count.evaluate("e => e.textContent = '22/22'")
+        for width in (320, 360, 390, 430, 1280):
+            page.set_viewport_size({"width": width, "height": 780})
+            assert order.evaluate("""e => {
+                const title=e.querySelector('h3'), count=e.querySelector('.atlas-position-count');
+                const heading=document.querySelector('#profile-dialog .profile-section h3');
+                const buttons=[...e.querySelectorAll('button')], first=buttons[0].getBoundingClientRect();
+                const group=e.querySelector('.atlas-position-actions').getBoundingClientRect();
+                const c=count.getBoundingClientRect();
+                return getComputedStyle(title).fontSize===getComputedStyle(heading).fontSize &&
+                    getComputedStyle(title).fontWeight===getComputedStyle(heading).fontWeight &&
+                    title.getBoundingClientRect().bottom<=c.top && c.right<group.left &&
+                    Math.abs(c.top+c.height/2-group.top-group.height/2)<1 &&
+                    getComputedStyle(count).fontSize===getComputedStyle(title).fontSize &&
+                    Number(getComputedStyle(count).fontWeight)===400 &&
+                    buttons.every(b=>{
+                        const r=b.getBoundingClientRect(), icon=b.firstChild.getBoundingClientRect(),
+                              label=b.lastChild.getBoundingClientRect();
+                        return Math.abs(r.width-first.width)<1 && r.height===first.height && r.height>=24 &&
+                            icon.right<=label.left && label.right<=r.right && icon.left>=r.left;
+                    }) && Math.abs(group.right-e.getBoundingClientRect().right)<1;
+            }"""), (width, twelve, chinese)
+            assert page.locator(".inline-time").evaluate_all("""fields=>fields.length===2 && fields.every(e=>{
+                const r=e.getBoundingClientRect(), colon=e.querySelector('strong').getBoundingClientRect();
+                const controls=[...e.querySelectorAll('input,button')].map(n=>n.getBoundingClientRect());
+                return Math.abs(colon.left+colon.width/2-r.left-r.width/2)<0.1 &&
+                    controls.every((b,i)=>b.width>=24 && b.height>=24 && b.left>=r.left && b.right<=r.right &&
+                        (!i || controls[i-1].right<=b.left) && (b.right<=colon.left || b.left>=colon.right));
+            })"""), (width, twelve, chinese)
+        page.set_viewport_size({"width": 320, "height": 780})
+        buttons = order.locator("button")
+        expect(buttons.first).to_be_disabled()
+        buttons.last.click()
+        expect(count).to_have_text("5/5")
+        expect(buttons.nth(2)).to_be_disabled()
+        buttons.nth(1).click()
+        expect(count).to_have_text("4/5")
+        page.click("#profile-cancel")
+        cards.nth(1).click()
+        expect(count).to_have_text("1/5")
+        page.click("#profile-cancel")
+
+    layout(False, False)
+    page.click("#lang")
+    layout(False, True)
+    page.click("#lang")
+    cards.nth(1).click()
+    original_city = page.locator("#profile-city").inner_text()
+    order.locator("button").last.click()
+    save.click()
+    cards.last.click()
+    expect(page.locator("#profile-city")).to_have_text(original_city)
+    expect(count).to_have_text("5/5")
+    order.locator("button").first.click()
+    save.click()
+    cards.first.click()
+    expect(order).to_be_hidden()
+    expect(start).to_have_attribute("inputmode", "numeric")
+    start.click()
+    assert start.evaluate("e=>e.selectionStart===0 && e.selectionEnd===2")
+    expect(dialog).not_to_be_visible()
+    # Simulate a software keyboard that resizes only the visual viewport.
+    assert start.evaluate("""input => {
+        const v = visualViewport;
+        const height = input.getBoundingClientRect().top - 8;
+        Object.defineProperty(v, 'height', {configurable:true, value:height});
+        v.dispatchEvent(new Event('resize'));
+        const r = input.getBoundingClientRect();
+        delete v.height;
+        return r.bottom <= height && r.top >= input.closest('.atlas-dialog-body').getBoundingClientRect().top;
     }""")
-    page.click("#profile-cancel")
-    page.locator(".atlas-city-details-trigger").first.click()
+    for value in ["", "24", "ab", "17"]:
+        start.fill(value)
+        expect(save).to_be_disabled()
+        expect(page.locator("#work-error")).to_be_visible()
+    start.fill("0")
+    start.press("Tab")
+    expect(start).to_have_value("00")
+    expect(mins).to_be_focused()
+    mins.fill("60")
+    expect(save).to_be_disabled()
+    mins.fill("1")
+    mins.press("Tab")
+    expect(mins).to_have_value("01")
+    expect(save).to_be_enabled()
     page.fill("#profile-note", "draft")
-    for field in ["work-start", "work-end", "contact-start", "contact-end"]:
-        trigger = page.locator("#" + field)
-        original = trigger.get_attribute("value")
+    for trigger, other in [(contact, "1320"), (until, "420")]:
         trigger.click()
-        popup("time")
-        hour.fill("23")
-        minute.fill("58")
-        expect(trigger).to_have_attribute("value", original)
-        page.mouse.click(3, 3)
+        rows = panel.locator('[role=option]')
+        assert rows.evaluate_all("rs=>rs.map(r=>+r.dataset.value)") == list(range(0,1440,30))
+        expect(panel.locator('[aria-disabled=true]')).to_have_attribute("data-value", other)
+        expect(panel.locator('[aria-selected=true]')).to_be_in_viewport()
+        page.keyboard.press("Escape")
         expect(trigger).to_be_focused()
-        expect(trigger).to_have_attribute("value", original)
-        expect(page.locator("#profile-note")).to_have_value("draft")
-    page.click("#work-start")
-    hour.fill("00")
-    minute.fill("01")
-    apply.click()
-    expect(page.locator("#work-start")).to_have_attribute("value", "00:01")
+    pick_option(contact, "1410")
+    expect(until).to_have_attribute("value", "1320")
+    expect(overnight).to_have_text("Overnight")
+    until.click()
+    expect(panel.locator('[aria-disabled=true]')).to_have_attribute("data-value","1410")
+    page.keyboard.press("Escape")
+    pick_option(until, "30")
+    contact.click()
+    expect(panel.locator('[aria-disabled=true]')).to_have_attribute("data-value","30")
+    page.keyboard.press("Escape")
+    all_day.check()
+    expect(overnight).to_be_empty()
+    for trigger in (contact, until):
+        expect(trigger).to_be_disabled()
+    all_day.uncheck()
+    expect(overnight).to_have_text("Overnight")
+    expect(contact).to_have_attribute("value","1410")
+    expect(until).to_have_attribute("value","30")
+    page.click("#profile-cancel")
+    cards.first.click()
+    expect(start).to_have_value("09")
+    expect(contact).to_have_attribute("value","420")
+    expect(page.locator("#profile-note")).to_have_value("")
     page.click("#holidays-tab")
     page.click("#holiday-add")
     page.fill("#holiday-name", "draft")
@@ -229,6 +334,7 @@ with sync_playwright() as pw:
     page.click("#settings")
     page.click('#hour-format input[value="12"] + span')
     page.click("#settings-close")
+    layout(True, False)
     # A skipped wall time also needs localized 12-hour alternatives.
     page.locator('[data-city-id="new-york"] .atlas-time').click()
     choose(page, "2026-03-08T02:30")
@@ -263,15 +369,30 @@ with sync_playwright() as pw:
     expect(hour).to_have_value("12")
     expect(body.locator(".picker-period")).to_have_attribute("data-period","pm")
     page.keyboard.press("Escape")
-    page.locator(".atlas-city-details-trigger").first.click()
-    for period, canonical in [("am", "00:09"), ("pm", "12:09")]:
-        page.click("#work-end")
-        popup("time", True)
-        hour.fill("12")
-        minute.fill("09")
-        toggle(period)
-        apply.click()
-        expect(page.locator("#work-end")).to_have_attribute("value", canonical)
+    layout(True, True)
+    cards.first.click()
+    start.fill("00")
+    expect(save).to_be_disabled()
+    expect(page.locator("#work-error")).to_contain_text("小时")
+    start.fill("12")
+    mins.fill("09")
+    page.fill("#work-end-hour", "12")
+    page.fill("#work-end-minute", "09")
+    period = page.locator("#work-end .picker-period")
+    period.click()
+    expect(save).to_be_disabled()
+    period.click()
+    expect(save).to_be_enabled()
+    all_day.check()
+    save.click()
+    saved = page.evaluate("""() => {
+        const s=JSON.parse(localStorage.getItem('dwk-time-atlas-v1'));
+        return s.profiles[s.home];
+    }""")
+    assert (saved["start"], saved["end"], saved["contactAllDay"]) == (9,729,True)
+    cards.first.click()
+    expect(all_day).to_be_checked()
+    expect(contact).to_be_disabled()
     page.click("#holidays-tab")
     page.click("#holiday-add")
     page.click("#holiday-end")

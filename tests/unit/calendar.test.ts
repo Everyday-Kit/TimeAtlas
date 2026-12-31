@@ -350,3 +350,27 @@ test("Regional notices and sector limits apply even to custom weeks", () => {
   assert.equal(day("SA", "2027-03-14").basis, "tentative");
   assert.equal(day("IN-MH", "2027-08-15").label?.[3]?.flags, "ppe");
 });
+
+test("all-day contact respects work, public holidays, manual overrides and meeting costs", () => {
+  const pr = { ...work("CN"), contactAllDay: true };
+  const at = (date: string) => status(parseInput(date)!, pr);
+  assert.equal(at("2027-01-01T00:00"), "off");
+  assert.equal(at("2027-01-03T23:59"), "off");
+  assert.equal(at("2027-01-04T00:00"), "contact");
+  assert.equal(at("2027-01-04T09:00"), "work");
+  assert.equal(at("2027-01-04T23:59"), "contact");
+  assert.equal(at("2027-02-14T23:00"), "contact");
+  const start = Date.parse("2027-01-04T00:00:00+08:00");
+  const track = timeline({ start, end: start + 86400000 }, {zone:"Asia/Shanghai"}, pr, true);
+  assert.equal(track.codes[0], 1);
+  assert.equal(track.codes[540], 0);
+  assert.equal(track.codes[1020], 1);
+  assert.equal(track.codes[1439], 1);
+  pr.calendar.entries.push({ id: "leave", name: "Leave", start: "2027-01-04", end: "2027-01-04", type: "off" });
+  assert.equal(at("2027-01-04T23:59"), "off");
+  assert.equal(at("2027-01-04T09:00"), "off");
+  const overnight = { ...defaultProfile(), contactStart: 1320, contactEnd: 120 };
+  for (const [time, expected] of [["01:59", "contact"], ["02:00", "rest"], ["21:59", "rest"], ["22:00", "contact"]]) {
+    assert.equal(status(parseInput("2027-01-04T" + time)!, overnight), expected);
+  }
+});

@@ -109,6 +109,7 @@ export function createActions(state: State, options: SessionOptions) {
       calendar?: import("../domain/calendar").Calendar,
     ) {
       if (locked || state.activeGroup !== group || !hasCity(id)) return false;
+      const validated = G.validateProfile(profile);
       if (mode !== null) {
         if (
           original !== state.home ||
@@ -129,14 +130,14 @@ export function createActions(state: State, options: SessionOptions) {
           return false;
         state.others[index] = id;
       }
-      state.profiles[id] = profile;
+      state.profiles[id] = validated;
       if (calendar) (state.calendars ??= {})[id] = calendar;
       persist();
       return true;
     },
     profile(id: string, profile: Profile) {
       if (locked || !hasCity(id)) return;
-      state.profiles[id] = profile;
+      state.profiles[id] = G.validateProfile(profile);
       persist();
     },
     reset(selected: Set<string>) {

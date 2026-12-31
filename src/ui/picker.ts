@@ -11,7 +11,7 @@ import {
   type Selection,
   type Source,
 } from "../domain/picker";
-import { calendarPanel, timePanel } from "./picker-panels";
+import { calendarPanel, timePanel, timeError } from "./picker-panels";
 import { $, t, zh } from "./dom";
 import { el, button } from "./elements";
 
@@ -77,15 +77,7 @@ function content(
     if (s.mode === "date") return { mode: "date", date: day };
     const clock = time!.read();
     if (!clock) {
-      error.textContent = twelve
-        ? t(
-            "Use hours 01–12 and minutes 00–59.",
-            "小时范围为 01–12，分钟范围为 00–59。",
-          )
-        : t(
-            "Use hours 00–23 and minutes 00–59.",
-            "小时范围为 00–23，分钟范围为 00–59。",
-          );
+      error.textContent = timeError(twelve);
       return;
     }
     if (s.mode === "time") return { mode: "time", time: clock };

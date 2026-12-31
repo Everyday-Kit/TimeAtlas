@@ -38,6 +38,7 @@ function validateProfile(p: unknown): Profile {
     !minute(p.end) ||
     !minute(p.contactStart) ||
     !minute(p.contactEnd) ||
+    (own(p, "contactAllDay") && typeof p.contactAllDay !== "boolean") ||
     p.start === p.end ||
     p.contactStart === p.contactEnd ||
     !Array.isArray(p.days) ||
@@ -53,6 +54,7 @@ function validateProfile(p: unknown): Profile {
     end: p.end,
     contactStart: p.contactStart,
     contactEnd: p.contactEnd,
+    ...(p.contactAllDay === true ? { contactAllDay: true } : {}),
     days: [...p.days],
   };
 }
@@ -317,7 +319,9 @@ function status(
   )
     return "work";
   if (!today.working) return "off";
-  return inside(m, pr.contactStart, pr.contactEnd) ? "contact" : "rest";
+  return pr.contactAllDay || inside(m, pr.contactStart, pr.contactEnd)
+    ? "contact"
+    : "rest";
 }
 export {
   defaultProfile,

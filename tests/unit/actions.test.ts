@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { State, Config } from "../../src/domain/types";
 import { createActions } from "../../src/state/actions";
-import { defaultProfile, migrate } from "../../src/domain/planner";
+import { defaultProfile, migrate, validateGroups } from "../../src/domain/planner";
 
 function session(mode: "local" | "locked" | "shared" = "local") {
   const defaults: Config = {
@@ -211,4 +211,34 @@ test("calendars survive switching, replacing, removing and re-adding a city", ()
   assert.equal(state.calendars?.sydney, undefined);
   actions.setCities(["tokyo"]);
   assert.deepEqual(writes.at(-1)?.calendars?.tokyo, cal);
+});
+
+test("contact schedules survive migration, group snapshots and backup restore without rounding", () => {
+  const { actions, state, writes } = session();
+  const legacy = { ...defaultProfile(), contactStart: 431, contactEnd: 1327 };
+  const has = (id: string) => ["london", "sydney", "tokyo"].includes(id);
+  for (const profile of [legacy, { ...legacy, contactAllDay: true }]) {
+    const groups = migrate({ ...state, profiles: { tokyo: profile } });
+    const backup = validateGroups(JSON.parse(JSON.stringify(groups)), has);
+    assert.ok(actions.restore(backup));
+    assert.deepEqual(state.profiles.tokyo, profile);
+    assert.ok(actions.saveCard("default", "tokyo", "tokyo", null, profile));
+    assert.deepEqual(writes.at(-1)?.groups[0]?.config.profiles.tokyo, profile);
+    actions.reset(new Set(["notes"]));
+    assert.deepEqual(state.profiles.tokyo, profile);
+  }
+  actions.reset(new Set(["schedule"]));
+  assert.equal(state.profiles.tokyo?.contactAllDay, undefined);
+  const before = structuredClone(state);
+  for (const changes of [
+    { contactEnd: 431 }, { contactEnd: 431, contactAllDay: true },
+    { start: legacy.end }, { contactAllDay: "true" }, { contactAllDay: null },
+  ]) {
+    const bad = { ...legacy, ...changes };
+    const data = JSON.parse(JSON.stringify(before));
+    data.groups[0].config.profiles.tokyo = bad;
+    assert.throws(() => validateGroups(data, has), /profile/);
+    assert.throws(() => actions.saveCard("default", "london", "sydney", "manual", bad as typeof legacy), /profile/);
+    assert.deepEqual(structuredClone(state), before);
+  }
 });

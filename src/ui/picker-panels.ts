@@ -180,10 +180,10 @@ function repeating(b: HTMLButtonElement, run: () => void) {
 
 export function timePanel(
   twelve: boolean,
-  adjust: (delta: number) => void,
+  adjust: ((delta: number) => void) | undefined,
   change: () => void,
 ) {
-  const root = el("div", "", "picker-time");
+  const root = el("div", "", adjust ? "picker-time" : "inline-time");
   const stops: Array<() => void> = [];
   const firstHour = twelve ? 1 : 0,
     lastHour = twelve ? 12 : 23;
@@ -197,7 +197,7 @@ export function timePanel(
     const input = numeric(label, part);
     const by = hour ? 60 : 1;
     function side(right: boolean) {
-      const act = () => adjust(right ? by : -by);
+      const act = () => adjust?.(right ? by : -by);
       const b = arrow(
         right,
         hour
@@ -217,19 +217,23 @@ export function timePanel(
     input.onblur = () => {
       if (/^\d$/.test(input.value)) input.value = pad(+input.value);
     };
-    input.onkeydown = (e) => {
-      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-        e.preventDefault();
-        adjust(e.key === "ArrowUp" ? by : -by);
-      }
-    };
-    const group = el("div", "", "picker-unit");
-    group.append(side(false), input, side(true));
+    if (adjust)
+      input.onkeydown = (e) => {
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+          adjust(e.key === "ArrowUp" ? by : -by);
+        }
+      };
+    const group = el("div", "", adjust ? "picker-unit" : "inline-half");
+    if (adjust) group.append(side(false), input, side(true));
+    else group.append(input);
     root.append(group);
     return input;
   }
   const h = unit(true);
-  root.append(el("strong", ":"));
+  const colon = el("strong", ":");
+  colon.setAttribute("aria-hidden", "true");
+  root.append(colon);
   const m = unit(false);
   let pm = false;
   const period = button("", () => {
@@ -254,21 +258,43 @@ export function timePanel(
     input.setAttribute("aria-invalid", String(!ok));
     return ok ? n : undefined;
   }
+  function minutes() {
+    const hour = read(h, firstHour, lastHour),
+      minute = read(m, 0, 59);
+    if (hour === undefined || minute === undefined) return;
+    const canonical = twelve ? (hour % 12) + (pm ? 12 : 0) : hour;
+    return canonical * 60 + minute;
+  }
+  function setTime(hour: number, minute: string) {
+    h.value = pad(twelve ? hour % 12 || 12 : hour);
+    m.value = minute;
+    if (twelve) setPeriod(hour >= 12);
+  }
   return {
     root,
-    read() {
-      const hour = read(h, firstHour, lastHour),
-        minute = read(m, 0, 59);
-      if (hour === undefined || minute === undefined) return;
-      const canonical = twelve ? (hour % 12) + (pm ? 12 : 0) : hour;
-      return pad(canonical) + ":" + pad(minute);
-    },
+    minutes,
     write(time: string) {
-      const hour = +time.slice(0, 2);
-      h.value = pad(twelve ? hour % 12 || 12 : hour);
-      m.value = time.slice(3);
-      if (twelve) setPeriod(hour >= 12);
+      setTime(+time.slice(0, 2), time.slice(3));
+    },
+    read() {
+      const n = minutes();
+      if (n !== undefined) return pad(Math.floor(n / 60)) + ":" + pad(n % 60);
+    },
+    setMinutes(n: number) {
+      setTime(Math.floor(n / 60), pad(n % 60));
     },
     stop: () => stops.forEach((stop) => stop()),
   };
+}
+
+export function timeError(twelve: boolean) {
+  return twelve
+    ? t(
+        "Use hours 01–12 and minutes 00–59.",
+        "小时范围为 01–12，分钟范围为 00–59。",
+      )
+    : t(
+        "Use hours 00–23 and minutes 00–59.",
+        "小时范围为 00–23，分钟范围为 00–59。",
+      );
 }

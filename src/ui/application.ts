@@ -354,7 +354,6 @@ export function mount(signal: AbortSignal) {
       lockedShare,
       name,
       clock,
-      pad,
       actions,
       openDialog,
       finishMotion,

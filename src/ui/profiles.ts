@@ -1,5 +1,5 @@
 import { dropdown, yearChoices } from "./dropdown";
-import { field } from "./picker";
+import { scheduleFields } from "./schedule-fields";
 import { emptyCalendar, type Calendar } from "../domain/calendar";
 import { loadCalendars } from "../services/calendars";
 import * as E from "../domain/engine";
@@ -16,7 +16,6 @@ export function mountProfiles({
   lockedShare,
   name,
   clock,
-  pad,
   actions,
   openPicker,
   openDialog,
@@ -41,7 +40,6 @@ export function mountProfiles({
   | "lockedShare"
   | "name"
   | "clock"
-  | "pad"
   | "openPicker"
   | "openDialog"
   | "finishMotion"
@@ -55,55 +53,17 @@ export function mountProfiles({
     requestRemoval: (id: string) => void;
     onSaved: (id: string) => void;
   }) {
-  const timeField = (n: number) => pad(Math.floor(n / 60)) + ":" + pad(n % 60);
-  function parseMinute(s: string) {
-    return /^\d{2}:\d{2}$/.test(s)
-      ? Number(s.slice(0, 2)) * 60 + Number(s.slice(3))
-      : NaN;
-  }
   const lines = (s: string) =>
     s
       .split(/\r?\n/)
       .map((v) => v.trim())
       .filter(Boolean);
-  const times: ReturnType<typeof field>[] = [];
-  function clearTimes() {
-    for (const item of times.splice(0)) item.dispose();
-  }
-  $("profile-dialog").addEventListener("close", () => {
-    if (!$("profile-dialog").open) clearTimes();
-  });
+  let readSchedule: ReturnType<typeof scheduleFields>;
   function fillProfile(id: string) {
-    clearTimes();
-    const city = clock(id);
-    $("profile-save").disabled = false;
     const pr = G.profile(state, id);
     $("profile-note").value = pr.note;
     $("profile-contacts").value = pr.contacts.join("\n");
-    for (const [id, n] of [
-      ["work-start", pr.start],
-      ["work-end", pr.end],
-      ["contact-start", pr.contactStart],
-      ["contact-end", pr.contactEnd],
-    ] as const)
-    {
-      const trigger = $(id);
-      trigger.value = timeField(n);
-      const source = {
-        mode: "time" as const, value: trigger.value,
-        now: () => E.inputValue(E.local(Date.now(), city, state.dst)).slice(11),
-      };
-      const label = trigger.labels![0]!.querySelector(zh() ? ".zh" : ".en")!.textContent!;
-      times.push(field(openPicker, trigger, source, label,
-        v => v.mode === "time"
-          ? clockLabel({hour: +v.time.slice(0, 2), minute: +v.time.slice(3)})
-          : "",
-        v => {
-          if (v?.mode === "time") trigger.value = v.time;
-          $("profile-save").disabled = times.some(item => !item.read());
-        },
-      ));
-    }
+    readSchedule = scheduleFields(pr, state.format === 12, clockLabel);
     $("profile-days").replaceChildren();
     for (const day of [1, 2, 3, 4, 5, 6, 0] as const) {
       const l = document.createElement("label"),
@@ -373,7 +333,7 @@ export function mountProfiles({
     const label = el("h3", t("Order", "排序")),
       count = el("span", "", "atlas-position-count"),
       controls = el("div", "", "atlas-position-actions");
-    label.append(" ", count);
+    const actionsRow = el("div", "", "atlas-position-row");
     controls.setAttribute("role", "group");
     controls.setAttribute("aria-label", t("Order", "排序"));
     const buttons = [
@@ -407,7 +367,8 @@ export function mountProfiles({
       buttons.forEach((b, i) => (b.disabled = pos === (i < 2 ? 0 : last)));
     }
     controls.append(...buttons);
-    row.append(label, controls);
+    actionsRow.append(count, controls);
+    row.append(label, actionsRow);
     refresh();
     $("profile-save").onclick = () => {
       if (view.querySelector("#holiday-name")) {
@@ -436,15 +397,12 @@ export function mountProfiles({
     calendar: Calendar,
   ) {
     try {
-      const pr = G.validateProfile({
+      const pr = {
         note: $("profile-note").value.trim(),
         contacts: lines($("profile-contacts").value),
-        start: parseMinute($("work-start").value),
-        end: parseMinute($("work-end").value),
-        contactStart: parseMinute($("contact-start").value),
-        contactEnd: parseMinute($("contact-end").value),
+        ...readSchedule(),
         days: readDays(),
-      });
+      };
       if (
         !actions.saveCard(
           group,

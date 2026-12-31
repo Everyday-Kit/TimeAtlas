@@ -3,7 +3,8 @@ import bench as h
 import sys,json
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from threading import Thread
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
+from picker_helpers import pick_option
 class Original(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
  def __init__(self,*a,**kw):super().__init__(*a,directory=sys.argv[2] if len(sys.argv)>2 else h.root,**kw)
@@ -41,6 +42,49 @@ with sync_playwright() as pw:
  click('backup-confirm')
  if data["schemaVersion"]==2:data.update(schemaVersion=3,calendars={})
  assert export()==data
+ # A v2 backup can have arbitrary minute offsets. Keep each independently
+ # until the user replaces it, including during an all-day round trip.
+ legacy=json.loads(json.dumps(data))
+ legacy["schemaVersion"]=2
+ legacy.pop("calendars",None)
+ profile=legacy["groups"][0]["config"]["profiles"]["shanghai"]
+ profile.update(contactStart=431,contactEnd=1327)
+ upload(legacy)
+ p.wait_for_selector('#backup-dialog[open]')
+ click('backup-confirm')
+ click('settings-close')
+ home=p.locator('.atlas-city-details-trigger').first
+ home.click()
+ all_day=p.locator('#contact-all-day')
+ expect(all_day).not_to_be_checked()
+ start=p.locator('#contact-start')
+ end=p.locator('#contact-end')
+ for trigger, value in [(start,"431"),(end,"1327")]:
+  trigger.click()
+  panel=p.locator(".drop-panel")
+  expect(panel.locator('[role=option]')).to_have_count(49)
+  expect(panel.locator('[aria-selected=true]')).to_have_attribute("data-value",value)
+  p.keyboard.press("Escape")
+ all_day.check()
+ click('profile-save')
+ click('settings')
+ saved=export()
+ assert saved["groups"][0]["config"]["profiles"]["shanghai"]==dict(profile,contactAllDay=True)
+ upload(saved)
+ p.wait_for_selector('#backup-dialog[open]')
+ click('backup-confirm')
+ click('settings-close')
+ home.click()
+ expect(all_day).to_be_checked()
+ all_day.uncheck()
+ pick_option(start,"450")
+ start.click()
+ expect(panel.locator('[role=option]')).to_have_count(48)
+ expect(panel.locator('[data-value="431"]')).to_have_count(0)
+ p.keyboard.press("Escape")
+ click('profile-save')
+ click('settings')
+ assert export()["groups"][0]["config"]["profiles"]["shanghai"]==dict(profile,contactStart=450)
  click('settings-close');click('share');p.locator('#share-kind input[value=group]').check()
  link=p.input_value('#share-url')
  assert 'private' not in link and '?s=1.' in link
