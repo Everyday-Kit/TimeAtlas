@@ -46,27 +46,23 @@ export function calendarPanel(
   const root = el("div", "", "picker-calendar"),
     nav = el("div", "", "picker-nav"),
     days = el("div", "", "picker-days");
-  const year = numeric(t("Year", "年份"), "year"),
-    years = el("button"),
-    months = el("button"),
-    group = el("div", "", "picker-year");
+  const years = el("button", "", "picker-year"),
+    months = el("button", "", "picker-month");
   const { min, max } = bounds(source),
     lo = min.slice(0, 7),
     hi = max.slice(0, 7);
   let view = "",
-    selected = "",
-    valid = true;
+    selected = "";
   const prev = arrow(false, t("Previous Month", "上个月"), () => move(-1)),
     next = arrow(true, t("Next Month", "下个月"), () => move(1));
-  group.append(year, years);
+  years.dataset.part = "year";
   years.setAttribute("aria-label", t("Choose Year", "选择年份"));
   months.setAttribute("aria-label", t("Month", "月份"));
-  year.maxLength = 4;
   const yearItems = Array.from(
     { length: +hi.slice(0, 4) - +lo.slice(0, 4) + 1 },
     (_, i) => {
       const value = String(+lo.slice(0, 4) + i);
-      return { value, label: value + t("", "年") };
+      return { value, label: value + t("", "年"), short: value };
     },
   );
   const monthItems = Array.from({ length: 12 }, (_, i) => ({
@@ -74,12 +70,15 @@ export function calendarPanel(
     label: zh() ? i + 1 + "月" : monthName(i + 1),
     disabled: false,
   }));
-  const setYear = dropdown(years, yearItems, "", { input: year, width: "fit" });
+  const setYear = dropdown(years, yearItems, "", {
+    divider: true,
+    width: "fit",
+  });
   const setMonth = dropdown(months, monthItems, "", {
     divider: true,
     width: "fit",
   });
-  nav.append(prev, group, months, next);
+  nav.append(prev, years, months, next);
   for (const day of zh()
     ? "一二三四五六日"
     : ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"])
@@ -97,14 +96,11 @@ export function calendarPanel(
     }
   }
   function show(month: string) {
-    valid = true;
-    year.setAttribute("aria-invalid", "false");
     view = month < lo ? lo : month > hi ? hi : month;
-    if (year.value !== view.slice(0, 4)) year.value = view.slice(0, 4);
-    setYear(year.value);
+    setYear(view.slice(0, 4));
     setMonth(view.slice(5));
     for (const opt of monthItems) {
-      const key = year.value + "-" + opt.value;
+      const key = years.value + "-" + opt.value;
       opt.disabled = key < lo || key > hi;
     }
     prev.disabled = view === lo;
@@ -123,7 +119,7 @@ export function calendarPanel(
     mark();
   }
   function move(delta: number) {
-    if (valid) show(addMonths(view + "-01", delta).slice(0, 7));
+    show(addMonths(view + "-01", delta).slice(0, 7));
   }
   function selectMonth(month: string) {
     show(month);
@@ -136,26 +132,12 @@ export function calendarPanel(
   }
   years.onchange = months.onchange = () =>
     selectMonth(years.value + "-" + months.value);
-  year.oninput = () => {
-    const wasValid = valid,
-      n = year.value;
-    if (/^\d{4}$/.test(n) && n >= lo.slice(0, 4) && n <= hi.slice(0, 4))
-      selectMonth(n + "-" + months.value);
-    else {
-      year.setAttribute("aria-invalid", "true");
-      valid = false;
-      prev.disabled = next.disabled = months.disabled = true;
-      for (const b of cells) b.disabled = true;
-    }
-    if (!valid && wasValid) change();
-  };
   root.append(nav, days);
   return {
     root,
-    valid: () => valid,
     select(day: string) {
       selected = day;
-      if (!valid || !view || !day.startsWith(view)) show(day.slice(0, 7));
+      if (!view || !day.startsWith(view)) show(day.slice(0, 7));
       else mark();
     },
   };

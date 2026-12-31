@@ -2,8 +2,8 @@
 def choose(page, value, root="#date-body"):
     box = page.locator(root)
     day = value[:10]
-    box.locator('[data-part=year]').fill(day[:4])
-    pick_option(box.locator('.picker-nav > button.atlas-drop'), day[5:7])
+    pick_option(box.locator('.picker-year'), day[:4])
+    pick_option(box.locator('.picker-month'), day[5:7])
     box.locator(f'[data-day="{day}"]').click()
     if len(value) > 10:
         box.locator('[data-part=hour]').fill(value[11:13])

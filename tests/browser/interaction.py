@@ -23,7 +23,7 @@ with sync_playwright() as pw:
   assert not p.locator("select,datalist,input[list]").count()
   if mobile:
    p.tap("#dock-date")
-   p.tap(".drop-toggle")
+   p.tap(".picker-year")
    expect(p.locator(".drop-panel")).to_be_visible()
    p.touchscreen.tap(4,4)
    expect(p.locator(".drop-panel")).to_have_count(0)

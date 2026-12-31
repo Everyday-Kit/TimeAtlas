@@ -2,7 +2,6 @@ import type { Ports } from "./ports";
 import { offsetLabel } from "../domain/engine";
 import { dateText } from "../domain/preferences";
 import {
-  bounds,
   civilDate,
   current,
   minuteFloor,
@@ -68,17 +67,6 @@ function content(
   function resolve(): Selection | undefined {
     options.replaceChildren();
     error.textContent = "";
-    if (calendar && !calendar.valid()) {
-      const { min, max } = bounds(s);
-      error.textContent =
-        t("Enter a valid year", "请输入有效年份") +
-        " (" +
-        min.slice(0, 4) +
-        "–" +
-        max.slice(0, 4) +
-        ")";
-      return;
-    }
     if (s.mode !== "time" && !validDay(day, s)) {
       error.textContent = t(
         "Select a date within the allowed range.",

@@ -2,7 +2,7 @@
 import re
 from playwright.sync_api import expect, sync_playwright
 import bench as h
-from picker_helpers import choose
+from picker_helpers import choose, pick_option
 
 with sync_playwright() as pw:
     browser = h.launch(pw, False)
@@ -50,22 +50,30 @@ with sync_playwright() as pw:
             if not twelve:
                 assert 200 <= dialog.bounding_box()["width"] <= 240
             expect(page.locator("#date-close")).to_be_visible()
-            for unit, box in zip(body.locator(".picker-unit").all(), boxes):
-                assert all(unit.bounding_box()[k] == box[k] for k in ["x", "width"])
+            for unit in body.locator(".picker-unit").all():
                 expect(unit.locator("input")).to_have_attribute("inputmode","numeric")
-        else:
+        if mode != "date":
+            assert body.locator(".picker-time").evaluate("""e => {
+                const row=e.getBoundingClientRect(), parent=e.parentElement.getBoundingClientRect();
+                const units=[...e.querySelectorAll('.picker-unit')].map(u=>u.getBoundingClientRect());
+                return row.width < parent.width && Math.abs(row.left-parent.left-(parent.right-row.right))<1 &&
+                    Math.abs(units[0].width-units[1].width)<1 &&
+                    [...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().width>=24);
+            }""")
+        if not compact:
             assert boxes[1]["x"] - boxes[0]["x"] > boxes[2]["x"] - boxes[1]["x"]
             expect(body.locator(".picker-unit button:not(.picker-period)")).to_have_count(4 if mode == "datetime" else 0)
 
     page.click("#dock-date")
     popup("datetime")
     assert not page.locator("select,datalist,input[list]").count()
-    year = body.locator("[data-part=year]")
-    year.fill("2028")
+    year = year_arrow = body.locator(".picker-year")
+    expect(body.locator(".picker-nav input")).to_have_count(0)
+    expect(year).to_have_attribute("role", "combobox")
+    pick_option(year, "2028")
     expect(page.get_by_role("listbox")).to_have_count(0)
-    year_arrow = body.locator(".drop-toggle")
-    month = body.locator(".picker-nav > button.atlas-drop")
-    assert month.bounding_box()["width"] == body.locator(".picker-year").bounding_box()["width"]
+    month = body.locator(".picker-month")
+    assert month.bounding_box()["width"] == year.bounding_box()["width"]
     year_arrow.click()
     panel = page.get_by_role("listbox")
     expect(panel).to_be_visible()
@@ -74,7 +82,7 @@ with sync_playwright() as pw:
     page.keyboard.press("ArrowDown")
     page.keyboard.press("Escape")
     expect(year_arrow).to_be_focused()
-    expect(year).to_have_value("2028")
+    expect(year).to_have_attribute("value", "2028")
     month.click()
     page.mouse.click(3, 3)
     expect(panel).to_have_count(0)
@@ -102,9 +110,12 @@ with sync_playwright() as pw:
     body.locator(".picker-nav button").first.click()
     expect(body.locator(".picker-days .primary")).to_have_text("1")
     body.locator(".picker-days .outside").first.click()
-    expect(body.locator(".picker-nav > button.atlas-drop")).to_have_attribute("value", "12")
-    body.locator("[data-part=year]").fill("1899")
-    expect(apply).to_be_disabled()
+    expect(month).to_have_attribute("value", "12")
+    outside = body.locator(".picker-days .outside:not(.primary)").last
+    expect(outside).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+    year.click()
+    expect(panel.locator('[data-value="1899"]')).to_have_count(0)
+    page.keyboard.press("Escape")
     page.keyboard.press("Escape")
     expect(page.locator("#dock-date")).to_be_focused()
 
