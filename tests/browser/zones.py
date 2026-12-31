@@ -58,9 +58,10 @@ with sync_playwright() as pw:
             pick.input_value() == "Africa/Maseru"
             and p.input_value(".day-info select") == "london"
         )
-        assert "2×" in p.inner_text(".map-tools")
+        reset = p.locator(".map-tools button").nth(2)
+        expect(reset).to_have_attribute("title", ("重置视图" if mobile else "Reset View") + " · 2×")
         canvas.press("Home")
-        assert "1×" in p.inner_text(".map-tools")
+        expect(reset).to_have_attribute("title", ("重置视图" if mobile else "Reset View") + " · 1×")
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
         click(".day-close")
         assert not p.locator(".region-picker").count()

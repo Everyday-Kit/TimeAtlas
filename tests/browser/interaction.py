@@ -336,6 +336,40 @@ with sync_playwright() as pw:
   click('daylight-toggle')
   p.wait_for_selector('#daylight .day-pins button[data-city=london]',state='attached')
   assert p.locator('#daylight select').input_value()=='london'
+  zoom=p.locator('.map-tools button')
+  expect(zoom.locator('svg')).to_have_count(3)
+  expect(zoom.nth(1)).to_be_disabled()
+  zoom.nth(0).evaluate('b=>b.click()')
+  expect(zoom.nth(2)).to_have_attribute('title',re.compile(r'2×
+  assert not p.locator('#daylight canvas').count()
+  assert not errors,errors
+  print(b.version,'passed')
+  b.close()
+))
+  expect(zoom.nth(1)).to_be_enabled()
+  zoom.nth(1).evaluate('b=>b.click()')
+  expect(zoom.nth(2)).to_have_attribute('title',re.compile(r'1×
+  assert not p.locator('#daylight canvas').count()
+  assert not errors,errors
+  print(b.version,'passed')
+  b.close()
+))
+  zoom.nth(0).evaluate('b=>b.click()')
+  zoom.nth(2).evaluate('b=>b.click()')
+  expect(zoom.nth(2)).to_have_attribute('title',re.compile(r'1×
+  assert not p.locator('#daylight canvas').count()
+  assert not errors,errors
+  print(b.version,'passed')
+  b.close()
+))
+  expect(zoom.nth(1)).to_be_disabled()
+  assert p.locator('.map-tools').evaluate("""e=>[...e.querySelectorAll('button')].every(b=>{
+    const r=b.getBoundingClientRect(),s=b.querySelector('svg').getBoundingClientRect();
+    return b.textContent.trim()==='' && Math.abs(r.width-r.height)<1
+      && s.left>=r.left && s.right<=r.right && s.top>=r.top && s.bottom<=r.bottom
+      && Math.abs((s.left+s.right-r.left-r.right)/2)<1
+      && Math.abs((s.top+s.bottom-r.top-r.bottom)/2)<1;
+  })""")
   click('daylight-toggle')
   assert not p.locator('#daylight canvas').count()
   assert not errors,errors
