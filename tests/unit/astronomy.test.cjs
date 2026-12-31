@@ -287,3 +287,34 @@ test("next geocentric new and full moons use the selected instant, including pha
   }
   assert.throws(() => A.nextMoonPhase(Date.UTC(1800, 0, 1), 0));
 });
+
+test("map light bands use geometric altitude across the seam in both polar seasons", () => {
+  const { sunlight, bands } = require("../../src/domain/solar-light.ts");
+  assert.deepEqual(bands, {
+    civil: [-6, 0],
+    nautical: [-12, -6],
+    astronomical: [-18, -12],
+    blue: [-6, -4],
+    golden: [-4, 6],
+  });
+  for (const day of ["03-20", "06-21", "09-23", "12-21"]) {
+    const sun = A.subsolar(Date.parse("2026-" + day + "T00:00Z"));
+    const light = sunlight(sun);
+    for (const lat of [-90, -68, 0, 68, 90]) {
+      const { base, scale } = light.row(lat);
+      for (const lon of [-181, -179, 179, 181]) {
+        const dot = base + scale * light.column(lon);
+        assert.ok(
+          Math.abs(
+            dot -
+              Math.sin(
+                (A.sunElevation({ lat, lon: lon + 360 }, sun) * Math.PI) / 180,
+              ),
+          ) < 1e-12,
+        );
+        if (Math.abs(lat) === 90 && (day === "06-21" || day === "12-21"))
+          assert.equal(dot > 0, lat > 0 === (day === "06-21"));
+      }
+    }
+  }
+});

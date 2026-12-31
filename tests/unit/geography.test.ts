@@ -66,3 +66,39 @@ test("offline coast preserves the Caspian hole, small islands, date line and sou
   ] as const)
     assert.deepEqual(coast.hit({ lon, lat }), ["land"]);
 });
+
+test("normalized viewport keeps the anchor, clamp, coverage and density independent", () => {
+  const v = new Viewport();
+  assert.equal(v.resize(0, 0, 3), false);
+  assert.equal(v.resize(814, 407, 2), true);
+  assert.equal(v.ratio, 2);
+  const anchor = { x: 0.91, y: 0.67 },
+    before = v.at(anchor.x, anchor.y);
+  v.gesture(anchor, anchor, 3.125);
+  const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9);
+  near(v.locate(before).x, anchor.x);
+  near(v.locate(before).y, anchor.y);
+  const target = { x: 0.4, y: 0.72 };
+  v.gesture(anchor, target, 20);
+  assert.equal(v.zoom, 8);
+  near(v.locate(before).x, target.x);
+  near(v.locate(before).y, target.y);
+  const center = v.at(0.5, 0.5);
+  v.resize(390, 195, 3);
+  assert.deepEqual(v.at(0.5, 0.5), center);
+  near(v.bounds.right - v.bounds.left, 1 / 8);
+  near(v.bounds.bottom - v.bounds.top, 1 / 8);
+  v.move(0, -1);
+  near(v.bounds.top, 0);
+  v.move(0, 1);
+  near(v.bounds.bottom, 1);
+  const rev = v.revision;
+  v.move(0, 1, 9);
+  assert.equal(v.revision, rev);
+  v.resize(1800, 900, 4, 600000);
+  assert.ok(v.pixelsX * v.pixelsY <= 600000);
+  const pixels = v.pixelsX;
+  v.reset();
+  assert.equal(v.pixelsX, pixels);
+  assert.deepEqual(v.at(0.5, 0.5), { lon: 0, lat: 0 });
+});

@@ -59,9 +59,15 @@ export function showMap(
     loading = false,
     force = true,
     revision = -1;
-  const { view, labels } = mapInput(panel, canvas, scheduler.request, (p) => {
-    if (zones) layer?.choose(p);
-  });
+  const { view, labels } = mapInput(
+    panel,
+    canvas,
+    scheduler.request,
+    (p) => {
+      if (zones) layer?.choose(p);
+    },
+    controller.signal,
+  );
   const measure = mapSize(canvas, view, scheduler.request, controller.signal);
   const draw = terrain(ctx, view, coast);
   let band: Band | undefined;

@@ -106,6 +106,9 @@ export function terrain(
       hour[x] = light.column(unproject(left + (x + 0.5) * dx, 0).lon);
     const low = band ? Math.sin(bands[band][0] * radians) : 2;
     const high = band ? Math.sin(bands[band][1] * radians) : 2;
+    // Feather the selected interval across one projected pixel. Work in
+    // sine space so the center of each edge stays at its exact threshold.
+    const step = 2 * Math.PI * dx;
     const tint = band === "golden" ? 0xff47caff : 0xffffb65b;
     let i = 0;
     for (let y = 0; y < h; y++) {
@@ -120,7 +123,13 @@ export function terrain(
             : coverage === 0
               ? sea[index]!
               : blend(sea[index]!, land[index]!, coverage);
-        pixels[i] = dot >= low && dot < high ? blend(color, tint, 130) : color;
+        if (band && dot >= low - step / 2 && dot <= high + step / 2) {
+          const weight = Math.min(
+            1,
+            0.5 + Math.min(dot - low, high - dot) / step,
+          );
+          pixels[i] = blend(color, tint, 130 * weight);
+        } else pixels[i] = color;
       }
     }
     ctx.putImageData(image, 0, 0);

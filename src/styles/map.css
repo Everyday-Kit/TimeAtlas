@@ -423,7 +423,6 @@
   }
 }
 
-.day-sun { pointer-events: none; }
 .day-band {
   position: relative;
   display: inline-flex;
@@ -453,3 +452,13 @@
 }
 .day-key:not([data-band=""]) span:nth-child(2) > i { background: #5bb6ff; }
 .day-key[data-band="golden"] span:nth-child(2) > i { background: #ffca47; }
+
+/* Leave room for the longer middle label when zoom tools share the row. */
+@media (max-width: 390px) {
+  #daylight .map-bar .map-zones { flex-grow: 1.3; }
+  #daylight .map-bar .astro-tabs button { letter-spacing: -0.015em; }
+}
+@media (max-width: 365px) {
+  #daylight .map-tools { gap: 3px; }
+  #daylight .map-tools button { min-width: var(--button-height-small); }
+}

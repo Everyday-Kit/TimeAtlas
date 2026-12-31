@@ -23,3 +23,7 @@ Shared projection, sizing and visible bounds, 1.5 MP cap (600k on devices report
 ## P2 · geography
 
 Changed the licensed World Atlas input to land-50m. 0.035° simplification corresponds to 0.63 CSS px at 814 px × 8, plus quantization. One 58,736-byte offline database, shared decoder, cached paths and viewport culling. Verified the Caspian hole, date line, pole and two previously missing islands. Combined fill avoids antialias gaps. Build stayed within limits. Intermediate DPR 2 pan dropped to 23 fps in this run, so bound pixel count during rapid movement and restore on idle.
+
+## P4–P6 · interaction and lifecycle
+
+Pointer and wheel anchoring use the same viewport transform. Above 480k pixels, rapid changes switch to a smaller surface until 140 ms after the last frame with movement. One shared scheduler paints full quality again even after cancellation. Intermediate 8× DPR 2 cadence improved from 23 to 54 fps. Chromium 158 first-offline and WPE WebKit 26.5 mobile emulation zone checks passed. Chromium CDP can change density silently, so a window resize also requests a check even at constant map width. Verified a 2→1 transfer with unchanged map width, zero-size pause, recovery and disposal. Narrow English tabs needed additional room at 320 px. Recheck final build, screen captures and deployment before retiring the work list.
