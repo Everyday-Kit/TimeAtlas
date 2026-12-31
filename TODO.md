@@ -7,6 +7,11 @@
 - [ ] Refine Work Schedule inline hour/minute inputs. Keep the colon at the geometric center of each control in all locales and hour cycles. Right-align hours and left-align minutes toward the colon with a small symmetric gap; use tabular numerals. In English 12-hour mode keep AM/PM at the right edge with 12–16px inset; in Chinese 12-hour mode mirror the placement for 上午/下午 on the left. In 24-hour mode omit the period toggle.
 - [ ] Preserve large, independently tappable hour/minute input areas, numeric mobile keyboard, borderless internal inputs, and independent AM/PM toggle. No overlapping hit areas; no absolute-positioned content may obscure digits at narrow widths. Do not introduce a time picker popup.
 
+
+- [ ] Extend the same inline time editor to the shared DateTime control and any standalone Time control that uses the same editing behavior. Reuse one implementation of the hour/minute inputs, centered colon, locale-specific AM/PM placement, numeric keyboard, validation and accessibility rather than duplicating markup or logic. Edit digits in place without opening a secondary time picker; preserve the existing outer DateTime dialog, calendar, date selection, Now/Cancel/Set actions, caller-specific titles, draft/commit semantics and timezone/DST behavior. Date-only controls remain unchanged. Keep Contact Hours as the existing 48-option dropdowns.
+- [ ] Audit every DateTime/Time consumer (card time, timeline date/time, meeting planner, duration calculator and any additional discovered callers). Verify keyboard and touch editing, incomplete/invalid inputs, 12 AM/PM conversion, hour/minute bounds, cancellation and confirmation; maintain existing behavior outside the requested UI change.
+- [ ] After migrating all consumers, remove superseded time-editor components, obsolete popup paths, unused handlers, styles, imports, exports, translations and tests that exclusively cover removed behavior. Check static references, dynamic imports, shared styles and runtime callers before deleting; retain any code still used by other features or compatibility paths. Avoid unrelated refactors and dependency additions. Update tests and documentation to reflect the unified editor.
+
 ## P1 — Work Schedule and Contact Hours: All Day and overnight behavior
 
 - [ ] Add Work Schedule All Day checkbox immediately below the start/end time controls and above Workdays. Match the existing Contact Hours All Day row: checkbox on the left, conditional Overnight hint on the right, space-between.
@@ -18,7 +23,7 @@
 
 ## P2 — Verification and release
 
-- [ ] Add targeted tests: first/middle/last city ordering, icon-only accessibility, English/Chinese 12-hour and 24-hour layout, centered colon, numeric input/toggle hit areas on narrow mobile and desktop, all-day toggling/restoration and persistence, same-day/overnight/equal endpoint validation for both schedules, Friday-to-Saturday overnight shift, holiday and manual overrides, midnight/DST boundaries, existing-data compatibility, and status updates.
+- [ ] Add targeted tests: first/middle/last city ordering, icon-only accessibility, English/Chinese 12-hour and 24-hour layout, centered colon, numeric input/toggle hit areas on narrow mobile and desktop, all-day toggling/restoration and persistence, same-day/overnight/equal endpoint validation for both schedules, Friday-to-Saturday overnight shift, holiday and manual overrides, midnight/DST boundaries, existing-data compatibility, and status updates. Include shared DateTime/Time editor regression tests across all callers, and verify removed code is no longer referenced.
 - [ ] Follow the normal quick-release workflow: type checks, unit tests, production build, version/resource hash and service-worker update, essential browser smoke tests and deployment verification. Full performance audit is not required unless a material regression is discovered. Keep unrelated pending holiday work separate.
 - [ ] Use PROGRESS.md for staged implementation and recovery if needed. Commit completed stages, verify release, and clear only completed TODO/PROGRESS entries. Retain any blocked tasks with reasons.
 
