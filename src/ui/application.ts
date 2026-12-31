@@ -143,6 +143,7 @@ export function mount(signal: AbortSignal) {
   const {
     ruler,
     selectTime,
+    goNow,
     finishMotion: endMotion,
     syncPlaybackButton,
     syncDock,
@@ -177,6 +178,7 @@ export function mount(signal: AbortSignal) {
     instant,
     openDialog,
     selectTime,
+    goNow,
   });
   let calculator:
     | ReturnType<typeof import("./calculator").calculator>

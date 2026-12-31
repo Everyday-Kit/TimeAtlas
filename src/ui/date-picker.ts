@@ -1,5 +1,6 @@
 import type { Ports } from "./ports";
 import type { Clock } from "../domain/types";
+import { MIN } from "../domain/engine";
 import type { Projection, Selection, Source } from "../domain/picker";
 import { $, t } from "./dom";
 import { showDialogStatus } from "./dialogs";
@@ -21,6 +22,7 @@ export function mountDatePicker({
   instant,
   openDialog,
   selectTime,
+  goNow,
 }: Pick<
   Ports,
   | "clockLabel"
@@ -30,7 +32,7 @@ export function mountDatePicker({
   | "instant"
   | "openDialog"
   | "selectTime"
->) {
+> & { goNow: () => void }) {
   const dialog = $("date-dialog"),
     body = $("date-body");
   let dispose: (() => void) | undefined,
@@ -136,7 +138,11 @@ export function mountDatePicker({
         };
       },
       (value) => {
-        if (value.mode === "datetime") (custom?.accept ?? selectTime)(value.at);
+        if (value.mode !== "datetime") return;
+        if (custom) custom.accept(value.at);
+        else if (Math.floor(value.at / MIN) === Math.floor(Date.now() / MIN))
+          goNow();
+        else selectTime(value.at);
       },
       custom?.trigger ?? (trigger ? () => trigger : undefined),
       c,

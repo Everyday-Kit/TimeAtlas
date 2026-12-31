@@ -218,7 +218,7 @@
   width: 104px;
 }
 .picker-time-row > .inline-time:has(.picker-period) {
-  width: 148px;
+  width: 136px;
 }
 .picker-error:not(:empty) {
   margin-top: 8px;

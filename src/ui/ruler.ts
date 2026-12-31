@@ -534,6 +534,7 @@ export function mountRuler(
   return {
     ruler,
     selectTime,
+    goNow,
     finishMotion,
     syncPlaybackButton,
     syncDock,

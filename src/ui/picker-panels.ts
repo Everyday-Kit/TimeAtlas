@@ -184,20 +184,27 @@ export function inlineTime(twelve: boolean, change: () => void, id?: string) {
     const input = numeric(label, part);
     if (id) input.id = id + "-" + part;
     input.addEventListener("focus", () => revealInput(input));
-    const max = hour ? lastHour : 59;
+    const max = hour ? lastHour : 59,
+      zero = hour && twelve ? "12" : "00";
     input.oninput = () => {
-      // Normalize both typing and paste before any draft or DST validation.
+      // Keep a single leading zero editable; normalize a complete zero hour.
       if (/\D/.test(input.value)) {
-        input.value = "00";
+        input.value = zero;
         input.select();
       } else if (+input.value > max || input.value.length > 2) {
-        input.value = pad(Math.min(max, +input.value));
+        input.value = +input.value === 0 ? zero : pad(Math.min(max, +input.value));
+        input.select();
+      } else if (input.value === "00" && hour && twelve) {
+        input.value = zero;
         input.select();
       }
       change();
     };
     input.onblur = () => {
-      if (/^\d$/.test(input.value)) input.value = pad(+input.value);
+      if (/^\d$/.test(input.value)) {
+        input.value = +input.value === 0 ? zero : pad(+input.value);
+        change();
+      }
     };
     const group = el("div", "", "inline-half");
     group.append(input);
@@ -227,7 +234,8 @@ export function inlineTime(twelve: boolean, change: () => void, id?: string) {
     else m.parentElement!.append(period);
   }
   function read(input: HTMLInputElement, min: number, max: number) {
-    const n = +input.value;
+    // Interpret a pending leading zero as 12 without interrupting 01–09 entry.
+    const n = min === 1 && input.value === "0" ? 12 : +input.value;
     const ok = /^\d{1,2}$/.test(input.value) && n >= min && n <= max;
     input.setAttribute("aria-invalid", String(!ok));
     return ok ? n : undefined;

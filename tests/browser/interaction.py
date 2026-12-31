@@ -21,6 +21,30 @@ with sync_playwright() as pw:
   def click(id):p.eval_on_selector('#'+id,'e=>e.click()')
   assert p.locator('.atlas-card').count()==6
   assert not p.locator("select,datalist,input[list]").count()
+  # Compare whole UTC minutes, not seconds or a clock's minute-of-hour.
+  p.evaluate("""() => {
+    window.originalNow = Date.now;
+    const fixed = Math.floor(Date.now()/60000)*60000+30000;
+    Date.now = () => fixed;
+  }""")
+  try:
+   click('now')
+   for trigger in ['#dock-date','[data-city-id="new-york"] .atlas-time']:
+    p.locator(trigger).click()
+    p.locator('#date-apply').click()
+    expect(p.locator('#live-label')).to_contain_text('Live')
+    expect(p.locator('#atlas-time-offset')).to_be_hidden()
+   click('prev-day')
+   p.locator('#dock-date').click()
+   p.locator('#date-apply').click()
+   expect(p.locator('#live-label')).to_have_text('Fixed')
+   p.locator('#dock-date').click()
+   p.locator('#date-reset').click()
+   p.locator('#date-apply').click()
+   expect(p.locator('#live-label')).to_contain_text('Live')
+  finally:
+   p.evaluate("() => { Date.now = window.originalNow; delete window.originalNow; }")
+   click('now')
   if mobile:
    p.tap("#dock-date")
    p.tap(".picker-year")
