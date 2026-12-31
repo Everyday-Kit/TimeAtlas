@@ -235,7 +235,10 @@ with sync_playwright() as pw:
    const home = previous[0]
    const note = () => home.querySelector('.atlas-city-note').textContent
    const contacts = () => home.querySelector('.atlas-city-contacts').textContent
-   click('settings'); click('show-work'); click('settings-close')
+   click('settings');
+    // Earlier layout checks may already have enabled this setting.
+    if (!document.getElementById('show-work').checked) click('show-work');
+    click('settings-close')
    home.querySelector('.atlas-city-details-trigger').click()
    document.getElementById('profile-note').value='Team A'
    document.getElementById('profile-contacts').value='Alice'
