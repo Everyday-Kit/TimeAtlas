@@ -67,7 +67,9 @@ export function mountProfiles({
   function clearTimes() {
     for (const item of times.splice(0)) item.dispose();
   }
-  $("profile-dialog").addEventListener("close", clearTimes);
+  $("profile-dialog").addEventListener("close", () => {
+    if (!$("profile-dialog").open) clearTimes();
+  });
   function fillProfile(id: string) {
     clearTimes();
     const city = clock(id);
@@ -90,7 +92,9 @@ export function mountProfiles({
       };
       const label = trigger.labels![0]!.querySelector(zh() ? ".zh" : ".en")!.textContent!;
       times.push(field(trigger, source, label,
-        v => v.mode === "time" ? v.time : "",
+        v => v.mode === "time"
+          ? clockLabel({hour: +v.time.slice(0, 2), minute: +v.time.slice(3)})
+          : "",
         v => {
           if (v?.mode === "time") trigger.value = v.time;
           $("profile-save").disabled = times.some(item => !item.read());

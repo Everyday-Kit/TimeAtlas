@@ -3,20 +3,21 @@ import * as E from "../domain/engine";
 import type { Wall } from "../domain/types";
 import { t, zh } from "./dom";
 import * as P from "../domain/preferences";
+type ClockTime = Pick<Wall, "hour" | "minute">;
 export function createTimeFormats(state: Ports["state"]) {
   const locale = () => (zh() ? "zh-CN" : "en-US");
   const pad = (n: number) => String(n).padStart(2, "0");
-  function clockText(p: Wall) {
+  function clockText(p: ClockTime) {
     return (
       pad(state.format === 12 ? p.hour % 12 || 12 : p.hour) +
       ":" +
       pad(p.minute)
     );
   }
-  function meridiem(p: Wall) {
+  function meridiem(p: ClockTime) {
     return p.hour < 12 ? t("AM", "上午") : t("PM", "下午");
   }
-  function clockLabel(p: Wall) {
+  function clockLabel(p: ClockTime) {
     return P.clockLabel(
       clockText(p),
       state.format === 12 ? meridiem(p) : "",

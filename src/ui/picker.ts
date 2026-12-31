@@ -167,12 +167,13 @@ export function modal(
   root: HTMLElement,
   s: Source,
   commit: (value: Selection) => void,
+  heading = title(s.mode),
 ) {
   const dialog = $("date-dialog"),
     ok = $("date-apply"),
     reset = $("date-reset");
   const caption = title(s.mode);
-  if (!$("date-title").textContent) $("date-title").textContent = caption;
+  $("date-title").textContent = heading;
   const picker = content(root, s, caption, (value) => {
     ok.disabled = !value;
   });

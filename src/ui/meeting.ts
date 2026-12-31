@@ -112,7 +112,7 @@ export function mountMeeting(
       },
     );
     preferred = editor.read() ? target : NaN;
-    trigger.addEventListener("click", syncClosed);
+    trigger.addEventListener("click", syncClosed, { signal });
   }
   function syncClosed() {
     if (
@@ -599,6 +599,7 @@ export function mountMeeting(
   $("meeting-dialog").addEventListener(
     "close",
     () => {
+      if ($("meeting-dialog").open) return;
       editor?.dispose();
       editor = undefined;
       meetingGeneration++;

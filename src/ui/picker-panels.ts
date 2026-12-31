@@ -123,11 +123,13 @@ export function calendarPanel(
     if (valid) show(addMonths(view + "-01", delta).slice(0, 7));
   }
   years.onchange = months.onchange = () => {
+    const recovering = !valid;
     show(years.value + "-" + months.value);
-    change();
+    if (recovering) change();
   };
   year.oninput = () => {
-    const n = year.value;
+    const wasValid = valid,
+      n = year.value;
     if (/^\d{4}$/.test(n) && n >= lo.slice(0, 4) && n <= hi.slice(0, 4))
       show(n + "-" + months.value);
     else {
@@ -136,7 +138,7 @@ export function calendarPanel(
       prev.disabled = next.disabled = months.disabled = true;
       for (const b of cells) b.disabled = true;
     }
-    change();
+    if (valid !== wasValid) change();
   };
   root.append(nav, days);
   return {

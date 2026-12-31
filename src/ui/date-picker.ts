@@ -46,22 +46,28 @@ export function mountDatePicker({
     restore?.()?.focus({ preventScroll: true });
     restore = undefined;
   };
-  async function openDate(c: Clock, custom?: Editor, trigger?: HTMLElement) {
+  // Resolve clock projections only after the dialog shell is visible.
+  async function openPicker(
+    source: Source | ((domain: typeof import("../domain/picker")) => Source),
+    accept: (selection: Selection) => void,
+    returnTo?: () => HTMLElement | null,
+    context?: Clock,
+  ) {
     if (lockedShare || dialog.open) return;
     cleanup();
-    const id = ticket,
-      at = instant(),
-      dst = state.dst;
+    const id = ticket;
     const active =
-      trigger ??
-      (document.activeElement instanceof HTMLElement
+      document.activeElement instanceof HTMLElement
         ? document.activeElement
-        : null);
-    restore = custom?.trigger ?? (() => active);
-    city = c;
-    localizeDate();
+        : null;
+    restore = returnTo ?? (() => active);
+    city = context;
+    $("date-title").textContent = city ? name(city) : t("Loading…", "加载中…");
     $("date-apply").disabled = $("date-reset").disabled = true;
-    $("date-reset").textContent = t("Now", "现在");
+    $("date-reset").textContent =
+      typeof source !== "function" && source.mode === "date"
+        ? t("Today", "今天")
+        : t("Now", "现在");
     showDialogStatus(body);
     openDialog("date-dialog");
     try {
@@ -71,22 +77,33 @@ export function mountDatePicker({
         pickerStyle(),
       ]);
       if (!dialog.open || ticket !== id) return;
-      const zone = custom ?? domain.projection(c, dst);
-      const source: Source = {
-        mode: "datetime",
-        zone,
-        value: custom?.value ?? zone.wall(at),
-        at: custom ? custom.at : at,
-      };
-      const accept = custom?.accept ?? selectTime;
-      dispose = ui.modal(body, source, (v: Selection) => {
-        if (v.mode === "datetime") accept(v.at);
-      });
+      const draft = typeof source === "function" ? source(domain) : source;
+      dispose = ui.modal(body, draft, accept, city ? name(city) : undefined);
     } catch (err) {
       if (!dialog.open || ticket !== id) return;
       console.error(err);
       body.textContent = t("Close and retry.", "请关闭后重试。");
     }
   }
-  return { openDate, localizeDate };
+  function openDate(c: Clock, custom?: Editor, trigger?: HTMLElement) {
+    const at = instant(),
+      dst = state.dst;
+    void openPicker(
+      (domain) => {
+        const zone = custom ?? domain.projection(c, dst);
+        return {
+          mode: "datetime",
+          zone,
+          value: custom?.value ?? zone.wall(at),
+          at: custom ? custom.at : at,
+        };
+      },
+      (value) => {
+        if (value.mode === "datetime") (custom?.accept ?? selectTime)(value.at);
+      },
+      custom?.trigger ?? (trigger ? () => trigger : undefined),
+      c,
+    );
+  }
+  return { openDate, openPicker, localizeDate };
 }
