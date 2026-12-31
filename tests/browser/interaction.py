@@ -37,6 +37,26 @@ with sync_playwright() as pw:
    })"""),width
   click('groups-toggle')
   p.set_viewport_size(original_viewport)
+  # Minimal presentation must not mutate either saved stretch state.
+  original_compact=p.locator('#cards').evaluate("e=>e.classList.contains('atlas-compact')")
+  for compact in (False,True):
+   if p.locator('#cards').evaluate("e=>e.classList.contains('atlas-compact')")!=compact:
+    click('compact')
+   click('settings')
+   p.locator('#city-cards-section summary').click()
+   p.check('#minimal-cards')
+   expect(p.locator('#compact')).to_be_hidden()
+   expect(p.locator('#cards')).to_have_class(re.compile(r'\batlas-minimal\b'))
+   expect(p.locator('#cards')).to_have_class(re.compile(r'\batlas-compact\b'))
+   assert p.locator('.atlas-card').first.evaluate("e=>getComputedStyle(e).minHeight==='0px'")
+   expect(p.locator('.atlas-card-actions').first).to_be_hidden()
+   click('compact')  # Even a programmatic click must not mutate the saved mode.
+   p.uncheck('#minimal-cards')
+   expect(p.locator('#compact')).to_be_visible()
+   assert p.locator('#cards').evaluate("e=>e.classList.contains('atlas-compact')")==compact
+   click('settings-close')
+  if p.locator('#cards').evaluate("e=>e.classList.contains('atlas-compact')")!=original_compact:
+   click('compact')
   assert p.locator('#settings').evaluate("e=>getComputedStyle(e).boxShadow!=='none'")
   assert p.locator('.atlas-card').first.evaluate("e=>getComputedStyle(e).boxShadow!=='none'")
   if not mobile:

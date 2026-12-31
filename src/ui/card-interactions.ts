@@ -204,13 +204,15 @@ export function mountCardInteractions(
   }
 
   function syncCompactView() {
-    cardGrid.classList.toggle("atlas-compact", state.compact);
+    cardGrid.classList.toggle("atlas-compact", state.compact || !!state.minimalCards);
+    $("compact").hidden = !!state.minimalCards;
     $("compact").setAttribute("aria-pressed", String(!state.compact));
     $("compact").title = state.compact
       ? t("Expand Cards", "展开卡片")
       : t("Compress Cards", "压缩卡片");
   }
   $("compact").onclick = () => {
+    if (state.minimalCards) return;
     finishCardRemovals();
     if (!playing()) finishMotion();
     actions.preferences({ compact: !state.compact });

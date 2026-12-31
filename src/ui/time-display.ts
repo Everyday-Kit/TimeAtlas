@@ -187,7 +187,7 @@ export function createTimeDisplay({
         setText(ampm, state.format === 12 ? meridiem(p) : "");
         setText(
           date,
-          state.compact
+          state.compact || state.minimalCards
             ? P.compactDateText(p, E.local(now, c, state.dst).year, zh())
             : dateText(p),
         );

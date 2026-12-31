@@ -142,6 +142,7 @@ export function mountSettings(
         showDst: $("show-dst").checked,
         animateSky: $("animate-sky").checked,
       });
+      syncCompactView();
       syncSky();
       update();
     };

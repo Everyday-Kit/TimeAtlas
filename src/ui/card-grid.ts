@@ -245,7 +245,7 @@ export function createCardGrid(
       e.stopPropagation();
       if (!sorting() && !lockedShare) openProfile(id, true);
     };
-    q(".atlas-card-actions").append(next);
+    q(".atlas-offset").after(next);
     syncControls(a);
     return {
       c,
