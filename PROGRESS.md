@@ -1,0 +1,8 @@
+# UI rollout · 270101
+
+Base 14b5df7. Quick build baseline 179175 entry bytes / 68332 gzip, offline 1931587 / 932321 gzip.
+1. Shared typed choices, accessible listbox and visual viewport placement. Use the nearest modal as owner and the browser top layer to escape scroll clipping.
+2. Calendar year/month and shared editable time fields. Retain civil projection and the caller's draft transaction.
+3. Replace dock, groups, map, annual and holiday selectors. Migrate browser drivers and audit source/rendered controls.
+4. Check types, units, release inventory, focused Chromium interactions/offline and Pages.
+P0 foundation added. Type checks and placement unit passed. Next integrate year/month and time.
