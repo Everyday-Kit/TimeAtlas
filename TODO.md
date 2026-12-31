@@ -8,37 +8,48 @@ Review in June and December or on publication of an amendment. See [sources, sco
 - [ ] Review the remaining jurisdiction-specific gaps listed in the evidence ledger. Obtain consolidated annual replacement orders for Moscow, Budapest, Taipei and Kuala Lumpur, supplementary proclamations for Manila and moon decisions for the affected jurisdictions. For Tehran and Kabul obtain applicable current texts. For Delhi, Mumbai, Bangkok, Ho Chi Minh City and other employer-dependent calendars, confirm the generally applicable scope only. Individual agreements belong in personal calendars.
 - [ ] Revisit remaining historical and projected differences using the reproducible comparison, prioritizing documented sector, observed-date and one-off gaps. Retain rule estimates where comparable primary or independent records are unavailable.
 
-## P1 — Shared date/time picker redesign (final UI, 2026-12-31)
+## P1 — Shared date/time picker layout redesign (final UI, 2026-12-31)
 
-This section supersedes earlier calendar-picker UI proposals, including the 3D wheels, dense hour/minute grids, quick +/- adjustment rows and six separately bordered time-stepper controls. Preserve existing calendar evidence tasks above. Follow AGENTS.md; use PROGRESS.md if implementation is interrupted.
+Scope: UI layout and necessary presentation/interaction wiring only. Preserve existing date/time domain logic, validation, meeting rules, holiday semantics, calculator results, storage and export contracts. No unrelated architecture or calculation refactoring. This section supersedes all earlier picker proposals. Follow AGENTS.md except for the explicit compact Time width and performance-test exceptions below.
 
-### Shared component and presentation
-- [ ] Audit and consolidate existing date/time pickers into one shared component with three explicit modes: Time Only, Date Only, Date & Time. Keep support for both a standalone popup and inline rendering; callers choose the mode/presentation, not an internal mode-switching tab.
-- [ ] For popup usage, open a new compact secondary window above the invoking dialog/page. No visible title bar, close X or Cancel button. Clicking outside dismisses only the topmost picker and discards uncommitted edits; Escape does the same. Do not close the underlying meeting/city/holiday dialog, lose its draft, or treat selecting a native dropdown option as an outside click. Restore focus to the invoking field. Provide a localized accessible name without a visible title.
-- [ ] Use minimal intrinsic widths/heights, shared theme tokens, tabular numerals, consistent dropdown arrows and existing control/footer height tokens. The Time Only popup is an intentional exception to the ordinary 320px dialog minimum in AGENTS.md: use a content-sized compact picker (approximately 200–240 CSS px where feasible, not a hard width); calendar modes retain sufficient space for seven accessible columns. Keep all popups viewport-safe; do not shrink touch targets or clip localized text. Update the scoped dialog guidance in AGENTS.md during implementation if needed, without changing ordinary dialogs.
-- [ ] All three modes: remove the separate quick adjustment buttons (including +/-1h, +/-30m, +/-15m and +/-1y, +/-6mo, +/-1mo). No visible title/close/cancel controls in picker popups. Reuse existing light/dark colors, primary dark-blue Set button, radii, shadows and control spacing. Avoid redundant dividers/padding and unnecessary dependencies.
+### Shared popup rules
+- [ ] Use the existing shared picker with three modes: Time, Date, DateTime. All callers open separate popups; no inline expansion. Replace existing inline field presentation with popup triggers and remove obsolete inline UI/styles if unused. Reuse existing domain helpers and caller callbacks.
+- [ ] Time: no visible title bar, close X or Cancel. Date and DateTime: always show a localized contextual title and close X. Derive header visibility from mode; no independent header option is needed. Provide an accessible name for every popup.
+- [ ] Outside click and Escape dismiss only the topmost picker and discard uncommitted changes; Cancel/X do likewise where present. Preserve the parent dialog and its draft, restore focus, and ensure native select interactions are not mistaken for outside clicks. Set commits and closes. Now/Today update the draft using the existing caller-specific current-time/date behavior.
+- [ ] Follow existing theme, shared button sizes, radii, shadows, tabular numerals and responsive styles. Time uses compact content-sized dimensions (about 200–240 CSS px in 24-hour mode where practical), an explicit exception to the normal 320px dialog minimum; allow room for AM/PM in 12-hour mode. Date and DateTime retain sufficient calendar width. Keep accessible hit targets and avoid clipping.
+- [ ] Remove all separate quick adjustment rows from these three modes, including +/- hours/minutes/years/months. Retain DateTime internal hour/minute arrows and calendar month navigation. Do not change unrelated duration controls.
+- [ ] Both time-bearing modes respect the application's existing 12/24-hour preference. 24-hour range 00–23; 12-hour range 01–12 with AM/PM segmented radio immediately to the right, reusing meeting-duration control styling. Minutes 00–59. Keep canonical 24-hour values and existing calculation/validation semantics; only add the UI conversion necessary for the selected format.
 
-### Time Only
-- [ ] Two ordinary compact dropdowns (hour and minute) with a centered colon, not wheels, grids, steppers or separate arrow buttons. Hour range 00–23 (24-hour) or 01–12 (12-hour); minute range 00–59 in one-minute steps; leading zeros.
-- [ ] Two-row layout: hour and minute dropdowns above, Now and Set below. In 24-hour layout use one shared grid with two equal-width control columns and a narrow center colon column; Now must align exactly with the hour dropdown's left/right edges, Set with the minute dropdown's left/right edges. All four controls equal width; leave the center gap empty in the footer. Keep the window compact.
-- [ ] In 12-hour layout append AM/PM segmented radio to the time row (reuse the meeting-duration segmented control); retain alignment of Now/Set under the two dropdowns, without stretching them to fill the period column. Fit the localized labels responsively.
+### Time
+- [ ] Two ordinary compact dropdowns (hour and minute), separated by a centered colon. No wheels, dense grids or steppers.
+- [ ] Two-row grid: hour/minute dropdowns above, Now/Set below. All four controls equal width; Now aligns exactly with the hour dropdown and Set with the minute dropdown. Leave the colon column empty in the footer. In 12-hour mode append the AM/PM control to the time row, preserving the two dropdown/button columns' alignment.
+- [ ] No title bar, close X or Cancel. Keep popup as small as practical. Selecting Time must not change the associated date or other parent settings.
 
-### Date Only
-- [ ] Keep previous/next month arrows, year dropdown, month dropdown, weekday labels and seven-column calendar. Keep today and selected-date states distinguishable; adjacent-month dates subdued. Preserve consistent calendar height across months where practical.
-- [ ] No time controls and no quick year/month increment row. Footer: Today and Set (localized; Today is the date-only equivalent of Now). Selecting a date changes only the draft until Set.
+### Date
+- [ ] Header with localized contextual title and close X. Retain existing previous/next month arrows, year/month dropdowns, weekday labels, seven-column calendar and selection states. No time controls or quick adjustment row.
+- [ ] Footer: Today on the left; Cancel and Set grouped on the right. All three buttons have equal width and height, compact shared sizing, no flex:1/full-width stretching. Use justify-content: space-between between the left and right groups, with natural empty space and a normal gap between Cancel and Set. Set uses the existing primary style. Fit both languages.
 
-### Date & Time
-- [ ] Reuse the same calendar. Below it, use the compact combined hour and minute numeric input groups: each group has one shared outline with a small unbordered decrement chevron, editable two-digit number and increment chevron; centered colon between groups. Hour arrows change one hour and minute arrows one minute. No separate quick adjustment row; keep the group compact and do not make arrows visually dominant.
-- [ ] In 24-hour format show the two time groups unchanged. In 12-hour format append a compact AM/PM segmented radio to their right, reusing the meeting-duration control. Both time-bearing modes respect the existing 12/24-hour preference; no format toggle inside the picker. Preserve locale-aware labels (AM/PM, 上午/下午), accessibility and responsive layout.
-- [ ] Footer: Now and Set. Keep date/time edits in a draft; Now/Today populate the relevant current value for the caller's city/time zone and Set commits the value and closes the picker. Outside click/Escape discard draft changes. Inline rendering uses the same controls and caller-appropriate commit contract, without popup dismissal behavior.
-- [ ] Use shared date/time conversion helpers: canonical 24-hour values internally, correct 12 AM = 00 and 12 PM = 12; validate numeric input and explicitly handle date rollover and DST gaps/overlaps according to existing domain rules. Date-only values remain civil dates, not UTC-midnight instants. Time-only selection preserves the caller's associated date unless the caller's existing contract explicitly requires otherwise.
+### DateTime
+- [ ] Header with localized contextual title and close X. Reuse Date calendar. Below it, use two compact combined time input groups separated by a centered colon: each group has a shared outline, small unbordered decrement/increment chevrons and an editable two-digit number. Hour arrows adjust one hour and minute arrows one minute using existing behavior. In 12-hour format append AM/PM on the right; 24-hour layout otherwise unchanged.
+- [ ] Footer: Now on the left; Cancel and Set grouped on the right. Reuse the exact Date footer layout, with three equal-width/equal-height compact buttons, natural whitespace and space-between.
 
-### Integration
-- [ ] Meeting Planning: clicking a date field opens a new Date Only picker popup. Use the appropriate mode for any other meeting fields requiring time or combined date/time; keep the parent meeting dialog and draft intact.
-- [ ] City Details: clicking a time field (including work/contact schedule time fields where present) opens a new Time Only picker popup. Apply only the chosen local time; do not inadvertently reset the parent city's date or settings.
-- [ ] Holidays: adding a date opens a new Date Only picker popup from the holiday add/edit flow. Preserve the parent holiday draft, selected city, Day Off/Working Day state and existing calendar semantics.
-- [ ] Audit remaining calendar/time entry points for shared-component reuse and correct mode selection; preserve caller-specific validation and established public data/export contracts. Do not replace unrelated duration inputs.
+### Integration — six categories, ten entry points
+| Entry point | Mode | Header and close X |
+| --- | --- | --- |
+| Meeting Planning — preferred date and time | DateTime | Yes |
+| Duration Calculator — date/time of a time point (continuous/independent modes where applicable) | DateTime | Yes |
+| City card — click time | DateTime | Yes |
+| Time ruler/dock — click date | DateTime | Yes |
+| City Details / Basic Information — Work Starts | Time | No |
+| City Details / Basic Information — Work Ends | Time | No |
+| City Details / Basic Information — Contact From | Time | No |
+| City Details / Basic Information — Contact Until | Time | No |
+| Holidays — add/edit Start Date | Date | Yes |
+| Holidays — add/edit End Date (inclusive) | Date | Yes |
 
-### Focused acceptance and release
-- [ ] Verify all three entry points, nested popup stacking, outside-click/Escape cancellation, focus return, native dropdown behavior, Now/Today/Set, inline usage and 12/24-hour conversion (00:00, 12:00, 23:59), month/year boundaries, leap days and relevant DST cases. Check exact width alignment in Time Only and no overflow on 320–430px screens, desktop Safari/Chrome, mobile, both languages and themes. Run focused type/unit/build and necessary browser smoke checks; avoid excessive testing.
-- [ ] Preserve startup performance and offline availability; reuse shared styles/helpers. Follow the existing application version, resource hash and Service Worker full-cache update mechanism when releasing code; verify deployment and remove completed TODO/PROGRESS entries only after verification. Documentation-only planning changes require no version bump.
+- [ ] Convert meeting, profile and holiday inline field UI to the shared popup; adapt existing calculator/card/ruler DateTime popups to the new layout. Preserve existing caller behavior, parent drafts and domain logic. Audit remaining call sites for the same presentation rules; do not change unrelated date browsing or duration fields.
+
+### Minimal verification and release
+- [ ] Run necessary type checks, build and focused UI/interaction smoke checks: the ten entry points, header/footer policy, exact Time alignment, 12/24-hour display and input, popup dismissal/Set, parent-draft preservation, light/dark and bilingual narrow-screen layouts. Reuse existing relevant unit checks; no expanded domain regression suite for this layout-only change.
+- [ ] Explicitly skip performance testing for this task: no startup profiling, timing benchmarks, bundle-size comparison reports, interaction benchmarks or performance audits. Do not weaken existing build safeguards or runtime behavior. Preserve existing lazy-loading/offline architecture without unrelated optimization work.
+- [ ] Follow the existing version/resource-hash/Service Worker update mechanism for the eventual application-code release; verify deployment with necessary smoke checks. Use PROGRESS.md if interrupted and remove completed tasks only after verification. Documentation-only updates need no version bump.
