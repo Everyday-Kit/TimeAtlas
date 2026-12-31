@@ -2,12 +2,23 @@
 .atlas-minimal .atlas-countdown {
   display: none !important;
 }
-/* Reserve the actual width of the right-aligned Home/UTC offset, plus a
-   small gap. The two grid tracks and all other overflow rules stay unchanged. */
+/* Reserve the longest ordinary offset label, rather than measuring it.
+   Regional clocks can also show a four-letter zone abbreviation. */
+.atlas-card {
+  --atlas-offset-reserve: 88px;
+  --atlas-offset-prefix-reserve: 0px;
+  --atlas-status-offset-gap: 8px;
+}
+html[lang="zh-CN"] .atlas-card {
+  --atlas-offset-reserve: 104px;
+}
+.atlas-card[data-clock-type="zone"] {
+  --atlas-offset-prefix-reserve: 48px;
+}
 .atlas-card-top {
   --atlas-status-max-width: max(
     0px,
-    calc(100cqi - var(--atlas-offset-width, 50cqi) - 8px)
+    calc(100cqi - var(--atlas-offset-reserve) - var(--atlas-offset-prefix-reserve) - var(--atlas-status-offset-gap))
   );
 }
 .atlas-card-top .atlas-home {

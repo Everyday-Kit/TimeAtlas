@@ -39,12 +39,6 @@ with sync_playwright() as pw:
   p.set_viewport_size(original_viewport)
   # Minimal presentation must not mutate either saved stretch state.
   def verify_home_baseline():
-   # Wait for the measured offset width (including on a fresh load).
-   p.wait_for_function("""()=>{
-     const top=document.querySelector('.atlas-card-top');
-     const offset=top.querySelector('.atlas-offset');
-     return Math.abs(parseFloat(top.style.getPropertyValue('--atlas-offset-width'))-offset.getBoundingClientRect().width)<=1;
-   }""")
    # Content-visibility can defer offscreen cards. Check the first visible secondary status.
    assert p.locator('.atlas-card-top > div > .atlas-work-status').first.evaluate("""e=>
      e.clientWidth>0 && e.getBoundingClientRect().right<=e.closest('.atlas-card-top').getBoundingClientRect().right+1
@@ -58,18 +52,33 @@ with sync_playwright() as pw:
    }""")
    assert p.locator('.atlas-home').first.evaluate("""e=>{
      const status=e.querySelector('.atlas-work-status'), city=e.closest('.atlas-card-top').querySelector('.atlas-city');
-     const original=status.textContent;
-     const offset=city.querySelector('.atlas-offset');
-     const before=city.getBoundingClientRect();
+     const original=status.textContent, offset=city.querySelector('.atlas-offset');
+     const originalOffset=offset.textContent, before=city.getBoundingClientRect();
+     const top=e.closest('.atlas-card-top'), card=top.closest('.atlas-card');
+     const originalType=card.dataset.clockType, lang=document.documentElement.lang;
      try {
        status.textContent='A very long holiday name '.repeat(20);
-       const after=city.getBoundingClientRect(), r=status.getBoundingClientRect();
-       const style=getComputedStyle(status), row=e.getBoundingClientRect();
-       return Math.abs(before.left-after.left)<1 && Math.abs(before.width-after.width)<1
-         && Math.abs(r.right-row.right)<1
-         && Math.abs(r.right-(offset.getBoundingClientRect().left-8))<=2
-         && style.textOverflow==='ellipsis' && status.scrollWidth>status.clientWidth;
-     } finally { status.textContent=original; }
+       for (const [language,type,label] of [
+         ['en','city','Home +26:00'], ['en','city','UTC+14:00'],
+         ['zh-CN','city','当前城市 +26:00'], ['zh-CN','city','当前时钟 −26:00'],
+         ['en','zone','AWST · Home +26:00'], ['zh-CN','zone','AWST · 当前时钟 +26:00']
+       ]) {
+         document.documentElement.lang=language;
+         card.dataset.clockType=type;
+         offset.textContent=label;
+         const after=city.getBoundingClientRect(), r=status.getBoundingClientRect();
+         const style=getComputedStyle(status), row=e.getBoundingClientRect();
+         if (Math.abs(before.left-after.left)>=1 || Math.abs(before.width-after.width)>=1
+           || r.right>row.right+1 || r.right>offset.getBoundingClientRect().left-7
+           || style.textOverflow!=='ellipsis' || status.scrollWidth<=status.clientWidth) return false;
+       }
+       return true;
+     } finally {
+       status.textContent=original;
+       offset.textContent=originalOffset;
+       card.dataset.clockType=originalType;
+       document.documentElement.lang=lang;
+     }
    }""")
    assert p.locator('.atlas-card-top').first.evaluate("""top=>{
      const [left,right]=top.children, title=right.querySelector('h2');

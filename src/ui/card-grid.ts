@@ -48,18 +48,6 @@ export function createCardGrid(
     playing,
   }: CardPorts,
 ) {
-  // Observe only the offset's intrinsic width, not every clock update.
-  // The status cap depends on this width; it cannot resize the offset itself.
-  const offsetObserver = new ResizeObserver((entries) => {
-    for (const { target, contentRect } of entries) {
-      if (contentRect.width <= 0) continue;
-      const top = target.closest<HTMLElement>(".atlas-card-top");
-      top?.style.setProperty(
-        "--atlas-offset-width",
-        Math.ceil(contentRect.width) + "px",
-      );
-    }
-  });
   function localizeLandmark(landmark: HTMLElement, c: Clock) {
     renderLandmark(
       landmark,
@@ -259,7 +247,6 @@ export function createCardGrid(
       if (!sorting() && !lockedShare) openProfile(id, true);
     };
     q(".atlas-offset").after(next);
-    offsetObserver.observe(q(".atlas-offset"));
     syncControls(a);
     return {
       c,
@@ -420,10 +407,7 @@ export function createCardGrid(
       syncProfile(ref);
       return ref;
     });
-    for (const ref of existing.values()) {
-      offsetObserver.unobserve(ref.offset);
-      ref.a.remove();
-    }
+    for (const ref of existing.values()) ref.a.remove();
     // Drag and keyboard sorting can change DOM order independently of the old array.
     let cursor = grid.firstElementChild;
     const tail = document.createDocumentFragment();
