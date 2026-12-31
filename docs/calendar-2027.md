@@ -44,3 +44,20 @@ The [aggregate rerun](calendar-comparison.tsv) uses the original procedure and d
 | 2028–35 | 1418 | 966 | 237 | 147 | 0 | 1144 | 0 |
 
 The [change report](calendar-changes.md) compares 14,549 → 14,590 mapped dates across 103 areas in the common window, including two unmapped test areas. Of 232 affected area-dates, 68 were added, 27 removed and 137 revised. Separately, 9,040 earlier records were retired by request. No already confirmed table in the retained window changed. No 2028–35 annual promotion. 112 cities share 101 public area records. The two distinct UK fixtures stay separate for statutory comparisons. Common-area payloads and decoded records are shared. Personal calendars are not.
+
+## Release verification
+
+[Application and data commits](https://github.com/Everyday-Kit/TimeAtlas/compare/a46e964...55c6068) cover the [2026–27 calendars](https://github.com/Everyday-Kit/TimeAtlas/commit/ee1d9fe), [jurisdiction scope](https://github.com/Everyday-Kit/TimeAtlas/commit/6ac63ed) and [projected rules and validation](https://github.com/Everyday-Kit/TimeAtlas/commit/55c6068). [Quick publish](https://github.com/Everyday-Kit/TimeAtlas/actions/runs/53021144281) passed.
+
+| Local build, raw / gzip bytes | 270101-247 | 270101-250 |
+| --- | ---: | ---: |
+| Entry JS | 185708 / 70732 | 186182 / 70879 |
+| Calendar distribution | 498788 / 88216 | 356883 / 68250 |
+| Offline inventory | 1938170 / 934520 | 1797296 / 914973 |
+| Resources excluding worker | 70 | 67 |
+
+Both TypeScript projects, 74 unit tests, five generator tests, inventory (498 reviewed keys, zero unresolved), reproducibility, names-only check, confirmed-table guard, packed round trip and hash budgets passed. The inventory covers 103 areas and 102 with labels. Kyiv has bounded suspension and no holiday labels in this window. The 2036 spillover warning and the reminder about the next China notice are expected.
+
+Chromium 158 passed quick interaction, calendar edits, import and privacy, narrow EN/ZH offline coverage, meeting warnings, quota recovery and the upgrade from 247 to 250 with one remaining cache. The distribution check verified all 67 cached response bodies and offline reopening. No budget change, runtime calendar dependency, cross-browser matrix or full performance suite. The follow-up documentation cleanup uses normal automatic versioning.
+
+Pages matched the exact 270101-250 worker, directory entry and 67 SHA-256 digests (1,797,296 bytes). The verification client accepted the execution proxy's certificate for this comparison. Digest checks and application security settings were unchanged.
