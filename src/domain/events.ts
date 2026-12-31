@@ -1,7 +1,7 @@
 import type { Site } from "./types";
 import { model } from "./astronomy";
 export const revision = model + "/events-1";
-export type Category = "season";
+export type Category = "season" | "phase";
 export type Contact = { name: string; at: number };
 export type Circumstances = {
   status: "visible" | "part" | "below" | "none" | "uncertain" | "unsupported";
@@ -20,6 +20,7 @@ export type EventRow = {
   start?: number;
   end?: number;
   contacts?: Contact[];
+  distance?: number;
   local?: Circumstances;
 };
 export type Job = { year: number; site?: Site };
@@ -42,5 +43,29 @@ export function* calculate({ year }: Job): Generator<void, EventRow[]> {
     rows.push(event("season", key, +time.date));
     yield;
   }
+  const from = Date.UTC(year, 0, 0),
+    until = Date.UTC(year + 1, 0, 2);
+  for (
+    let q = Astronomy.SearchMoonQuarter(new Date(from));
+    +q.time.date < until;
+    q = Astronomy.NextMoonQuarter(q)
+  ) {
+    const e = event(
+      "phase",
+      ["newMoon", "firstQuarter", "fullMoon", "lastQuarter"][q.quarter]!,
+      +q.time.date,
+    );
+    if (q.quarter === 2) {
+      const { x, y, z } = Astronomy.GeoMoon(q.time);
+      e.distance = Math.hypot(x, y, z) * 149597870.7;
+    }
+    rows.push(e);
+    yield;
+  }
   return rows.sort((a, b) => a.peak - b.peak);
 }
+
+export const supermoon = (e: EventRow) =>
+  e.subtype === "fullMoon" && (e.distance ?? Infinity) <= 360000;
+export const upcoming = (rows: EventRow[], at: number) =>
+  rows.find((e) => e.peak >= at);

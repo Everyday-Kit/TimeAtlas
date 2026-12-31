@@ -6,7 +6,7 @@ import type { Ports } from "./ports";
 import { monthName } from "../domain/preferences";
 import { effective, local, offsetLabel } from "../domain/engine";
 import { events } from "../services/events";
-import type { EventRow } from "../domain/events";
+import { upcoming, supermoon, type EventRow } from "../domain/events";
 
 type Panel = Pick<
   Ports,
@@ -20,6 +20,12 @@ type Panel = Pick<
 >;
 const labels = () => ({
   all: t("All Events", "全部天象"),
+  phase: t("Moon Phases", "主要月相"),
+  supermoon: t("Supermoon", "超级月亮"),
+  newMoon: t("New Moon", "新月"),
+  firstQuarter: t("First Quarter", "上弦月"),
+  fullMoon: t("Full Moon", "满月"),
+  lastQuarter: t("Last Quarter", "下弦月"),
   season: t("Equinoxes and Solstices", "二分二至"),
   mar_equinox: t("March Equinox", "三月分点"),
   jun_solstice: t("June Solstice", "六月至点"),
@@ -27,7 +33,10 @@ const labels = () => ({
   dec_solstice: t("December Solstice", "十二月至点"),
 });
 function title(e: EventRow) {
-  return labels()[e.subtype as keyof ReturnType<typeof labels>] ?? e.subtype;
+  return (
+    (labels()[e.subtype as keyof ReturnType<typeof labels>] ?? e.subtype) +
+    (supermoon(e) ? " · " + labels().supermoon : "")
+  );
 }
 export function openEvents(
   body: HTMLElement,
@@ -68,7 +77,7 @@ export function openEvents(
     })),
     String(year),
   );
-  const types = ["all", "season"] as const;
+  const types = ["all", "phase", "supermoon", "season"] as const;
   dropdown(
     filter,
     types.map((value) => ({ value, label: labels()[value] })),
@@ -130,6 +139,28 @@ export function openEvents(
         ),
       ),
     );
+    if (e.type === "phase")
+      list.append(
+        el(
+          "p",
+          t(
+            "Instant of the geocentric phase, independent of the Moon’s current illumination.",
+            "地心月相达到指定角度的时刻，与当前月面照明比例不同。",
+          ),
+        ),
+      );
+    if (e.distance)
+      list.append(
+        el(
+          "p",
+          Math.round(e.distance) +
+            " km · " +
+            t(
+              "We use a round cutoff near perigee, full Moon at or within 360,000 km center to center. This convention is unofficial and does not guarantee a visible size difference.",
+              "以接近近地点的整数距离为界，满月时地月中心距离不超过 360,000 公里称为超级月亮。此定义并非官方标准，肉眼未必看出大小差异。",
+            ),
+        ),
+      );
     list.append(el("p", e.source + " · " + e.coverage, "event-reference"));
     if (!p.lockedShare)
       list.append(
@@ -150,10 +181,12 @@ export function openEvents(
     list.replaceChildren();
     const matches = rows.filter(
       (e) =>
-        (filter.value === "all" || filter.value === e.type) &&
+        (filter.value === "all" ||
+          filter.value === e.type ||
+          (filter.value === "supermoon" && supermoon(e))) &&
         local(e.peak, city, true).year === year,
     );
-    const next = matches.find((e) => e.peak >= reference);
+    const next = upcoming(matches, reference);
     if (view === 2 && matches.length) {
       const e = matches.find((e) => e.id === selected) ?? next ?? matches[0]!;
       selected = e.id;

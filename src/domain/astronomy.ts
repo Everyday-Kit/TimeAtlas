@@ -6,7 +6,11 @@ type Time = Date | { date: Date };
 type Observer = { latitude: number; longitude: number; height: number };
 type Vector = { x: number; y: number; z: number; t: Time };
 type Rotation = { rot: number[][] };
+type Quarter = {quarter:number;time:{date:Date}};
 interface Ephemeris {
+  SearchMoonQuarter(from: Date): Quarter;
+  NextMoonQuarter(previous: Quarter): Quarter;
+  GeoMoon(time:Time):Vector;
   Seasons(
     year: number,
   ): Record<
