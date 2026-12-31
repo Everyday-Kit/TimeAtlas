@@ -4,3 +4,5 @@ Baseline npm ci/build + hashes passed. Entry 176780/67254, calendars 595612/1190
 Next P0 cold map and sky order, then P1 comparison, P2 notices, P3 confidence, P4 history, P5 presentation and release. Never infer a holiday or certainty from missing records.
 
 P0 after 1a1f590. Cold baseline Chromium showed display:block and identical tab backgrounds. Shared CSS imported by both entry controllers fixes first paint, preserves scoped chart and map overrides. Grouped tools (meeting, sharing, city/holidays) await tools.css, calculator awaits duration.css, common clock rows are eager. No other demonstrated order conflict. Build and tab_order.py . passed with Chromium (EN/ZH light/dark, 320/390, cold + offline), 5 initial requests 410784/212787 -> 411253/212860 bytes. Next P1.
+
+P1 after 6b8efa8. Ran comparison 3.40.1 against all 102 × 16 years and both provider catalogues. Scope, license and commands in docs/calendar-review.md. Review 112 cities, 26 partial/unknown in each target year. PT-20 candidate differs across APIs. Next validate official notices and correct supported records.
