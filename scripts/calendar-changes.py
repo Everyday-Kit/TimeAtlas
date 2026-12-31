@@ -11,7 +11,7 @@ def load(root):
 
 previous = load(sys.argv[1])
 current = load("public/holidays")
-assert previous[0].keys() == current[0].keys()
+assert previous[0] == current[0]
 grades = ["confirmed", "verified", "rules", "partial", "unknown"]
 
 def totals(snapshot, year, cities):
@@ -24,17 +24,17 @@ def totals(snapshot, year, cities):
 def dates(data, year):
     return {key: data["labels"][i] for key, i in data["years"][year]["days"].items()}
 
-print("# Coverage change since 9399473\n")
+print("# Calendar changes since " + (sys.argv[2] if len(sys.argv) > 2 else "baseline") + "\n")
 print("Each cell lists confirmed / verified / rules / partial / unknown. "
-      "Areas include the two UK test fixtures. The extra area is PT-20.\n")
+      "Areas include the two UK test fixtures. Only the current data window is compared.\n")
 print("| Year | Cities before | Cities after | Areas before | Areas after |")
 print("| --- | --- | --- | --- | --- |")
 changes = {}
 for year in sorted(current[1]["CN"]["years"]):
     print("|", year, "|", " | ".join(totals(s, year, cities)
           for cities in (True, False) for s in (previous, current)), "|")
-    for city, area in current[0].items():
-        before, after = [d[i[city]] for i, d in (previous, current)]
+    for area, after in sorted(current[1].items()):
+        before = previous[1][area]
         a, b = dates(before, year), dates(after, year)
         if before["years"][year]["quality"] == "confirmed":
             # Earlier additions can legitimately renumber the shared dictionary.
@@ -47,7 +47,7 @@ for year in sorted(current[1]["CN"]["years"]):
                 changes.setdefault((area, *pair), set()).add(key)
 
 print("\n## Record changes by area\n")
-print("Unlisted dates use the configured schedule. Same-kind changes revise estimate flags or add a coincident regional observance. "
-      "CN affects all six mainland cities. See the [review](calendar-review.md) for evidence and scope.\n")
+print("Same-kind changes include names, compounds and estimate flags. Unlisted means no override. "
+      "See the [evidence and scope decisions](calendar-2027.md).\n")
 for (area, left, right), keys in sorted(changes.items()):
     print(f"- {area} {left} → {right} ({len(keys)}) — " + ", ".join(sorted(keys)))

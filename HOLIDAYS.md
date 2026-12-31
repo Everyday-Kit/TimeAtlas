@@ -2,6 +2,12 @@
 
 TimeAtlas maps the 112 catalogue IDs to jurisdictions in [holiday-areas.txt](scripts/holiday-areas.txt). Browser or location detection uses the selected catalogue city. No rules are inferred from translated names, UTC offsets, regional clocks or raw GPS. Scotland and Wales are separate data fixtures for UK comparisons. London uses England. Generic clocks can still use their saved weekly schedule and legacy extra rest dates.
 
+## Coverage and shared policies
+
+See the [January review and dated sources](docs/calendar-2027.md). Ship 2026–35 only. Through 2025, project January 1 from that city's January 1, 2026 record and follow the configured weekly schedule on every other date. Without a matching January 1 holiday, use an estimated weekly result that day. Private entries and disabled sources still take precedence. Years after 2035 remain unresolved. The retained historical suspension start is legal provenance only.
+
+Map cities to the same area when their public policy is shared. Each batch is fetched once and each requested area is decoded once. Personal entries remain city-specific. Identical results for one year do not establish identical legal scope.
+
 ## What the data means
 
 - [python-holidays](https://github.com/vacanza/holidays) 0.111 supplies public holidays only, including subdivisions, substitutes and explicit weekend workdays. See the bundled [license](public/holidays/LICENSE.txt) and [contributors](public/holidays/CONTRIBUTORS.txt). Its public category, weekend workdays and available English and Chinese translations fit the offline generator. [date-holidays](https://github.com/commenthol/date-holidays) also supports regional rules and substitutes. We use one source to avoid conflicting holiday classifications and keep both libraries out of the browser.
@@ -15,7 +21,7 @@ TimeAtlas maps the 112 catalogue IDs to jurisdictions in [holiday-areas.txt](scr
 | Verified | Applicable law and corroborating evidence support this year's rules or a documented full-year suspension. |
 | Rules | The pinned public rules yield records. Annual applicability has not been independently established. |
 | Partial | An explicit jurisdiction/year limitation or only part of a year verified. Missing records cannot establish a working day. |
-| Unknown | No usable records or bounded evidence, including years outside 2020–35. |
+| Unknown | No usable records or bounded evidence, including years beyond 2035. |
 
 The generator reads [evidence](scripts/holiday-evidence.json) and [targeted corrections](scripts/holiday-corrections.json). A full announcement supersedes upstream and must never be patched. Check the original name before removing or replacing a date. A scope reference provides context only. A checked date or fixed statutory date can be reliable in a partial calendar. An observed flag describes the type of date. An estimate flag on any component takes priority over annual confidence. Suspension bounds apply only to complete civil dates. The weekly schedule still determines availability in that interval.
 
@@ -32,7 +38,7 @@ The generator selects the complete announcement or public calendar before transl
 1. Inspect the inventory by jurisdiction, source, dates, language, compound parts, substitution dates, estimates and unresolved keys. Check unfamiliar names against local notices and the pinned country module. Review new appearances of ambiguous names even when another region already uses the same spelling. Avoid guesses for generic closures. The explicit GENERIC list in [holiday_names.py](scripts/holiday_names.py) is included in the inventory.
 2. In [holiday-names.tsv](scripts/holiday-names.tsv) enter an exact English source key and Simplified Chinese name. Optional fields provide an English Title Case correction, then both card abbreviations. A second field beginning with = points to an equivalent canonical key. Unknown keys fail generation. Never edit generated JSON or use an online translator in the app.
 3. Apply local exceptions by subdivision, then country, with a month/day match before a general match. For example, Hungary commemorates [different revolutions](https://maszkat.mfa.gov.hu/en/fact-sheet-about-hungary) under the same source key. Check local names such as [Sham El-Nessim](https://sis.gov.eg/en/egypt/society/days-and-occasions/sham-al-nasseim/), [Singapore religious holidays](https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026), [UK bank holidays](https://www.gov.uk/bank-holidays) and [Scotland’s football holiday](https://www.gov.scot/news/world-cup-bank-holiday-confirmed/).
-4. Split the English source on semicolons and translate each event independently. The Chinese source may be sorted differently. Preserve substitutes, estimates and named weekdays. The HK [statutory notice](https://www.labour.gov.hk/eng/news/latest_holidays2027.htm) explains Sunday replacements for the fourth lunar new year day and second day after Mid-Autumn. Madrid uses the upstream Monday observance rule. Korean alternative holidays are observed while temporary holidays remain public. Japanese substitute holidays have no inferred parent. A substituted day off retains its original source date and is never a working day.
+4. Split the English source on semicolons and translate each event independently. The Chinese source may be sorted differently. Preserve substitutes, estimates and named weekdays. The HK [statutory notice](https://www.labour.gov.hk/eng/news/latest_holidays2027.htm) explains Sunday replacements for the fourth lunar new year day and second day after Mid-Autumn. Madrid uses the announced regional transfers for 2026–27. Korean alternative holidays are observed while temporary holidays remain public. Japanese substitute holidays have no inferred parent. A substituted day off retains its original source date and is never a working day.
 
 ### Offline format
 
@@ -86,8 +92,8 @@ From the root, substitute the intended baseline commit for future reviews. Suppl
 
 ```sh
 D=$(mktemp -d)
-git archive 9399473 public/holidays | tar -x -C "$D"
-python scripts/calendar-changes.py "$D/public/holidays"
+git archive a46e964 public/holidays | tar -x -C "$D"
+python scripts/calendar-changes.py "$D/public/holidays" a46e964
 TIMEATLAS_SMOKE_ONLY=1 python tests/browser/interaction.py
 python tests/browser/tab_order.py .
 python tests/browser/coverage.py .

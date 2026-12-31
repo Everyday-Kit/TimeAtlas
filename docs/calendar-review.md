@@ -1,4 +1,6 @@
-# Public calendar review · 2026-12-31
+# Public calendar review · 2027-01-01
+
+Start with the [current evidence, scope changes and comparison results](calendar-2027.md). They supersede the original Dec 31 notes below. Coverage is now 2026–35 with the [earlier weekly fallback](../HOLIDAYS.md).
 
 Reviewed on 31-Dec-2026. All dates here are local. [Comparison](calendar-comparison.tsv) covers each jurisdiction, including two unmapped UK fixtures. The generator checks catalogue identity. National availability flags are discovery aids only. Even matched subdivision codes can represent different sectors. Cross-check the actual legal scope before accepting any candidate.
 
@@ -20,13 +22,13 @@ NODE_PATH="$D/node_modules" node scripts/calendar-audit.cjs "$D" > "$D/summary.t
 
 Review differences.tsv by year and area. Primary-only and other-only are unmatched dates. A moved observance can cause two rows. Type means a public date meets only a non-public category. Observed flags need manual interpretation when a provider omits substitution metadata. Work flags explicit overrides, conflict flags a work/rest disagreement. Estimated counts include any upstream estimate component. Scope and blank years are isolated. The comparator uses local event start dates, so also inspect multi-day spans manually. No API supplies guaranteed negative evidence about workdays, projections or estimates. No comparison source writes app data.
 
-* Vacanza [holidays 0.111](https://github.com/vacanza/holidays/tree/v0.111), MIT, pinned PUBLIC + explicit workdays, 2020–35. Country modules cite laws, websites and secondary sources. Review rules and translation inventory on upgrades.
+* Vacanza [holidays 0.111](https://github.com/vacanza/holidays/tree/v0.111), MIT, pinned PUBLIC + explicit workdays, 2026–35. Country modules cite laws, websites and secondary sources. Review rules and translation inventory on upgrades.
 * [commenthol 3.40.1](https://github.com/commenthol/date-holidays/blob/master/LICENSE), ISC code, CC BY-SA 4.0 data with per-source attribution. 207 country entries. Against the original 102 areas, 91 code matches, 3 national-only, 8 missing. Shared Wikipedia sources and rule projections are weak corroboration. Retain aggregate diagnostics only.
 * [Nager](https://date.nager.at/Api) v3 returned 205 country entries, covering country codes of 85 original datasets. County filters and types vary. The [repository MIT license](https://github.com/nager/Nager.Date/blob/main/LICENSE) does not establish terms for all hosted data or licensed offline editions. Use public lookups for comparison only.
 * [OpenHolidays](https://www.openholidaysapi.org/en/) returned 36 countries, matching 20 original datasets. [Source register and terms](https://www.openholidaysapi.org/en/faq/) and [ODbL text](https://github.com/openpotato/openholidaysapi.data/blob/main/LICENSE). Treat the database as share-alike, no redistribution here. Coverage starts at different times (Portugal 2020), includes school and local records and has no universal forecast horizon. Filter public full days and precise subdivisions.
 * Both APIs were compared for Portugal 2026–27. The historical extension below uses OpenHolidays. They are distinct implementations, potentially based on the same notices. Verify the region by law and Easter computation. Never import either service's other-only dates. A country listing says nothing about availability back to 2020 or through 2035.
 
-## 2026 and 2027 evidence ledger
+## Original 2026 and 2027 evidence ledger · 31 Dec 2026
 
 The linked publishers and the [annual tables](../scripts/holiday-official.json) were reviewed on 31-Dec-2026. The latter freeze every selected date using the existing reviewed source keys, including substitutes. Confirmed describes the published public calendar for the stated scope. It cannot predict individual contracts or later amendments. Where two years differ the unresolved year remains limited.
 
@@ -66,14 +68,14 @@ The linked publishers and the [annual tables](../scripts/holiday-official.json) 
 * Compared [GOV.UK](https://www.gov.uk/bank-holidays.json) 2021–28. All published dates present for England, Wales and Scotland. Additional original weekend dates retained for named observances. Bank scope alone does not verify private leave.
 * In the other comparison rows, keep public rules pending equivalent legal evidence. Examples include Ontario Easter Monday, Swiss and Greek Sundays, Spanish Sunday versus observed Monday, Brazil election Sundays and US state-office dates. Verify Fiji, Ghana, Kenya and Nigeria ad hoc dates, including Eid, against annual proclamations. A zero difference count does not upgrade confidence. Re-run the detailed report for exact candidates, including 2020–25 and 2028–35.
 
-## History and projection boundaries
+## Previous release history and projection boundaries
 
-* State Council 2020–25 annual notices are linked in the replacement tables. Enumerated periods include their intervening weekends, which matter to custom weeks. Preserve prior label keys, substitutions, coincident names and all explicit work dates. Apply the [2020 extension](https://app.www.gov.cn/govdata/gov/202001/27/453442/article.html) through 2 February in place of the original working Saturday. The 2023 New Year notice covers 31 December 2022. In 2024 the suggested leave on 9 February and ordinary weekends adjacent to single announced days remain schedule choices. Do not project the 2025 longer statutory entitlements backwards. From 2028 mainland holiday base dates and observed rules are estimates. Wait for each year's transfers and full periods.
+* Earlier State Council notices and dates were removed from the shipping tables on Jan 1, 2027. The following describes the previous release. Enumerated periods include their intervening weekends, which matter to custom weeks. Preserve prior label keys, substitutions, coincident names and all explicit work dates. Apply the [2020 extension](https://app.www.gov.cn/govdata/gov/202001/27/453442/article.html) through 2 February in place of the original working Saturday. The 2023 New Year notice covers 31 December 2022. In 2024 the suggested leave on 9 February and ordinary weekends adjacent to single announced days remain schedule choices. Do not project the 2025 longer statutory entitlements backwards. From 2028 mainland holiday base dates and observed rules are estimates. Wait for each year's transfers and full periods.
 * Portugal's [2016 restoration](https://diariodarepublica.pt/dr/detalhe/lei/8-2016-74007209) predates this window. Repeated the OpenHolidays Portugal probe for 2020–21, 2022–23 and 2024–25 with the same filters. All six years matched 13 national and 14 regional dates, corroborating the legal scope. 2028–35 remain projections. The regional rule adds one observance per year, including coincidence with Portugal Day on 10 June 2030. No municipal day is inferred.
 * Kyiv's [effective date](https://lpd.court.gov.ua/legal-position/11008/document/51543) is 24 March 2022. Before then retain the historical records and limitations. The successive decrees cited above cover 2023–26 in full. A verified period without statutory days off must have explicit bounds and no conflicting date. The government can change or end it. Leave 29 January 2027 onwards unresolved. Sri Lanka from 2028 lacks the required annual Poya schedule. Do not interpolate it.
 * Historical records elsewhere without a checked year remain generated or limited, even if the date has passed. Check archival amendments, district changes, temporary leave and temporary work orders before promotion. Projections stop in 2035. The source warning about requesting 2036 is from the generator's spillover buffer, not an additional supported year.
 
-## Release verification
+## Previous release verification
 
 Application changes span [1a1f590 through a7b955f](https://github.com/Everyday-Kit/TimeAtlas/compare/9399473...a7b955f). The [quick publish](https://github.com/Everyday-Kit/TimeAtlas/actions/runs/52908338872) passed. The table compares the same local Node 24 build and Chromium 158 six-city profile. Sizes in bytes, raw / gzip. All budgets stayed unchanged.
 

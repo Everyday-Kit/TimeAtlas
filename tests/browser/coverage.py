@@ -45,4 +45,32 @@ with sync_playwright() as pw:
     p.click("#meeting-open")
     expect(p.locator("#meeting-dialog")).to_contain_text("常规排班")
     print("Offline coverage and meeting disclosure passed")
+    # Fresh offline visits, January projection and new labels.
+    for instant, city, en, cn in [
+        ("2025-01-01T04:00Z", "guangzhou", "New Year's Day", "元旦"),
+        ("2026-02-15T04:00Z", "taipei", "Day Before Lunar New Year's Eve", "除夕前一日"),
+        ("2026-10-21T04:00Z", "dhaka", "Durga Puja", "杜尔迦女神节"),
+    ]:
+        p.evaluate("""([instant,home])=>{
+          const k="dwk-time-atlas-v1", s=JSON.parse(localStorage[k]);
+          Object.assign(s.groups[0].config,{home,homeMode:"manual",showWork:true,
+            others:["shanghai","cairo","warsaw","krakow","london"]});
+          s.live=false;s.instant=Date.parse(instant);localStorage[k]=JSON.stringify(s);
+        }""", [instant,city])
+        p.close()
+        p = h.page(ctx)
+        p.set_viewport_size(dict(width=320,height=800))
+        h.load(p,h.url)
+        for _ in range(2):
+            chinese = p.locator("html").get_attribute("lang").startswith("zh")
+            p.click(f"[data-city-id={city}] .atlas-city-details-trigger")
+            p.click("#holidays-tab")
+            expect(p.locator(".holiday-list")).to_contain_text(cn if chinese else en)
+            if city=="guangzhou":
+                expect(p.locator(".holiday-info")).to_contain_text("元旦估算" if chinese else "Jan 1 Estimate")
+                expect(p.locator(".holiday-row")).to_have_count(1)
+            assert p.locator("#profile-dialog").evaluate("e=>e.scrollWidth<=e.clientWidth")
+            p.click("#profile-cancel")
+            p.click("#lang")
+    print("Earlier January projection and new calendar labels passed offline in EN/ZH")
     b.close()

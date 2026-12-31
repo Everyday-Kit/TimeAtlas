@@ -7,6 +7,7 @@ from holiday_names import component, GENERIC, NAMES
 
 class Inventory:
     def __init__(self):
+        self.areas = set()
         self.labels = {}
         self.keys = set()
         self.unresolved = set()
@@ -42,7 +43,8 @@ class Inventory:
         rows = list(self.labels.values())
         missing = [r for r in rows if not r["source"][1]]
         summary = dict(
-            areas=len({r["area"] for r in rows}),
+            areas=len(self.areas),
+            areasWithLabels=len({r["area"] for r in rows}),
             quality=self.coverage,
             labels=len(rows),
             uniqueSources=len({r["source"][0] for r in rows}),

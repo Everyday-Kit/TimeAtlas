@@ -9,6 +9,7 @@ from importlib.metadata import distribution
 from pathlib import Path
 
 import holidays
+from dateutil.easter import easter
 from holiday_inventory import Inventory
 from holiday_names import normalize, source_names
 
@@ -84,7 +85,33 @@ def announced(year, spec):
     return records
 
 
+def supplemental_rule(area, year, records):
+    """Reviewed omissions in 0.111. Keep the annual rules grade and estimate."""
+    if area == "US-HI":
+        day = easter(year) - timedelta(days=2)
+        name = "Good Friday"
+        source = "https://data.capitol.hawaii.gov/hrsarchive/hrs2024/Vol01_Ch0001-0042F/HRS0008/HRS_0008-0001.htm"
+    elif area in {"BR-SP", "BR-RJ", "BR-PE"} and year >= 2028 and year % 2 == 0:
+        # First round only. Noronha does not participate in municipal elections.
+        if area == "BR-PE" and year % 4 == 0:
+            return
+        first = date(year, 10, 1)
+        day = first + timedelta(days=6 - first.weekday())
+        name = "Election Day"
+        source = "https://www.planalto.gov.br/ccivil_03/leis/l9504compilado.htm"
+    else:
+        return
+    if day in records:
+        original, _, kind = records[day]
+        if area != "US-HI" or original != "Prince Jonah Kuhio Kalanianaole Day" or kind != "public":
+            raise ValueError((area, day, "Recheck additional holiday"))
+        name = original + "; " + name
+    records[day] = (name, "", "public")
+    return day, source
+
+
 def dataset(area, inventory):
+    inventory.areas.add(area)
     cc, _, sub = area.partition("-")
 
     def calendar(lang):
@@ -132,7 +159,11 @@ def dataset(area, inventory):
                 corrected.add(day)
         if spec:
             records = announced(year, spec)
+        rule = supplemental_rule(area, year, records) if not spec and not patch else None
         annual = assess(area, year, records, spec, patch)
+        if rule:
+            day, annual["correction"] = rule
+            corrected.add(day)
         inventory.coverage[annual["quality"]] += 1
         days = {}
         for day, source in sorted(records.items()):
