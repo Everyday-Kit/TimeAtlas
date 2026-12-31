@@ -8,6 +8,10 @@ type Vector = { x: number; y: number; z: number; t: Time };
 type Rotation = { rot: number[][] };
 type Quarter = {quarter:number;time:{date:Date}};
 interface Ephemeris {
+  AngleBetween(a:Vector,b:Vector):number;
+  SearchMaxElongation(body:string,time:Date):{time:{date:Date};visibility:string;elongation:number};
+  SearchRelativeLongitude(body:string,target:number,time:Date):{date:Date};
+  PairLongitude(a:string,b:string,time:Date):number;
   SearchGlobalSolarEclipse(from:Date):{kind:string;peak:{date:Date}};
   SearchLunarEclipse(from:Date):{kind:string;peak:{date:Date};sd_penum:number;sd_partial:number;sd_total:number};
   SearchMoonQuarter(from: Date): Quarter;

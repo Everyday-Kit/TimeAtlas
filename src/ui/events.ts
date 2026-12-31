@@ -1,3 +1,4 @@
+import { typical, planetTitle, context } from "./events-planets";
 import { eclipseDetails, solarName } from "./events-eclipse";
 import { $, t, zh } from "./dom";
 import { el, button } from "./elements";
@@ -21,6 +22,10 @@ type Panel = Pick<
 >;
 const labels = () => ({
   all: t("All Events", "全部天象"),
+  opposition: t("Oppositions", "行星冲日"),
+  elongation: t("Greatest Elongations", "行星大距"),
+  conjunction: t("Close Conjunctions", "行星近合"),
+  meteor: t("Meteor Showers", "流星雨"),
   solar: t("Solar Eclipses", "日食"),
   lunar: t("Lunar Eclipses", "月食"),
   total: t("Total Lunar Eclipse", "月全食"),
@@ -39,6 +44,8 @@ const labels = () => ({
   dec_solstice: t("December Solstice", "十二月至点"),
 });
 function title(e: EventRow) {
+  const other = planetTitle(e);
+  if (other) return other;
   if (e.type === "solar") return solarName(e.subtype);
   return (
     (labels()[e.subtype as keyof ReturnType<typeof labels>] ?? e.subtype) +
@@ -91,6 +98,10 @@ export function openEvents(
     "season",
     "lunar",
     "solar",
+    "opposition",
+    "elongation",
+    "conjunction",
+    "meteor",
   ] as const;
   dropdown(
     filter,
@@ -125,28 +136,39 @@ export function openEvents(
       (utc ? " UTC" : " UTC" + offsetLabel(effective(ms, city, true)))
     );
   };
+  function when(e: EventRow, utc = false) {
+    if (e.type === "meteor")
+      return t("Typical · ", "典型 · ") + dateText(local(e.peak, city, true));
+    return e.precision === "hour"
+      ? "≈ " + stamp(Math.round(e.peak / 3600000) * 3600000, utc)
+      : stamp(e.peak, utc);
+  }
   function details(e: EventRow) {
     const heading = el("h3", title(e));
     heading.tabIndex = -1;
     const diff = Math.round((e.peak - reference) / 60000);
-    list.append(
-      heading,
-      el(
-        "p",
-        (e.local ? t("Global Maximum · ", "全球食甚 · ") : "") + stamp(e.peak),
-      ),
-      el("p", stamp(e.peak, true), "event-reference"),
-      el(
-        "p",
-        t("From reference", "相对参考时刻") +
-          " " +
-          (diff >= 0 ? "+" : "−") +
-          Math.floor(Math.abs(diff) / 60) +
-          t("h", "时") +
-          String(Math.abs(diff) % 60).padStart(2, "0") +
-          t("m", "分"),
-      ),
-    );
+    if (e.type === "meteor") list.append(heading, el("p", when(e)));
+    else
+      list.append(
+        heading,
+        el(
+          "p",
+          (e.local ? t("Global Maximum · ", "全球食甚 · ") : "") + when(e),
+        ),
+        el("p", when(e, true), "event-reference"),
+        el(
+          "p",
+          t("From reference", "相对参考时刻") +
+            " " +
+            (diff >= 0 ? "+" : "−") +
+            (e.precision === "hour"
+              ? "≈ " + Math.round(Math.abs(diff) / 60) + t("h", "时")
+              : Math.floor(Math.abs(diff) / 60) +
+                t("h", "时") +
+                String(Math.abs(diff) % 60).padStart(2, "0") +
+                t("m", "分")),
+        ),
+      );
     if (e.type === "lunar" || e.type === "solar")
       clean = eclipseDetails(
         list,
@@ -154,6 +176,7 @@ export function openEvents(
         stamp,
         city.type === "city" ? city : undefined,
       );
+    else if (planetTitle(e)) context(list, e, city, stamp);
     else
       list.append(
         el(
@@ -187,7 +210,7 @@ export function openEvents(
         ),
       );
     list.append(el("p", e.source + " · " + e.coverage, "event-reference"));
-    if (!p.lockedShare)
+    if (!p.lockedShare && e.type !== "meteor")
       list.append(
         button(t("Use Time", "使用此时间"), () => {
           p.selectTime(e.peak);
@@ -252,7 +275,7 @@ export function openEvents(
       }
       const b = el("button", "", "event-row");
       b.dataset.type = e.type;
-      b.append(el("strong", title(e)), el("time", stamp(e.peak)));
+      b.append(el("strong", title(e)), el("time", when(e)));
       b.onclick = () => {
         selected = e.id;
         view = 2;
@@ -289,7 +312,7 @@ export function openEvents(
         );
         return;
       }
-      rows = data;
+      rows = [...data, ...typical(year, city)].sort((a, b) => a.peak - b.peak);
       render();
     });
   }
