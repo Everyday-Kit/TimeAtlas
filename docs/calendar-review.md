@@ -72,3 +72,23 @@ The linked publishers and the [annual tables](../scripts/holiday-official.json) 
 * Portugal's [2016 restoration](https://diariodarepublica.pt/dr/detalhe/lei/8-2016-74007209) predates this window. Repeated the OpenHolidays Portugal probe for 2020–21, 2022–23 and 2024–25 with the same filters. All six years matched 13 national and 14 regional dates, corroborating the legal scope. 2028–35 remain projections. The regional rule adds one observance per year, including coincidence with Portugal Day on 10 June 2030. No municipal day is inferred.
 * Kyiv's [effective date](https://lpd.court.gov.ua/legal-position/11008/document/51543) is 24 March 2022. Before then retain the historical records and limitations. The successive decrees cited above cover 2023–26 in full. A verified period without statutory days off must have explicit bounds and no conflicting date. The government can change or end it. Leave 29 January 2027 onwards unresolved. Sri Lanka from 2028 lacks the required annual Poya schedule. Do not interpolate it.
 * Historical records elsewhere without a checked year remain generated or limited, even if the date has passed. Check archival amendments, district changes, temporary leave and temporary work orders before promotion. Projections stop in 2035. The source warning about requesting 2036 is from the generator's spillover buffer, not an additional supported year.
+
+## Release verification
+
+Application changes span [1a1f590 through a7b955f](https://github.com/Everyday-Kit/TimeAtlas/compare/9399473...a7b955f). The [quick publish](https://github.com/Everyday-Kit/TimeAtlas/actions/runs/52908338872) passed. The table compares the same local Node 24 build and Chromium 158 six-city profile. Sizes in bytes, raw / gzip. All budgets stayed unchanged.
+
+| Metric | 261231-191 | 261231-198 |
+| --- | ---: | ---: |
+| Entry JS | 176780 / 67254 | 178246 / 67901 |
+| First five requests through interactive clock | 410784 / 212787 | 412848 / 213543 |
+| Calendar files in release | 595612 / 119027 | 498788 / 88216 |
+| Offline inventory | 1990795 / 922335 | 1898891 / 893554 |
+| Offline files excluding worker | 69 | 67 |
+
+First clock uses HTML, the common CSS and JS, and two fonts. Neither lazy tool bundle enters the five requests. First activation immediately after offline restart varied widely. In five local sessions per build, median click-to-layout was 102.5 → 143.8 ms for World Maps and 110 → 153.5 ms for Sun/Moon Details. Reopen medians were 5 → 6.7 and 18.1 → 24.2 ms. The old map was missing its tab styles. These are noisy local measurements, including competition with background rendering. They cannot establish a device-level speedup.
+
+Local checks passed for both TypeScript projects, 62 unit tests, four generator tests, inventory (553 keys, zero unresolved), reproducibility, names-only validation, decoded records and hashes. Chromium passed interaction, tab_order, coverage, calendars, distribution and storage. Cold map-first previously rendered block tabs with identical backgrounds. Both orders now show flex tabs and distinct pressed states on 320/390px screens, EN/ZH, light/dark and offline. Storage simulated quota failure and repair, then upgraded an actual 261231-191 cache to 261231-198 and reopened offline. Tests covered personal leave, manual work, imports, sharing, QR, PNG, calendar projections and meeting warnings. No full cross-browser matrix was run.
+
+A separate three-session sample per build waited for all six illustrations, solar data and 400 ms before opening. Median offline first-use time was 44.4 → 62.1 ms for the map and 85 → 92.2 ms for the sky dialog. Reopen medians were 3.2 → 5.3 and 22.2 → 27 ms. The higher medians merit monitoring. No extra network request or heavy startup module was introduced.
+
+Pages returned the exact 261231-198 worker, directory entry and 67 matching SHA-256 hashes. The first proxied Chromium run reported incomplete setup. A fresh isolated run allowing the test proxy's TLS certificate cached all 67 files and reopened both tools offline. No browser, CSP or certificate settings were changed in the application. The documentation cleanup follows this verified release and the normal commit-count mechanism will generate a fresh inventory.
