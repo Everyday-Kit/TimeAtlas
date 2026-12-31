@@ -1,3 +1,4 @@
+import { expandCalendar } from "./calendar-wire.mjs";
 import type { Dataset } from "../domain/calendar";
 const requests = new Map<string, Promise<unknown>>(),
   loaded = new Map<string, Dataset | null>();
@@ -29,12 +30,19 @@ export async function loadCalendars(ids: string[]) {
       const area = index?.[id];
       try {
         const value = Array.isArray(area)
-          ? (await get<Record<string, Dataset>>(area[0]))[area[1]]
+          ? expandCalendar(
+              (await get<Record<string, unknown>>(area[0]))[area[1]],
+            )
           : area
             ? await get<Dataset>(area)
             : null;
         const expected = Array.isArray(area) ? area[1] : area;
-        if (value && (value.labelVersion !== 2 || value.area !== expected))
+        if (
+          value &&
+          ("packed" in value ||
+            value.labelVersion !== 2 ||
+            value.area !== expected)
+        )
           throw Error("Incompatible holiday data");
         loaded.set(id, value ?? null);
       } catch {

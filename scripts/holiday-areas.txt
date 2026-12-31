@@ -24,7 +24,8 @@ BR-SP sao-paulo
 BR-RJ rio
 BR-PE noronha
 AR buenos-aires
-PT azores lisbon
+PT lisbon
+PT-20 azores
 GB-ENG london
 GB-SCT
 GB-WLS

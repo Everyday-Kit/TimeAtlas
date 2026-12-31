@@ -1,3 +1,4 @@
+import { expandCalendar } from "../src/services/calendar-wire.mjs";
 import { checkPerformance } from "./performance.mjs";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -82,7 +83,7 @@ for (const file of files.filter((f) =>
   const payload = JSON.parse(read(file));
   for (const data of payload.area ? [payload] : Object.values(payload)) {
     assert(!packedAreas.has(data.area), data.area);
-    packedAreas.set(data.area, data);
+    packedAreas.set(data.area, payload.area ? data : expandCalendar(data));
   }
 }
 for (const file of readdirSync("public/holidays")) {

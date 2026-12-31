@@ -21,14 +21,23 @@ export function packCalendars(dir) {
     )
       throw Error("Invalid calendar labels in " + file);
     if (standalone.has(value.area)) continue;
-    if (bytes + data.length > 48000) {
+    value.packed = 1;
+    for (const annual of Object.values(value.years))
+      annual.days = Object.fromEntries(
+        Object.entries(annual.days).map(([iso, index]) => [
+          iso.slice(5),
+          index,
+        ]),
+      );
+    const size = Buffer.byteLength(JSON.stringify(value));
+    if (bytes + size > 48000) {
       bytes = 0;
       part++;
     }
     const name = "batch-" + part;
     (groups[name] ??= {})[value.area] = value;
     routes[value.area] = name;
-    bytes += data.length;
+    bytes += size;
     unlinkSync(folder + file);
   }
   for (const [name, data] of Object.entries(groups))

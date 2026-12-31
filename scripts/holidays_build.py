@@ -18,6 +18,7 @@ UPDATED = "2026-12-31"
 FIRST, LAST = 2020, 2035
 WORK = ("Adjusted Workday", "调休上班", "work")
 OFFICIAL = json.loads(Path("scripts/holiday-official.json").read_text())
+CORRECTIONS = json.loads(Path("scripts/holiday-corrections.json").read_text())
 PARTIAL = {
     "UA",
     "NP",
@@ -102,6 +103,21 @@ def dataset(area, inventory):
                 if day in records:
                     raise ValueError((area, day, records[day]))
                 records[day] = WORK
+        patch = CORRECTIONS.get(area, {}).get(str(year))
+        corrected = set()
+        if patch:
+            if spec or not patch["source"].startswith("https://"):
+                raise ValueError((area, year, "Review conflicting notices"))
+            for md, expected in patch["remove"].items():
+                day = date(year, int(md[:2]), int(md[2:]))
+                if records.pop(day)[0] != expected:
+                    raise ValueError((area, day, "Recheck upstream change"))
+            for md, name in patch["add"].items():
+                day = date(year, int(md[:2]), int(md[2:]))
+                if day in records:
+                    raise ValueError((area, day, "Duplicate correction"))
+                records[day] = WORK if name == WORK[0] else (name, "", "public")
+                corrected.add(day)
         if spec:
             records = announced(year, spec)
             quality = "confirmed"
@@ -112,7 +128,7 @@ def dataset(area, inventory):
         for day, source in sorted(records.items()):
             language = (
                 "notice"
-                if spec
+                if spec or day in corrected
                 else (
                     "work"
                     if source == WORK
@@ -127,6 +143,8 @@ def dataset(area, inventory):
                 labels.append(label)
             days[day.isoformat()] = labels.index(label)
         years[str(year)] = dict(quality=quality, days=days)
+        if patch:
+            years[str(year)].update(correction=patch["source"], corrected=sorted(patch["add"]))
         if spec:
             years[str(year)]["source"] = spec["source"]
     return dict(
