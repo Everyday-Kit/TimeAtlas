@@ -340,13 +340,13 @@ with sync_playwright() as pw:
   expect(zoom.locator('svg')).to_have_count(3)
   expect(zoom.nth(1)).to_be_disabled()
   zoom.nth(0).evaluate('b=>b.click()')
-  expect(zoom.nth(2)).to_have_attribute('title',re.compile(r'2×\Z'))
+  expect(zoom.nth(2)).to_have_attribute('title',re.compile(r'2×$'))
   expect(zoom.nth(1)).to_be_enabled()
   zoom.nth(1).evaluate('b=>b.click()')
-  expect(zoom.nth(2)).to_have_attribute('title',re.compile(r'1×\Z'))
+  expect(zoom.nth(2)).to_have_attribute('title',re.compile(r'1×$'))
   zoom.nth(0).evaluate('b=>b.click()')
   zoom.nth(2).evaluate('b=>b.click()')
-  expect(zoom.nth(2)).to_have_attribute('title',re.compile(r'1×\Z'))
+  expect(zoom.nth(2)).to_have_attribute('title',re.compile(r'1×$'))
   expect(zoom.nth(1)).to_be_disabled()
   assert p.locator('.map-tools').evaluate("""e=>[...e.querySelectorAll('button')].every(b=>{
     const r=b.getBoundingClientRect(),s=b.querySelector('svg').getBoundingClientRect();
