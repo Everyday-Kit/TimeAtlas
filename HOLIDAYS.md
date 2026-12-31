@@ -26,6 +26,16 @@ Dataset labelVersion 2 retains the first three tuple positions [English, Chinese
 
 Against 04562db, 2,153 input labels contained 1,933 Chinese gaps. All 23,319 dates now have paired display names. The 2,154 output labels distinguish the two Hungarian anniversaries. The [67 classification changes](holiday-classification-2026-12.tsv) leave every date, work/rest effect, source and annual quality unchanged. This review covers naming and classification only. It does not revalidate each jurisdiction’s legislation.
 
+The inventory found 551 reviewed keys, including 11 generic keys and zero unresolved names. The migration compared both a five-day and a custom four-day schedule across all listed dates. Work status and countdown matched on all 46,638 comparisons. A sample of 1,513 meeting windows in 2027 also matched. Chromium tests covered the upgrade from 261231-187 to 261231-189, a cold offline restart with the server stopped, private overrides, playback and bilingual cards. The narrow-screen check caught secondary status boxes collapsing to zero width under inline-size containment. They now use the available column width.
+
+| Build metric (raw / gzip bytes) | 261231-187 | 261231-189 |
+| --- | ---: | ---: |
+| Calendar source files | 526,111 / 129,696 | 593,792 / 161,214 |
+| Packed calendars | 527,920 / 98,627 | 595,612 / 119,027 |
+| Entry JavaScript | 176,405 / 67,080 | 176,780 / 67,256 |
+| Six-city initial load (five requests, single local sample) | 410,416 / 212,634 | 410,784 / 212,786 |
+| Offline inventory | 1,922,545 / 901,737 | 1,990,795 / 922,355 |
+
 ## Work and privacy
 
 Each city has one private calendar above the group level. Named inclusive ranges override legacy extra rest dates, official working days, public holidays and configured weekdays, in that order. Opposite private ranges must be resolved before saving. Same-type records stay editable. Existing hours and weekdays stay per group. Configured weekdays override regional defaults. Examples include Friday–Saturday in Riyadh and the change in Dubai in 2022. An overnight shift belongs to its starting date, but an explicit day off or holiday stops it at midnight. Forced work still uses the configured window. The countdown walks local dates and hides on unresolved dates or after the search limit of 3,660 dates. Adjusted working days can interrupt a run of days off.
