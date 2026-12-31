@@ -47,6 +47,18 @@ with sync_playwright() as pw:
                     (!i || controls[i-1].right<=b.left) && (b.right<=colon.left || b.left>=colon.right));
         })""", count), (page.viewport_size, fields.evaluate_all("""es=>es.map(e=>[...e.querySelectorAll('input,button,strong')].map(n=>[n.outerHTML,n.offsetWidth,n.scrollWidth]))"""))
 
+    def single_red_border(controls, count):
+        assert controls.evaluate_all(r"""(fields,count)=>fields.length===count && fields.every(e=>{
+            const outer=getComputedStyle(e);
+            const rgb=outer.borderTopColor.match(/\d+/g).map(Number);
+            return rgb[0]>rgb[1] && rgb[0]>rgb[2] && outer.borderWidth==='1px' &&
+                outer.outlineStyle==='none' && outer.boxShadow==='none' &&
+                [...e.querySelectorAll('button,input,.inline-half')].every(n=>{
+                    const style=getComputedStyle(n);
+                    return style.borderWidth==='0px' && style.outlineStyle==='none' && style.boxShadow==='none';
+                });
+        })""", count)
+
     def popup(mode, twelve=False):
         expect(body.locator(".atlas-picker")).to_be_visible()
         expect(dialog).to_have_accessible_name(re.compile(r"\S"))
@@ -114,6 +126,11 @@ with sync_playwright() as pw:
     expect(panel).to_have_count(0)
     expect(dialog).to_be_visible()
     choose(page, "2026-12-31T23:59")
+    hour.fill("1x")
+    minute.fill("abc")
+    expect(hour).to_have_value("00")
+    expect(minute).to_have_value("00")
+    expect(apply).to_be_enabled()
     hour.fill("29")
     minute.fill("750")
     expect(hour).to_have_value("23")
@@ -149,6 +166,9 @@ with sync_playwright() as pw:
     until = page.locator("#contact-end")
     all_day = page.locator("#contact-all-day")
     overnight = page.locator("#contact-overnight")
+    work_all = page.locator("#work-all-day")
+    work_night = page.locator("#work-overnight")
+    work_fields = page.locator("#details-panel .inline-time")
 
     def layout(twelve, chinese):
         cards.nth(1).click()
@@ -234,10 +254,15 @@ with sync_playwright() as pw:
         delete v.height;
         return r.bottom <= height && r.top >= input.closest('.atlas-dialog-body').getBoundingClientRect().top;
     }""")
-    for value in ["", "ab", "17"]:
+    for value in ["ab", "5?", "中文"]:
+        start.fill(value)
+        expect(start).to_have_value("00")
+        expect(save).to_be_enabled()
+    for value in ["", "17"]:
         start.fill(value)
         expect(save).to_be_disabled()
-        expect(page.locator("#work-error")).to_be_visible()
+        expect(page.locator("#work-error")).not_to_be_empty()
+    single_red_border(work_fields, 2)
     start.fill("0")
     start.press("Tab")
     expect(start).to_have_value("00")
@@ -254,6 +279,24 @@ with sync_playwright() as pw:
     mins.press("Tab")
     expect(mins).to_have_value("01")
     expect(save).to_be_enabled()
+    expect(work_night).to_have_text("Overnight")
+    expect(work_night.locator("svg")).to_be_visible()
+    work_all.check()
+    expect(work_night).to_be_empty()
+    expect(contact).to_be_enabled()
+    for control in work_fields.locator("input,button").all():
+        expect(control).to_be_disabled()
+    work_all.uncheck()
+    expect(start).to_have_value("23")
+    expect(mins).to_have_value("01")
+    expect(work_night).to_have_text("Overnight")
+    expect(work_fields.locator("[aria-invalid=true]")).to_have_count(0)
+    # The dropdown normally disables this option. Also guard an invalid draft.
+    until.evaluate("e=>{e.value='420';e.dispatchEvent(new Event('change'))}")
+    expect(save).to_be_disabled()
+    single_red_border(page.locator("#contact-start,#contact-end"), 2)
+    until.evaluate("e=>{e.value='1320';e.dispatchEvent(new Event('change'))}")
+    expect(save).to_be_enabled()
     page.fill("#profile-note", "draft")
     for trigger, other in [(contact, "1320"), (until, "420")]:
         trigger.click()
@@ -266,6 +309,8 @@ with sync_playwright() as pw:
     pick_option(contact, "1410")
     expect(until).to_have_attribute("value", "1320")
     expect(overnight).to_have_text("Overnight")
+    expect(overnight.locator("svg")).to_be_visible()
+    assert overnight.locator("path").get_attribute("d") == work_night.locator("path").get_attribute("d")
     until.click()
     expect(panel.locator('[aria-disabled=true]')).to_have_attribute("data-value","1410")
     page.keyboard.press("Escape")
@@ -375,8 +420,10 @@ with sync_playwright() as pw:
     card.click()
     popup("datetime", True)
     expect(body.locator(".inline-half:first-child > .picker-period:first-child")).to_be_visible()
-    hour.fill("00")
+    hour.fill("x")
+    expect(hour).to_have_value("00")
     expect(apply).to_be_disabled()
+    single_red_border(body.locator(".inline-time"), 1)
     hour.fill("19")
     minute.fill("00")
     toggle("am")
@@ -403,8 +450,11 @@ with sync_playwright() as pw:
     period = page.locator("#work-end .picker-period")
     period.click()
     expect(save).to_be_disabled()
+    single_red_border(work_fields, 2)
     period.click()
     expect(save).to_be_enabled()
+    work_all.check()
+    expect(period).to_be_disabled()
     all_day.check()
     save.click()
     saved = page.evaluate("""() => {
@@ -412,7 +462,15 @@ with sync_playwright() as pw:
         return s.profiles[s.home];
     }""")
     assert (saved["start"], saved["end"], saved["contactAllDay"]) == (9,729,True)
+    assert saved["workAllDay"]
+    page.reload()
     cards.first.click()
+    expect(work_all).to_be_checked()
+    expect(start).to_be_disabled()
+    work_all.uncheck()
+    expect(start).to_have_value("12")
+    expect(mins).to_have_value("09")
+    expect(period).to_have_attribute("data-period","pm")
     expect(all_day).to_be_checked()
     expect(contact).to_be_disabled()
     page.click("#holidays-tab")

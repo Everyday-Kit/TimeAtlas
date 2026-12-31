@@ -1,6 +1,6 @@
 # TimeAtlas — City Details and date/time controls
 
-- Base b8e4c76, release 270101-258. Initial build verified 68 resources, 1,801,834 bytes. Entry JS 70,946 bytes gzip.
-- P0 implemented. Type checks and picker unit tests passed. A 320px Chinese layout test exposed a 1px overlap, so the inner period padding was removed for a repeat check. Date and DateTime use titled dialogs. DateTime and Work Schedule share numeric entry, including automatic upper bounds without warnings. Contact Hours keeps linked half-hour options.
-- P1 pending. Apply work eligibility on the shift start date. Legacy validation rejects equal endpoints for both schedules. Preserve existing valid times, including off-grid contact minutes.
-- P2 pending. Check type safety, unit tests, offline hosts, quick smoke, resource hashes and Pages. Holiday evidence maintenance is separate.
+- Baseline b8e4c76 (270101-258). Initial build verified 68 resources, 1,801,834 bytes. Entry JS 70,946 bytes gzip.
+- P0 complete. Offline Chromium checks covered every picker host and bilingual 12/24-hour layouts at 320–1280px. Fixed the narrow Chinese period hit area. Nonnumeric edits become 00. Numeric overflow is capped before validation. Invalid fields use the existing outer border and screen-reader feedback.
+- P1 implemented. Work and contact hours use independent all-day flags. Stored times stay valid, including legacy off-grid contact minutes. Previous-day shift eligibility now applies across holidays and private overrides on cards and meeting tracks. Calendar unit tests passed, including midnight and DST.
+- P2 final quick build, tests, Pages verification and task cleanup pending. Keep HOLIDAY-TODO.md separate.

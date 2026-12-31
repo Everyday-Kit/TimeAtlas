@@ -170,12 +170,30 @@
     font-size: 12px;
   }
 }
+/* Keep a single border on the whole editor, including during keyboard entry. */
 .inline-time :is(input:focus, button:focus-visible) {
-  outline: 2px solid var(--brand);
-  outline-offset: -2px;
+  outline: none;
+  background: var(--soft);
 }
-.inline-time:has([aria-invalid="true"]) {
+.inline-time:has([aria-invalid="true"]),
+.atlas-time-pair [aria-invalid="true"] > .inline-time,
+.atlas-time-pair .atlas-drop[aria-invalid="true"] {
   border-color: var(--danger, light-dark(#bc2836, #ff929d));
+}
+.atlas-time-pair .atlas-drop[aria-invalid="true"]:focus {
+  outline: none;
+  background: var(--soft);
+}
+/* Announce invalid fields without shifting the dialog. Keep DST choices visible. */
+#work-error,
+#contact-error,
+.inline-time:has([aria-invalid="true"]) + .picker-error {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .picker-calendar + .inline-time,
 .picker-options:not(:empty) {

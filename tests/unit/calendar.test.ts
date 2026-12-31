@@ -65,7 +65,8 @@ test("Calendar days, overnight shifts, adjustments and missing data", () => {
   pr.calendar.adjustments = false;
   assert.equal(status(parseInput("2027-02-14T10:00")!, pr), "off");
   const night = { ...pr, start: 1320, end: 360 };
-  assert.equal(status({ ...p, hour: 1 }, night), "off");
+  assert.equal(status({ ...p, hour: 1 }, night), "work");
+  assert.equal(status({ ...p, hour: 6 }, night), "off");
   night.calendar.holidays = false;
   assert.equal(status({ ...p, hour: 1 }, night), "work");
   assert.equal(countdown(key, defaultProfile()), undefined);
@@ -106,7 +107,7 @@ test("City overrides are inclusive, conflict checked and never change source dat
 });
 
 import { recommend, scheduleRuns } from "../../src/domain/meeting";
-test("recommendations reject days off, including meetings crossing local midnight", () => {
+test("recommendations exclude days off but keep eligible shifts crossing local midnight", () => {
   const pr = work("CN"),
     city = { zone: "Asia/Shanghai" },
     target = Date.parse("2027-01-01T02:00Z");
@@ -131,9 +132,15 @@ test("recommendations reject days off, including meetings crossing local midnigh
   const night = { ...pr, start: 1320, end: 300 };
   assert.deepEqual(
     scheduleRuns(start, end, city, night, true).map((r) => r.code),
+    ["work"],
+  );
+  assert.equal(timeline({ start, end }, city, night, true).excluded[60], 0);
+  const endsAtMidnight = { ...night, end: 0 };
+  assert.deepEqual(
+    scheduleRuns(start, end, city, endsAtMidnight, true).map((r) => r.code),
     ["work", "off"],
   );
-  assert.equal(timeline({ start, end }, city, night, true).excluded[60], 30);
+  assert.equal(timeline({ start, end }, city, endsAtMidnight, true).excluded[60], 30);
 });
 
 test("Calendar presentation preserves source, local meaning and compact labels", () => {
@@ -372,5 +379,53 @@ test("all-day contact respects work, public holidays, manual overrides and meeti
   const overnight = { ...defaultProfile(), contactStart: 1320, contactEnd: 120 };
   for (const [time, expected] of [["01:59", "contact"], ["02:00", "rest"], ["21:59", "rest"], ["22:00", "contact"]]) {
     assert.equal(status(parseInput("2027-01-04T" + time)!, overnight), expected);
+  }
+});
+
+test("Friday shift follows its start date through midnight and manual overrides", () => {
+  const pr = { ...defaultProfile(), calendar: emptyCalendar(), start: 1380, end: 300,
+    days: [5], contactAllDay: true };
+  const at = (time: string) => status(parseInput(time)!, pr);
+  assert.equal(at("2027-01-08T22:59"), "contact");
+  assert.equal(at("2027-01-08T23:00"), "work");
+  assert.equal(at("2027-01-09T00:00"), "work");
+  assert.equal(at("2027-01-09T04:59"), "work");
+  assert.equal(at("2027-01-09T05:00"), "off");
+  const off = { id: "sat", type: "off" as const, name: "Leave", start: "2027-01-09", end: "2027-01-09" };
+  pr.calendar.entries.push(off);
+  assert.equal(at("2027-01-09T04:59"), "work");
+  pr.calendar.entries.push({ ...off, id: "fri", start: "2027-01-08", end: "2027-01-08" });
+  assert.equal(at("2027-01-09T04:59"), "off");
+  const holiday = { ...work("CN"), start: 1380, end: 300 };
+  const early = parseInput("2027-01-02T02:00")!;
+  assert.equal(status(early, holiday), "off");
+  holiday.calendar.entries.push({ ...off, type: "work", start: key, end: key });
+  assert.equal(status(early, holiday), "work");
+});
+
+test("all-day work ignores retained overnight hours but observes civil eligibility", () => {
+  const pr = { ...work("CN"), start: 1380, end: 300, workAllDay: true };
+  const at = (time: string) => status(parseInput(time)!, pr);
+  assert.equal(at("2027-01-01T00:00"), "off");
+  assert.equal(at("2027-01-03T23:59"), "off");
+  assert.equal(at("2027-01-04T00:00"), "work");
+  assert.equal(at("2027-01-04T23:59"), "work");
+  assert.equal(at("2027-02-14T12:00"), "work");
+  pr.calendar.entries.push({ id: "leave", name: "Leave", type: "off", start: "2027-01-04", end: "2027-01-04" });
+  assert.equal(at("2027-01-04T12:00"), "off");
+});
+
+test("New York overnight and all-day meeting tracks span DST gaps and folds", () => {
+  const zone = { zone: "America/New_York" };
+  for (const [iso, hours] of [["2026-03-08T05:00Z", 23], ["2026-11-01T04:00Z", 25]] as const) {
+    const start = Date.parse(iso), end = start + (hours * 60 + 1) * 60000;
+    const night = { ...defaultProfile(), start: 1380, end: 300, days: [6] };
+    const shift = timeline({ start, end }, zone, night, true);
+    const stop = (hours - 19) * 60;
+    assert.ok(shift.codes.slice(0, stop).every(code => code === 0));
+    assert.equal(shift.codes[stop], 3);
+    const all = timeline({ start, end }, zone, { ...night, days: [0], workAllDay: true }, true);
+    assert.ok(all.codes.slice(0, -1).every(code => code === 0));
+    assert.equal(all.codes.at(-1), 3);
   }
 });

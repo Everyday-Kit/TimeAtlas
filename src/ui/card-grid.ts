@@ -296,17 +296,18 @@ export function createCardGrid(
     const date = G.dateKey(p),
       pr = G.profile(state, c.id),
       day = resolveDay(date, pr);
-    let estimated = day.estimated;
+    let estimated = false,
+      incomplete = false;
     const status = G.status(p, pr, (key) => {
-      if (key === date) return day;
-      const prior = resolveDay(key, pr);
-      estimated ||= prior.estimated;
-      return prior;
+      const used = key === date ? day : resolveDay(key, pr);
+      estimated ||= used.estimated;
+      incomplete ||= !used.known;
+      return used;
     });
     if (work.dataset.status !== status) work.dataset.status = status;
     const official = day.forced && !day.manual ? day.label : undefined;
     const label =
-      day.forced === "off"
+      status === "off" && day.forced === "off"
         ? day.custom?.map((x) => x.name).join(" / ") ||
           (official && holidayName(official, zh(), true))
         : "";
@@ -321,18 +322,15 @@ export function createCardGrid(
     const uncertain = c.type === "city" && estimated;
     const loading = uncertain && pr.pending;
     setText(work, base + (loading ? " …" : ""));
-    work.toggleAttribute(
-      "data-incomplete",
-      uncertain && !loading && !day.known,
-    );
+    work.toggleAttribute("data-incomplete", uncertain && !loading && incomplete);
     let title = official
-      ? (day.forced === "work" ? base + " · " : "") +
+      ? (status !== "off" ? base + " · " : "") +
         holidayName(official, zh())
       : base;
     if (loading) title += t(" · Loading holidays…", " · 正在加载节假日…");
     else if (uncertain)
       title +=
-        day.basis === "fallback"
+        incomplete
           ? t(
               " · Estimated from your weekly schedule. Holiday coverage is incomplete.",
               " · 假日数据不完整，按每周排班估算。",

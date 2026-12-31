@@ -187,11 +187,13 @@ export function inlineTime(twelve: boolean, change: () => void, id?: string) {
     const max = hour ? lastHour : 59;
     input.oninput = () => {
       // Normalize both typing and paste before any draft or DST validation.
-      if (
-        /^\d+$/.test(input.value) &&
-        (+input.value > max || input.value.length > 2)
-      )
+      if (/\D/.test(input.value)) {
+        input.value = "00";
+        input.select();
+      } else if (+input.value > max || input.value.length > 2) {
         input.value = pad(Math.min(max, +input.value));
+        input.select();
+      }
       change();
     };
     input.onblur = () => {
@@ -237,16 +239,17 @@ export function inlineTime(twelve: boolean, change: () => void, id?: string) {
     const canonical = twelve ? (hour % 12) + (pm ? 12 : 0) : hour;
     return canonical * 60 + minute;
   }
-  function setTime(hour: number, minute: string) {
-    h.value = pad(twelve ? hour % 12 || 12 : hour);
-    m.value = minute;
-    if (twelve) setPeriod(hour >= 12);
-  }
   return {
     root,
     minutes,
+    setDisabled(disabled: boolean) {
+      h.disabled = m.disabled = period.disabled = disabled;
+    },
     setMinutes(n: number) {
-      setTime(Math.floor(n / 60), pad(n % 60));
+      const hour = Math.floor(n / 60);
+      h.value = pad(twelve ? hour % 12 || 12 : hour);
+      m.value = pad(n % 60);
+      if (twelve) setPeriod(hour >= 12);
     },
   };
 }

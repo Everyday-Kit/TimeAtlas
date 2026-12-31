@@ -213,11 +213,14 @@ test("calendars survive switching, replacing, removing and re-adding a city", ()
   assert.deepEqual(writes.at(-1)?.calendars?.tokyo, cal);
 });
 
-test("contact schedules survive migration, group snapshots and backup restore without rounding", () => {
+test("work and contact schedules survive migration, group snapshots and backup restore without rounding", () => {
   const { actions, state, writes } = session();
   const legacy = { ...defaultProfile(), contactStart: 431, contactEnd: 1327 };
   const has = (id: string) => ["london", "sydney", "tokyo"].includes(id);
-  for (const profile of [legacy, { ...legacy, contactAllDay: true }]) {
+  for (const profile of [
+    legacy, { ...legacy, contactAllDay: true }, { ...legacy, workAllDay: true },
+    { ...legacy, workAllDay: true, contactAllDay: true },
+  ]) {
     const groups = migrate({ ...state, profiles: { tokyo: profile } });
     const backup = validateGroups(JSON.parse(JSON.stringify(groups)), has);
     assert.ok(actions.restore(backup));
@@ -229,9 +232,11 @@ test("contact schedules survive migration, group snapshots and backup restore wi
   }
   actions.reset(new Set(["schedule"]));
   assert.equal(state.profiles.tokyo?.contactAllDay, undefined);
+  assert.equal(state.profiles.tokyo?.workAllDay, undefined);
   const before = structuredClone(state);
   for (const changes of [
     { contactEnd: 431 }, { contactEnd: 431, contactAllDay: true },
+    { workAllDay: "true" }, { workAllDay: null },
     { start: legacy.end }, { contactAllDay: "true" }, { contactAllDay: null },
   ]) {
     const bad = { ...legacy, ...changes };

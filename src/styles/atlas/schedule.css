@@ -1,5 +1,5 @@
 .atlas-position:not([hidden]),
-.contact-options {
+.schedule-options {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -29,23 +29,24 @@
   min-height: var(--button-height-small);
   padding: 0;
 }
-#work-error:not(:empty) {
-  font-size: 13px;
-  margin-bottom: 8px;
-  color: var(--danger, light-dark(#bc2836, #ff929d));
-}
 .atlas-time-pair .atlas-drop {
   font-variant-numeric: tabular-nums;
 }
-.contact-options .check {
+.schedule-options .check {
   min-height: var(--button-height-small);
   cursor: pointer;
 }
-#contact-all-day {
+.schedule-options input {
   margin: 0;
   accent-color: var(--brand);
 }
-#contact-overnight {
+.inline-time:has(input:disabled) {
+  opacity: 0.55;
+}
+.schedule-options [role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   font-size: 13px;
   color: var(--muted);
 }

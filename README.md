@@ -112,4 +112,6 @@ Open World Maps → Clock Changes. Outlines flag changes in the next 14 days rel
 
 Date opens a titled dialog for holiday dates. DateTime opens a titled dialog for cards, the timeline, meetings and the duration calculator. Today or Now resets the draft. Set applies it. Cancel or Escape discards it. Select a UTC offset for a repeated local time, or a valid alternative for a skipped time.
 
-DateTime and Work Schedule share the inline Time editor. Hours follow the selected clock format. Entering a number above the limit caps it at 23 or 12 for hours and 59 for minutes without a warning. In 12-hour mode, 12 AM means midnight and 12 PM means noon.
+DateTime and Work Schedule share the inline Time editor. Hours follow the selected clock format. Entering a number above the limit caps it at 23 or 12 for hours and 59 for minutes without a warning. A nonnumeric entry becomes 00. An empty field or a 12-hour value of 00 blocks confirmation. In 12-hour mode, 12 AM means midnight and 12 PM means noon.
+
+Work Schedule and Contact Hours each have an independent All Day switch. It keeps the last valid interval and disables time editing. Contact Hours offers 48 half-hour choices and retains existing off-grid values until edited. Intervals include the start and exclude the end. Equal endpoints highlight both outer borders in red and block saving. An overnight shift follows the workdays, holidays and overrides of its starting date. Contact availability and all-day work use the current local date, including on days when clocks change.

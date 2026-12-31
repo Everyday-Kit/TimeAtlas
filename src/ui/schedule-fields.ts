@@ -1,8 +1,30 @@
 import type { Schedule } from "../domain/calendar";
 import type { Ports } from "./ports";
-import { $, t, zh } from "./dom";
+import { $, svg, t, zh } from "./dom";
 import { dropdown } from "./dropdown";
 import { timeError, inlineTime } from "./picker-panels";
+
+function overnight(hint: HTMLElement, show: boolean) {
+  if (!show) {
+    hint.replaceChildren();
+    return;
+  }
+  if (hint.hasChildNodes()) return;
+  const moon = svg("svg", {
+    width: 15,
+    height: 15,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": 1.8,
+    "stroke-linejoin": "round",
+    "aria-hidden": true,
+  });
+  moon.append(
+    svg("path", { d: "M20.8 13.5A9 9 0 0 1 10.5 3.2a9 9 0 1 0 10.3 10.3Z" }),
+  );
+  hint.replaceChildren(moon, t("Overnight", "跨夜"));
+}
 
 export function scheduleFields(
   pr: Schedule,
@@ -15,19 +37,58 @@ export function scheduleFields(
   end.setMinutes(pr.end);
   $("work-start").replaceChildren(start.root);
   $("work-end").replaceChildren(end.root);
+  const workAll = $("work-all-day");
+  workAll.checked = pr.workAllDay ?? false;
+  // Keep a restorable interval even if All Day is selected mid-edit.
+  let previousStart = pr.start,
+    previousEnd = pr.end;
   function validate() {
     const a = start.minutes(),
       b = end.minutes();
-    const message =
-      a === undefined || b === undefined
-        ? timeError(twelve)
-        : a === b
-          ? t("Work start and end times must differ.", "上下班时间不能相同。")
-          : "";
-    $("work-error").textContent = message;
-    $("profile-save").disabled = !!message;
+    const valid = a !== undefined && b !== undefined && a !== b;
+    if (valid) {
+      previousStart = a;
+      previousEnd = b;
+    }
+    const workError =
+      valid || workAll.checked
+        ? ""
+        : a === undefined || b === undefined
+          ? timeError(twelve)
+          : t("Work start and end times must differ.", "上下班时间不能相同。");
+    const contactError =
+      !all.checked && from.value === until.value
+        ? t(
+            "Contact start and end times must differ.",
+            "可联系起止时间不能相同。",
+          )
+        : "";
+    const equal = !workAll.checked && a !== undefined && a === b;
+    for (const group of [$("work-start"), $("work-end")])
+      group.setAttribute("aria-invalid", String(equal));
+    for (const control of [from, until])
+      control.setAttribute("aria-invalid", String(!!contactError));
+    $("work-error").textContent = workError;
+    $("contact-error").textContent = contactError;
+    $("profile-save").disabled = !!(workError || contactError);
+    overnight($("work-overnight"), !workAll.checked && valid && a > b);
+    overnight(
+      $("contact-overnight"),
+      !all.checked && +until.value < +from.value,
+    );
   }
-
+  function syncWork() {
+    if (workAll.checked) {
+      start.setMinutes(previousStart);
+      end.setMinutes(previousEnd);
+    }
+    start.setDisabled(workAll.checked);
+    end.setDisabled(workAll.checked);
+  }
+  workAll.onchange = () => {
+    syncWork();
+    validate();
+  };
   const from = $("contact-start"),
     until = $("contact-end"),
     all = $("contact-all-day");
@@ -56,18 +117,20 @@ export function scheduleFields(
     control.disabled = all.checked;
     control.setAttribute("aria-disabled", String(all.checked));
   }
-  function sync() {
+  function syncContact() {
     link(from, until);
     link(until, from);
-    $("contact-overnight").textContent =
-      !all.checked && +until.value < +from.value ? t("Overnight", "跨夜") : "";
+    validate();
   }
-  from.onchange = until.onchange = all.onchange = sync;
-  sync();
-  validate();
+  from.onchange = until.onchange = all.onchange = syncContact;
+  $("work-overnight").replaceChildren();
+  $("contact-overnight").replaceChildren();
+  syncWork();
+  syncContact();
   return () => ({
     start: start.minutes() ?? NaN,
     end: end.minutes() ?? NaN,
+    workAllDay: workAll.checked,
     contactStart: +from.value,
     contactEnd: +until.value,
     contactAllDay: all.checked,

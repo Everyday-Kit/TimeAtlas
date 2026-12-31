@@ -2,7 +2,7 @@
 import json
 
 import bench as h
-from picker_helpers import pick_option, choose
+from picker_helpers import pick_option, choose, dock_time
 from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as pw:
@@ -30,6 +30,31 @@ with sync_playwright() as pw:
     next_day = p.locator(home+".atlas-countdown")
     expect(work).to_have_text("New Year's Day")
     expect(next_day).to_have_text("Work in 3d")
+    # A shift starting on Dec 31 continues into the Jan 1 holiday.
+    dock_time(p, "2027-01-01T04:59")
+    trigger = p.locator(home + ".atlas-city-details-trigger")
+    trigger.click()
+    p.fill("#work-start-hour", "23")
+    p.fill("#work-end-hour", "05")
+    p.click("#profile-save")
+    expect(work).to_have_attribute("data-status", "work")
+    expect(work).to_have_text("Working")
+    dock_time(p, "2027-01-01T05:00")
+    expect(work).to_have_text("New Year's Day")
+    trigger.click()
+    p.check("#work-all-day")
+    p.click("#profile-save")
+    dock_time(p, "2027-01-04T00:00")
+    expect(work).to_have_text("Working")
+    trigger.click()
+    p.uncheck("#work-all-day")
+    expect(p.locator("#work-start-hour")).to_have_value("23")
+    p.fill("#work-start-hour", "09")
+    p.fill("#work-end-hour", "17")
+    p.click("#profile-save")
+    expect(work).to_have_text("Rest")
+    dock_time(p, "2027-01-01T10:00")
+    expect(work).to_have_text("New Year's Day")
     initial_height = p.locator(home.strip()).bounding_box()["height"]
     next_day.click()
     expect(p.locator("#holidays-tab")).to_have_attribute("aria-selected", "true")

@@ -38,6 +38,7 @@ function validateProfile(p: unknown): Profile {
     !minute(p.end) ||
     !minute(p.contactStart) ||
     !minute(p.contactEnd) ||
+    (own(p, "workAllDay") && typeof p.workAllDay !== "boolean") ||
     (own(p, "contactAllDay") && typeof p.contactAllDay !== "boolean") ||
     p.start === p.end ||
     p.contactStart === p.contactEnd ||
@@ -54,6 +55,7 @@ function validateProfile(p: unknown): Profile {
     end: p.end,
     contactStart: p.contactStart,
     contactEnd: p.contactEnd,
+    ...(p.workAllDay === true ? { workAllDay: true } : {}),
     ...(p.contactAllDay === true ? { contactAllDay: true } : {}),
     days: [...p.days],
   };
@@ -292,7 +294,9 @@ const dateKey = (p: CalendarDate) =>
   "-" +
   String(p.day).padStart(2, "0");
 function inside(m: number, start: number, end: number) {
-  return start < end ? m >= start && m < end : m >= start || m < end;
+  return start < end
+    ? m >= start && m < end
+    : start > end && (m >= start || m < end);
 }
 // Tracks evaluate every minute. Scope the small date cache to one immutable query.
 export function queryDays(pr: Schedule) {
@@ -308,17 +312,15 @@ function status(
   day = (key: string) => resolveDay(key, pr),
 ): "work" | "contact" | "rest" | "off" {
   const m = p.hour * 60 + p.minute,
-    key = dateKey(p),
-    today = day(key),
-    overnight = pr.start > pr.end && m < pr.end;
-  // A holiday stops an overnight shift at midnight. Otherwise its start date owns the shift.
-  if (today.forced === "off") return "off";
-  if (
-    inside(m, pr.start, pr.end) &&
-    (overnight ? day(shiftDate(key, -1)) : today).working
-  )
-    return "work";
-  if (!today.working) return "off";
+    key = dateKey(p);
+  // Only work shifts carry their start date's eligibility across midnight.
+  // Contact hours and all-day work always follow the current civil date.
+  if (pr.workAllDay || inside(m, pr.start, pr.end)) {
+    const carry = !pr.workAllDay && pr.start > pr.end && m < pr.end;
+    if (day(carry ? shiftDate(key, -1) : key).working) return "work";
+    if (!carry) return "off";
+  }
+  if (!day(key).working) return "off";
   return pr.contactAllDay || inside(m, pr.contactStart, pr.contactEnd)
     ? "contact"
     : "rest";
@@ -338,5 +340,4 @@ export {
   profile,
   dateKey,
   status,
-  inside,
 };
