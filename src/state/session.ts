@@ -111,7 +111,7 @@ export function createSession(storageStatus: (failed: boolean) => void) {
       : defaults.others,
     step:
       typeof saved.step === "number" &&
-      [1, 5, 10, 15, 30, 60, 120, 240, 360, 720, 1440].includes(saved.step)
+      [1, 5, 10, 15, 30, 60, 120, 240, 360, 480, 720, 1440].includes(saved.step)
         ? saved.step
         : 30,
     format: saved.format === 12 ? 12 : 24,

@@ -24,7 +24,7 @@ with sync_playwright() as pw:
    window.requestAnimationFrame=fn=>{callbacks.set(--serial,fn);return serial}
    window.cancelAnimationFrame=id=>id<0?callbacks.delete(id):cancel(id)
    try{
-    for(const n of [1,5,10,15,30,60,120,240,360,720,1440]){
+    for(const n of [1,5,10,15,30,60,120,240,360,480,720,1440]){
      step.value=String(n);step.dispatchEvent(new Event('change'))
      const before=stored().instant
      click('play-time');click('compact');click('dock-toggle')

@@ -157,11 +157,9 @@ export function createTimeDisplay({
   }
   function renderTime(force: boolean) {
     const stepLabel =
-      state.step === 1440
-        ? t("1 Day", "1 天")
-        : state.step > 60
-          ? state.step / 60 + t(" Hours", " 小时")
-          : state.step + t(state.step === 1 ? " Min" : " Mins", " 分钟");
+      state.step > 60
+        ? state.step / 60 + t(" Hours", " 小时")
+        : state.step + t(state.step === 1 ? " Min" : " Mins", " 分钟");
     setText($("prev-step"), "− " + stepLabel);
     setText($("next-step"), "+ " + stepLabel);
     const ms = instant(),

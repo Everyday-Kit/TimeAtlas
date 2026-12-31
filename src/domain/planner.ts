@@ -115,7 +115,7 @@ function validateConfig(s: unknown, hasCity: HasCity): Config {
     ) ||
     new Set(s.others).size !== s.others.length ||
     !integer(s.step) ||
-    ![1, 5, 10, 15, 30, 60, 120, 240, 360, 720, 1440].includes(s.step) ||
+    ![1, 5, 10, 15, 30, 60, 120, 240, 360, 480, 720, 1440].includes(s.step) ||
     (s.format !== 12 && s.format !== 24) ||
     (s.offsetMode !== "home" && s.offsetMode !== "utc") ||
     !plain(s.profiles) ||
