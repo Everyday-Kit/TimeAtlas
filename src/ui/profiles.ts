@@ -146,9 +146,10 @@ export function mountProfiles({
       year: number,
       tab = 0;
     const body = dialog.querySelector<HTMLElement>(".atlas-dialog-body")!;
-    let holidayDetailsOpen = false, calendarSettingsOpen = false;
+    let holidayDetailsOpen = false, calendarSettingsOpen = false, holidayFilter = 0;
     function reset() {
       holidayDetailsOpen = calendarSettingsOpen = false;
+      holidayFilter = 0;
       const c = clock(draft.id);
       calendar = state.calendars?.[c.id]
         ? (structuredClone(state.calendars[c.id]) as Calendar)
@@ -181,15 +182,15 @@ export function mountProfiles({
         if (!dialog.open) selectTime(choices[0]!);
       }
     }
-    function setYear(n: number) {
+    function setYear(n: number, nextFilter?: number) {
       if (view.querySelector("#holiday-name")) {
         nav.querySelector("select")!.value = String(year);
         return;
       }
       year = n;
-      show(tab);
+      void show(tab, nextFilter);
     }
-    async function show(i: number) {
+    async function show(i: number, nextFilter?: number) {
       if (i === 1 && view.querySelector("#holiday-name")) {
         $("profile-status").textContent = t(
           "Apply or cancel the calendar edit first.",
@@ -201,6 +202,10 @@ export function mountProfiles({
       if (holidayDetails) holidayDetailsOpen = holidayDetails.open;
       const calendarSettings = view.querySelector<HTMLDetailsElement>(".holiday-settings");
       if (calendarSettings) calendarSettingsOpen = calendarSettings.open;
+      const filterButtons = [...view.querySelectorAll(".holiday-filter-tabs > button[aria-pressed]")];
+      const activeFilter = filterButtons.findIndex((button) => button.getAttribute("aria-pressed") === "true");
+      if (nextFilter !== undefined) holidayFilter = nextFilter;
+      else if (activeFilter >= 0) holidayFilter = activeFilter;
       if (i !== 0) $("profile-status").textContent = "";
       const ticket = ++generation,
         c = clock(draft.id);
@@ -270,6 +275,7 @@ export function mountProfiles({
               setYear,
               holidayDetailsOpen,
               calendarSettingsOpen,
+              holidayFilter,
             );
         } else
           view.textContent = t(

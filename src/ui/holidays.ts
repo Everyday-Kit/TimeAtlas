@@ -35,7 +35,7 @@ export function holidays(
   pr: Schedule,
   calendar: Calendar,
   jump: (key: string) => void,
-  setYear: (n: number) => void,
+  setYear: (n: number, filter?: number) => void,
   detailsOpen = false,
   settingsOpen = false,
   initialFilter = 0,
@@ -432,7 +432,7 @@ export function holidays(
           entries: [...calendar.entries.filter((x) => x !== e), item],
         }).entries;
         close();
-        setYear(+item.start.slice(0, 4));
+        setYear(+item.start.slice(0, 4), e ? filter : 2);
       } catch (err) {
         error.textContent =
           err instanceof Error && err.message === "overlap"

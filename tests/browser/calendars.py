@@ -73,6 +73,24 @@ with sync_playwright() as pw:
     expect(p.locator(".holiday-info")).to_contain_text("Coverage Unknown")
     p.select_option(".city-year select","2027")
 
+    filter_tabs = p.locator(".holiday-filter-tabs")
+
+    def selected_filter(name):
+        expect(filter_tabs.get_by_role("button", name=name, exact=True)).to_have_attribute("aria-pressed", "true")
+        expect(filter_tabs.locator('button[aria-pressed="true"]')).to_have_count(1)
+
+    # Add is an action, not a filter: cancel and close preserve the prior filter.
+    for name in ["All", "Public", "Custom"]:
+        filter_tabs.get_by_role("button", name=name, exact=True).click()
+        p.click("#holiday-add")
+        expect(p.locator("#holiday-edit-dialog")).to_be_visible()
+        p.click('button[title="Cancel Edit"]')
+        selected_filter(name)
+        p.click("#holiday-add")
+        p.locator("#holiday-edit-dialog .atlas-dialog-x").click()
+        selected_filter(name)
+    filter_tabs.get_by_role("button", name="Public", exact=True).click()
+
     def entry(kind, title):
         p.click("#holiday-add")
         p.fill("#holiday-name",title)
@@ -85,14 +103,19 @@ with sync_playwright() as pw:
         p.click("#holiday-apply")
 
     entry("work", "Private Shift")
+    selected_filter("Custom")
+    expect(p.locator(".city-year select")).to_have_value("2026")
+    expect(p.locator(".holiday-list")).to_contain_text("Private Shift")
     p.click("#profile-cancel")
     expect(work).to_have_text("New Year's Day")
     next_day.click()
     entry("work", "Private Shift")
+    selected_filter("Custom")
     entry("off", "Conflict")
     expect(p.locator(".holiday-editor [role=alert]")).to_contain_text("overlapping")
     p.click('button[title="Cancel Edit"]')
     expect(p.locator("#holiday-edit-dialog")).to_have_count(0)
+    selected_filter("Custom")
     p.click("#profile-save")
     expect(work).to_have_text("Working")
     expect(next_day).to_have_text("Off in 2d")
