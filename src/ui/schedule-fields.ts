@@ -2,61 +2,22 @@ import type { Schedule } from "../domain/calendar";
 import type { Ports } from "./ports";
 import { $, t, zh } from "./dom";
 import { dropdown } from "./dropdown";
-import { timeError, timePanel } from "./picker-panels";
-
-// The software keyboard can shrink only the visual viewport. Scroll the
-// dialog body, leaving the header, footer and document in place.
-function revealInput(input: HTMLInputElement) {
-  const viewport = window.visualViewport;
-  const body = input.closest<HTMLElement>(".atlas-dialog-body")!;
-  function reveal() {
-    if (document.activeElement !== input) return;
-    const box = body.getBoundingClientRect(),
-      field = input.getBoundingClientRect();
-    const top = Math.max(box.top, viewport?.offsetTop ?? 0) + 6;
-    const bottom =
-      Math.min(
-        box.bottom,
-        viewport ? viewport.offsetTop + viewport.height : innerHeight,
-      ) - 6;
-    if (field.bottom > bottom) body.scrollTop += field.bottom - bottom;
-    else if (field.top < top) body.scrollTop += field.top - top;
-  }
-  requestAnimationFrame(reveal);
-  viewport?.addEventListener("resize", reveal);
-  input.addEventListener(
-    "blur",
-    () => viewport?.removeEventListener("resize", reveal),
-    { once: true },
-  );
-}
-
-function inlineTimeInput(
-  host: HTMLElement,
-  value: number,
-  twelve: boolean,
-  change: () => void,
-) {
-  const panel = timePanel(twelve, undefined, change);
-  panel.setMinutes(value);
-  for (const input of panel.root.querySelectorAll("input")) {
-    input.id = host.id + "-" + input.dataset.part;
-    input.addEventListener("focus", () => revealInput(input));
-  }
-  host.replaceChildren(panel.root);
-  return panel.minutes;
-}
+import { timeError, inlineTime } from "./picker-panels";
 
 export function scheduleFields(
   pr: Schedule,
   twelve: boolean,
   clockLabel: Ports["clockLabel"],
 ) {
-  const start = inlineTimeInput($("work-start"), pr.start, twelve, validate);
-  const end = inlineTimeInput($("work-end"), pr.end, twelve, validate);
+  const start = inlineTime(twelve, validate, "work-start");
+  const end = inlineTime(twelve, validate, "work-end");
+  start.setMinutes(pr.start);
+  end.setMinutes(pr.end);
+  $("work-start").replaceChildren(start.root);
+  $("work-end").replaceChildren(end.root);
   function validate() {
-    const a = start(),
-      b = end();
+    const a = start.minutes(),
+      b = end.minutes();
     const message =
       a === undefined || b === undefined
         ? timeError(twelve)
@@ -105,8 +66,8 @@ export function scheduleFields(
   sync();
   validate();
   return () => ({
-    start: start() ?? NaN,
-    end: end() ?? NaN,
+    start: start.minutes() ?? NaN,
+    end: end.minutes() ?? NaN,
     contactStart: +from.value,
     contactEnd: +until.value,
     contactAllDay: all.checked,

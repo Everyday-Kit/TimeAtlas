@@ -110,4 +110,6 @@ Open World Maps → Clock Changes. Outlines flag changes in the next 14 days rel
 
 ### Date and Time Entry
 
-The calendar starts on Monday. Changing the visible year or month only browses the calendar. Choose a day to edit the date. Hour and minute fields always use **24-hour input** (00–23, 00–59), including when the display uses AM/PM. Clock adjustments move by elapsed minutes. At a repeated local time, select the UTC offset. For a skipped time, choose an alternative. Work and contact hours wrap at midnight. Meeting previews still apply alignment and minimum notice.
+Date opens a titled dialog for holiday dates. DateTime opens a titled dialog for cards, the timeline, meetings and the duration calculator. Today or Now resets the draft. Set applies it. Cancel or Escape discards it. Select a UTC offset for a repeated local time, or a valid alternative for a skipped time.
+
+DateTime and Work Schedule share the inline Time editor. Hours follow the selected clock format. Entering a number above the limit caps it at 23 or 12 for hours and 59 for minutes without a warning. In 12-hour mode, 12 AM means midnight and 12 PM means noon.

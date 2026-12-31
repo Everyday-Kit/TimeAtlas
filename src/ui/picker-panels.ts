@@ -41,7 +41,7 @@ function arrow(right: boolean, title: string, run: () => void) {
 export function calendarPanel(
   source: Source,
   today: string,
-  change: (date?: string) => void,
+  change: (date: string) => void,
 ) {
   const root = el("div", "", "picker-calendar"),
     nav = el("div", "", "picker-nav"),
@@ -143,48 +143,35 @@ export function calendarPanel(
   };
 }
 
-function repeating(b: HTMLButtonElement, run: () => void) {
-  let timer = 0,
-    held = false;
-  function stop() {
-    clearTimeout(timer);
-    window.removeEventListener("blur", stop);
-    b.closest("dialog")?.removeEventListener("close", stop);
+// The software keyboard can shrink only the visual viewport. Scroll the
+// dialog body, leaving the header, footer and document in place.
+function revealInput(input: HTMLInputElement) {
+  const viewport = window.visualViewport;
+  const body = input.closest<HTMLElement>(".atlas-dialog-body")!;
+  function reveal() {
+    if (document.activeElement !== input) return;
+    const box = body.getBoundingClientRect(),
+      field = input.getBoundingClientRect();
+    const top = Math.max(box.top, viewport?.offsetTop ?? 0) + 6;
+    const bottom =
+      Math.min(
+        box.bottom,
+        viewport ? viewport.offsetTop + viewport.height : innerHeight,
+      ) - 6;
+    if (field.bottom > bottom) body.scrollTop += field.bottom - bottom;
+    else if (field.top < top) body.scrollTop += field.top - top;
   }
-  b.onpointerdown = (e) => {
-    if (e.button !== 0 || !e.isPrimary) return;
-    stop();
-    held = false;
-    b.setPointerCapture(e.pointerId);
-    window.addEventListener("blur", stop);
-    b.closest("dialog")?.addEventListener("close", stop);
-    let n = 0;
-    function repeat() {
-      if (!b.isConnected || !b.getClientRects().length || b.disabled) {
-        stop();
-        return;
-      }
-      held = true;
-      run();
-      timer = window.setTimeout(repeat, ++n < 6 ? 135 : 60);
-    }
-    timer = window.setTimeout(repeat, 400);
-  };
-  b.onpointerup = b.onlostpointercapture = b.onpointercancel = b.onblur = stop;
-  b.onclick = (e) => {
-    if (!held || e.detail === 0) run();
-    held = false;
-  };
-  return stop;
+  requestAnimationFrame(reveal);
+  viewport?.addEventListener("resize", reveal);
+  input.addEventListener(
+    "blur",
+    () => viewport?.removeEventListener("resize", reveal),
+    { once: true },
+  );
 }
 
-export function timePanel(
-  twelve: boolean,
-  adjust: ((delta: number) => void) | undefined,
-  change: () => void,
-) {
-  const root = el("div", "", adjust ? "picker-time" : "inline-time");
-  const stops: Array<() => void> = [];
+export function inlineTime(twelve: boolean, change: () => void, id?: string) {
+  const root = el("div", "", "inline-time");
   const firstHour = twelve ? 1 : 0,
     lastHour = twelve ? 12 : 23;
   function unit(hour: boolean) {
@@ -195,38 +182,23 @@ export function timePanel(
           : t("Hour (00–23)", "小时（00–23）")
         : t("Minute (00–59)", "分钟（00–59）");
     const input = numeric(label, part);
-    const by = hour ? 60 : 1;
-    function side(right: boolean) {
-      const act = () => adjust?.(right ? by : -by);
-      const b = arrow(
-        right,
-        hour
-          ? right
-            ? t("Add an Hour", "加一时")
-            : t("Subtract an Hour", "减一时")
-          : right
-            ? t("Add a Minute", "加一分钟")
-            : t("Subtract a Minute", "减一分钟"),
-        act,
-      );
-      stops.push(repeating(b, act));
-      return b;
-    }
-    input.maxLength = 2;
-    input.oninput = change;
+    if (id) input.id = id + "-" + part;
+    input.addEventListener("focus", () => revealInput(input));
+    const max = hour ? lastHour : 59;
+    input.oninput = () => {
+      // Normalize both typing and paste before any draft or DST validation.
+      if (
+        /^\d+$/.test(input.value) &&
+        (+input.value > max || input.value.length > 2)
+      )
+        input.value = pad(Math.min(max, +input.value));
+      change();
+    };
     input.onblur = () => {
       if (/^\d$/.test(input.value)) input.value = pad(+input.value);
     };
-    if (adjust)
-      input.onkeydown = (e) => {
-        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-          e.preventDefault();
-          adjust(e.key === "ArrowUp" ? by : -by);
-        }
-      };
-    const group = el("div", "", adjust ? "picker-unit" : "inline-half");
-    if (adjust) group.append(side(false), input, side(true));
-    else group.append(input);
+    const group = el("div", "", "inline-half");
+    group.append(input);
     root.append(group);
     return input;
   }
@@ -273,17 +245,9 @@ export function timePanel(
   return {
     root,
     minutes,
-    write(time: string) {
-      setTime(+time.slice(0, 2), time.slice(3));
-    },
-    read() {
-      const n = minutes();
-      if (n !== undefined) return pad(Math.floor(n / 60)) + ":" + pad(n % 60);
-    },
     setMinutes(n: number) {
       setTime(Math.floor(n / 60), pad(n % 60));
     },
-    stop: () => stops.forEach((stop) => stop()),
   };
 }
 

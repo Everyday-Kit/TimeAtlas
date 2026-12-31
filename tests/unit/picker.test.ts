@@ -3,12 +3,9 @@ import assert from "node:assert/strict";
 import {
   addMonths,
   grid,
-  step,
   resolveWall,
   projection,
   current,
-  increments,
-  timeStep,
   validDay,
   type Source,
 } from "../../src/domain/picker";
@@ -26,7 +23,6 @@ const date: Source = {
   min: "2026-12-30",
   max: "2027-06-30",
 };
-const time: Source = { mode: "time", value: "14:30", now: () => "23:59" };
 test("civil calendar bounds, Monday grid, leap years and clamping", () => {
   for (const [from, n, to] of [
     ["2027-01-31", 1, "2027-02-28"],
@@ -45,24 +41,14 @@ test("civil calendar bounds, Monday grid, leap years and clamping", () => {
   assert.equal(validDay("2101-01-01", dt), false);
   assert.equal(validDay("2026-12-29", date), false);
   assert.deepEqual(current(date), { mode: "date", date: "2027-01-01" });
-  assert.equal(step(date, current(date), 6), undefined);
-  assert.deepEqual(increments("date"), [-12, -6, -1, 1, 6, 12]);
 });
-test("wall time wraps, datetime carries, shared shortcuts and minute reset", () => {
-  for (const mode of ["time", "datetime"] as const)
-    assert.deepEqual(increments(mode), [-60, -30, -15, 15, 30, 60]);
-  assert.deepEqual(step(time, current(time), 1), {
-    mode: "time",
-    time: "00:00",
-  });
-  assert.equal(timeStep("00:00", -1), "23:59");
-  assert.equal(timeStep(timeStep(time.value, 30), -15), "14:45");
-  assert.deepEqual(step(dt, current(dt), 1), {
+test("Now rounds the current instant down to the minute", () => {
+  assert.deepEqual(current(dt), {
     mode: "datetime",
-    at: Date.parse("2027-01-01T05:00Z"),
+    at: Date.parse("2027-01-01T04:59Z"),
   });
 });
-test("explicit gap alternatives, both folds, elapsed steps and simulated rules", () => {
+test("explicit gap alternatives, both folds and simulated rules", () => {
   const gap = resolveWall(zone, "2026-03-08T02:30");
   assert.equal(gap.at, undefined);
   assert.deepEqual(gap.choices.map(zone.wall), [
@@ -74,11 +60,6 @@ test("explicit gap alternatives, both folds, elapsed steps and simulated rules",
   assert.deepEqual(fold.choices.map(zone.offset), [-240, -300]);
   const later = fold.choices[1]!;
   assert.equal(resolveWall(zone, zone.wall(later), later).at, later);
-  for (const { choices } of [fold, gap])
-    assert.deepEqual(step(dt, { mode: "datetime", at: choices[0]! }, 60), {
-      mode: "datetime",
-      at: choices[1],
-    });
   assert.equal(
     projection({ zone: "America/New_York", standard: -300 }, false).choices(
       "2026-03-08T02:30",

@@ -6,7 +6,7 @@
   font-variant-numeric: tabular-nums;
   container-type: inline-size;
 }
-.atlas-picker :is(button:where(:not(.atlas-drop)), input),
+.atlas-picker button:where(:not(.atlas-drop, .picker-period)),
 .atlas-dialog .picker-trigger {
   box-sizing: border-box;
   min-width: 0;
@@ -23,7 +23,7 @@
   min-height: var(--button-height-normal);
   text-align: center;
 }
-.atlas-picker button:where(:not(.atlas-drop)),
+.atlas-picker button:where(:not(.atlas-drop, .picker-period)),
 .atlas-dialog .picker-trigger {
   display: grid;
   place-items: center;
@@ -46,14 +46,6 @@
   border-right: 1.8px solid currentColor;
   border-bottom: 1.8px solid currentColor;
 }
-.atlas-picker input {
-  font-size: 16px;
-  width: 100%;
-  font-weight: 600;
-  text-align-last: center;
-  padding-inline: 2px;
-}
-.atlas-picker input[aria-invalid="true"],
 .picker-trigger[aria-invalid="true"] {
   border-color: var(--danger);
 }
@@ -64,7 +56,6 @@
 }
 .picker-nav,
 .picker-days,
-.picker-time,
 .picker-options:not(:empty) {
   display: grid;
   align-items: stretch;
@@ -125,63 +116,68 @@
   background: var(--button-fill-primary-pressed);
   color: var(--button-fill-primary-text);
 }
-.picker-time {
-  /* Keep the row compact without shrinking the numeric fields or hit targets. */
-  width: min(100%, max(85%, 166px));
-  margin-inline: auto;
-  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
-  align-items: center;
-  text-align: center;
-  gap: 0;
-}
-.picker-time:has(.picker-period) {
-  width: min(100%, max(85%, 238px));
-}
-.picker-unit {
-  min-width: 0;
+.inline-time {
   display: grid;
-  --unit-columns: minmax(24px, 1fr) minmax(26px, 1.25fr) minmax(24px, 1fr);
-  grid-template-columns: var(--unit-columns);
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) 6px minmax(0, 1fr);
+  text-align: center;
+  box-sizing: border-box;
+  min-height: var(--button-height-normal);
+  border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
 }
-.atlas-picker .picker-unit :is(input, button) {
-  border: none;
-  background: transparent;
+.inline-time strong {
+  align-self: center;
+}
+.inline-half {
+  display: flex;
+}
+.inline-time :is(input, button) {
+  margin: 0;
   padding: 0;
-  font-size: 18px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  min-width: 24px;
+  border-radius: 6px;
 }
-.picker-unit:has(> .picker-period:first-child) {
-  grid-template-columns: 36px var(--unit-columns);
+.inline-time input {
+  flex: 1 1 0;
+  width: 0;
+  text-align: left;
 }
-.picker-unit:has(> .picker-period:last-child) {
-  grid-template-columns: var(--unit-columns) 36px;
+.inline-time input[data-part="hour"] {
+  text-align: right;
 }
-.atlas-picker .picker-unit button.picker-period {
-  font-size: 14px;
+.inline-time .picker-period {
+  flex: none;
+  padding-inline: 0 12px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   color: var(--brand);
-  background: transparent;
   touch-action: manipulation;
 }
-.atlas-picker .picker-unit button.picker-period:first-child {
-  justify-items: end;
-  padding-inline-end: 2px;
+.inline-time .picker-period:first-child {
+  padding-inline: 12px 0;
 }
-.atlas-picker .picker-unit button.picker-period:last-child {
-  justify-items: start;
-  padding-inline-start: 2px;
+@media (max-width: 360px) {
+  .inline-time .picker-period {
+    font-size: 12px;
+  }
 }
-.picker-unit:has([aria-invalid="true"]) {
-  box-shadow: inset 0 0 0 1px var(--danger);
+.inline-time :is(input:focus, button:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
 }
-.picker-unit button {
-  touch-action: none;
-  -webkit-touch-callout: none;
+.inline-time:has([aria-invalid="true"]) {
+  border-color: var(--danger, light-dark(#bc2836, #ff929d));
 }
-.picker-calendar + .picker-time,
+.picker-calendar + .inline-time,
 .picker-options:not(:empty) {
   margin-top: 10px;
 }

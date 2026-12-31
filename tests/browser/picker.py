@@ -6,7 +6,7 @@ from picker_helpers import choose, pick_option
 
 with sync_playwright() as pw:
     browser = h.launch(pw, False)
-    context = browser.new_context(timezone_id="Asia/Shanghai", reduced_motion="reduce",
+    context = browser.new_context(timezone_id="Asia/Shanghai", has_touch=True, reduced_motion="reduce",
                                   viewport={"width": 320, "height": 780})
     page = h.page(context)
     errors = []
@@ -27,24 +27,43 @@ with sync_playwright() as pw:
             period.click()
         expect(period).to_have_attribute("data-period", value)
 
+    def check_time(fields, count):
+        assert fields.evaluate_all("""(fields,count)=>fields.length===count && fields.every(e=>{
+            const r=e.getBoundingClientRect(), colon=e.querySelector('strong').getBoundingClientRect();
+            const inputs=[...e.querySelectorAll('input')], period=e.querySelector('button');
+            const controls=[...e.querySelectorAll('input,button')].map(n=>n.getBoundingClientRect());
+            if(period){
+                const zh=document.documentElement.lang==='zh-CN';
+                const range=document.createRange();
+                range.selectNodeContents(period);
+                const text=range.getBoundingClientRect();
+                const inset=zh?text.left-r.left:r.right-text.right;
+                if(inset<12 || inset>16) return false;
+            }
+            return Math.abs(colon.left+colon.width/2-r.left-r.width/2)<0.1 &&
+                inputs.every((n,i)=>n.inputMode==='numeric' && getComputedStyle(n).textAlign===(i?'left':'right')
+                    && getComputedStyle(n).borderTopWidth==='0px' && n.scrollWidth<=n.clientWidth+1) &&
+                controls.every((b,i)=>b.width>=24 && b.height>=24 && b.left>=r.left && b.right<=r.right &&
+                    (!i || controls[i-1].right<=b.left) && (b.right<=colon.left || b.left>=colon.right));
+        })""", count), (page.viewport_size, fields.evaluate_all("""es=>es.map(e=>[...e.querySelectorAll('input,button,strong')].map(n=>[n.outerHTML,n.offsetWidth,n.scrollWidth]))"""))
+
     def popup(mode, twelve=False):
         expect(body.locator(".atlas-picker")).to_be_visible()
         expect(dialog).to_have_accessible_name(re.compile(r"\S"))
         expect(dialog).to_have_attribute("data-mode", mode)
         expect(page.locator(".picker-inline, .picker-quick, [data-delta]")).to_have_count(0)
-        compact = mode == "time"
         for selector in [".atlas-dialog-header", ".atlas-dialog-x", "#date-reset"]:
-            assert dialog.locator(selector).is_visible() != compact
-        expect(body.locator(".picker-days button")).to_have_count(0 if compact else 42)
-        expect(body.locator(".picker-days span")).to_have_count(0 if compact else 7)
-        expect(body.locator(".picker-time")).to_have_count(int(mode != "date"))
+            expect(dialog.locator(selector)).to_be_visible()
+        expect(body.locator(".picker-days button")).to_have_count(42)
+        expect(body.locator(".picker-days span")).to_have_count(7)
+        expect(body.locator(".inline-time")).to_have_count(int(mode != "date"))
         expect(body.locator(".picker-period")).to_have_count(1 if twelve and mode != "date" else 0)
         assert not page.evaluate("document.activeElement.matches('input,select')")
-        assert dialog.evaluate("""d => [...d.querySelectorAll('.atlas-dialog-body,.atlas-fixed-footer,.picker-time,.picker-unit,button,.picker-period')]
+        assert dialog.evaluate("""d => [...d.querySelectorAll('.atlas-dialog-body,.atlas-fixed-footer,.inline-time,.inline-half,button,.picker-period')]
             .every(e => e.scrollWidth <= e.clientWidth + 1)""")
         footer = dialog.locator(".atlas-fixed-footer button:visible")
         boxes = [b.bounding_box() for b in footer.all()]
-        assert len(boxes) == (2 if compact else 3)
+        assert len(boxes) == 3
         assert len({(b["width"], b["height"], b["y"]) for b in boxes}) == 1
         assert boxes[-1]["height"] == 34
         assert dialog.locator(".picker-actions").evaluate("""e => {
@@ -53,23 +72,9 @@ with sync_playwright() as pw:
             return Math.abs(f.right-r.right-parseFloat(style.paddingRight))<1 &&
                 r.width < f.width-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
         }""")
-        if compact:
-            if not twelve:
-                assert 200 <= dialog.bounding_box()["width"] <= 240
-            expect(page.locator("#date-close")).to_be_visible()
-            for unit in body.locator(".picker-unit").all():
-                expect(unit.locator("input")).to_have_attribute("inputmode","numeric")
-        if mode != "date":
-            assert body.locator(".picker-time").evaluate("""e => {
-                const row=e.getBoundingClientRect(), parent=e.parentElement.getBoundingClientRect();
-                const units=[...e.querySelectorAll('.picker-unit')].map(u=>u.getBoundingClientRect());
-                return row.width < parent.width && Math.abs(row.left-parent.left-(parent.right-row.right))<1 &&
-                    Math.abs(units[0].width-units[1].width)<1 &&
-                    [...e.querySelectorAll('button')].every(b=>b.getBoundingClientRect().width>=24);
-            }""")
-        if not compact:
-            assert boxes[1]["x"] - boxes[0]["x"] > boxes[2]["x"] - boxes[1]["x"]
-            expect(body.locator(".picker-unit button:not(.picker-period)")).to_have_count(4 if mode == "datetime" else 0)
+        assert boxes[1]["x"] - boxes[0]["x"] > boxes[2]["x"] - boxes[1]["x"]
+        check_time(body.locator(".inline-time"), int(mode == "datetime"))
+        expect(body.locator(".inline-time button:not(.picker-period)")).to_have_count(0)
 
     page.click("#dock-date")
     popup("datetime")
@@ -109,7 +114,14 @@ with sync_playwright() as pw:
     expect(panel).to_have_count(0)
     expect(dialog).to_be_visible()
     choose(page, "2026-12-31T23:59")
-    body.locator(".picker-time button").last.click()
+    hour.fill("29")
+    minute.fill("750")
+    expect(hour).to_have_value("23")
+    expect(minute).to_have_value("59")
+    expect(body.locator(".picker-error")).to_be_empty()
+    expect(body.locator('[aria-invalid=true]')).to_have_count(0)
+    expect(apply).to_be_enabled()
+    choose(page, "2027-01-01T00:00")
     expect(body.locator("[data-day='2027-01-01']")).to_have_attribute("aria-pressed", "true")
     expect(hour).to_have_value("00")
     body.locator(".picker-nav button").last.click()
@@ -162,32 +174,32 @@ with sync_playwright() as pw:
                 const c=count.getBoundingClientRect();
                 return getComputedStyle(title).fontSize===getComputedStyle(heading).fontSize &&
                     getComputedStyle(title).fontWeight===getComputedStyle(heading).fontWeight &&
-                    title.getBoundingClientRect().bottom<=c.top && c.right<group.left &&
+                    title.getBoundingClientRect().left<c.left && c.right<group.left &&
                     Math.abs(c.top+c.height/2-group.top-group.height/2)<1 &&
                     getComputedStyle(count).fontSize===getComputedStyle(title).fontSize &&
                     Number(getComputedStyle(count).fontWeight)===400 &&
                     buttons.every(b=>{
-                        const r=b.getBoundingClientRect(), icon=b.firstChild.getBoundingClientRect(),
-                              label=b.lastChild.getBoundingClientRect();
-                        return Math.abs(r.width-first.width)<1 && r.height===first.height && r.height>=24 &&
-                            icon.right<=label.left && label.right<=r.right && icon.left>=r.left;
+                        const r=b.getBoundingClientRect(), icon=b.firstChild.getBoundingClientRect();
+                        return r.width===first.width && r.height===r.width && r.height>=24 &&
+                            !b.textContent && b.title && b.title===b.getAttribute('aria-label') &&
+                            icon.right<=r.right && icon.left>=r.left;
                     }) && Math.abs(group.right-e.getBoundingClientRect().right)<1;
             }"""), (width, twelve, chinese)
-            assert page.locator(".inline-time").evaluate_all("""fields=>fields.length===2 && fields.every(e=>{
-                const r=e.getBoundingClientRect(), colon=e.querySelector('strong').getBoundingClientRect();
-                const controls=[...e.querySelectorAll('input,button')].map(n=>n.getBoundingClientRect());
-                return Math.abs(colon.left+colon.width/2-r.left-r.width/2)<0.1 &&
-                    controls.every((b,i)=>b.width>=24 && b.height>=24 && b.left>=r.left && b.right<=r.right &&
-                        (!i || controls[i-1].right<=b.left) && (b.right<=colon.left || b.left>=colon.right));
-            })"""), (width, twelve, chinese)
+            check_time(page.locator("#details-panel .inline-time"), 2)
         page.set_viewport_size({"width": 320, "height": 780})
         buttons = order.locator("button")
-        expect(buttons.first).to_be_disabled()
+        names = ["置顶","上移","下移","置底"] if chinese else ["Top","Up","Down","Bottom"]
+        for button, name in zip(buttons.all(),names):
+            expect(button).to_have_accessible_name(name)
+        assert [b.is_disabled() for b in buttons.all()] == [True, True, False, False]
         buttons.last.click()
         expect(count).to_have_text("5/5")
-        expect(buttons.nth(2)).to_be_disabled()
+        assert [b.is_disabled() for b in buttons.all()] == [False, False, True, True]
         buttons.nth(1).click()
         expect(count).to_have_text("4/5")
+        assert all(b.is_enabled() for b in buttons.all())
+        buttons.nth(2).tap()
+        expect(count).to_have_text("5/5")
         page.click("#profile-cancel")
         cards.nth(1).click()
         expect(count).to_have_text("1/5")
@@ -222,7 +234,7 @@ with sync_playwright() as pw:
         delete v.height;
         return r.bottom <= height && r.top >= input.closest('.atlas-dialog-body').getBoundingClientRect().top;
     }""")
-    for value in ["", "24", "ab", "17"]:
+    for value in ["", "ab", "17"]:
         start.fill(value)
         expect(save).to_be_disabled()
         expect(page.locator("#work-error")).to_be_visible()
@@ -230,8 +242,14 @@ with sync_playwright() as pw:
     start.press("Tab")
     expect(start).to_have_value("00")
     expect(mins).to_be_focused()
+    start.tap()
+    page.keyboard.type("24")
     mins.fill("60")
-    expect(save).to_be_disabled()
+    expect(start).to_have_value("23")
+    expect(mins).to_have_value("59")
+    expect(page.locator("#work-error")).to_be_empty()
+    expect(page.locator(".inline-time [aria-invalid=true]")).to_have_count(0)
+    expect(save).to_be_enabled()
     mins.fill("1")
     mins.press("Tab")
     expect(mins).to_have_value("01")
@@ -305,6 +323,8 @@ with sync_playwright() as pw:
     expect(dialog).to_be_visible()
     expect(meeting).to_have_text(original)
     minute.fill("65")
+    expect(minute).to_have_value("59")
+    minute.fill("")
     expect(apply).to_be_disabled()
     page.click("#date-reset")
     expect(apply).to_be_enabled()
@@ -338,7 +358,7 @@ with sync_playwright() as pw:
     # A skipped wall time also needs localized 12-hour alternatives.
     page.locator('[data-city-id="new-york"] .atlas-time').click()
     choose(page, "2026-03-08T02:30")
-    expect(body.locator(".picker-unit:last-child > .picker-period:last-child")).to_be_visible()
+    expect(body.locator(".inline-half:last-child > .picker-period:last-child")).to_be_visible()
     toggle("am")
     expect(apply).to_be_disabled()
     alternatives = body.locator(".picker-options button")
@@ -354,13 +374,14 @@ with sync_playwright() as pw:
     card = page.locator(".atlas-time").first
     card.click()
     popup("datetime", True)
-    expect(body.locator(".picker-unit:first-child > .picker-period:first-child")).to_be_visible()
+    expect(body.locator(".inline-half:first-child > .picker-period:first-child")).to_be_visible()
     hour.fill("00")
     expect(apply).to_be_disabled()
-    hour.fill("11")
-    minute.fill("59")
+    hour.fill("19")
+    minute.fill("00")
     toggle("am")
-    body.locator(".picker-time button").last.click()
+    body.locator(".picker-period").tap()
+    expect(body.locator(".picker-error")).to_be_empty()
     expect(hour).to_have_value("12")
     expect(minute).to_have_value("00")
     expect(body.locator(".picker-period")).to_have_attribute("data-period","pm")
@@ -374,7 +395,8 @@ with sync_playwright() as pw:
     start.fill("00")
     expect(save).to_be_disabled()
     expect(page.locator("#work-error")).to_contain_text("小时")
-    start.fill("12")
+    start.fill("99")
+    expect(start).to_have_value("12")
     mins.fill("09")
     page.fill("#work-end-hour", "12")
     page.fill("#work-end-minute", "09")

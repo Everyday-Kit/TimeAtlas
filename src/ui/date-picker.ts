@@ -95,9 +95,6 @@ export function mountDatePicker({
     const heading = typeof context === "string" ? context : city && name(city);
     backdrop = false;
     dialog.dataset.mode = mode;
-    dialog.dataset.format = String(state.format);
-    $("date-title").parentElement!.hidden = $("date-reset").hidden =
-      mode === "time";
     $("date-title").textContent = heading ?? t("Loading…", "加载中…");
     $("date-apply").disabled = $("date-reset").disabled = true;
     $("date-reset").textContent =

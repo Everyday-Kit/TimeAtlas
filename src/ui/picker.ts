@@ -6,12 +6,12 @@ import {
   current,
   minuteFloor,
   resolveWall,
-  step,
+  pad,
   validDay,
   type Selection,
   type Source,
 } from "../domain/picker";
-import { calendarPanel, timePanel, timeError } from "./picker-panels";
+import { calendarPanel, inlineTime, timeError } from "./picker-panels";
 import { $, t, zh } from "./dom";
 import { el, button } from "./elements";
 
@@ -22,9 +22,7 @@ const resetLabel = (s: Source) =>
 const title = (mode: Source["mode"]) =>
   mode === "date"
     ? t("Select Date", "选择日期")
-    : mode === "time"
-      ? t("Select Time", "选择时间")
-      : t("Select Date and Time", "选择日期与时间");
+    : t("Select Date and Time", "选择日期与时间");
 
 // Keep incomplete input and DST choices local until Set.
 function content(
@@ -45,29 +43,21 @@ function content(
   const today = () =>
     s.mode === "date"
       ? s.today()
-      : s.mode === "datetime"
-        ? s.zone.wall(s.now?.() ?? Date.now()).slice(0, 10)
-        : "";
-  const calendar =
-    s.mode === "time"
-      ? undefined
-      : calendarPanel(s, today(), (date) => {
-          if (date) {
-            day = date;
-            calendar!.select(date);
-          }
-          refresh();
-        });
-  const time =
-    s.mode === "date" ? undefined : timePanel(twelve, adjust, refresh);
-  if (calendar) box.append(calendar.root);
+      : s.zone.wall(s.now?.() ?? Date.now()).slice(0, 10);
+  const calendar = calendarPanel(s, today(), (date) => {
+    day = date;
+    calendar.select(date);
+    refresh();
+  });
+  const time = s.mode === "datetime" ? inlineTime(twelve, refresh) : undefined;
+  box.append(calendar.root);
   if (time) box.append(time.root);
   box.append(error, options);
   root.replaceChildren(box);
   function resolve(): Selection | undefined {
     options.replaceChildren();
     error.textContent = "";
-    if (s.mode !== "time" && !validDay(day, s)) {
+    if (!validDay(day, s)) {
       error.textContent = t(
         "Select a date within the allowed range.",
         "请选择范围内的日期。",
@@ -75,12 +65,12 @@ function content(
       return;
     }
     if (s.mode === "date") return { mode: "date", date: day };
-    const clock = time!.read();
-    if (!clock) {
+    const minutes = time!.minutes();
+    if (minutes === undefined) {
       error.textContent = timeError(twelve);
       return;
     }
-    if (s.mode === "time") return { mode: "time", time: clock };
+    const clock = pad(Math.floor(minutes / 60)) + ":" + pad(minutes % 60);
     const zone = s.zone,
       wall = day + "T" + clock;
     const { at, choices, gap } = resolveWall(zone, wall, prior);
@@ -125,8 +115,8 @@ function content(
   function load(local: string, at?: number) {
     prior = at === undefined ? undefined : minuteFloor(at);
     day = local.slice(0, 10);
-    calendar?.select(day);
-    time?.write(local.slice(-5));
+    calendar.select(day);
+    time?.setMinutes(+local.slice(11, 13) * 60 + +local.slice(14, 16));
     refresh();
   }
   function write(v: Selection) {
@@ -134,21 +124,12 @@ function content(
     if (v.mode === "datetime" && s.mode === "datetime")
       load(s.zone.wall(v.at), v.at);
     else if (v.mode === "date") load(v.date);
-    else if (v.mode === "time") load(v.time);
   }
-  function adjust(n: number) {
-    const next = value && step(s, value, n);
-    if (next) write(next);
-  }
-  load(
-    s.mode === "time" && !s.value ? "00:00" : s.value,
-    s.mode === "datetime" ? s.at : undefined,
-  );
+  load(s.value, s.mode === "datetime" ? s.at : undefined);
   return {
     read: () => value,
     reset: () => write(current(s)),
     dispose() {
-      time?.stop();
       box.remove();
     },
   };
@@ -199,8 +180,7 @@ export function modal(
 export function field(
   openPicker: Ports["openPicker"],
   trigger: HTMLButtonElement,
-  source: Source &
-    ({ mode: "time" | "date" } | { mode: "datetime"; at: number }),
+  source: Source & ({ mode: "date" } | { mode: "datetime"; at: number }),
   label: string,
   format: (v: Selection) => string,
   change: (v: Selection) => void,
@@ -215,19 +195,14 @@ export function field(
       source.at = v.at;
       source.value = source.zone.wall(v.at);
     } else if (v.mode === "date") source.value = v.date;
-    else if (v.mode === "time") source.value = v.time;
-    value =
-      source.mode === "time" || validDay(source.value.slice(0, 10), source)
-        ? v
-        : undefined;
+    value = validDay(source.value.slice(0, 10), source) ? v : undefined;
     trigger.textContent = value
       ? format(value)
       : t("Check Input", "请检查输入");
     trigger.setAttribute("aria-label", label + " · " + trigger.textContent);
     trigger.setAttribute("aria-invalid", String(!value));
   }
-  if (source.mode === "time") write({ mode: "time", time: source.value });
-  else if (source.mode === "date") write({ mode: "date", date: source.value });
+  if (source.mode === "date") write({ mode: "date", date: source.value });
   else write({ mode: "datetime", at: source.at });
   trigger.onclick = () =>
     openPicker(

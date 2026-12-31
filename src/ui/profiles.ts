@@ -333,7 +333,6 @@ export function mountProfiles({
     const label = el("h3", t("Order", "排序")),
       count = el("span", "", "atlas-position-count"),
       controls = el("div", "", "atlas-position-actions");
-    const actionsRow = el("div", "", "atlas-position-row");
     controls.setAttribute("role", "group");
     controls.setAttribute("aria-label", t("Order", "排序"));
     const buttons = [
@@ -355,7 +354,9 @@ export function mountProfiles({
         "aria-hidden": true,
       });
       icon.append(svg("path", { d: path! }));
-      b.append(icon, el("span", title!));
+      b.title = title!;
+      b.setAttribute("aria-label", title!);
+      b.append(icon);
       b.onclick = () => {
         pos = [0, pos - 1, pos + 1, last][i]!;
         refresh();
@@ -367,8 +368,8 @@ export function mountProfiles({
       buttons.forEach((b, i) => (b.disabled = pos === (i < 2 ? 0 : last)));
     }
     controls.append(...buttons);
-    actionsRow.append(count, controls);
-    row.append(label, actionsRow);
+    label.append(count);
+    row.append(label, controls);
     refresh();
     $("profile-save").onclick = () => {
       if (view.querySelector("#holiday-name")) {

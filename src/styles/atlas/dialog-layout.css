@@ -156,17 +156,3 @@
 #date-dialog .picker-actions {
   margin-inline-start: auto;
 }
-#date-dialog[data-mode="time"] {
-  min-width: 0;
-  width: 224px;
-}
-#date-dialog[data-mode="time"][data-format="12"] {
-  width: 316px;
-}
-#date-dialog[data-mode="time"] .atlas-fixed-footer {
-  display: flex;
-  justify-content: flex-end;
-  border: 0;
-  padding-top: 0;
-  padding-bottom: 14px;
-}

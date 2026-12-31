@@ -25,7 +25,6 @@ export type Source =
       min?: string;
       max?: string;
     }
-  | { mode: "time"; value: string; now: () => string }
   | {
       mode: "datetime";
       value: string;
@@ -37,19 +36,9 @@ export type Source =
     };
 export type Selection =
   | { mode: "date"; date: string }
-  | { mode: "time"; time: string }
   | { mode: "datetime"; at: number };
-export const increments = (mode: Source["mode"]) =>
-  mode === "date"
-    ? ([-12, -6, -1, 1, 6, 12] as const)
-    : ([-60, -30, -15, 15, 30, 60] as const);
 export const pad = (n: number) => String(n).padStart(2, "0");
 export const minuteFloor = (ms: number) => Math.floor(ms / E.MIN) * E.MIN;
-export function timeStep(time: string, delta: number) {
-  const n =
-    (+time.slice(0, 2) * 60 + +time.slice(3) + (delta % 1440) + 1440) % 1440;
-  return pad(Math.floor(n / 60)) + ":" + pad(n % 60);
-}
 export const civilDate = (key: string): CalendarDate => ({
   year: +key.slice(0, 4),
   month: +key.slice(5, 7),
@@ -91,8 +80,8 @@ export function grid(month: string) {
 }
 export function bounds(s: Source) {
   return {
-    min: (s.mode !== "time" && s.min) || "1900-01-01",
-    max: (s.mode !== "time" && s.max) || "2100-12-31",
+    min: s.min || "1900-01-01",
+    max: s.max || "2100-12-31",
   };
 }
 export function validDay(day: string, s: Source) {
@@ -112,24 +101,8 @@ export function current(s: Source): Selection {
   switch (s.mode) {
     case "date":
       return { mode: s.mode, date: s.today() };
-    case "time":
-      return { mode: s.mode, time: s.now() };
     case "datetime":
       return { mode: s.mode, at: minuteFloor(s.now?.() ?? Date.now()) };
-  }
-}
-export function step(
-  s: Source,
-  v: Selection,
-  delta: number,
-): Selection | undefined {
-  if (v.mode === "time") return { mode: v.mode, time: timeStep(v.time, delta) };
-  if (v.mode === "date") {
-    const date = addMonths(v.date, delta);
-    if (validDay(date, s)) return { mode: v.mode, date };
-  } else if (s.mode === "datetime") {
-    const at = v.at + delta * E.MIN;
-    if (validDay(s.zone.wall(at).slice(0, 10), s)) return { mode: v.mode, at };
   }
 }
 export function resolveWall(zone: Projection, wall: string, prior?: number) {
