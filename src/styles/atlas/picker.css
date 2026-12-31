@@ -117,39 +117,75 @@
   color: var(--button-fill-primary-text);
 }
 .inline-time {
-  --inline-time-track: minmax(24px, 1fr);
+  --inline-time-digit: max(24px, calc(2ch + 2px));
+  --inline-time-track: minmax(var(--inline-time-digit), 1fr);
+  --inline-time-blank: minmax(0, 1fr);
+  --inline-time-colon: 6px;
   --inline-time-period-padding: 12px;
   display: grid;
-  grid-template-columns: var(--inline-time-track) 6px var(--inline-time-track);
+  grid-template-columns: var(--inline-time-track) var(--inline-time-colon) var(--inline-time-track);
   text-align: center;
   box-sizing: border-box;
   min-height: var(--button-height-normal);
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--paper);
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 .inline-time strong {
   align-self: center;
 }
 .inline-half {
+  display: contents;
+}
+/* A: 24-center (default tracks). B and C: 24-hour edge alignment.
+   A stretched input owns the entire corresponding blank hit area. */
+.inline-time[data-time-mode="24-left"] {
+  grid-template-columns: var(--inline-time-digit) var(--inline-time-colon) var(--inline-time-track);
+}
+.inline-time[data-time-mode="24-right"] {
+  grid-template-columns: var(--inline-time-track) var(--inline-time-colon) var(--inline-time-digit);
+}
+/* D: reserve the period width, then center the remaining time area. */
+.inline-time[data-time-mode="12-time-center"][data-period-side="start"] {
+  grid-template-columns: max-content var(--inline-time-track) var(--inline-time-colon) var(--inline-time-track);
+}
+.inline-time[data-time-mode="12-time-center"][data-period-side="end"] {
+  grid-template-columns: var(--inline-time-track) var(--inline-time-colon) var(--inline-time-track) max-content;
+}
+/* E: both halves remain equal, even when one contains the period. */
+.inline-time[data-time-mode="12-full-center"] {
+  --inline-time-period-padding: 4px;
+  grid-template-columns: minmax(0, 1fr) var(--inline-time-colon) minmax(0, 1fr);
+}
+.inline-time[data-time-mode="12-full-center"] .inline-half {
   display: flex;
   min-width: 0;
 }
-/* Mode B: reserve the period's intrinsic width, then center the time area. */
-.inline-time[data-time-mode="12-time-center"] .inline-half {
-  display: contents;
+/* F and G: keep blank beyond the period inactive, never grow its button. */
+.inline-time[data-time-mode="12-left"][data-period-side="end"] {
+  grid-template-columns: var(--inline-time-digit) var(--inline-time-colon) var(--inline-time-digit) max-content var(--inline-time-blank);
 }
-.inline-time[data-time-mode="12-time-center"][data-period-side="start"] {
-  grid-template-columns: max-content var(--inline-time-track) 6px var(--inline-time-track);
+.inline-time[data-time-mode="12-right"][data-period-side="start"] {
+  grid-template-columns: var(--inline-time-blank) max-content var(--inline-time-digit) var(--inline-time-colon) var(--inline-time-digit);
 }
-.inline-time[data-time-mode="12-time-center"][data-period-side="end"] {
-  grid-template-columns: var(--inline-time-track) 6px var(--inline-time-track) max-content;
+.inline-time[data-time-mode="12-right"][data-period-side="start"] .picker-period {
+  grid-column-start: 2;
 }
-/* Mode C: keep both half-tracks equal and the colon at the outer center. */
-.inline-time[data-time-mode="12-full-center"] {
-  --inline-time-period-padding: 4px;
-  grid-template-columns: minmax(0, 1fr) 6px minmax(0, 1fr);
+/* H: ALL space between the time and period is the adjacent digit's hit area.
+   These tracks also implement the corresponding left/right edge models. */
+.inline-time:is([data-time-mode="12-left"], [data-time-mode="12-space-between"])[data-period-side="start"] {
+  grid-template-columns: max-content var(--inline-time-digit) var(--inline-time-colon) var(--inline-time-track);
+}
+.inline-time:is([data-time-mode="12-right"], [data-time-mode="12-space-between"])[data-period-side="end"] {
+  grid-template-columns: var(--inline-time-track) var(--inline-time-colon) var(--inline-time-digit) max-content;
+}
+.inline-time[data-time-mode="12-space-between"][data-period-side="start"] {
+  grid-template-columns: max-content var(--inline-time-track) var(--inline-time-colon) var(--inline-time-digit);
+}
+.inline-time[data-time-mode="12-space-between"][data-period-side="end"] {
+  grid-template-columns: var(--inline-time-digit) var(--inline-time-colon) var(--inline-time-track) max-content;
 }
 .inline-time :is(input, button) {
   margin: 0;
@@ -157,27 +193,25 @@
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 16px;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   min-width: 24px;
   border-radius: 6px;
+  box-sizing: border-box;
 }
 .inline-time input {
-  flex: 1 1 0;
-  width: 0;
+  width: 100%;
   text-align: left;
 }
 .inline-time input[data-part="hour"] {
   text-align: right;
 }
-.inline-time[data-time-mode="12-time-center"] input {
-  box-sizing: border-box;
-  width: 100%;
+.inline-time[data-time-mode="12-full-center"] input {
+  flex: 1 1 0;
+  width: 0;
 }
 .inline-time .picker-period {
   flex: none;
-  box-sizing: border-box;
   padding-inline: var(--inline-time-period-padding);
   text-align: center;
   font-size: 13px;
@@ -185,6 +219,13 @@
   white-space: nowrap;
   color: var(--brand);
   touch-action: manipulation;
+}
+.inline-time[data-size="compact"] {
+  --inline-time-track: var(--inline-time-digit);
+  --inline-time-blank: 0px;
+  --inline-time-period-padding: 6px;
+  width: max-content;
+  flex: none;
 }
 @media (max-width: 360px) {
   .inline-time .picker-period {
@@ -233,20 +274,6 @@
 .picker-time-row > span {
   font-size: 14px;
   font-weight: 600;
-}
-.picker-time-row > .inline-time {
-  flex: none;
-  width: 104px;
-}
-.picker-time-row > .inline-time[data-time-mode="12-time-center"] {
-  /* Two comfortable digit targets plus colon and localized period text. */
-  --inline-time-track: 28px;
-  --inline-time-period-padding: 8px;
-  width: max-content;
-}
-.picker-time-row > .inline-time[data-time-mode="12-full-center"] {
-  --inline-time-period-padding: 8px;
-  width: 148px;
 }
 .picker-error:not(:empty) {
   margin-top: 8px;

@@ -170,17 +170,26 @@ function revealInput(input: HTMLInputElement) {
   );
 }
 
-export type InlineTimeMode = "24-center" | "12-time-center" | "12-full-center";
+export type InlineTimeMode =
+  | "24-center"
+  | "24-left"
+  | "24-right"
+  | "12-time-center"
+  | "12-full-center"
+  | "12-left"
+  | "12-right"
+  | "12-space-between";
 
 export function inlineTime(
   mode: InlineTimeMode,
   change: () => void,
-  options: { id?: string; periodPadding?: number } = {},
+  options: { id?: string; periodPadding?: number; compact?: boolean } = {},
 ) {
-  const { id, periodPadding } = options;
-  const twelve = mode !== "24-center";
+  const { id, periodPadding, compact } = options;
+  const twelve = mode.startsWith("12-");
   const root = el("div", "", "inline-time");
   root.dataset.timeMode = mode;
+  if (compact) root.dataset.size = "compact";
   if (periodPadding !== undefined)
     root.style.setProperty("--inline-time-period-padding", periodPadding + "px");
   const firstHour = twelve ? 1 : 0,

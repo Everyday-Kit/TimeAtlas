@@ -51,7 +51,9 @@ function content(
   });
   const time =
     s.mode === "datetime"
-      ? inlineTime(twelve ? "12-time-center" : "24-center", refresh)
+      ? inlineTime(twelve ? "12-right" : "24-right", refresh, {
+          compact: true,
+        })
       : undefined;
   box.append(calendar.root);
   if (time) {

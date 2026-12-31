@@ -42,13 +42,17 @@ with sync_playwright() as pw:
                 const style=getComputedStyle(period);
                 if(Math.abs(text.left+text.width/2-p.left-p.width/2)>1 ||
                     style.paddingLeft!==style.paddingRight ||
-                    Math.abs((zh?p.left-r.left:r.right-p.right)-1)>1) return false;
+                    style.borderTopWidth!=='0px') return false;
+                const edgeMode=mode==='12-time-center'||mode==='12-full-center'||mode==='12-space-between'||
+                    (zh?mode==='12-left':mode==='12-right');
+                if(edgeMode && Math.abs((zh?p.left-r.left:r.right-p.right)-1)>1) return false;
                 if(mode==='12-time-center'){
                     if(zh) left=p.right-1;
                     else right=p.left+1;
                 }
             }
-            return Math.abs(colon.left+colon.width/2-(left+right)/2)<0.6 &&
+            const centered=mode==='24-center'||mode==='12-time-center'||mode==='12-full-center';
+            return (!centered || Math.abs(colon.left+colon.width/2-(left+right)/2)<0.6) &&
                 inputs.every((n,i)=>n.inputMode==='numeric' && getComputedStyle(n).textAlign===(i?'left':'right')
                     && getComputedStyle(n).borderTopWidth==='0px' && n.scrollWidth<=n.clientWidth+1) &&
                 controls.every((b,i)=>b.width>=24 && b.height>=24 && b.left>=r.left && b.right<=r.right &&
@@ -100,22 +104,42 @@ with sync_playwright() as pw:
             label = "时间" if page.locator("html").get_attribute("lang") == "zh-CN" else "Time"
             expect(row.locator("span")).to_have_text(label)
             expect(row.get_by_role("group", name=label)).to_be_visible()
-            assert row.evaluate("""(e, twelve) => {
+            editor = row.locator(".inline-time")
+            expect(editor).to_have_attribute("data-time-mode", "12-right" if twelve else "24-right")
+            expect(editor).to_have_attribute("data-size", "compact")
+            assert row.evaluate("""e => {
                 const r=e.getBoundingClientRect(), l=e.firstElementChild.getBoundingClientRect(),
                     t=e.lastElementChild.getBoundingClientRect();
-                const period=e.querySelector('.picker-period');
-                const expected=twelve?64+period.getBoundingClientRect().width:104;
+                const children=[...t.querySelectorAll('input,strong,button')].map(n=>n.getBoundingClientRect());
+                const expected=2+children.reduce((sum,n)=>sum+n.width,0);
                 return Math.abs(t.width-expected)<1 && Math.abs(t.right-r.right)<1 &&
                     Math.abs(t.left-l.right-8)<1 &&
                     Math.abs(l.top+l.height/2-t.top-t.height/2)<1;
-            }""", twelve)
-            if twelve:
-                editor = row.locator(".inline-time")
-                expect(editor).to_have_attribute("data-time-mode", "12-time-center")
-                editor.evaluate("e=>e.dataset.timeMode='12-full-center'")
+            }""")
+            # All models share the same DOM. Give them spare space to verify real hit targets.
+            editor.scroll_into_view_if_needed()
+            editor.evaluate("e=>{delete e.dataset.size;e.style.width='220px'}")
+            modes = ["12-time-center", "12-full-center", "12-left", "12-right", "12-space-between"] if twelve else ["24-center", "24-left", "24-right"]
+            for model in modes:
+                editor.evaluate("(e,model)=>e.dataset.timeMode=model", model)
                 check_time(editor, 1)
-                editor.evaluate("e=>e.dataset.timeMode='12-time-center'")
-                check_time(editor, 1)
+                assert editor.evaluate("""e=>{
+                    const r=e.getBoundingClientRect(), y=r.top+r.height/2;
+                    const at=x=>document.elementFromPoint(x,y);
+                    const h=e.querySelector('[data-part=hour]'), m=e.querySelector('[data-part=minute]');
+                    const p=e.querySelector('.picker-period'), zh=e.dataset.periodSide==='start';
+                    const mode=e.dataset.timeMode;
+                    if(mode==='24-left')return at(r.right-3)===m;
+                    if(mode==='24-right')return at(r.left+3)===h;
+                    if(mode==='12-left')return zh?at(r.right-3)===m:at(r.right-3)===e;
+                    if(mode==='12-right')return zh?at(r.left+3)===e:at(r.left+3)===h;
+                    if(mode==='12-space-between'){
+                        const b=p.getBoundingClientRect(), c=e.querySelector('strong').getBoundingClientRect();
+                        return zh?at(b.right+2)===h&&at(c.left-2)===h:at(b.left-2)===m&&at(c.right+2)===m;
+                    }
+                    return true;
+                }"""), model
+            editor.evaluate("(e,mode)=>{e.dataset.timeMode=mode;e.dataset.size='compact';e.style.removeProperty('width')}", "12-right" if twelve else "24-right")
         expect(body.locator(".inline-time button:not(.picker-period)")).to_have_count(0)
 
     page.click("#dock-date")
@@ -209,7 +233,7 @@ with sync_playwright() as pw:
         expect(order.locator("button svg")).to_have_count(4)
         expect(page.locator(".inline-time .picker-period")).to_have_count(2 if twelve else 0)
         expect(page.locator("#details-panel .inline-time[data-time-mode='" +
-                            ("12-full-center" if twelve else "24-center") + "']")).to_have_count(2)
+                            ("12-left" if twelve else "24-left") + "']")).to_have_count(2)
         if twelve:
             side = ".inline-half:first-child > button:first-child" if chinese else ".inline-half:last-child > button:last-child"
             expect(page.locator("#work-start " + side)).to_have_text("上午" if chinese else "AM")
