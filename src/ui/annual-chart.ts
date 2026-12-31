@@ -29,7 +29,7 @@ export function annualChart(
  <div class="hint annual-chart-key"><div class="annual-key-items">
  <span><i class="annual-key-gold" aria-hidden="true"></i>${t("Daylight", "白昼")}</span>
  <span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M1 10Q6 0 11 6T19 2" fill="none" stroke="var(--track-moon)" stroke-width="2" stroke-linecap="round"/></svg>${t("Duration", "时长")}</span>
- <span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M1 9H10V3H19" fill="none" stroke="#c64648" stroke-width="2"/></svg>${t("Offset Change", "时差变化")}</span>
+ <span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M6 1V11M14 1V11" fill="none" stroke="#c64648" stroke-width="2"/></svg>${t("Offset Change", "时差变化")}</span>
  <span class="annual-key-twilight" hidden><i aria-hidden="true"></i>${t("Civil Twilight", "民用晨昏")}</span>
  </div><div>${t("Hours elapsed since local day began", "纵轴为当地当日起经过的小时数")}</div></div>
  <div class="astro-values"></div><div class="annual-legend"></div>
@@ -340,16 +340,24 @@ export function annualChart(
     signal,
     (e) => {
       const m = plot.getScreenCTM();
-      if (m)
-        show(
-          Math.floor(
-            ((new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
-              .x -
-              27) *
-              dates.length) /
-              366,
-          ),
-        );
+      if (!m) return;
+      const xx = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x;
+      let next = Math.floor(((xx - 27) * dates.length) / 366);
+      if (e.type === "pointerup") {
+        // Snap only on release, to the nearest visible offset-change line.
+        // Measure tolerance in CSS pixels so mobile and desktop behave alike.
+        let distance = 12;
+        const scale = Math.hypot(m.a, m.b);
+        tracks[0]?.data.forEach((d, i) => {
+          if (!d?.jump) return;
+          const candidate = Math.abs(x(i) - xx) * scale;
+          if (candidate < distance) {
+            distance = candidate;
+            next = i;
+          }
+        });
+      }
+      show(next);
     },
     (delta) => show(index + delta),
     30,

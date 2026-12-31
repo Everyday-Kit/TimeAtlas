@@ -5,6 +5,7 @@ with sync_playwright() as pw:
     for mobile in [False, True]:
         b = h.launch(pw, mobile)
         c = h.context(b, mobile, 6)
+        c.add_init_script("if(!localStorage.length)localStorage.setItem('dwk-time-atlas-v1',JSON.stringify({home:'london',others:['guangzhou']}))")
         p = h.page(c)
         h.load(p, h.url)
         h.ready(p)
@@ -56,7 +57,7 @@ with sync_playwright() as pw:
         }""")
         assert p.locator(".annual-key-items > span:not([hidden])").count() == 3
         assert p.locator(".annual-seasons > span").count()==4
-        assert p.locator(".annual-key-items svg path[d='M1 9H10V3H19']").count()==1
+        assert p.locator(".annual-key-items svg path[d='M6 1V11M14 1V11']").count()==1
         assert p.locator(".annual-status").evaluate("e=>getComputedStyle(e).position==='absolute'")
         assert p.evaluate("""()=>{
           const chart=document.querySelector('.annual-plot');
@@ -75,6 +76,24 @@ with sync_playwright() as pw:
         chart.press("Home")
         chart.press("ArrowRight")
         assert "2024-01-02" in p.inner_text(".astro-values")
+        # London has two offset-change markers; snapping is release-only.
+        assert chart.evaluate("""chart=>{
+          const lines=[...chart.querySelectorAll('path[stroke="#c64648"]')];
+          if(lines.length!==2)return false;
+          const x=Number(lines[0].getAttribute('d').match(/^M([\\d.]+)/)[1]);
+          const m=chart.getScreenCTM();
+          const expected=Math.round((x-27)*366/366-.5)+1;
+          const point=new DOMPoint(x,100).matrixTransform(m);
+          const send=(type,dx)=>chart.dispatchEvent(new PointerEvent(type,{
+            pointerId:77,isPrimary:true,button:0,clientX:point.x+dx,clientY:point.y
+          }));
+          send('pointerdown',5);
+          const free=Number(chart.getAttribute('aria-valuenow'));
+          send('pointerup',5);
+          const snapped=Number(chart.getAttribute('aria-valuenow'));
+          send('pointerdown',20);send('pointerup',20);
+          return free!==expected && snapped===expected && Number(chart.getAttribute('aria-valuenow'))!==expected;
+        }""")
         count = len(workers)
         start()
         year.select_option(original)
@@ -84,6 +103,14 @@ with sync_playwright() as pw:
         p.locator("#compare-city").select_option("sydney")
         done()
         assert p.locator(".annual-legend button").count() == 1
+        p.locator("#compare-city").select_option("new-york")
+        done()
+        assert p.locator(".annual-legend button").count() == 2
+        assert p.locator(".annual-legend").evaluate("""e=>{
+          const rows=[...e.children].map(x=>x.getBoundingClientRect());
+          return rows.length===3 && rows.every((r,i)=>!i || r.top>=rows[i-1].bottom);
+        }""")
+        click(".annual-legend button")
         click(".annual-legend button")
         p.locator("#sky-dialog .atlas-dialog-body").evaluate("e=>e.scrollTop=e.scrollHeight")
         click("#astro-panel .astro-controls:last-child button")
