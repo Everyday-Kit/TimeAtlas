@@ -1,4 +1,16 @@
 import { $, t, type DialogId } from "./dom";
+// Shared, accessible placeholder for lazily loaded dialog content.
+export function showDialogStatus(container: HTMLElement, kind: "loading" | "calculating" = "loading") {
+  const status = document.createElement("div");
+  status.className = "atlas-dialog-status";
+  status.setAttribute("role", "status");
+  status.textContent = kind === "loading"
+    ? t("Loading…", "加载中…")
+    : t("Calculating…", "计算中…");
+  container.replaceChildren(status);
+  return status;
+}
+
 export function mountDialogs(signal: AbortSignal) {
   /* Freeze the document even when a short modal has no scrollable content.
    Keep the lock across nested dialogs and restore the original viewport. */

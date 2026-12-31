@@ -21,7 +21,7 @@ import * as E from "../domain/engine";
 
 import { type Clock } from "../domain/types";
 import { createSession } from "../state/session";
-import { mountDialogs } from "./dialogs";
+import { mountDialogs, showDialogStatus } from "./dialogs";
 import { $, t, zh } from "./dom";
 import { mountSky, type CardRef } from "./sky";
 import { createArtwork } from "../data/artwork";
@@ -181,6 +181,7 @@ export function mount(signal: AbortSignal) {
   let calculator:
     | ReturnType<typeof import("./calculator").calculator>
     | undefined;
+  let calculatorLoading: Promise<ReturnType<typeof import("./calculator").calculator>> | undefined;
   const duration = $("duration-open");
   function labelDuration() {
     duration.title = t("Duration Calculator", "时长计算");
@@ -190,22 +191,27 @@ export function mount(signal: AbortSignal) {
   window.addEventListener("dwk-language", labelDuration, { signal });
   duration.onclick = async () => {
     if (lockedShare) return;
+    if (!calculator) showDialogStatus($("duration-body"));
     openDialog("duration-dialog");
     try {
-      calculator ??= (
-        await Promise.all([import("./calculator"), toolStyle(calculatorCSS)])
-      )[0].calculator({
-        byId,
-        home,
-        instant,
-        clockLabel,
-        chooseClock,
-        openDate,
-      });
+      if (!calculator) {
+        calculatorLoading ??= Promise.all([import("./calculator"), toolStyle(calculatorCSS)])
+          .then(([mod]) => mod.calculator({
+            byId,
+            home,
+            instant,
+            clockLabel,
+            chooseClock,
+            openDate,
+          }));
+        calculator = await calculatorLoading;
+      }
       if (!signal.aborted && $("duration-dialog").open) calculator();
     } catch (err) {
+      calculatorLoading = undefined;
       console.error(err);
-      $("duration-body").textContent = t("Close and retry.", "请关闭后重试。");
+      if (!signal.aborted && $("duration-dialog").open)
+        $("duration-body").textContent = t("Close and retry.", "请关闭后重试。");
     }
   };
   function finishMotion() {

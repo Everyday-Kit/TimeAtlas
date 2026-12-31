@@ -3,6 +3,7 @@ import { loadCalendars } from "../services/calendars";
 import * as E from "../domain/engine";
 import { dateText } from "../domain/preferences";
 import { button, el } from "./elements";
+import { showDialogStatus } from "./dialogs";
 import type { ClockDraft, mountPicker } from "./city-picker";
 import type { Ports, Commands } from "./ports";
 import { $, t, zh } from "./dom";
@@ -244,7 +245,7 @@ export function mountProfiles({
           year >= 2100,
         ),
       );
-      view.textContent = t("Loading…", "加载中…");
+      showDialogStatus(view);
       try {
         if (i === 1) {
           const mod = await import("./forecast");

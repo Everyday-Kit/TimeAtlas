@@ -28,7 +28,20 @@ with sync_playwright() as pw:
     click(".atlas-time")
     expect(page.locator("#date-value")).to_have_value("2026-12-31T01:43")
     click("#date-close")
-    click("#duration-open")
+    # Observe the synchronous first frame, before lazy tool modules resolve.
+    initial = page.evaluate("""()=>{
+      document.querySelector('#duration-open').click();
+      const dialog=document.querySelector('#duration-dialog');
+      const status=dialog.querySelector('.atlas-dialog-status');
+      const body=dialog.querySelector('.atlas-dialog-body');
+      if(!status)return null;
+      const a=status.getBoundingClientRect(),b=body.getBoundingClientRect();
+      return {open:dialog.open,text:status.textContent,width:dialog.getBoundingClientRect().width,
+        centered:Math.abs((a.top+a.bottom-b.top-b.bottom)/2)<1 &&
+          Math.abs((a.left+a.right-b.left-b.right)/2)<1};
+    }""")
+    assert initial and initial["open"] and initial["text"] == "Loading…" and initial["centered"]
+    assert initial["width"] >= min(320, page.viewport_size["width"]-28)-1
     expect(page.locator(".duration-tabs")).to_have_class("astro-tabs duration-tabs")
     expect(page.locator(".duration-city-trigger svg")).to_have_count(2)
     click(".duration-category-trigger")

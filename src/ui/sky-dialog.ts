@@ -1,5 +1,6 @@
 import { pair, renderSun } from "./sky-overview";
 import { pathChart } from "./path-chart";
+import { showDialogStatus } from "./dialogs";
 import * as E from "../domain/engine";
 import type { Clock } from "../domain/types";
 import * as AtlasAstro from "../domain/astronomy";
@@ -122,7 +123,7 @@ export function mountSkyDialog(
       $("sky-dialog").classList.toggle("annual-view", tab === 2);
       if (tab === 2) {
         const token = lifetime.signal;
-        panel.textContent = t("Loading…", "正在加载…");
+        showDialogStatus(panel);
         import("./annual-chart")
           .then(({ annualChart }) => {
             if (!token.aborted)

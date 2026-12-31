@@ -25,11 +25,13 @@ with sync_playwright() as pw:
         return box["x"] + box["width"]/2, box["y"] + box["height"]/2
 
     def drag():
+        shadow = cards.nth(1).evaluate("e=>getComputedStyle(e).boxShadow")
         start, end = center(1), center(2)
         p.mouse.move(*start)
         p.mouse.down()
         p.mouse.move(*end)
         expect(cards.nth(1)).to_have_attribute("data-city-id", "london")
+        expect(p.locator(".atlas-dragging")).to_have_css("box-shadow", shadow)
 
     def swipe(index, dx, dy=0):
         x, y = center(index)
