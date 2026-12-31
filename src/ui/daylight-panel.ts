@@ -1,3 +1,4 @@
+import { showDialogStatus } from "./dialogs";
 import "../styles/atlas/astro-tabs.css";
 import daylightCSS from "../styles/map.css?url";
 import { toolStyle } from "../services/tool-style";
@@ -40,15 +41,13 @@ export function mountDaylight(signal: AbortSignal, ports: MapPorts) {
     const request = ++generation;
     panel.hidden = false;
     button.setAttribute("aria-expanded", "true");
-    panel.textContent = t("Loading world map…", "正在加载全球地图…");
+    showDialogStatus(panel);
     try {
-      if (!window.Astronomy)
-        void ports
-          .initAstronomy()
-          .then(ports.scheduler.request)
-          .catch(() => {});
+      const ready = window.Astronomy
+        ? undefined
+        : ports.initAstronomy().catch(() => {});
       const map = (
-        await Promise.all([import("./daylight"), toolStyle(daylightCSS)])
+        await Promise.all([import("./daylight"), toolStyle(daylightCSS), ready])
       )[0];
       if (request !== generation) return;
 

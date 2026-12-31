@@ -1,3 +1,5 @@
+import { unproject, type Viewport } from "../domain/projection";
+import { sunlight, levels, bands, type Band } from "../domain/solar-light";
 import type { Site } from "../domain/types";
 import coastline from "../data/coastline.txt?raw";
 const radians = Math.PI / 180;
@@ -8,9 +10,9 @@ const rgb = (hex: string) =>
 function palette(land: boolean) {
   const stops: [number, string, string][] = [
     [-90, "09162e", "1b3960"],
-    [-18, "142747", "30567a"],
-    [-12, "324265", "596c91"],
-    [-6, "785d79", "ab8091"],
+    [levels.astronomical, "142747", "30567a"],
+    [levels.nautical, "324265", "596c91"],
+    [levels.civil, "785d79", "ab8091"],
     [-1, "d8916f", "fac396"],
     [0, "ffd9a1", "fff4ce"],
     [1, "e5b189", "ffdfab"],
@@ -38,53 +40,81 @@ function palette(land: boolean) {
 const sea = palette(false),
   land = palette(true);
 
-export function terrain(canvas: HTMLCanvasElement, width: number) {
-  const height = width / 2;
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d", { alpha: false })!;
-  ctx.save();
-  ctx.scale(width / 3600, height / 1800);
-  ctx.fillStyle = "white";
-  ctx.fill(new Path2D(coastline), "evenodd");
-  ctx.restore();
-  const image = ctx.getImageData(0, 0, width, height);
-  const mask = new Uint8Array(width * height);
-  for (let i = 0; i < mask.length; i++)
-    mask[i] = image.data[i * 4]! > 127 ? 1 : 0;
-  const pixels = new Uint32Array(image.data.buffer),
-    hour = new Float64Array(width);
-  return (sun: Site) => {
-    const dec = sun.lat * radians,
-      cos = Math.cos(dec),
-      sin = Math.sin(dec);
-    for (let col = 0; col < width; col++)
-      hour[col] =
-        cos * Math.cos((((col + 0.5) * 360) / width - 180 - sun.lon) * radians);
+const coast = new Path2D(coastline);
+function blend(a: number, b: number, t: number) {
+  // Blend the byte lanes separately. Alpha is always opaque.
+  const other = 255 - t;
+  return (
+    (255 << 24) |
+    (((a & 255) * other + (b & 255) * t) / 255) |
+    (((((a >>> 8) & 255) * other + ((b >>> 8) & 255) * t) / 255) << 8) |
+    (((((a >>> 16) & 255) * other + ((b >>> 16) & 255) * t) / 255) << 16)
+  );
+}
+
+function graticule(ctx: CanvasRenderingContext2D, view: Viewport) {
+  ctx.strokeStyle = "rgba(255,255,255,.17)";
+  ctx.lineWidth = 0.7 / (view.width * view.zoom);
+  ctx.beginPath();
+  for (let n = 1; n < 12; n++) {
+    ctx.moveTo(n / 12, 0);
+    ctx.lineTo(n / 12, 1);
+  }
+  for (let n = 1; n < 6; n++) {
+    ctx.moveTo(0, n / 6);
+    ctx.lineTo(1, n / 6);
+  }
+  ctx.stroke();
+}
+
+export function terrain(ctx: CanvasRenderingContext2D, view: Viewport) {
+  let revision = -1;
+  let mask = new Uint8Array(0),
+    hour = new Float64Array(0);
+  let image: ImageData;
+  return (sun: Site, band?: Band) => {
+    const { pixelsX: w, pixelsY: h } = view;
+    if (revision !== view.revision) {
+      // Reuse the visible surface for the vector pass. Save fractional edge
+      // coverage, then overwrite the readback in place with the lit pixels.
+      ctx.clearRect(0, 0, w, h);
+      view.paint(ctx, () => {
+        ctx.scale(1 / 3600, 1 / 1800);
+        ctx.fill(coast, "evenodd");
+      });
+      image = ctx.getImageData(0, 0, w, h);
+      if (mask.length !== w * h) mask = new Uint8Array(w * h);
+      if (hour.length !== w) hour = new Float64Array(w);
+      for (let i = 0; i < mask.length; i++) mask[i] = image.data[4 * i + 3]!;
+      revision = view.revision;
+    }
+    const pixels = new Uint32Array(image.data.buffer),
+      light = sunlight(sun);
+    const { left, top } = view.bounds;
+    const dx = 1 / (w * view.zoom),
+      dy = 1 / (h * view.zoom);
+    for (let x = 0; x < w; x++)
+      hour[x] = light.column(unproject(left + (x + 0.5) * dx, 0).lon);
+    const low = band ? Math.sin(bands[band][0] * radians) : 2;
+    const high = band ? Math.sin(bands[band][1] * radians) : 2;
+    const tint = band === "golden" ? 0xff47caff : 0xffffb65b;
     let i = 0;
-    for (let row = 0; row < height; row++) {
-      const lat = (90 - ((row + 0.5) * 180) / height) * radians;
-      const base = 2048 * (1 + Math.sin(lat) * sin),
-        scale = 2048 * Math.cos(lat);
-      for (let col = 0; col < width; col++, i++) {
-        const index = (base + hour[col]! * scale + 0.5) | 0;
-        pixels[i] = (mask[i] ? land : sea)[index]!;
+    for (let y = 0; y < h; y++) {
+      const { base, scale } = light.row(unproject(0, top + (y + 0.5) * dy).lat);
+      for (let x = 0; x < w; x++, i++) {
+        const dot = base + scale * hour[x]!;
+        const index = (2048.5 + dot * 2048) | 0;
+        const coverage = mask[i]!;
+        const color =
+          coverage === 255
+            ? land[index]!
+            : coverage === 0
+              ? sea[index]!
+              : blend(sea[index]!, land[index]!, coverage);
+        pixels[i] = dot >= low && dot < high ? blend(color, tint, 130) : color;
       }
     }
     ctx.putImageData(image, 0, 0);
-    ctx.strokeStyle = "rgba(255,255,255,.17)";
-    ctx.lineWidth = width / 1300;
-    ctx.beginPath();
-    for (let n = 1; n < 12; n++) {
-      const col = (n * width) / 12;
-      ctx.moveTo(col, 0);
-      ctx.lineTo(col, height);
-    }
-    for (let n = 1; n < 6; n++) {
-      const row = (n * height) / 6;
-      ctx.moveTo(0, row);
-      ctx.lineTo(width, row);
-    }
-    ctx.stroke();
+    view.paint(ctx, () => graticule(ctx, view));
   };
 }

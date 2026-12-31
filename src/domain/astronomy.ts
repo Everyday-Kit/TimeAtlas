@@ -1,3 +1,4 @@
+import { levels, sunlight } from "./solar-light";
 // Astronomy Engine 2.1.19 is a deferred, unmodified browser UMD.
 import { cache } from "./astro-cache";
 import type { Site, Zone, Bounds, Degrees, UTCMillis } from "./types";
@@ -301,7 +302,7 @@ function solar(date: string, c: Location) {
       o = observer(c);
     const crossings = solarSearch({ start, end }, o);
     const horizon = crossings(-0.833),
-      civil = crossings(-6);
+      civil = crossings(levels.civil);
     const transit = +globalThis.Astronomy.SearchHourAngle(
       "Sun",
       o,
@@ -330,9 +331,9 @@ export function lightTimes(date: string, c: Location) {
     const crossings = solarSearch(bounds(date, c.zone), observer(c));
     return {
       nautical: nautical(date, c),
-      astronomical: crossings(-18),
-      blue: crossings(-4),
-      golden: crossings(6),
+      astronomical: crossings(levels.astronomical),
+      blue: crossings(levels.blue),
+      golden: crossings(levels.golden),
     };
   });
 }
@@ -418,16 +419,14 @@ export function subsolar(ms: UTCMillis) {
   });
 }
 export function sunElevation(point: Site, sun: Site) {
-  const phi = point.lat * rad,
-    dec = sun.lat * rad;
-  const dot =
-    Math.sin(phi) * Math.sin(dec) +
-    Math.cos(phi) * Math.cos(dec) * Math.cos((point.lon - sun.lon) * rad);
+  const light = sunlight(sun);
+  const { base, scale } = light.row(point.lat);
+  const dot = base + scale * light.column(point.lon);
   return Math.asin(Math.max(-1, Math.min(1, dot))) / rad;
 }
 const nauticalDays = cache<string, Crossings>(256);
 export function nautical(date: string, c: Location) {
   return nauticalDays([model, c.zone, c.lat, c.lon, date].join("/"), () =>
-    solarSearch(bounds(date, c.zone), observer(c))(-12),
+    solarSearch(bounds(date, c.zone), observer(c))(levels.nautical),
   );
 }

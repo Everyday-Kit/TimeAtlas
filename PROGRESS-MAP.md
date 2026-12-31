@@ -15,3 +15,7 @@ Reproduce with a production build, an empty profile, six clocks and tests/browse
 daylight-panel loads daylight and styles on demand. daylight scales sunlight's full-world bitmap, thresholding Path2D coverage. zone-layer caches low zoom, culls vector regions above 2×. Keep projection's normalized wrapped longitude, clamped latitude, 1–8× zoom, DOM pins, keyboard, 1× vertical scroll and shared render-scheduler. Keep minute-based subsolar, geometric 0° and sunElevation. Current map only has continuous shading. Reuse the sky overview levels for optional emphasis. No contour interpolation needed with direct per-pixel sampling. Changes retains its chart.
 
 Next: size one visible canvas by CSS and DPR, redraw a cached vector coverage mask only on viewport changes, then assess source detail and profile. Preserve existing automatic asset hashing and background inventory. Leave calendar follow-up intact.
+
+## P1 / P3 · viewport and lighting
+
+Shared projection, sizing and visible bounds, 1.5 MP cap (600k on devices reporting ≤2 GB), one canvas, cached 8-bit coverage, geometric per-pixel lighting and optional band selection. Type checks, build and 15 astronomy/geography tests passed. Intermediate capture resolved square pixels but exposed straight segments and missing Gulf of Guinea islands at 8×. Pan medians 3.7 / 6.1 / 14.7 ms respectively. Evaluate 50m with a single offline shape set within existing limits. Next implement anchored interaction, then acceptance and cleanup.

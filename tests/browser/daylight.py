@@ -20,13 +20,13 @@ with sync_playwright() as pw:
     ctx.set_offline(True)
     click("#daylight-toggle")
     h.poll(page, "document.querySelectorAll('.day-pins button').length===6")
-    assert page.locator("#daylight select").input_value() == 'shanghai'
+    assert page.locator("#daylight .day-info select").input_value() == 'shanghai'
     assert page.evaluate("""()=>{
       const sizes=[...document.querySelectorAll('.map-tools button')].map(b=>b.getBoundingClientRect());
       return sizes.length===3 && sizes.every(r=>r.width===sizes[0].width && r.height===sizes[0].height);
     }""")
     click('[data-city=london]')
-    assert page.locator("#daylight select").input_value() == 'london'
+    assert page.locator("#daylight .day-info select").input_value() == 'london'
     dock_time(page, "2026-06-21T20:00")
     h.poll(page,"document.querySelector('#daylight time').textContent.includes('12:00 UTC')")
     assert '13:00' in page.inner_text('.day-local')

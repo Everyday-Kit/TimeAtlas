@@ -9,7 +9,7 @@ import {
 } from "../domain/engine";
 import { nextChange } from "../domain/clock-change";
 import type { Site } from "../domain/types";
-import type { Viewport } from "../domain/projection";
+import { project, unproject, type Viewport } from "../domain/projection";
 import { cities } from "../data/cities";
 import type { MapPorts } from "./daylight-panel";
 import { t, zh } from "./dom";
@@ -36,8 +36,7 @@ export function zoneLayer(
     const path = new Path2D();
     for (const ring of region.rings) {
       for (let i = 0; i < ring.length; i += 2) {
-        const x = (ring[i]! + 180) / 360,
-          y = (90 - ring[i + 1]!) / 180;
+        const { x, y } = project({ lon: ring[i]!, lat: ring[i + 1]! });
         if (i === 0) path.moveTo(x, y);
         else path.lineTo(x, y);
       }
@@ -102,7 +101,9 @@ export function zoneLayer(
     const selectedArea = area;
     select.setAttribute("aria-label", t("IANA Region", "IANA 区域"));
     select.replaceChildren(new Option(t("Choose a Region", "选择区域"), ""));
-    select.append(...names.map((zone) => new Option(zoneName(zone, zh()), zone)));
+    select.append(
+      ...names.map((zone) => new Option(zoneName(zone, zh()), zone)),
+    );
     scale.replaceChildren();
     for (const h of [-12, -8, -4, 0, 4, 8, 12, 14]) {
       const item = document.createElement("span");
@@ -207,23 +208,15 @@ export function zoneLayer(
       details.append(button);
     }
   }
-  // At 1x and 2x a single bounded backing store is cheaper than replaying
-  // every polygon during a drag. At higher zoom retain full vector resolution.
-  const bitmap = document.createElement("canvas");
-  let bitmapKey = "";
-  function paint(target: CanvasRenderingContext2D, width: number) {
-    target.fillStyle = "#dae5ed";
-    target.fillRect(0, 0, 1, 1);
-    target.lineWidth = 0.7 / width;
-    target.strokeStyle = "#233d5488";
-    const { a, d, e, f } = target.getTransform();
+  function paint(
+    target: CanvasRenderingContext2D,
+    width: number,
+    bounds: Viewport["bounds"],
+  ) {
+    const { lon: west, lat: north } = unproject(bounds.left, bounds.top);
+    const { lon: east, lat: south } = unproject(bounds.right, bounds.bottom);
     for (const { path, zone, region: r } of shapes) {
-      if (
-        ((r.east + 180) * a) / 360 + e < 0 ||
-        ((r.west + 180) * a) / 360 + e > target.canvas.width ||
-        ((90 - r.south) * d) / 180 + f < 0 ||
-        ((90 - r.north) * d) / 180 + f > target.canvas.height
-      )
+      if (r.east < west || r.west > east || r.south > north || r.north < south)
         continue;
       const off = offsets.get(zone);
       const style = changes ? civil?.styles.get(zone) : undefined;
@@ -236,7 +229,7 @@ export function zoneLayer(
     }
   }
   function render(ms: number, force: boolean) {
-    const width = ctx.canvas.width * view.zoom;
+    const width = view.width * view.zoom;
     const sourceKey = [
       changes,
       changes && civil ? civil.update(ms) : update(ms),
@@ -245,17 +238,10 @@ export function zoneLayer(
     const key = [sourceKey, view.revision, area].join("/");
     if (force || last !== key) {
       last = key;
-      if (view.zoom <= 2 && bitmapKey !== sourceKey) {
-        bitmap.width = width;
-        bitmap.height = width / 2;
-        const target = bitmap.getContext("2d")!;
-        target.scale(width, width / 2);
-        paint(target, width);
-        bitmapKey = sourceKey;
-      }
-      view.paint(ctx, () => {
-        if (view.zoom <= 2) ctx.drawImage(bitmap, 0, 0, 1, 1);
-        else paint(ctx, width);
+      ctx.fillStyle = "#dae5ed";
+      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      view.paint(ctx, (bounds) => {
+        paint(ctx, width, bounds);
         if (area) {
           ctx.fillStyle = "#ffe47480";
           ctx.lineWidth = 2.4 / width;
@@ -277,7 +263,7 @@ export function zoneLayer(
     render,
     choose,
     dispose() {
-      bitmap.width = bitmap.height = 0;
+      shapes.length = 0;
     },
   };
 }

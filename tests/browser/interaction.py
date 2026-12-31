@@ -396,7 +396,7 @@ with sync_playwright() as pw:
   expect(p.locator('#duration-dialog')).to_be_hidden()
   click('daylight-toggle')
   p.wait_for_selector('#daylight .day-pins button[data-city=london]',state='attached')
-  assert p.locator('#daylight select').input_value()=='london'
+  assert p.locator('#daylight .day-info select').input_value()=='london'
   zoom=p.locator('.map-tools button')
   expect(zoom.locator('svg')).to_have_count(3)
   expect(zoom.nth(1)).to_be_disabled()

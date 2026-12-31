@@ -1,3 +1,6 @@
+import { mapSize } from "./map-size";
+import { showDialogStatus } from "./dialogs";
+import { bands, type Band } from "../domain/solar-light";
 import { terrain } from "./sunlight";
 import { mapInput } from "./map-input";
 import { subsolar, sunElevation, valid } from "../domain/astronomy";
@@ -22,13 +25,14 @@ export function showMap(
   <canvas role="img"></canvas>
   <div class="day-sun" aria-hidden="true"></div><div class="day-pins"></div>
  </div>
- <div class="day-key"><span><i></i><span class="en">Night</span><span class="zh">夜晚</span></span><span><i></i><span class="en">Twilight</span><span class="zh">晨昏</span></span><span><i></i><span class="en">Day</span><span class="zh">白昼</span></span><span class="day-sub" role="img"><span class="day-sub-full" aria-hidden="true"></span><span class="day-sub-short" aria-hidden="true"></span><span class="day-sub-coordinates" aria-hidden="true"></span></span></div>
+ <div class="day-key"><span><i></i><span class="en">Night</span><span class="zh">夜晚</span></span><span><i></i><label class="day-band"><span aria-hidden="true"></span><select></select></label></span><span><i></i><span class="en">Day</span><span class="zh">白昼</span></span><span class="day-sub" role="img"><span class="day-sub-full" aria-hidden="true"></span><span class="day-sub-short" aria-hidden="true"></span><span class="day-sub-coordinates" aria-hidden="true"></span></span></div>
  <div class="day-info"><select></select><span class="day-alt" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="day-alt-value" aria-hidden="true"></span></span><button class="atlas-btn day-more" type="button"><span class="en">Sun &amp; Moon</span><span class="zh">日月详情</span> ↗</button><span class="day-local"></span></div>
  <p class="day-empty" hidden></p><div class="zone-data" hidden></div>`;
   const canvas = panel.querySelector("canvas")!,
     pins = panel.querySelector<HTMLElement>(".day-pins")!;
   const marker = panel.querySelector<HTMLElement>(".day-sun")!,
-    selector = panel.querySelector("select")!,
+    selector = panel.querySelector<HTMLSelectElement>(".day-info select")!,
+    bandSelect = panel.querySelector<HTMLSelectElement>(".day-band select")!,
     more = panel.querySelector<HTMLButtonElement>(".day-more")!;
   const utc = panel.querySelector("time")!,
     info = panel.querySelector<HTMLElement>(".day-info")!,
@@ -48,8 +52,7 @@ export function showMap(
   let changes = false,
     clockModule: typeof import("./clock-map") | undefined;
   const controller = new AbortController(),
-    ctx = canvas.getContext("2d")!,
-    raster = document.createElement("canvas");
+    ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   let layer: ReturnType<typeof import("./zone-layer").zoneLayer> | undefined,
     zones = false,
     loading = false,
@@ -58,6 +61,46 @@ export function showMap(
   const { view, labels } = mapInput(panel, canvas, scheduler.request, (p) => {
     if (zones) layer?.choose(p);
   });
+  const measure = mapSize(canvas, view, scheduler.request, controller.signal);
+  const draw = terrain(ctx, view);
+  let band: Band | undefined;
+  function bandLabels() {
+    const titles = {
+      civil: [t("Civil Twilight", "民用晨昏"), t("Civil", "民用")],
+      nautical: [t("Nautical Twilight", "航海晨昏"), t("Nautical", "航海")],
+      astronomical: [
+        t("Astronomical Twilight", "天文晨昏"),
+        t("Astro.", "天文"),
+      ],
+      golden: [t("Golden Hour", "黄金时刻"), t("Golden", "黄金")],
+      blue: [t("Blue Hour", "蓝调时刻"), t("Blue", "蓝调")],
+    } as const;
+    const all = t("Twilight", "晨昏");
+    bandSelect.setAttribute(
+      "aria-label",
+      t("Highlight Solar Altitude", "高亮太阳高度区间"),
+    );
+    bandSelect.replaceChildren(new Option(t("All Twilight", "全部晨昏"), ""));
+    for (const id of Object.keys(bands) as Band[]) {
+      const [low, high] = bands[id];
+      bandSelect.add(
+        new Option(titles[id][0] + " (" + low + "° – " + high + "°)", id),
+      );
+    }
+    bandSelect.value = band ?? "";
+    bandSelect.title = bandSelect.selectedOptions[0]!.text;
+    setText(
+      bandSelect.previousElementSibling as HTMLElement,
+      band ? titles[band][1] : all,
+    );
+    keyBox.dataset.band = band ?? "";
+  }
+  bandSelect.onchange = () => {
+    band = (bandSelect.value || undefined) as Band | undefined;
+    bandLabels();
+    force = true;
+    scheduler.request();
+  };
   const markers = new Map<HTMLElement, Site>();
   function place(el: HTMLElement, p: Site) {
     const at = view.locate(p);
@@ -96,7 +139,7 @@ export function showMap(
     if (!zones || loading) return;
     if (layer && !civil) return;
     loading = true;
-    if (!layer) zoneBox.textContent = t("Loading time zones…", "正在加载时区…");
+    if (!layer) showDialogStatus(zoneBox);
     try {
       if (!layer) {
         const [module, bytes] = await Promise.all([
@@ -118,7 +161,8 @@ export function showMap(
         );
       }
       if (changes) clockModule ??= await import("./clock-map");
-      if (!controller.signal.aborted) layer.mode(changes, clockModule);
+      if (controller.signal.aborted) return;
+      if (zones) layer.mode(changes, clockModule);
       scheduler.request();
     } catch {
       layer?.dispose();
@@ -145,9 +189,7 @@ export function showMap(
     chinese = false,
     painted = NaN,
     details = "";
-  let draw: ReturnType<typeof terrain> | undefined;
-  let width = 0,
-    measuredWidth = canvas.clientWidth;
+
   function select(city: City) {
     selected = city;
     selector.value = city.id;
@@ -168,6 +210,7 @@ export function showMap(
       return;
     ids = [state.home, ...state.others];
     chinese = zh();
+    bandLabels();
     const cities = ids.map(clock).filter((c): c is City => c.type === "city");
     markers.clear();
     pins.replaceChildren();
@@ -204,27 +247,10 @@ export function showMap(
     if (selected) select(selected);
     details = "";
   }
-  const resize = new ResizeObserver(([entry]) => {
-    if (entry) measuredWidth = entry.contentRect.width;
-    scheduler.request();
-  });
-  resize.observe(canvas);
   const off = scheduler.onFrame((ms) => {
-    if (!valid(ms)) return;
+    if (panel.hidden || !valid(ms) || !measure()) return;
     syncCities();
-    const size = Math.min(
-      1440,
-      Math.max(640, Math.round((measuredWidth * devicePixelRatio) / 2) * 2),
-    );
-    if (width !== size) {
-      width = size;
-      canvas.width = width;
-      canvas.height = width / 2;
-      force = true;
-      draw = undefined;
-      painted = NaN;
-    }
-    // One minute moves the projected sun by at most one output pixel.
+    // Match the displayed map clock and the zone lookup instant.
     const minute = Math.floor(ms / MIN) * MIN;
     const key = [minute, selected?.id, state.dst, state.format, zh()].join("/");
     if (revision !== view.revision) {
@@ -250,14 +276,13 @@ export function showMap(
     }
     const sun = subsolar(minute);
     if (!zones) {
-      if (painted !== minute) {
-        draw ??= terrain(raster, width);
-        draw(sun);
+      if (force || painted !== minute) {
+        draw(sun, band);
+        place(marker, sun);
         painted = minute;
       }
-      view.paint(ctx, () => ctx.drawImage(raster, 0, 0, 1, 1));
-      place(marker, sun);
-    } else if (!layer && force) ctx.clearRect(0, 0, width, width / 2);
+    } else if (!layer && force)
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     force = false;
     details = key;
 
@@ -298,9 +323,7 @@ export function showMap(
     layer?.dispose();
     layer = undefined;
     markers.clear();
-    raster.width = 0;
     off();
-    resize.disconnect();
     panel.onkeydown = null;
     canvas.width = canvas.height = 0;
   };
