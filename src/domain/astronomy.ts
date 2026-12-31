@@ -34,6 +34,7 @@ interface Ephemeris {
   Refraction(mode: string, alt: number): number;
   MakeTime(date: Date): Time;
   MoonPhase(time: Time): number;
+  SearchMoonPhase(angle: number, from: Time, days: number): { date: Date } | null;
   Illumination(body: string, time: Time): { phase_fraction: number };
   SearchAltitude(
     body: string,
@@ -199,6 +200,23 @@ function phase(ms: number) {
       light = globalThis.Astronomy.Illumination("Moon", time).phase_fraction;
     return { angle, light, index: Math.floor((angle + 22.5) / 45) % 8 };
   });
+}
+// Geocentric phase events are independent of observer and time zone.
+// Cache each UTC day's search; if the event has already passed, search
+// from the following midnight (the same phase cannot recur that day).
+const moonPhaseEvents = cache<string, number | null>(128);
+export function nextMoonPhase(ms: number, angle: 0 | 180): number | null {
+  check(ms);
+  const start = Math.floor(ms / day) * day;
+  const search = (from: number) => moonPhaseEvents(angle + "/" + from, () => {
+    const event = globalThis.Astronomy.SearchMoonPhase(angle, utcDate(from), 35);
+    return event ? +event.date : null;
+  });
+  const event = search(start);
+  if (event === null) return null;
+  if (event > ms) return event;
+  const next = search(start + day);
+  return next !== null && next > ms ? next : null;
 }
 function position(ms: number, c: Location) {
   check(ms);

@@ -3,15 +3,16 @@ import { MIN } from "../domain/engine";
 import { $, t } from "./dom";
 import { riseSetIcon } from "./sky-labels";
 
-export function pair(list: HTMLElement, title: string, value: string, event?: { moon: boolean; rise: boolean }) {
+export function pair(list: HTMLElement, title: string, value: string, event?: { moon: boolean; rise: boolean } | SVGElement) {
   const group = document.createElement("div");
   const term = document.createElement("dt");
   const data = document.createElement("dd");
   term.textContent = title;
-  if (event) term.prepend(riseSetIcon(event.moon, event.rise));
+  if (event) term.prepend(event instanceof SVGElement ? event : riseSetIcon(event.moon, event.rise));
   data.textContent = value;
   group.append(term, data);
   list.append(group);
+  return group;
 }
 
 function rows(

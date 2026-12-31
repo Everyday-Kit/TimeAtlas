@@ -272,3 +272,18 @@ test("card color at nautical crossings, civil midnight, polar days and DST", () 
       assert.ok(cardColor(at, site, dark));
   }
 });
+
+test("next geocentric new and full moons use the selected instant, including phase boundaries", () => {
+  const start = Date.UTC(2024, 0, 1);
+  for (const [angle, date] of [[0, 11], [180, 25]]) {
+    const hit = A.nextMoonPhase(start, angle);
+    assert.ok(hit > start && hit < start + 35 * 86400000);
+    assert.equal(new Date(hit).getUTCDate(), date);
+    assert.ok(delta(A.phase(hit).angle, angle) < 0.01);
+    assert.equal(A.nextMoonPhase(start + 3600000, angle), hit);
+    assert.ok(Math.abs(A.nextMoonPhase(hit - 60000, angle) - hit) < 1000);
+    const next = A.nextMoonPhase(hit + 60000, angle);
+    assert.ok(next > hit + 27 * 86400000 && next < hit + 32 * 86400000);
+  }
+  assert.throws(() => A.nextMoonPhase(Date.UTC(1800, 0, 1), 0));
+});

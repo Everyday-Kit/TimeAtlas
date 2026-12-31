@@ -40,6 +40,10 @@ for mobile in [False,True]:
   click('.atlas-sky-details')
   chart=p.locator('#sky-altitude-chart')
   chart.wait_for()
+  assert p.locator('#sky-moon-events .moon-phase-event').count()==2
+  assert p.locator('#sky-moon-events [data-phase="0"] dt').inner_text()=='Next New Moon'
+  assert p.locator('#sky-moon-events [data-phase="180"] dt').inner_text()=='Next Full Moon'
+  assert p.locator('#sky-moon-events .moon-phase-event dd').evaluate_all("els=>els.every(e=>/\\d{2}:\\d{2}/.test(e.textContent)&&e.textContent.includes('·'))")
   assert chart.get_attribute('aria-valuemax')=='1499'
   assert '01:30' in p.inner_text('#sky-altitude-time') and '04:00' in p.inner_text('#sky-altitude-time')
   chart.press('PageUp')

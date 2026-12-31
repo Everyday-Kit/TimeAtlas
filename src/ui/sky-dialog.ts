@@ -3,7 +3,8 @@ import { pathChart } from "./path-chart";
 import * as E from "../domain/engine";
 import type { Clock } from "../domain/types";
 import * as AtlasAstro from "../domain/astronomy";
-import { $, t, zh } from "./dom";
+import { $, svg, t, zh } from "./dom";
+import { compactDateText } from "../domain/preferences";
 import * as AtlasSky from "../domain/sky";
 import * as G from "../domain/planner";
 import type { Ports } from "./ports";
@@ -268,6 +269,34 @@ export function mountSkyDialog(
           "按标准地平线估算，实际可见性受地形、海拔和天气影响。",
         ),
       );
+    }
+    if (tab === 0 || !has) {
+      // The dialog's selected instant, not today's wall clock, determines
+      // the next event. Display its actual civil time for this clock.
+      for (const [angle, title] of [
+        [0, t("Next New Moon", "下一新月")],
+        [180, t("Next Full Moon", "下一满月")],
+      ] as const) {
+        const at = A.nextMoonPhase(ms, angle);
+        let value = "—";
+        if (at !== null) {
+          const p = E.local(Math.round(at / E.MIN) * E.MIN, c, true);
+          value = (p.year === local.year ? compactDateText(p, local.year, zh()) : dateText(p)) + " · " + clockLabel(p);
+        }
+        const glyph = svg("svg", {
+          class: "rise-set-icon",
+          viewBox: "0 0 24 24",
+          "aria-hidden": "true",
+        });
+        glyph.append(svg("circle", {
+          cx: 12, cy: 12, r: 8,
+          fill: angle === 0 ? "var(--ink)" : "var(--paper)",
+          stroke: "var(--ink)", "stroke-width": 1.5,
+        }));
+        const row = pair($("sky-moon-events"), title, value, glyph);
+        row.classList.add("moon-phase-event");
+        row.dataset.phase = String(angle);
+      }
     }
     if (!state.dst && !Number.isInteger(c.fixedOffset))
       notes.unshift(civilTimeNote());

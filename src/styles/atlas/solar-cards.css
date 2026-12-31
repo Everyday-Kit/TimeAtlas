@@ -344,3 +344,19 @@
 /* The sampled sky already changes continuously as time moves. Do not
    crossfade opposite foreground polarities on a jump: intermediate ink
    and background colors could otherwise become unreadable. */
+
+#sky-moon-events > .moon-phase-event {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  text-align: start;
+}
+#sky-moon-events > .moon-phase-event dd {
+  margin: 0 0 0 auto;
+  font-size: 13px;
+  text-align: end;
+}
