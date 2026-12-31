@@ -1,29 +1,35 @@
-# World map viewport work
+# World map viewport verification · 31 Dec 2026
 
-## P0 · baseline at 427703c
+Measured production builds 261231-231 and 261231-235 before this documentation commit. The build advances the version with each first-parent commit. Hashes and compressed lengths can vary slightly.
 
-Reproduce with a production build, an empty profile, six clocks and tests/browser/bench.py's gzip server. Captured .day-world at 1, 2, 4 and 8× at 2026-06-21 12:00 UTC, centered at 0°,0° (temporary PNGs). Headless Chromium 158 Linux, 1280×844 desktop and 390×844 touch emulation. At 8× the Gulf of Guinea coast has obvious square steps and the equator is a blurry band. The 110m outline itself is quantized at 0.1° (1.81 CSS pixels per step on desktop at 8×).
+## Visual checks
 
-| CSS width / DPR | Backing | Two RGBA surfaces MiB | 8× pan median / p95 ms | Frames/s |
-|---|---|---:|---:|---:|
-|814 / 1|814×407|2.53|0.2 / 1.2|60|
-|340 / 3|1020×510|3.97|0.2 / 4.3|51.7|
-|814 / 2|1440×720|7.91|0.2 / 0.5|60|
+[Zoom comparison](docs/map-zoom.webp) shows 1×, 2×, 4× and 8× left to right. Rows are desktop before and after, then mobile before and after. Map center 0°, 0°, 21 June 2026 at 12:00 UTC. The overview is reduced. These 8× crops preserve native pixels, with desktop above mobile and the new renderer on the right.
 
-50 alternating ArrowLeft/Right frames after 5 warmups, measuring rAF callback span and cadence separately. Old pan only submits a bitmap blit. Memory excludes compositor, JS ImageData (4 B/px) and binary mask (1 B/px). At 2× the old zone cache alone could take 15.82 MiB. Entry 178070 raw / 67862 gzip. Five initial responses (HTML, JS, CSS, two fonts) 413649 / 213701 bytes. Mobile also started east.json before first paint, 220257 gzip combined. SW inventory 70 files, 1925816 / 904111 bytes.
+![Gulf of Guinea coast and equator at maximum zoom](docs/map-edge.webp)
 
-daylight-panel loads daylight and styles on demand. daylight scales sunlight's full-world bitmap, thresholding Path2D coverage. zone-layer caches low zoom, culls vector regions above 2×. Keep projection's normalized wrapped longitude, clamped latitude, 1–8× zoom, DOM pins, keyboard, 1× vertical scroll and shared render-scheduler. Keep minute-based subsolar, geometric 0° and sunElevation. Current map only has continuous shading. Reuse the sky overview levels for optional emphasis. No contour interpolation needed with direct per-pixel sampling. Changes retains its chart.
+The old raster thresholded edge coverage, then magnified the result. A viewport redraw removed the steps, but the 110m outline still omitted São Tomé and Bioko. The 50m source now retains them. At 814 CSS pixels and 8×, 0.035° simplification represents 0.63 px before rounding. One local shape set suffices. No progressive detail downloads, external tiles or new runtime dependencies. See [geometry](GEOGRAPHY.md) and [solar thresholds](ASTRONOMY.md).
 
-Next: size one visible canvas by CSS and DPR, redraw a cached vector coverage mask only on viewport changes, then assess source detail and profile. Preserve existing automatic asset hashing and background inventory. Leave calendar follow-up intact.
+## Timing and memory
 
-## P1 / P3 · viewport and lighting
+Headless Chromium 158 on shared Linux, desktop 1280×844 and touch emulation 390×844. Alternate left and right arrow events once per animation frame at 8×, discard 5 warmups and measure 50 frames. Callback times bracket the scheduled draw and exclude compositor work. The old pan just submitted a bitmap blit. The new pan renders physical samples and restores full density after motion. Rates vary by host load. Another run gave 51–54 fps. The uncapped intermediate 2 DPR desktop run fell to 23 fps.
 
-Shared projection, sizing and visible bounds, 1.5 MP cap (600k on devices reporting ≤2 GB), one canvas, cached 8-bit coverage, geometric per-pixel lighting and optional band selection. Type checks, build and 15 astronomy/geography tests passed. Intermediate capture resolved square pixels but exposed straight segments and missing Gulf of Guinea islands at 8×. Pan medians 3.7 / 6.1 / 14.7 ms respectively. Evaluate 50m with a single offline shape set within existing limits. Next implement anchored interaction, then acceptance and cleanup.
+| CSS width / DPR | Resting backing before → after | Canvas MiB before → after | Median / p95 ms before → after | Frames/s before → after |
+|---|---|---|---|---|
+|814 / 1|814×407 → 814×407|2.53 → 1.26|0.2 / 1.2 → 4.3 / 11.3|60 → 60|
+|340 / 3|1020×510 → 1020×510|3.97 → 1.98|0.2 / 4.3 → 10.1 / 26.5|51.7 → 54.5|
+|814 / 2|1440×720 → 1628×814|7.91 → 5.06|0.2 / 0.5 → 8.1 / 23.7|60 → 55.6|
 
-## P2 · geography
+Canvas estimates count two old daylight surfaces and one new surface at four bytes per pixel. Both implementations also hold five JS bytes per pixel for image and mask. At rest the new 2 DPR case uses about 11.4 MiB together at any zoom. Browser overhead and paths are additional. The old zone bitmap alone could take 15.82 MiB.
 
-Changed the licensed World Atlas input to land-50m. 0.035° simplification corresponds to 0.63 CSS px at 814 px × 8, plus quantization. One 58,736-byte offline database, shared decoder, cached paths and viewport culling. Verified the Caspian hole, date line, pole and two previously missing islands. Combined fill avoids antialias gaps. Build stayed within limits. Intermediate DPR 2 pan dropped to 23 fps in this run, so bound pixel count during rapid movement and restore on idle.
+| Transfer or inventory | Before raw / gzip bytes | After raw / gzip bytes |
+|---|---:|---:|
+| Entry JS |178070 / 67862|178596 / 68134|
+| Initial HTML, JS, CSS and two fonts |413649 / 213701|414175 / 213986|
+| Background inventory |1925816 / 904111 (70 files)|1930599 / 932003 (71 files)|
 
-## P4–P6 · interaction and lifecycle
+Initial transfer uses the gzip test server. An east.json request also started before the first two frames in one run per build, bringing those totals to 220257 and 220542 compressed bytes. The release script measures entry and inventory. Original budgets remain in place.
 
-Pointer and wheel anchoring use the same viewport transform. Above 480k pixels, rapid changes switch to a smaller surface until 140 ms after the last frame with movement. One shared scheduler paints full quality again even after cancellation. Intermediate 8× DPR 2 cadence improved from 23 to 54 fps. Chromium 158 first-offline and WPE WebKit 26.5 mobile emulation zone checks passed. Chromium CDP can change density silently, so a window resize also requests a check even at constant map width. Verified a 2→1 transfer with unchanged map width, zero-size pause, recovery and disposal. Narrow English tabs needed additional room at 320 px. Recheck final build, screen captures and deployment before retiring the work list.
+## Coverage and limitations
+
+Type checks, 69 unit tests, production build and versioned asset verification passed. Chromium daylight and viewport tests covered first offline use, all bands, unchanged coverage during option changes, wheel anchor, simulated pinch, pan, reset, marker clicks, playback, resize, hiding, reopening, languages and theme. Tested 320, 390 and 430 px English layout. Chromium and mobile-emulated Linux WebKit 26.5 passed offline zone selection and switching. No native Safari or physical phone measurements. The DPR test changes window height by 1 px to signal a display transfer while the map CSS box stays fixed. CDP can silently change an emulated DPR without emitting a browser event. Such changes are picked up on the next scheduled map frame.
