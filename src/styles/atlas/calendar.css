@@ -21,7 +21,8 @@ html[lang="zh-CN"] .atlas-card {
     calc(100cqi - var(--atlas-offset-reserve) - var(--atlas-offset-prefix-reserve) - var(--atlas-status-offset-gap))
   );
 }
-.atlas-card-top .atlas-home {
+/* More specific than the generic max-content rule in base.css. */
+.atlas-card .atlas-card-top .atlas-home {
   max-width: var(--atlas-status-max-width);
 }
 .atlas-card .atlas-work-status:not([hidden]) {

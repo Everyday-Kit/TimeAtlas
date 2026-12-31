@@ -70,7 +70,14 @@ with sync_playwright() as pw:
          const style=getComputedStyle(status), row=e.getBoundingClientRect();
          if (Math.abs(before.left-after.left)>=1 || Math.abs(before.width-after.width)>=1
            || r.right>row.right+1 || r.right>offset.getBoundingClientRect().left-7
-           || style.textOverflow!=='ellipsis' || status.scrollWidth<=status.clientWidth) return false;
+           || style.textOverflow!=='ellipsis' || status.scrollWidth<=status.clientWidth) {
+           throw new Error(JSON.stringify({
+             language,type,label,cityBefore:before.width,cityAfter:after.width,
+             statusRight:r.right,homeRight:row.right,homeMaxWidth:getComputedStyle(e).maxWidth,
+             offsetLeft:offset.getBoundingClientRect().left,
+             textOverflow:style.textOverflow,scrollWidth:status.scrollWidth,clientWidth:status.clientWidth
+           }));
+         }
        }
        return true;
      } finally {
