@@ -20,7 +20,7 @@ Scope: One reusable, compact TypeScript picker with three caller-selected modes:
 │  28   29    30   [31]    1     2     3 │
 │   4    5     6     7     8     9    10 │
 ├─────────────────────────────────────┤
-│ [-1年][-1月][-1天][+1天][+1月][+1年]  │
+│ [-1年][-6月][-1月][+1月][+6月][+1年]  │
 ├─────────────────────────────────────┤
 │ [今天]                 [取消] [确定] │
 └─────────────────────────────────────┘
@@ -93,11 +93,11 @@ Wireframes specify arrangement, not exact dimensions. Adjacent-month dates are m
 ## P3 — Quick Adjustments and Date/Time Semantics
 
 - [ ] Use a shared six-button row with these exact configurations, ordered from largest negative adjustment to largest positive adjustment:
-  - Date Only: `−1 Year, −1 Month, −1 Day, +1 Day, +1 Month, +1 Year`; Chinese: `−1年, −1月, −1天, +1天, +1月, +1年`.
+  - Date Only: `−1 Year, −6 Months, −1 Month, +1 Month, +6 Months, +1 Year`; Chinese: `−1年, −6月, −1月, +1月, +6月, +1年`.
   - Time Only AND Date & Time (one shared configuration): `−1h, −30m, −15m, +15m, +30m, +1h`; Chinese: `−1时, −30分, −15分, +15分, +30分, +1时`.
-  - Do not add day shortcuts to either time-capable mode. Date & Time users select dates directly on the calendar.
+  - Do not add day shortcuts to any mode. Date Only and Date & Time users select dates directly on the calendar.
 - [ ] Each action operates on the current valid draft, supports successive presses and synchronizes visible fields. Invalid intermediate text must not be silently discarded by an adjustment.
-- [ ] Date Only day increments use calendar arithmetic; month/year increments clamp to the last valid day of the target month when necessary (e.g. Jan 31 + 1 month = Feb 28 in a common year). Apply caller bounds consistently.
+- [ ] Date Only shortcuts use calendar month/year arithmetic (±1 month, ±6 months, ±1 year); no day shortcuts. Month/year increments clamp to the last valid day of the target month when necessary (e.g. Jan 31 + 1 month = Feb 28 in a common year). Apply caller bounds consistently.
 - [ ] In Date & Time, hour/minute arrows and shortcuts represent actual elapsed time. Date selection represents local calendar intent. Never assume every local day is 24 hours.
 - [ ] Resolve nonexistent local times (DST gaps) with a clear validation message and explicit valid alternatives; resolve repeated local times (DST overlaps) by allowing the user to distinguish both occurrences, preferably with UTC offsets. Preserve an already unambiguous selected instant across reopening. Reuse existing tested rules where compatible; never silently select an unintended occurrence. Only display extra DST resolution UI when needed.
 - [ ] Today / 今天 resets Date Only to the current local calendar date. Now / 现在 resets Time Only to current local hour/minute and Date & Time to the current instant at minute precision. Reset affects only the draft and does not commit automatically.
@@ -115,7 +115,7 @@ Wireframes specify arrangement, not exact dimensions. Adjacent-month dates are m
 ## P5 — Focused Verification and Release
 
 - [ ] Unit test all three mode contracts, leap years, month-end/year boundaries, valid-day clamping, supported ranges, independent calendar browsing, adjacent-month selection, and mode-specific Today/Now behavior.
-- [ ] Test identical six-button configuration in both time-capable modes, including ±30m and ±15m, repeated adjustments, hour/minute rollover, modulo-24h time-only behavior versus datetime date rollover, and absence of day buttons in both modes.
+- [ ] Test the Date Only six-button configuration (±1 year, ±6 months, ±1 month), including six-month rollover and month-end clamping. Test identical six-button configuration in both time-capable modes, including ±30m and ±15m, repeated adjustments, hour/minute rollover, modulo-24h time-only behavior versus datetime date rollover, and absence of day buttons in both modes.
 - [ ] Test DST gaps/overlaps, elapsed-time arithmetic across transitions, date selection preserving local time where valid, and preservation of the resolved instant on reopen.
 - [ ] Test invalid typed values, long-press cancellation, Confirm/Cancel/close/Escape, keyboard/focus and representative host integrations. Check narrow mobile and desktop layouts, Chinese/English, light/dark and Safari/Chrome where available; report untested platforms honestly.
 - [ ] Run type checks, relevant unit tests, build, version/resource hash validation and targeted browser/offline smoke checks. Follow standard quick-release workflow; do not run exhaustive regression unless requested or a material regression warrants it.
@@ -124,7 +124,7 @@ Wireframes specify arrangement, not exact dimensions. Adjacent-month dates are m
 
 ## Acceptance Examples
 
-- Date Only: 31 Jan 2027 +1 Month = 28 Feb 2027; 29 Feb 2028 +1 Year = 28 Feb 2029.
+- Date Only: 31 Jan 2027 +1 Month = 28 Feb 2027; 29 Feb 2028 +1 Year = 28 Feb 2029; 31 Aug 2027 +6 Months = 29 Feb 2028; 31 Aug 2026 +6 Months = 28 Feb 2027.
 - Browsing another month or year does not change the selected date until a day is selected.
 - Time Only: 23:59 +1 minute = 00:00, without a date change or timezone conversion.
 - Date & Time: 31 Dec 2026 23:59 +1 minute = 1 Jan 2027 00:00 in a non-transition timezone.
