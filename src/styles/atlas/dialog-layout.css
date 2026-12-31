@@ -112,6 +112,7 @@
 }
 
 /* Geometry and loading state must be available before deferred tool CSS. */
+#events-dialog,
 #duration-dialog {
   width: min(620px, calc(100% - 20px));
   height: min(90dvh, 870px);

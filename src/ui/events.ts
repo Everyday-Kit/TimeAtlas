@@ -1,0 +1,249 @@
+import { $, t, zh } from "./dom";
+import { el, button } from "./elements";
+import { showDialogStatus } from "./dialogs";
+import { dropdown } from "./dropdown";
+import type { Ports } from "./ports";
+import { monthName } from "../domain/preferences";
+import { effective, local, offsetLabel } from "../domain/engine";
+import { events } from "../services/events";
+import type { EventRow } from "../domain/events";
+
+type Panel = Pick<
+  Ports,
+  | "state"
+  | "clock"
+  | "name"
+  | "dateText"
+  | "clockLabel"
+  | "selectTime"
+  | "lockedShare"
+>;
+const labels = () => ({
+  all: t("All Events", "全部天象"),
+  season: t("Equinoxes and Solstices", "二分二至"),
+  mar_equinox: t("March Equinox", "三月分点"),
+  jun_solstice: t("June Solstice", "六月至点"),
+  sep_equinox: t("September Equinox", "九月分点"),
+  dec_solstice: t("December Solstice", "十二月至点"),
+});
+function title(e: EventRow) {
+  return labels()[e.subtype as keyof ReturnType<typeof labels>] ?? e.subtype;
+}
+export function openEvents(
+  body: HTMLElement,
+  p: Panel,
+  reference: number,
+  signal: AbortSignal,
+) {
+  const { state, clock, name, dateText, clockLabel } = p;
+  const cities = [state.home, ...state.others].map((id) => clock(id));
+  let city = cities[0]!,
+    year = Math.max(1900, Math.min(2100, local(reference, city, true).year));
+  const controls = el("div", "", "event-controls"),
+    tabs = el("div", "", "astro-tabs"),
+    note = el("p", "", "event-reference"),
+    list = el("div");
+  body.replaceChildren(tabs, controls, note, list);
+  const field = (id: string, label: string) => {
+    const b = el("button");
+    b.id = "events-" + id;
+    b.setAttribute("aria-label", label);
+    controls.append(b);
+    return b;
+  };
+  const place = field("city", t("Clock", "时钟")),
+    period = field("year", t("Local Year", "当地年份")),
+    filter = field("filter", t("Event Type", "天象类型"));
+  dropdown(
+    place,
+    cities.map((c) => ({ value: c.id, label: name(c) })),
+    city.id,
+    { width: "fit" },
+  );
+  dropdown(
+    period,
+    Array.from({ length: 201 }, (_, i) => ({
+      label: String(i + 1900),
+      value: String(i + 1900),
+    })),
+    String(year),
+  );
+  const types = ["all", "season"] as const;
+  dropdown(
+    filter,
+    types.map((value) => ({ value, label: labels()[value] })),
+    "all",
+  );
+  let view = 0,
+    selected = "",
+    rows: EventRow[] | undefined,
+    cancel = () => {},
+    clean = () => {};
+  const buttons = [
+    t("Events", "天象"),
+    t("Calendar", "日历"),
+    t("Visibility", "可见性"),
+  ].map((label, i) => {
+    const b = el("button", label);
+    b.onclick = () => {
+      view = i;
+      render();
+    };
+    tabs.append(b);
+    return b;
+  });
+  const stamp = (ms: number, utc = false) => {
+    const zone = utc ? { zone: "UTC", fixedOffset: 0 } : city;
+    const wall = local(ms, zone, true);
+    return (
+      dateText(wall) +
+      " · " +
+      clockLabel(wall) +
+      (utc ? " UTC" : " " + offsetLabel(effective(ms, city, true)))
+    );
+  };
+  function details(e: EventRow) {
+    const heading = el("h3", title(e));
+    heading.tabIndex = -1;
+    const diff = Math.round((e.peak - reference) / 60000);
+    list.append(
+      heading,
+      el("p", stamp(e.peak)),
+      el("p", stamp(e.peak, true), "event-reference"),
+      el(
+        "p",
+        t("From reference", "相对参考时刻") +
+          " " +
+          (diff >= 0 ? "+" : "−") +
+          Math.floor(Math.abs(diff) / 60) +
+          t("h", "时") +
+          String(Math.abs(diff) % 60).padStart(2, "0") +
+          t("m", "分"),
+      ),
+    );
+    list.append(
+      el(
+        "p",
+        t(
+          "Global instant. Local visibility does not apply.",
+          "全球同一时刻，无需判断当地可见性。",
+        ),
+      ),
+    );
+    list.append(el("p", e.source + " · " + e.coverage, "event-reference"));
+    if (!p.lockedShare)
+      list.append(
+        button(t("Use Time", "使用此时间"), () => {
+          p.selectTime(e.peak);
+          $("events-dialog").close();
+        }),
+      );
+  }
+  function render() {
+    clean();
+    clean = () => {};
+    body.scrollTop = 0;
+    buttons.forEach((b, i) =>
+      b.setAttribute("aria-pressed", String(view === i)),
+    );
+    if (!rows) return;
+    list.replaceChildren();
+    const matches = rows.filter(
+      (e) =>
+        (filter.value === "all" || filter.value === e.type) &&
+        local(e.peak, city, true).year === year,
+    );
+    const next = matches.find((e) => e.peak >= reference);
+    if (view === 2 && matches.length) {
+      const e = matches.find((e) => e.id === selected) ?? next ?? matches[0]!;
+      selected = e.id;
+      const select = el("button");
+      select.setAttribute("aria-label", t("Event", "天象"));
+      dropdown(
+        select,
+        matches.map((row) => ({
+          label: title(row) + " · " + dateText(local(row.peak, city, true)),
+          value: row.id,
+        })),
+        selected,
+      );
+      select.onchange = () => {
+        selected = select.value;
+        render();
+        list.querySelector("button")?.focus();
+      };
+      list.append(select);
+      details(e);
+      return;
+    }
+    let group = "";
+    for (const e of matches) {
+      const month = local(e.peak, city, true).month;
+      const key =
+        view === 1
+          ? zh()
+            ? month + "月"
+            : monthName(month)
+          : e.peak < reference
+            ? t("Past", "已发生")
+            : t("Upcoming", "即将发生");
+      if (view === 0 && next && e.peak < reference) continue;
+      if (group !== key) {
+        list.append(el("h3", key));
+        group = key;
+      }
+      const b = el("button", "", "event-row");
+      b.dataset.type = e.type;
+      b.append(el("strong", title(e)), el("time", stamp(e.peak)));
+      b.onclick = () => {
+        selected = e.id;
+        view = 2;
+        render();
+        list.querySelector("h3")?.focus({ preventScroll: true });
+      };
+      list.append(b);
+    }
+    if (!matches.length)
+      list.append(
+        el("p", t("No matching events in this year.", "本年没有匹配的天象。")),
+      );
+  }
+  function load() {
+    cancel();
+    clean();
+    rows = undefined;
+    city = clock(place.value);
+    year = Number(period.value);
+    note.textContent =
+      t("Civil Time · Reference", "当地法定时间 · 参考时刻") +
+      " · " +
+      (city.fixedOffset === undefined ? city.zone + " · " : "") +
+      stamp(reference);
+    showDialogStatus(list, "calculating");
+    render();
+    const site =
+      city.type === "city" ? { lat: city.lat, lon: city.lon } : undefined;
+    cancel = events({ year, site }, (data) => {
+      if (signal.aborted) return;
+      if (data instanceof Error) {
+        list.replaceChildren(
+          button(t("Calculation Failed · Retry", "计算失败 · 重试"), load),
+        );
+        return;
+      }
+      rows = data;
+      render();
+    });
+  }
+  place.onchange = period.onchange = load;
+  filter.onchange = render;
+  signal.addEventListener(
+    "abort",
+    () => {
+      cancel();
+      clean();
+    },
+    { once: true },
+  );
+  load();
+}

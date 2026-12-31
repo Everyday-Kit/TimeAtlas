@@ -1,3 +1,4 @@
+import eventsCSS from "../styles/atlas/events.css?url";
 import calculatorCSS from "../styles/atlas/duration.css?url";
 import toolsCSS from "../styles/tools.css?url";
 import { toolStyle } from "../services/tool-style";
@@ -317,6 +318,28 @@ export function mount(signal: AbortSignal) {
       device.point = p;
     },
   });
+  const eventButton=$("events-open"), eventDialog=$("events-dialog");
+  function labelEvents(){eventButton.title=t("Astronomy","天文");eventButton.setAttribute("aria-label",eventButton.title)}
+  labelEvents();
+  window.addEventListener("dwk-language",labelEvents,{signal});
+  let session:AbortController|undefined;
+  eventDialog.addEventListener("close",()=>{session?.abort();$("events-body").replaceChildren()},{signal});
+  signal.addEventListener("abort",()=>session?.abort(),{once:true});
+  eventButton.onclick=async()=>{
+    finishMotion();
+    const reference=instant(), body=$("events-body");
+    session?.abort();
+    const task=session=new AbortController();
+    showDialogStatus(body);
+    openDialog("events-dialog");
+    try{
+      const [panel]=await Promise.all([import("./events"),toolStyle(eventsCSS),initAstronomy()]);
+      if(!task.signal.aborted&&eventDialog.open)
+        panel.openEvents(body,{state,clock,name,dateText,clockLabel,selectTime,lockedShare},reference,task.signal);
+    } catch{
+      if(!task.signal.aborted)showDialogStatus(body).textContent=t("Close and retry.","请关闭后重试。");
+    }
+  };
   mountDaylight(signal, {
     addCity: sharedView
       ? undefined

@@ -1,0 +1,65 @@
+#events-body {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#events-dialog .atlas-fixed-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
+.event-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 7px;
+}
+.event-controls button {
+  min-width: 0;
+  min-height: var(--button-height-normal);
+}
+.event-controls button:last-child {
+  grid-column: 1/-1;
+}
+.event-row {
+  width: 100%;
+  padding: 10px 2px;
+  text-align: left;
+  background: none;
+  color: inherit;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  font: inherit;
+}
+.event-row:hover,
+.event-row:focus-visible {
+  background: var(--soft);
+}
+.event-row strong,
+#events-body h3 {
+  color: var(--brand);
+}
+#events-body p {
+  line-height: 1.5;
+  margin: 9px 0;
+}
+#events-body h3 {
+  font-size: 15px;
+  margin: 14px 0 4px;
+}
+.event-reference,
+.event-row time {
+  color: var(--muted);
+  font-size: 13px;
+}
+#events-body .atlas-drop {
+  max-width: 100%;
+  min-height: var(--button-height-normal);
+}
+#events-body > div:last-child > .atlas-drop {
+  width: 100%;
+}
