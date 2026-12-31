@@ -14,7 +14,12 @@ export function packCalendars(dir) {
     if (file === "index.json" || !file.endsWith(".json")) continue;
     const data = readFileSync(folder + file);
     const value = JSON.parse(data);
-    if (value.area + ".json" !== file) throw Error(file);
+    if (
+      value.area + ".json" !== file ||
+      value.labelVersion !== 2 ||
+      value.labels.some(([en, zh]) => !en.trim() || !zh.trim())
+    )
+      throw Error("Invalid calendar labels in " + file);
     if (standalone.has(value.area)) continue;
     if (bytes + data.length > 48000) {
       bytes = 0;

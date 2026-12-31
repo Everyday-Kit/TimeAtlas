@@ -32,6 +32,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Check reviewed offline calendars
+        run: |
+          python -m pip install -r scripts/holiday-requirements.txt
+          python scripts/test_holiday_names.py
+          python scripts/holidays_build.py --check
       - name: Install Playwright
         run: python -m pip install playwright==1.62.0
       - name: Quick Chromium smoke test

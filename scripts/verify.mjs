@@ -74,14 +74,32 @@ const sourceIndex = JSON.parse(
   readFileSync("public/holidays/index.json", "utf8"),
 );
 assert.deepEqual(Object.keys(calendarIndex), Object.keys(sourceIndex));
+// Include comparative fixtures without a catalogue city (Scotland and Wales).
+const packedAreas = new Map();
+for (const file of files.filter((f) =>
+  /^holidays\/(?!index\.)[^/]+\.json$/.test(f),
+)) {
+  const payload = JSON.parse(read(file));
+  for (const data of payload.area ? [payload] : Object.values(payload)) {
+    assert(!packedAreas.has(data.area), data.area);
+    packedAreas.set(data.area, data);
+  }
+}
+for (const file of readdirSync("public/holidays")) {
+  if (!file.endsWith(".json") || file === "index.json") continue;
+  const area = file.slice(0, -5);
+  assert.deepEqual(
+    packedAreas.get(area),
+    JSON.parse(readFileSync("public/holidays/" + file, "utf8")),
+  );
+  packedAreas.delete(area);
+}
+assert.equal(packedAreas.size, 0);
 for (const [city, area] of Object.entries(sourceIndex)) {
   const route = calendarIndex[city];
   const file = Array.isArray(route) ? route[0] : route;
   const data = JSON.parse(read("holidays/" + file + ".json"));
-  assert.deepEqual(
-    Array.isArray(route) ? data[area] : data,
-    JSON.parse(readFileSync("public/holidays/" + area + ".json", "utf8")),
-  );
+  assert.equal((Array.isArray(route) ? data[area] : data).area, area);
 }
 const entry = read(files.find((f) => /^assets\/index-.*\.js$/.test(f)));
 for (const path of files.filter(

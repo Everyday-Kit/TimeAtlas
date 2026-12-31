@@ -12,6 +12,7 @@ import {
 import { defaultProfile, status } from "../../src/domain/planner";
 import { parseInput } from "../../src/domain/engine";
 import { timeline } from "../../src/domain/meeting";
+import { holidayName, sourceName } from "../../src/ui/holiday-name";
 const data = (area: string): Dataset =>
   JSON.parse(readFileSync("public/holidays/" + area + ".json", "utf8"));
 const work = (area: string) => ({
@@ -124,4 +125,34 @@ test("recommendations reject days off, including meetings crossing local midnigh
     ["work", "off"],
   );
   assert.equal(timeline({ start, end }, city, night, true).excluded[60], 30);
+});
+
+test("Calendar presentation preserves source, local meaning and compact labels", () => {
+  const label = (area: string, date: string) =>
+    resolveDay(date, work(area)).label!;
+  for (const area of ["HK", "US-NY"]) {
+    const entry = label(area, key);
+    assert.equal(holidayName(entry, true), "元旦");
+    assert.equal(holidayName(entry, false), "New Year's Day");
+  }
+  assert.match(sourceName(label("HK", key)), /一月一日/);
+  assert.equal(label("HK", "2027-12-27")[1], "圣诞节后首个非星期日");
+  assert.equal(label("HK", "2027-02-09")[1], "春节（初四）（补假）");
+  const sar = label("HK", "2029-07-02");
+  assert.equal(holidayName(sar, true, true), "香港特区成立日（补假）");
+  assert.equal(holidayName(sar, true), "香港特区成立纪念日（补假）");
+  assert.equal(label("HK", "2033-10-01")[1], "重阳节 · 国庆节");
+  assert.equal(label("CN", "2020-10-01")[1], "中秋节 · 国庆节");
+  assert.equal(label("JP", "2026-09-22")[1], "国民假日");
+  assert.deepEqual(label("JP", "2020-02-24").slice(1, 3), ["补假", "observed"]);
+  assert.equal(label("KR", "2020-08-17")[2], "public");
+  assert.equal(label("KR", "2025-05-06")[3]?.flags, "oo");
+  assert.equal(label("ES-MD", "2020-11-02")[2], "observed");
+  const estimated = resolveDay("2028-02-28", work("SG"));
+  assert.equal(estimated.label?.[1], "开斋节（补假，推定）");
+  assert.equal(estimated.quality, "rules");
+  for (const area of ["UA", "LK"]) {
+    assert.equal(countdown("2030-01-01", work(area)), undefined);
+    assert.equal(resolveDay("2030-01-01", work(area)).quality, "unknown");
+  }
 });

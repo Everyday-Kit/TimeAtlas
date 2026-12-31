@@ -121,3 +121,10 @@
 .holiday-editor [role="alert"] {
   color: var(--danger);
 }
+.holiday-source summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 2;
+  min-height: 24px;
+}

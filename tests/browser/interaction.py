@@ -39,6 +39,10 @@ with sync_playwright() as pw:
   p.set_viewport_size(original_viewport)
   # Minimal presentation must not mutate either saved stretch state.
   def verify_home_baseline():
+   # Content-visibility can defer offscreen cards. Check the first visible secondary status.
+   assert p.locator('.atlas-card-top > div > .atlas-work-status').first.evaluate("""e=>
+     e.clientWidth>0 && e.getBoundingClientRect().right<=e.closest('.atlas-card-top').querySelector('.atlas-city').getBoundingClientRect().left+1
+   """)
    assert p.locator('.atlas-home').first.evaluate("""e=>{
      const label=e.querySelector(':scope > span'),status=e.querySelector('.atlas-work-status');
      if (!label || !status || status.hidden) return false;

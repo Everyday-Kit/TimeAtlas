@@ -33,6 +33,9 @@ export async function loadCalendars(ids: string[]) {
           : area
             ? await get<Dataset>(area)
             : null;
+        const expected = Array.isArray(area) ? area[1] : area;
+        if (value && (value.labelVersion !== 2 || value.area !== expected))
+          throw Error("Incompatible holiday data");
         loaded.set(id, value ?? null);
       } catch {
         loaded.set(id, null);

@@ -14,8 +14,20 @@ export interface Calendar {
   entries: Exception[];
 }
 export type Calendars = Record<string, Calendar>;
-export type Label = [string, string, "public" | "observed" | "work"];
+type LabelMetadata = {
+  en?: string;
+  zh?: string;
+  flags?: string;
+  short?: [string, string];
+};
+export type Label = [
+  string,
+  string,
+  "public" | "observed" | "work",
+  LabelMetadata?,
+];
 export interface Dataset {
+  labelVersion: 2;
   area: string;
   source: string;
   updated: string;

@@ -1,3 +1,4 @@
+import { holidayName } from "./holiday-name";
 import { countdown, resolveDay } from "../domain/calendar";
 import type { Clock, Wall } from "../domain/types";
 import type { createArtwork } from "../data/artwork";
@@ -297,10 +298,11 @@ export function createCardGrid(
       status = G.status(p, pr),
       day = resolveDay(date, pr);
     if (work.dataset.status !== status) work.dataset.status = status;
+    const official = day.forced && !day.manual ? day.label : undefined;
     const label =
       day.forced === "off"
         ? day.custom?.map((x) => x.name).join(" / ") ||
-          (!day.manual && day.label && ((zh() && day.label[1]) || day.label[0]))
+          (official && holidayName(official, zh(), true))
         : "";
     const base =
       label ||
@@ -316,8 +318,15 @@ export function createCardGrid(
     const title = unknown
       ? base +
         t(" · Holiday data pending or incomplete", " · 假日数据加载中或不完整")
-      : base;
-    if (work.title !== title) work.title = title;
+      : official
+        ? (day.forced === "work" ? base + " · " : "") +
+          holidayName(official, zh())
+        : base;
+    if (work.title !== title) {
+      work.title = title;
+      work.setAttribute("role", "note");
+      work.setAttribute("aria-label", title);
+    }
     if (state.minimalCards || playing() || lockedShare || c.type !== "city")
       return;
     const prior = previous.get(ref);

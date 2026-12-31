@@ -1,3 +1,4 @@
+import { holidayName, sourceName } from "./holiday-name";
 import { el, button } from "./elements";
 import { t, zh } from "./dom";
 import {
@@ -7,6 +8,7 @@ import {
   type Calendar,
   type Exception,
   type Schedule,
+  type Label,
 } from "../domain/calendar";
 import { compactDateText, dateText } from "../domain/preferences";
 import { parseInput } from "../domain/engine";
@@ -21,6 +23,7 @@ type Row = {
   name: string;
   kind: string;
   custom?: Exception;
+  label?: Label;
   effect: string;
 };
 
@@ -79,7 +82,7 @@ export function holidays(
   for (const key of Object.keys(y?.days ?? {})) {
     const day = resolveDay(key, pr),
       label = day.label!;
-    const name = zh() && label[1] ? label[1] : label[0];
+    const name = holidayName(label, zh());
     const effect =
       day.manual === "work"
         ? t("Overridden · Working Day", "已覆盖 · 上班")
@@ -92,13 +95,13 @@ export function holidays(
     if (
       prev &&
       label[2] !== "work" &&
-      prev.name === name &&
-      prev.kind === label[2] &&
+      prev.label === label &&
       prev.effect === effect &&
       shiftDate(prev.end, 1) === key
     )
       prev.end = key;
-    else rows.push({ start: key, end: key, name, kind: label[2], effect });
+    else
+      rows.push({ start: key, end: key, name, label, kind: label[2], effect });
   }
   for (const e of calendar.entries)
     if (e.end >= first && e.start <= last)
@@ -125,8 +128,7 @@ export function holidays(
     const label = day.label;
     const name =
       day.custom?.map((e) => e.name).join(" / ") ||
-      (zh() && label?.[1]) ||
-      label?.[0];
+      (label && holidayName(label, zh()));
     const next = button(
       t("Next Listed Holiday", "下一已知假日") +
         " · " +
@@ -280,9 +282,7 @@ export function holidays(
           ? custom
             ? t("Working Day", "工作日")
             : t("Adjusted Workday", "调休上班")
-          : row.kind === "observed"
-            ? t("Observed", "补假")
-            : t("Day Off", "休息日");
+          : t("Day Off", "休息日");
       box.append(
         title,
         date,
@@ -297,6 +297,14 @@ export function holidays(
             .join(" · "),
         ),
       );
+      if (row.label) {
+        const source = el("details", "", "holiday-source");
+        source.append(
+          el("summary", t("Source Name", "来源名称")),
+          el("small", sourceName(row.label)),
+        );
+        box.append(source);
+      }
       if (custom) {
         const actions = el("div", "", "holiday-tools");
         actions.append(
