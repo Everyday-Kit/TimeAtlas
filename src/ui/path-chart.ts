@@ -14,7 +14,7 @@ import {
 } from "../domain/paths";
 import { local, offset, offsetLabel, MIN } from "../domain/engine";
 import { svg, t } from "./dom";
-import { drawDisk, diskIcon, riseSetIcon } from "./sky-labels";
+import { drawDisk, diskIcon, riseSetIcon, seasonColors } from "./sky-labels";
 import { chartInput } from "./chart-input";
 import type { Ports } from "./ports";
 
@@ -185,7 +185,7 @@ export function pathChart(
         t("Winter", "冬至"),
       ];
       seasons(+day.slice(0, 4), site.zone).forEach((date, i) => {
-        const stroke = ["#339779", "#cc7720", "#ad6494", "#5480bf"][i]!;
+        const stroke = seasonColors[i]!;
         for (const a of arcs(date, site, "sun")) line(a, stroke, "4 3");
         const item = document.createElement("span");
         item.style.color = stroke;

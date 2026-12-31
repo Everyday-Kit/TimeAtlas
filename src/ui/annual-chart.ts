@@ -7,6 +7,7 @@ import { cities } from "../data/cities";
 import { chartInput } from "./chart-input";
 import type { Ports } from "./ports";
 import { svg, t, zh } from "./dom";
+import { seasonColors } from "./sky-labels";
 
 const hour = 60 * MIN;
 const colors = ["var(--track-moon)", "#c3664c", "#279779", "#ad69bb"];
@@ -23,6 +24,15 @@ export function annualChart(
   openDay: (at: number) => void,
   signal: AbortSignal,
 ) {
+  const seasonNames = [
+    t("Spring Equinox", "春分"),
+    t("Summer Solstice", "夏至"),
+    t("Autumn Equinox", "秋分"),
+    t("Winter Solstice", "冬至"),
+  ];
+  const seasonKey = seasonNames.map((name, i) =>
+    `<span><svg viewBox="0 0 12 16" aria-hidden="true" style="color:${seasonColors[i]}"><circle cx="6" cy="3" r="2.2" fill="currentColor"/><path d="M6 6V15" fill="none" stroke="currentColor" stroke-width="0.9"/></svg>${name}</span>`,
+  ).join("");
   box.innerHTML = `<div class="astro-controls annual-options"><select id="annual-year" aria-label="${t("Year", "年份")}"></select>
  <label><input type="checkbox">${t("Civil Twilight", "民用晨昏")}</label></div>
  <div class="annual-plot"><div class="annual-status" role="status" aria-live="polite"></div></div>
@@ -31,7 +41,8 @@ export function annualChart(
  <span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M1 10Q6 0 11 6T19 2" fill="none" stroke="var(--track-moon)" stroke-width="2" stroke-linecap="round"/></svg>${t("Duration", "时长")}</span>
  <span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M6 1V11M14 1V11" fill="none" stroke="#c64648" stroke-width="2"/></svg>${t("Offset Change", "时差变化")}</span>
  <span class="annual-key-twilight" hidden><i aria-hidden="true"></i>${t("Civil Twilight", "民用晨昏")}</span>
- </div><div>${t("Hours elapsed since local day began", "纵轴为当地当日起经过的小时数")}</div></div>
+ </div><div class="annual-key-seasons">${seasonKey}</div>
+ <div>${t("Hours elapsed since local day began", "纵轴为当地当日起经过的小时数")}</div></div>
  <div class="astro-values"></div><div class="annual-legend"></div>
  <div class="astro-controls"><select id="compare-city" aria-label="${t("Compare City", "对比城市")}"></select></div>
  <div class="hint annual-extremes"></div><div class="hint annual-seasons season-grid"></div>
@@ -256,19 +267,9 @@ export function annualChart(
     box.querySelector<HTMLElement>(".annual-key-twilight")!.hidden = !twilight.checked;
     if (twilight.checked) band("twilight", "#b9a7de");
     band("intervals", "#edbd5b");
-    data.forEach((d, i) => {
-      if (d?.jump) path("M" + x(i) + " 10V200", "#c64648", 1.3);
-    });
-
-    for (const date of marks) {
-      const xx = x(dates.indexOf(date));
-      path("M" + xx + " 10V200", "currentColor", 1, 0.32);
-      base.append(svg("circle", { cx: xx, cy: 7, r: 3, fill: "currentColor" }));
-    }
-    const seasonNames = [t("Spring", "春分"), t("Summer", "夏至"), t("Autumn", "秋分"), t("Winter", "冬至")];
     box.querySelector(".annual-seasons")!.replaceChildren(...marks.map((m, i) => {
       const item = document.createElement("span");
-      item.textContent = seasonNames[(i + (site.lat < 0 ? 2 : 0)) % 4] + " " + m.slice(5);
+      item.textContent = seasonNames[i]! + " " + m.slice(5);
       return item;
     }));
     legend.replaceChildren();
@@ -295,6 +296,20 @@ export function annualChart(
       }
       legend.append(el);
     });
+    // Draw the seasonal lines first, then offset changes; coincident dates
+    // retain a red line and the colored season dot above it.
+    const dots: SVGElement[] = [];
+    marks.forEach((date, i) => {
+      const dayIndex = dates.indexOf(date);
+      if (dayIndex < 0) return;
+      const xx = x(dayIndex), color = seasonColors[i]!;
+      path("M" + xx + " 10V200", color, 0.9, 0.8);
+      dots.push(svg("circle", { cx: xx, cy: 6, r: 2.7, fill: color, "data-season": i }));
+    });
+    data.forEach((d, i) => {
+      if (d?.jump) path("M" + x(i) + " 10V200", "#c64648", 1.3);
+    });
+    base.append(...dots);
     const complete = tracks.every((r) => r.done);
     status.dataset.complete = String(complete && !tracks.some((r) => r.error));
     status.textContent = tracks.some((r) => r.error)
@@ -344,18 +359,25 @@ export function annualChart(
       const xx = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x;
       let next = Math.floor(((xx - 27) * dates.length) / 366);
       if (e.type === "pointerup") {
-        // Snap only on release, to the nearest visible offset-change line.
-        // Measure tolerance in CSS pixels so mobile and desktop behave alike.
-        let distance = 12;
+        // Snap on release only. Offset changes have priority over seasons,
+        // and the closest marker within each class wins (CSS pixels).
         const scale = Math.hypot(m.a, m.b);
-        tracks[0]?.data.forEach((d, i) => {
-          if (!d?.jump) return;
-          const candidate = Math.abs(x(i) - xx) * scale;
-          if (candidate < distance) {
-            distance = candidate;
-            next = i;
+        const nearest = (indices: number[]) => {
+          let best = -1, distance = 12;
+          for (const i of indices) {
+            if (i < 0) continue;
+            const candidate = Math.abs(x(i) - xx) * scale;
+            if (candidate < distance) {
+              distance = candidate;
+              best = i;
+            }
           }
-        });
+          return best;
+        };
+        const jump = nearest(tracks[0]?.data.flatMap((d, i) => d?.jump ? [i] : []) ?? []);
+        const season = jump < 0 ? nearest(marks.map((date) => dates.indexOf(date))) : -1;
+        if (jump >= 0) next = jump;
+        else if (season >= 0) next = season;
       }
       show(next);
     },

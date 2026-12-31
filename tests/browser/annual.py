@@ -52,11 +52,20 @@ with sync_playwright() as pw:
           const row=document.querySelector('.annual-options').getBoundingClientRect();
           const year=document.querySelector('#annual-year').getBoundingClientRect();
           const label=document.querySelector('.annual-options label').getBoundingClientRect();
-          return year.width<=105 && label.left>=year.right && Math.abs((year.top+year.bottom-label.top-label.bottom)/2)<1 &&
+          const centered=Math.abs((year.left+year.right-row.left-row.right)/2)<1;
+          const stacked=label.top>=year.bottom-1;
+          const beside=label.left>=year.right && Math.abs((year.top+year.bottom-label.top-label.bottom)/2)<1;
+          return year.width<=105 && centered && (stacked || beside) &&
             label.right<=row.right+1 && [...document.querySelectorAll('.annual-actions button:not([hidden])')].every(b=>Math.abs(b.getBoundingClientRect().height-34)<1);
         }""")
         assert p.locator(".annual-key-items > span:not([hidden])").count() == 3
         assert p.locator(".annual-seasons > span").count()==4
+        assert p.locator(".annual-key-seasons > span").count()==4
+        assert p.evaluate("""()=>{
+          const first=document.querySelector('.annual-key-items').getBoundingClientRect();
+          const second=document.querySelector('.annual-key-seasons').getBoundingClientRect();
+          return second.top>=first.bottom && getComputedStyle(document.querySelector('#annual-year')).textAlign==='center';
+        }""")
         assert p.locator(".annual-key-items svg path[d='M6 1V11M14 1V11']").count()==1
         assert p.locator(".annual-status").evaluate("e=>getComputedStyle(e).position==='absolute'")
         assert p.evaluate("""()=>{
@@ -93,6 +102,37 @@ with sync_playwright() as pw:
           const snapped=Number(chart.getAttribute('aria-valuenow'));
           send('pointerdown',20);send('pointerup',20);
           return free!==expected && snapped===expected && Number(chart.getAttribute('aria-valuenow'))!==expected;
+        }""")
+        assert chart.evaluate("""chart=>{
+          const dots=[...chart.querySelectorAll('circle[data-season]')];
+          if(dots.length!==4 || new Set(dots.map(c=>c.getAttribute('fill'))).size!==4)return false;
+          const m=chart.getScreenCTM();
+          const selected=()=>Number(chart.getAttribute('aria-valuenow'));
+          const index=x=>Math.round((x-27)*Number(chart.getAttribute('aria-valuemax'))/366-.5)+1;
+          const coord=x=>new DOMPoint(x,100).matrixTransform(m);
+          const send=(type,pt)=>chart.dispatchEvent(new PointerEvent(type,{
+            pointerId:88,isPrimary:true,button:0,clientX:pt.x,clientY:pt.y
+          }));
+          const summerX=Number(dots[1].getAttribute('cx'));
+          const summer=coord(summerX);
+          const near={x:summer.x+5,y:summer.y};
+          send('pointerdown',near);
+          const free=selected();
+          send('pointerup',near);
+          if(free===index(summerX) || selected()!==index(summerX))return false;
+          const red=chart.querySelector('path[stroke="#c64648"]');
+          const redX=Number(red.getAttribute('d').split(' ')[0].slice(1));
+          const springX=Number(dots[0].getAttribute('cx'));
+          const spring=coord(springX), offset=coord(redX);
+          // If their hit regions overlap at this viewport, release closer
+          // to spring but within 12px of red: the offset change must win.
+          const gap=Math.abs(offset.x-spring.x);
+          if(gap<22){
+            const toward={x:spring.x+(offset.x-spring.x)*.45,y:spring.y};
+            send('pointerdown',toward);send('pointerup',toward);
+            if(selected()!==index(redX))return false;
+          }
+          return true;
         }""")
         count = len(workers)
         start()

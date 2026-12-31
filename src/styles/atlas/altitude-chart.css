@@ -206,17 +206,37 @@
 }
 
 #astro-panel .annual-options {
-  justify-content: space-between;
-  flex-wrap: nowrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 8px;
 }
 #astro-panel #annual-year {
-  width: 100px;
+  grid-column: 2;
+  width: 100%;
   min-width: 0;
-  flex: 0 1 100px;
+  text-align: center;
+  text-align-last: center;
 }
 .annual-options label {
-  flex: none;
-  white-space: nowrap;
+  grid-column: 3;
+  justify-self: end;
+  min-width: 0;
+  white-space: normal;
+}
+@media (max-width: 420px) {
+  #astro-panel .annual-options {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  #astro-panel #annual-year {
+    grid-column: 1;
+    width: 100px;
+  }
+  .annual-options label {
+    grid-column: 1;
+    justify-self: center;
+  }
 }
 #astro-panel .annual-actions .atlas-btn,
 #astro-panel .astro-use {
@@ -255,14 +275,21 @@
 .annual-extremes {
   min-height: 1.6em;
 }
-.annual-key-items {
+.annual-chart-key {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.annual-key-items,
+.annual-key-seasons {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
   gap: 4px 12px;
 }
-.annual-key-items > span {
+.annual-key-items > span,
+.annual-key-seasons > span {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -275,6 +302,14 @@
   height: 10px;
   flex: none;
 }
+.annual-key-seasons svg {
+  width: 12px;
+  height: 16px;
+  flex: none;
+}
+.annual-key-seasons {
+  gap: 2px 8px;
+}
 .annual-key-gold {
   background: #edbd5b;
   border-radius: 2px;
@@ -286,6 +321,7 @@
 }
 .season-grid:empty { display: none; }
 .season-grid > span { white-space: nowrap; }
+.annual-seasons > span { white-space: normal; }
 .path-events { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; margin-top: 4px; }
 .rise-set-label, #sky-events dt, #sky-moon-events dt { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 .rise-set-icon { width: 17px; height: 17px; flex: none; vertical-align: middle; }
