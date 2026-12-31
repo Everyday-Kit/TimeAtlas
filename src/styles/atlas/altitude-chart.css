@@ -206,37 +206,19 @@
 }
 
 #astro-panel .annual-options {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr);
-  align-items: center;
-  gap: 4px 8px;
+  justify-content: space-between;
+  flex-wrap: nowrap;
 }
 #astro-panel #annual-year {
-  grid-column: 2;
-  width: 100%;
+  width: 100px;
   min-width: 0;
-  text-align: center;
-  text-align-last: center;
+  flex: 0 1 100px;
+  text-align: start;
+  text-align-last: start;
 }
 .annual-options label {
-  grid-column: 3;
-  justify-self: end;
-  min-width: 0;
-  white-space: normal;
-}
-@media (max-width: 420px) {
-  #astro-panel .annual-options {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-  }
-  #astro-panel #annual-year {
-    grid-column: 1;
-    width: 100px;
-  }
-  .annual-options label {
-    grid-column: 1;
-    justify-self: center;
-  }
+  flex: none;
+  white-space: nowrap;
 }
 #astro-panel .annual-actions .atlas-btn,
 #astro-panel .astro-use {

@@ -52,11 +52,10 @@ with sync_playwright() as pw:
           const row=document.querySelector('.annual-options').getBoundingClientRect();
           const year=document.querySelector('#annual-year').getBoundingClientRect();
           const label=document.querySelector('.annual-options label').getBoundingClientRect();
-          const centered=Math.abs((year.left+year.right-row.left-row.right)/2)<1;
-          const stacked=label.top>=year.bottom-1;
-          const beside=label.left>=year.right && Math.abs((year.top+year.bottom-label.top-label.bottom)/2)<1;
-          return year.width<=105 && centered && (stacked || beside) &&
-            label.right<=row.right+1 && [...document.querySelectorAll('.annual-actions button:not([hidden])')].every(b=>Math.abs(b.getBoundingClientRect().height-34)<1);
+          return year.width<=105 && Math.abs(year.left-row.left)<1 &&
+            Math.abs(label.right-row.right)<1 && label.left>=year.right &&
+            Math.abs((year.top+year.bottom-label.top-label.bottom)/2)<1 &&
+            [...document.querySelectorAll('.annual-actions button:not([hidden])')].every(b=>Math.abs(b.getBoundingClientRect().height-34)<1);
         }""")
         assert p.locator(".annual-key-items > span:not([hidden])").count() == 3
         assert p.locator(".annual-seasons > span").count()==4
@@ -64,7 +63,16 @@ with sync_playwright() as pw:
         assert p.evaluate("""()=>{
           const first=document.querySelector('.annual-key-items').getBoundingClientRect();
           const second=document.querySelector('.annual-key-seasons').getBoundingClientRect();
-          return second.top>=first.bottom && getComputedStyle(document.querySelector('#annual-year')).textAlign==='center';
+          const yearStyle=getComputedStyle(document.querySelector('#annual-year'));
+          const entries=[...document.querySelectorAll('.annual-key-seasons > span')];
+          const dates=[...document.querySelectorAll('.annual-seasons > span')];
+          const dots=[...document.querySelectorAll('.annual circle[data-season]')];
+          const colors=entries.map(e=>getComputedStyle(e).color);
+          return second.top>=first.bottom && ['start','left'].includes(yearStyle.textAlign) &&
+            ['start','left','auto'].includes(yearStyle.textAlignLast) && new Set(colors).size===4 &&
+            entries.every((e,i)=>getComputedStyle(e.querySelector('svg')).color===colors[i] &&
+              getComputedStyle(dates[i]).color===colors[i] &&
+              getComputedStyle(dots[i]).fill===colors[i]);
         }""")
         assert p.locator(".annual-key-items svg path[d='M6 1V11M14 1V11']").count()==1
         assert p.locator(".annual-status").evaluate("e=>getComputedStyle(e).position==='absolute'")

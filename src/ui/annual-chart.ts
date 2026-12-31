@@ -31,7 +31,7 @@ export function annualChart(
     t("Winter Solstice", "冬至"),
   ];
   const seasonKey = seasonNames.map((name, i) =>
-    `<span><svg viewBox="0 0 12 16" aria-hidden="true" style="color:${seasonColors[i]}"><circle cx="6" cy="3" r="2.2" fill="currentColor"/><path d="M6 6V15" fill="none" stroke="currentColor" stroke-width="0.9"/></svg>${name}</span>`,
+    `<span style="color:${seasonColors[i]}"><svg viewBox="0 0 12 16" aria-hidden="true"><circle cx="6" cy="3" r="2.2" fill="currentColor"/><path d="M6 6V15" fill="none" stroke="currentColor" stroke-width="0.9"/></svg>${name}</span>`,
   ).join("");
   box.innerHTML = `<div class="astro-controls annual-options"><select id="annual-year" aria-label="${t("Year", "年份")}"></select>
  <label><input type="checkbox">${t("Civil Twilight", "民用晨昏")}</label></div>
@@ -269,6 +269,7 @@ export function annualChart(
     band("intervals", "#edbd5b");
     box.querySelector(".annual-seasons")!.replaceChildren(...marks.map((m, i) => {
       const item = document.createElement("span");
+      item.style.color = seasonColors[i]!;
       item.textContent = seasonNames[i]! + " " + m.slice(5);
       return item;
     }));
