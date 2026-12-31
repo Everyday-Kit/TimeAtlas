@@ -5,13 +5,29 @@ TimeAtlas maps the 112 catalogue IDs to jurisdictions in [holiday-areas.txt](scr
 ## What the data means
 
 - [python-holidays](https://github.com/vacanza/holidays) 0.111 supplies public holidays only, including subdivisions, substitutes and explicit weekend workdays. See the bundled [license](public/holidays/LICENSE.txt) and [contributors](public/holidays/CONTRIBUTORS.txt). Its public category, weekend workdays and available English and Chinese translations fit the offline generator. [date-holidays](https://github.com/commenthol/date-holidays) also supports regional rules and substitutes. We use one source to avoid conflicting holiday classifications and keep both libraries out of the browser.
-- The 2020–2035 window is a coverage target. Confirmed means an annual notice was checked against the full replacement table in [holiday-official.json](scripts/holiday-official.json). See the State Council [2026](https://www.gov.cn/zhengce/zhengceku/202511/content_7047091.htm) and [2027](https://www.gov.cn/zhengce/content/202611/content_7085101.htm) schedules and Hong Kong's [2027 statutory holidays](https://www.labour.gov.hk/eng/news/latest_holidays2027.htm). Hong Kong follows statutory holidays, with Christmas Day used for the employer choice. General bank closures may differ.
-- Rules are estimates even for historical years. Partial years may miss regional closures, lunar dates or future adjustments. Announcements take precedence over generated rules. Ukraine 2023–35 and Sri Lanka 2028–35 currently have unknown coverage. Outside coverage and while loading, unlisted days use the regular schedule. A question mark or ellipsis indicates uncertainty. Optional, half-day and commemorative categories are excluded. No employer, municipal or exchange schedule is implied.
-- The index resolves city IDs. Each dataset contains an area, update date, source, label dictionary and years with quality, optional source and ISO date to label-index mappings. Each label has English and Simplified Chinese display text. Coincident holidays share one date. US state and government closures do not guarantee private-sector leave. Each file is fetched once per release as needed after first paint and cached by the verified service worker. No runtime calendar API is used.
+- See the [jurisdiction review, primary evidence and external comparison workflow](docs/calendar-review.md), [comparison summary](docs/calendar-comparison.tsv) and [annual counts and date changes](docs/calendar-changes.md). Scope is the public calendar, with the stated local conventions. Government, employer, municipality, bank and exchange schedules may differ. No universal holiday is assumed.
+
+### Annual confidence and local dates
+
+| Annual grade | Meaning |
+| --- | --- |
+| Confirmed | A complete annual table checked against an official publication for the stated scope, including work overrides. Specific dates can still await a decision. |
+| Verified | Applicable law and corroborating evidence support this year's rules or a documented full-year suspension. |
+| Rules | The pinned public rules yield records. Annual applicability has not been independently established. |
+| Partial | An explicit jurisdiction/year limitation or only part of a year verified. Missing records cannot establish a working day. |
+| Unknown | No usable records or bounded evidence, including years outside 2020–35. |
+
+The generator reads [evidence](scripts/holiday-evidence.json) and [targeted corrections](scripts/holiday-corrections.json). A full announcement supersedes upstream and must never be patched. Check the original name before removing or replacing a date. A scope reference provides context only. A checked date or fixed statutory date can be reliable in a partial calendar. An observed flag describes the type of date. An estimate flag on any component takes priority over annual confidence. Suspension bounds apply only to complete civil dates. The weekly schedule still determines availability in that interval.
+
+Manual entries and legacy rest dates win. Disabled sources are ignored. Unlisted dates in limited calendars fall back to the weekly schedule. Cards show a hollow dot for unresolved dates and an ellipsis only while loading. Titles and accessible labels disclose estimates. Unknown and tentative dates stop countdowns. Rule projections use ≈. Meeting warnings account for the local dates actually consulted, including an overnight shift's start. Personal data stays local.
+
+### Release migration
+
+Source dates remain ISO. Version 1 batches omit the redundant year from each date key and retain labelVersion 2. Default datasets stay independently addressable. The shared decoder expands only a requested region. Verification compares every expanded record to the generator output. The loader rejects stale batch shapes and mismatched areas. Full versioned worker inventories isolate upgrades. Backups, links, exports and private calendars require no conversion.
 
 ## Reviewing names
 
-The generator selects the complete announcement or public calendar before translating. It requests en_US, records the source language in the inventory and retains the upstream Chinese if supplied. Names in the source disclosure are verbatim input to normalization, including the curated announcement table. They may differ from statutory wording. Only the annual source link identifies a checked notice.
+The generator selects the complete announcement or public calendar before translating. It requests en_US, records the source language in the inventory and retains the upstream Chinese if supplied. Names in the source disclosure are verbatim input to normalization, including the curated announcement table. They may differ from statutory wording. Annual links identify legal or notice evidence. Scoped corrections are identified separately.
 
 1. Inspect the inventory by jurisdiction, source, dates, language, compound parts, substitution dates, estimates and unresolved keys. Check unfamiliar names against local notices and the pinned country module. Review new appearances of ambiguous names even when another region already uses the same spelling. Avoid guesses for generic closures. The explicit GENERIC list in [holiday_names.py](scripts/holiday_names.py) is included in the inventory.
 2. In [holiday-names.tsv](scripts/holiday-names.tsv) enter an exact English source key and Simplified Chinese name. Optional fields provide an English Title Case correction, then both card abbreviations. A second field beginning with = points to an equivalent canonical key. Unknown keys fail generation. Never edit generated JSON or use an online translator in the app.
@@ -62,4 +78,21 @@ npm run build
 
 For display-only edits run the dry run and write with `--names-only` after reviewing the inventory. This mode checks every original name, date, work/rest effect, city mapping, coverage grade and source before allowing a confirmed label change. Run the ordinary `--check` afterwards. Check the regenerated files, packed size and both locales offline. Keep genuine corrections in a separate review.
 
-Review upstream releases and pins together, update UPDATED and extend LAST only with evidence. Verify missing years and the partial list. To confirm a jurisdiction-year, enter a full annual source URL, inclusive MMDD periods with names, optional observed dates and an explicit work list. Use the dry run to review dates, provenance, warnings and sizes. The generator refuses lost confirmations and contradictions. For a verified correction to a confirmed year, review the diff with --correct-confirmed before adding --write. Commit generator, sources and output together. Build with full git history after committing to derive the version, rewrite URLs and verify the complete cache. Check Pages and offline readiness after publishing.
+Review upstream releases and pins together, update UPDATED and extend LAST only with evidence. Re-run the linked comparison workflow. Check missing years, limitation ranges, approved dates, links, and all verified grades against current evidence. Keep each reviewed authority, effective scope and reason in the ledger. Review June and December updates manually, plus corrections when announced. To confirm a jurisdiction-year, enter a full annual source URL, inclusive MMDD periods with names, optional observed dates and an explicit work list. Use the dry run to review dates, provenance, warnings and sizes. The generator refuses lost confirmations and contradictions. For a verified correction to a confirmed year, review the diff with --correct-confirmed before adding --write. Commit generator, sources and output together. Build with full git history after committing to derive the version, rewrite URLs and verify the complete cache. Check Pages and offline readiness after publishing.
+
+### Reproduce release checks
+
+From the root, substitute the intended baseline commit for future reviews. Supply a previous dist directory to storage.py when checking a real upgrade. Set CHROMIUM to the installed browser path if necessary.
+
+```sh
+D=$(mktemp -d)
+git archive 9399473 public/holidays | tar -x -C "$D"
+python scripts/calendar-changes.py "$D/public/holidays"
+TIMEATLAS_SMOKE_ONLY=1 python tests/browser/interaction.py
+python tests/browser/tab_order.py .
+python tests/browser/coverage.py .
+python tests/browser/calendars.py .
+python tests/browser/storage.py . "$OLD_DIST"
+python tests/browser/distribution.py .
+python tests/browser/live.py
+```

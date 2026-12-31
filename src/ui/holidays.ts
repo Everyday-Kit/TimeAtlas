@@ -25,6 +25,7 @@ type Row = {
   custom?: Exception;
   label?: Label;
   effect: string;
+  evidence?: string;
 };
 
 export function holidays(
@@ -41,49 +42,158 @@ export function holidays(
     first = year + "-01-01",
     last = year + "-12-31";
   const quality = {
+    confirmed: t("Confirmed Calendar", "已核对年度公告"),
     verified: t("Verified Rules", "规则已核实"),
-    confirmed: t("Confirmed", "已公告"),
     rules: t("Rule-Based Estimate", "按规则推算"),
     partial: t("Partial Coverage", "部分覆盖"),
     unknown: t("Coverage Unknown", "覆盖未知"),
   }[y?.quality ?? "unknown"];
   const info = el("div", "", "holiday-info");
   info.append(
-    el(
-      "strong",
-      (data?.area ?? t("Unavailable", "暂无数据")) + " · " + quality,
-    ),
+    el("strong", [year, data?.area, quality].filter(Boolean).join(" · ")),
   );
   if (data) {
-    const src = el(
-      "a",
-      y?.source ? t("Official Notice", "官方公告") : data.source,
-    );
-    src.href = y?.source ?? "https://github.com/vacanza/holidays";
-    src.target = "_blank";
-    src.rel = "noopener noreferrer";
     const meta = el(
       "small",
-      t("Updated ", "更新于 ") + format(data.updated) + " · ",
+      t("Reviewed ", "核对日期 ") + format(data.updated),
     );
-    meta.append(src);
+    const link = (url: string, label: string) => {
+      if (!url.startsWith("https://")) return;
+      const a = el("a", label);
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      meta.append(" · ", a);
+    };
+    if (y?.source)
+      link(
+        y.source,
+        y.quality === "confirmed"
+          ? t("Official Notice", "年度公告")
+          : t("Legal Basis", "法规依据"),
+      );
+    else link("https://github.com/vacanza/holidays/tree/v0.111", data.source);
+    if (y?.supplement) link(y.supplement, t("Supplement", "补充公告"));
+    if (y?.correction) link(y.correction, t("Correction", "修订依据"));
+    if (
+      data.ref &&
+      data.ref !== y?.source &&
+      data.ref !== y?.correction &&
+      y?.quality !== "confirmed"
+    )
+      link(data.ref, t("Scope Reference", "适用范围参考"));
     info.append(meta);
   }
-  if (!y || y.quality === "unknown" || y.quality === "partial")
-    info.append(
-      el(
-        "small",
-        t(
-          "Unlisted dates use your normal schedule.",
-          "未收录日期按常规排班计算。",
-        ),
-      ),
+  const note = (en: string, cn: string) => info.append(el("small", t(en, cn)));
+  if (y?.suspended) {
+    const range = y.suspended.map((d) => format(d, year)).join(" → ");
+    note(
+      range +
+        " · Statutory holidays are suspended. Your weekly schedule applies.",
+      range + " · 法定节假日休假规定暂停适用，按每周排班计算。",
     );
+  }
+  if (!y || y.quality === "unknown" || y.quality === "partial")
+    note(
+      "A hollow dot marks an estimate. Unlisted dates use your weekly schedule.",
+      "空心圆点表示估算。未收录日期按每周排班计算。",
+    );
+  if (y?.quality === "rules")
+    note(
+      "Dates are projected from rules. Approximate countdowns use ≈.",
+      "日期按规则推算，预计倒计时标有 ≈。",
+    );
+  if (
+    y?.quality === "partial" ||
+    y?.quality === "rules" ||
+    y?.quality === "verified"
+  ) {
+    switch (data?.limit) {
+      case "lunar":
+        note(
+          "Lunar dates may change after local announcements.",
+          "农历或宗教历日期以当地公告为准。",
+        );
+        break;
+      case "regional":
+        note(
+          "Regional and employer holidays may differ.",
+          "地区和雇主安排可能不同。",
+        );
+        break;
+      case "employer":
+        note(
+          "Your employer may choose different days off.",
+          "雇主可另行安排部分休假日期。",
+        );
+        break;
+      case "transfers":
+        note(
+          "Transfers and working weekends may be missing.",
+          "可能缺少补假或周末补班安排。",
+        );
+        break;
+      case "announcements":
+        note(
+          "Additional closures may be announced locally.",
+          "当地临时放假安排可能尚未收录。",
+        );
+        break;
+      case "statutory":
+        note(
+          "Optional municipal holidays are excluded.",
+          "不含可选的市级假日。",
+        );
+        break;
+    }
+  }
+  if (data?.area === "KZ" && y?.quality === "confirmed")
+    note("Transfers assume a five-day workweek.", "补假按每周工作五天计算。");
+  if (data?.area === "LK" && y?.quality === "confirmed")
+    note("Private-sector days off may differ.", "私营部门的休假安排可能不同。");
+  if (data?.area === "ID" && y?.quality === "confirmed")
+    note("Collective leave is excluded.", "不含集体休假。");
+  if (data?.area === "HK" && y?.quality === "confirmed")
+    note(
+      "Assumes Christmas Day and Sunday rest. Your employer may differ.",
+      "按圣诞节放假、周日休息计算，雇主安排可能不同。",
+    );
+  if (selected.startsWith(year + "-")) {
+    const day = resolveDay(selected, pr);
+    const reason = {
+      manual: t("Personal Override", "私人排班优先"),
+      schedule: t("Weekly Schedule", "每周排班"),
+      suspended: t("Weekly Schedule", "每周排班"),
+      fallback: t("Weekly Schedule Estimate", "按每周排班估算"),
+      tentative: t("Date Awaiting Confirmation", "日期待确认"),
+      projection: t("Projected Schedule", "按规则估算排班"),
+      fixed: t("Statutory Holiday", "法定假日"),
+      official: t("Verified Holiday", "已核实假日"),
+      rule: t("Projected Holiday", "推算假日"),
+      adjustment: day.estimated
+        ? t("Projected Workday", "推算补班")
+        : t("Confirmed Workday", "已核实补班"),
+      observed: day.estimated
+        ? t("Projected Substitute", "推算补假")
+        : t("Verified Substitute", "已核实补假"),
+    }[day.basis];
+    info.append(el("small", format(selected) + " · " + reason));
+  }
   const rows: Row[] = [];
   for (const key of Object.keys(y?.days ?? {})) {
     const day = resolveDay(key, pr),
       label = day.label!;
     const name = holidayName(label, zh());
+    const evidence =
+      day.manual || !day.forced
+        ? ""
+        : day.basis === "tentative"
+          ? t("Tentative", "待确认")
+          : day.estimated
+            ? t("Rule-Based", "规则推算")
+            : day.basis === "fixed"
+              ? t("Statutory", "法定")
+              : t("Verified", "已核实");
     const effect =
       day.manual === "work"
         ? t("Overridden · Working Day", "已覆盖 · 上班")
@@ -98,11 +208,20 @@ export function holidays(
       label[2] !== "work" &&
       prev.label === label &&
       prev.effect === effect &&
+      prev.evidence === evidence &&
       shiftDate(prev.end, 1) === key
     )
       prev.end = key;
     else
-      rows.push({ start: key, end: key, name, label, kind: label[2], effect });
+      rows.push({
+        start: key,
+        end: key,
+        name,
+        label,
+        kind: label[2],
+        effect,
+        evidence,
+      });
   }
   for (const e of calendar.entries)
     if (e.end >= first && e.start <= last)
@@ -131,7 +250,7 @@ export function holidays(
       day.custom?.map((e) => e.name).join(" / ") ||
       (label && holidayName(label, zh()));
     const next = button(
-      t("Next Listed Holiday", "下一已知假日") +
+      t("Next Listed Holiday", "下一收录假日") +
         " · " +
         name +
         " · " +
@@ -139,13 +258,14 @@ export function holidays(
       () => jump(key),
     );
     next.classList.add("next-holiday");
-    info.append(
-      el(
-        "small",
-        t("From selected date · ", "从所选日期起 · ") + format(selected),
-      ),
-      next,
-    );
+    if (!selected.startsWith(year + "-"))
+      info.append(
+        el(
+          "small",
+          t("From selected date · ", "从所选日期起 · ") + format(selected),
+        ),
+      );
+    info.append(next);
     break;
   }
   const tools = el("div", "", "holiday-tools"),
@@ -155,7 +275,7 @@ export function holidays(
   let filter = 0;
   const filters = [
     t("All", "全部"),
-    t("Official", "官方"),
+    t("Public Calendar", "公共日历"),
     t("Custom", "自定义"),
   ].map((s, i) =>
     button(s, () => {
@@ -290,8 +410,9 @@ export function holidays(
         el(
           "small",
           [
-            custom ? t("Custom", "自定义") : t("Official", "官方"),
+            custom ? t("Custom", "自定义") : t("Public Calendar", "公共日历"),
             kind === row.name ? "" : kind,
+            row.evidence,
             row.effect,
           ]
             .filter(Boolean)

@@ -87,3 +87,8 @@
   max-width: 100%;
   flex-wrap: wrap;
 }
+/* Keep the same status footprint when a weekly fallback replaces loading. */
+.atlas-card .atlas-work-status[data-incomplete]::before {
+  background: transparent;
+  border: 2px solid var(--status-color, currentColor);
+}

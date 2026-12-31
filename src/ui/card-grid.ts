@@ -295,8 +295,14 @@ export function createCardGrid(
     }
     const date = G.dateKey(p),
       pr = G.profile(state, c.id),
-      status = G.status(p, pr),
       day = resolveDay(date, pr);
+    let estimated = day.estimated;
+    const status = G.status(p, pr, (key) => {
+      if (key === date) return day;
+      const prior = resolveDay(key, pr);
+      estimated ||= prior.estimated;
+      return prior;
+    });
     if (work.dataset.status !== status) work.dataset.status = status;
     const official = day.forced && !day.manual ? day.label : undefined;
     const label =
@@ -312,16 +318,29 @@ export function createCardGrid(
         rest: t("Rest", "休息"),
         off: t("Day Off", "休息日"),
       }[status];
-    const unknown = c.type === "city" && !day.known;
-    const message = base + (unknown ? (pr.pending ? " …" : " ?") : "");
-    setText(work, message);
-    const title = unknown
-      ? base +
-        t(" · Holiday data pending or incomplete", " · 假日数据加载中或不完整")
-      : official
-        ? (day.forced === "work" ? base + " · " : "") +
-          holidayName(official, zh())
-        : base;
+    const uncertain = c.type === "city" && estimated;
+    const loading = uncertain && pr.pending;
+    setText(work, base + (loading ? " …" : ""));
+    work.toggleAttribute(
+      "data-incomplete",
+      uncertain && !loading && !day.known,
+    );
+    let title = official
+      ? (day.forced === "work" ? base + " · " : "") +
+        holidayName(official, zh())
+      : base;
+    if (loading) title += t(" · Loading holidays…", " · 正在加载节假日…");
+    else if (uncertain)
+      title +=
+        day.basis === "fallback"
+          ? t(
+              " · Estimated from your weekly schedule. Holiday coverage is incomplete.",
+              " · 假日数据不完整，按每周排班估算。",
+            )
+          : t(
+              " · Estimated. See Holidays for date details.",
+              " · 预计状态，日期依据见节假日。",
+            );
     if (work.title !== title) {
       work.title = title;
       work.setAttribute("role", "note");

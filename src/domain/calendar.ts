@@ -46,6 +46,7 @@ export interface Dataset {
     {
       quality: "confirmed" | "verified" | "rules" | "partial" | "unknown";
       source?: string;
+      supplement?: string;
       correction?: string;
       checked?: string[];
       fixed?: string[];
