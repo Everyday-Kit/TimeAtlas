@@ -9,12 +9,50 @@ import type { Ports } from "./ports";
 import type { mountPicker } from "./city-picker";
 import type { mountDatePicker } from "./date-picker";
 import { el, button } from "./elements";
-import { $, t, zh } from "./dom";
+import { $, svg, t, zh } from "./dom";
 
 type Input = Pick<Ports, "byId" | "home" | "instant" | "clockLabel"> &
   Pick<ReturnType<typeof mountPicker>, "chooseClock"> &
   Pick<ReturnType<typeof mountDatePicker>, "openDate">;
-const icons = ["◷", "✈", "⇄", "➜", "◴", "☾", "✎"];
+// One consistent, dependency-free outline set for both calculator modes.
+const iconPaths: Record<D.Kind | "chevron", string> = {
+  general: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 6.5V12l3.5 2",
+  flight: "M21 12l-7-3V4q-2-3-4 0v5l-7 3v3l7-1.5V18l-2.5 2v1l4.5-1 4.5 1v-1L14 18v-4.5l7 1.5Z",
+  layover: "M3 7h18l-4-4m4 4-4 4M21 17H3l4-4m-4 4 4 4",
+  transport: "M8 3h8a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM5 7h14M5 13h14M8 19l-2 3m10-3 2 3M9 16h.1M15 16h.1",
+  waiting: "M5 3h14M5 21h14M7 3v3q0 3 5 6 5-3 5-6V3M7 21v-3q0-3 5-6 5 3 5 6v3M9 18h6",
+  rest: "M20.8 15.2A9.2 9.2 0 1 1 8.8 3.2a9.2 9.2 0 0 0 12 12Z",
+  custom: "M14.5 5.5l4 4M4 20l1.5-5.5L16 4q1.5-1.5 3 0l1 1q1.5 1.5 0 3L9.5 18.5Z",
+  chevron: "m5 9 7 7 7-7",
+};
+function durationIcon(kind: keyof typeof iconPaths) {
+  const icon = svg("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "1.9",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-hidden": "true",
+    focusable: "false",
+    class: kind === "chevron" ? "duration-chevron" : "duration-icon",
+  });
+  icon.append(svg("path", { d: iconPaths[kind] }));
+  return icon;
+}
+function iconButton(
+  title: string,
+  run: () => void,
+  kind?: D.Kind,
+  dropdown = false,
+) {
+  const b = button("", run, title);
+  b.classList.add("duration-icon-button");
+  if (kind) b.append(durationIcon(kind));
+  b.append(el("span", title, "duration-button-label"));
+  if (dropdown) b.append(durationIcon("chevron"));
+  return b;
+}
 export function calculator({
   byId,
   home,
@@ -183,11 +221,11 @@ export function calculator({
   function kindEdit(anchor: HTMLElement, p: D.Point) {
     const box = panel(t("Category", "分类"), anchor),
       bar = row();
+    bar.classList.add("duration-category-options");
     box.append(bar);
-    for (const [i, k] of D.types.entries()) {
+    for (const k of D.types) {
       const title = D.labels[k][+zh()]!;
-      bar.append(
-        button(icons[i] + " " + title, () => {
+      const option = iconButton(title, () => {
           if (k === "custom")
             textEdit(
               anchor,
@@ -204,8 +242,9 @@ export function calculator({
             p.custom = "";
             commit();
           }
-        }),
-      );
+        }, k);
+      option.setAttribute("aria-pressed", String(p.kind === k));
+      bar.append(option);
     }
     box.append(button(t("Cancel", "取消"), () => box.remove()));
   }
@@ -304,14 +343,14 @@ export function calculator({
     const list = d.blocks.flat(),
       id = Math.max(...list.map((p) => p.id)) + 1,
       full = list.length >= D.maxPoints;
-    const tabs = row();
-    tabs.classList.add("duration-tabs");
+    const tabs = el("div", "", "astro-tabs duration-tabs");
     drafts.forEach((v, i) => {
       const b = button(D.modeName(v, zh()), () => {
         mode = i;
         commit();
         body.scrollTop = 0;
       });
+      b.classList.remove("atlas-btn");
       b.setAttribute("aria-pressed", String(i === mode));
       tabs.append(b);
     });
@@ -433,11 +472,15 @@ export function calculator({
           const line = row();
           line.classList.add("duration-link");
           line.dataset.kind = p.kind;
+          const category = iconButton(
+            D.category(p, zh()),
+            () => kindEdit(line, p),
+            p.kind,
+            true,
+          );
+          category.classList.add("duration-category-trigger");
           line.append(
-            button(
-              icons[D.types.indexOf(p.kind)] + " " + D.category(p, zh()) + " ⌄",
-              () => kindEdit(line, p),
-            ),
+            category,
             button(
               (p.plus !== undefined ? "+" : "") + duration(r.elapsed),
               () => relative(line, r),
@@ -476,8 +519,10 @@ export function calculator({
         if (!ind) head.append(controls(i));
         const wall = at === undefined ? p.time : D.timeAt(c, at),
           local = E.parseInput(wall);
+        const city = iconButton(label(p), () => editCity(r), undefined, true);
+        city.classList.add("duration-city-trigger");
         data.append(
-          button(label(p) + " ⌄", () => editCity(r)),
+          city,
           button(
             (p.plus !== undefined ? "↳ " : "") +
               (local ? wall.slice(0, 10) + " · " + clockLabel(local) : "—"),

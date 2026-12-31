@@ -32,13 +32,45 @@
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
+/* Reuse the shared World Map segmented control, including its selected style. */
 #duration-body .duration-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  margin: 0;
 }
-#duration-body [aria-pressed="true"] {
-  background: #285b80;
-  color: white;
+#duration-body .duration-tabs button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#duration-body .duration-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+}
+.duration-button-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.duration-icon,
+.duration-chevron {
+  display: block;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  pointer-events: none;
+}
+.duration-chevron {
+  width: 15px;
+  height: 15px;
+}
+#duration-body .duration-category-options [aria-pressed="true"] {
+  background: var(--button-fill-primary);
+  color: var(--button-fill-primary-text);
+  border-color: var(--button-fill-primary);
 }
 .duration-total,
 .duration-panel,

@@ -351,6 +351,26 @@ with sync_playwright() as pw:
    check(document.getElementById('city-dialog').open, 'New home still has a remove action')
    click('city-close'); click('profile-cancel')
   }""")
+  # The calculator must use shared tabs and real SVGs on its first open.
+  click('duration-open')
+  tabs=p.locator('.duration-tabs')
+  expect(tabs).to_have_class('astro-tabs duration-tabs')
+  expect(tabs.locator('button[aria-pressed=true]')).to_have_count(1)
+  expect(p.locator('.duration-city-trigger svg').first).to_be_visible()
+  category=p.locator('.duration-category-trigger').first
+  expect(category.locator('svg')).to_have_count(2)
+  category.click()
+  options=p.locator('.duration-category-options button')
+  expect(options).to_have_count(7)
+  expect(options.locator('svg')).to_have_count(7)
+  assert options.evaluate_all("""buttons=>buttons.every(b=>{
+    const s=b.querySelector('svg'),r=s.getBoundingClientRect(),a=b.getBoundingClientRect();
+    return s.getAttribute('stroke-width')==='1.9' && Math.abs(r.width-17)<1
+      && Math.abs(r.height-17)<1 && Math.abs((a.top+a.bottom-r.top-r.bottom)/2)<1;
+  })""")
+  p.locator('.duration-panel > button').click()
+  p.keyboard.press('Escape')
+  expect(p.locator('#duration-dialog')).to_be_hidden()
   click('daylight-toggle')
   p.wait_for_selector('#daylight .day-pins button[data-city=london]',state='attached')
   assert p.locator('#daylight select').input_value()=='london'
