@@ -253,7 +253,12 @@
 .atlas-compact .atlas-solar-anchor {
   width: 0;
 }
+/* The empty part of this full-width row can cover the holiday editor trigger. */
+.atlas-compact .atlas-solar > button {
+  pointer-events: auto;
+}
 .atlas-compact .atlas-solar {
+  pointer-events: none;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;

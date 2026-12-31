@@ -4,6 +4,7 @@ from urllib.parse import quote
 import json
 from playwright.sync_api import sync_playwright
 import bench as h
+from picker_helpers import dock_time
 
 with sync_playwright() as pw:
     browser = h.launch(pw, False)
@@ -26,13 +27,7 @@ with sync_playwright() as pw:
     }""")
     click('[data-city=london]')
     assert page.locator("#daylight select").input_value() == 'london'
-    page.evaluate("""()=>{
-      document.getElementById('dock-date').click()
-      const d=document.getElementById('date-value')
-      d.value='2026-06-21T20:00'
-      d.dispatchEvent(new Event('input'))
-      document.getElementById('date-apply').click()
-    }""")
+    dock_time(page, "2026-06-21T20:00")
     h.poll(page,"document.querySelector('#daylight time').textContent.includes('12:00 UTC')")
     assert '13:00' in page.inner_text('.day-local')
     assert '23.4°N' in page.inner_text('.day-sub')

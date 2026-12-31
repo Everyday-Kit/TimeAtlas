@@ -1,3 +1,5 @@
+import { civilDate } from "../domain/picker";
+import { field } from "./picker";
 import { holidayName, sourceName } from "./holiday-name";
 import { el, button } from "./elements";
 import { svg, t, zh } from "./dom";
@@ -11,10 +13,9 @@ import {
   type Label,
 } from "../domain/calendar";
 import { compactDateText, dateText } from "../domain/preferences";
-import { parseInput } from "../domain/engine";
 
 const format = (key: string, year?: number) => {
-  const p = parseInput(key + "T00:00")!;
+  const p = civilDate(key);
   return year ? compactDateText(p, year, zh()) : dateText(p, zh());
 };
 type Row = {
@@ -36,9 +37,10 @@ export function holidays(
   calendar: Calendar,
   jump: (key: string) => void,
   setYear: (n: number, filter?: number) => void,
-  detailsOpen = false,
-  settingsOpen = false,
-  initialFilter = 0,
+  detailsOpen: boolean,
+  settingsOpen: boolean,
+  initialFilter: number,
+  today: () => string,
 ) {
   const { data } = pr,
     y = data?.years[year],
@@ -312,7 +314,7 @@ export function holidays(
     settingsBody.append(label);
     check.onchange = () => {
       calendar[key] = check.checked;
-      holidays(body, year, selected, pr, calendar, jump, setYear, details.open, true, filter);
+      holidays(body, year, selected, pr, calendar, jump, setYear, details.open, true, filter, today);
       body.querySelector<HTMLInputElement>("#" + id)?.focus({ preventScroll: true });
     };
   }
@@ -355,21 +357,13 @@ export function holidays(
     header.append(heading, closeButton);
     const fields = el("div", "", "atlas-dialog-body holiday-edit-fields");
     dialog.append(header, fields);
-    const field = (title: string, type: string, value: string, id: string) => {
-      const l = el("label", title, "field"),
-        input = el("input");
-      input.type = type;
-      input.value = value;
-      input.id = "holiday-" + id;
-      if (type === "date") {
-        input.min = "1900-01-01";
-        input.max = "2100-12-31";
-      }
-      l.append(input);
-      fields.append(l);
-      return input;
-    };
-    const name = field(t("Name", "名称"), "text", e?.name ?? "", "name");
+    const nameLabel = el("label", t("Name", "名称"), "field");
+    const name = el("input");
+    name.id = "holiday-name";
+    name.type = "text";
+    name.value = e?.name ?? "";
+    nameLabel.append(name);
+    fields.append(nameLabel);
     name.maxLength = 120;
     const kind = el("fieldset", "", "atlas-duration-field");
     kind.append(el("legend", t("Day Type", "日期类型")));
@@ -389,27 +383,38 @@ export function holidays(
     }
     kind.append(choices);
     fields.append(kind);
-    const start = field(
-      t("Start Date", "开始日期"),
-      "date",
-      e?.start ?? (selected.startsWith(String(year)) ? selected : first),
-      "start",
-    );
-    const end = field(
-      t("End Date (Inclusive)", "结束日期（含）"),
-      "date",
-      e?.end ?? start.value,
-      "end",
-    );
-    let prior = start.value;
-    start.onchange = () => {
-      if (end.value === prior || !end.value) end.value = start.value;
-      prior = start.value;
-    };
+    function dateField(id: string, label: string, value: string) {
+      const caption = el("label", label), group = el("div", "", "field");
+      const trigger = el("button");
+      trigger.type = "button";
+      caption.htmlFor = trigger.id = "holiday-" + id;
+      trigger.value = value;
+      group.append(caption, trigger);
+      fields.append(group);
+      const picker = field(trigger, {mode:"date", value, today}, label,
+        v => v.mode === "date" ? format(v.date) : "",
+        v => {
+          if (v?.mode === "date") {
+            if (id === "start" && end.picker.read() && end.trigger.value === trigger.value) {
+              end.trigger.value = v.date;
+              end.picker.write(v);
+            }
+            trigger.value = v.date;
+          }
+          apply.disabled = !start.picker.read() || !end.picker.read();
+        });
+      return {trigger, picker};
+    }
+    const start = dateField("start", t("Start Date", "开始日期"),
+      e?.start ?? (selected.startsWith(String(year)) ? selected : first));
+    const end = dateField("end", t("End Date (Inclusive)", "结束日期（含）"),
+      e?.end ?? start.trigger.value);
     const error = el("small");
     error.setAttribute("role", "alert");
     function cleanup() {
       if (!dialog.isConnected) return;
+      start.picker.dispose();
+      end.picker.dispose();
       dialog.remove();
       (trigger.isConnected && trigger !== document.body ? trigger : add).focus({ preventScroll: true });
     }
@@ -422,8 +427,8 @@ export function holidays(
       try {
         const item = {
           id: e?.id ?? crypto.randomUUID(),
-          start: start.value,
-          end: end.value,
+          start: start.trigger.value,
+          end: end.trigger.value,
           type: choices.querySelector<HTMLInputElement>("input:checked")!.value,
           name: name.value,
         };

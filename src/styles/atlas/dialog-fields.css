@@ -1,4 +1,4 @@
-/* Constrain native inputs and their internal WebKit editors across all dialogs. */
+/* Constrain native inputs across all dialogs. */
 .atlas-dialog {
   box-sizing: border-box;
   width: min(460px, calc(100% - 28px));
@@ -32,78 +32,6 @@
   max-inline-size: 100%;
   margin: 0;
 }
-.atlas-dialog
-  input:is(
-    [type="date"],
-    [type="time"],
-    [type="datetime-local"],
-    [type="month"],
-    [type="week"]
-  ) {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  inline-size: 100%;
-  height: 44px;
-  margin: 0;
-  overflow: hidden;
-  text-align: center;
-}
-.atlas-dialog
-  input:is(
-    [type="date"],
-    [type="time"],
-    [type="datetime-local"],
-    [type="month"],
-    [type="week"]
-  )::-webkit-datetime-edit {
-  min-width: 0;
-  max-width: 100%;
-  padding: 0;
-  overflow: hidden;
-}
-.atlas-dialog
-  input:is(
-    [type="date"],
-    [type="time"],
-    [type="datetime-local"],
-    [type="month"],
-    [type="week"]
-  )::-webkit-date-and-time-value {
-  min-width: 0;
-  max-width: 100%;
-  margin: 0;
-  text-align: center;
-}
-.atlas-dialog
-  input:is(
-    [type="date"],
-    [type="time"],
-    [type="datetime-local"],
-    [type="month"],
-    [type="week"]
-  ):focus {
-  outline: none;
-  box-shadow: none;
-  border-color: var(--brand);
-}
-.atlas-dialog
-  input:is(
-    [type="date"],
-    [type="time"],
-    [type="datetime-local"],
-    [type="month"],
-    [type="week"]
-  ):focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: -2px;
-}
 .atlas-actions .atlas-btn {
   box-sizing: border-box;
   aspect-ratio: 1;
@@ -129,9 +57,5 @@
   }
   .atlas-time-pair {
     gap: 8px;
-  }
-  .atlas-dialog
-    input:is([type="date"], [type="time"], [type="datetime-local"]) {
-    padding-inline: 6px;
   }
 }

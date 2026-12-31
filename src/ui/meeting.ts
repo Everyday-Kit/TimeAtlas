@@ -1,3 +1,5 @@
+import { field } from "./picker";
+import { projection } from "../domain/picker";
 import * as E from "../domain/engine";
 import * as G from "../domain/planner";
 import * as Q from "../domain/meeting";
@@ -49,7 +51,8 @@ export function mountMeeting(
   );
   const M = E.MIN;
   let meetingGeneration = 0,
-    meetingChoices: number[] = [],
+    preferred = NaN,
+    editor: ReturnType<typeof field> | undefined,
     meetingPreviewFrame = 0,
     meetingPreviewCache: RunCache = new Map(),
     meetingTrackCache: Map<string, ReturnType<typeof Q.timeline>> = new Map(),
@@ -73,20 +76,50 @@ export function mountMeeting(
     parent.append(b);
     return b;
   }
-  function refreshMeetingChoices(preferred: number | null = null) {
-    const p = E.parseInput($("meeting-date").value);
-    meetingChoices = p ? E.fromWall(p, home(), state.dst) : [];
-    const select = $("meeting-overlap"),
-      prior = preferred ?? Number(select.value);
-    select.replaceChildren();
-    for (const ms of meetingChoices) {
-      const o = document.createElement("option");
-      o.value = String(ms);
-      o.textContent = "UTC" + E.offsetLabel(E.effective(ms, home(), state.dst));
-      select.append(o);
-    }
-    if (meetingChoices.includes(prior)) select.value = String(prior);
-    $("meeting-overlap-field").hidden = meetingChoices.length < 2;
+  function mountDate(target: number) {
+    editor?.dispose();
+    const zone = projection(home(), state.dst);
+    const trigger = $("meeting-date");
+    const source = {
+      mode: "datetime" as const,
+      zone,
+      value: zone.wall(target),
+      at: target,
+      min: zone.wall(Date.now()).slice(0, 10),
+      max: "2100-12-30",
+    };
+    editor = field(
+      trigger,
+      source,
+      t("Preferred Local Date and Time", "期望当地日期和时间"),
+      (v) => (v.mode === "datetime" ? localLabel(v.at, state.home) : ""),
+      (v) => {
+        if (
+          v?.mode === "datetime" &&
+          setMeetingStart(v.at, { recenter: true, editing: true })
+        ) {
+          if (preferred !== v.at)
+            $("meeting-status").textContent = t(
+              "The preview adjusts for alignment and at least 30 minutes’ notice.",
+              "预览已按对齐设置和至少提前 30 分钟的要求调整。",
+            );
+          return;
+        }
+        preferred = NaN;
+        syncMeetingSlider(preferred, true);
+        invalidateMeeting();
+        $("meeting-preview").replaceChildren();
+      },
+    );
+    preferred = editor.read() ? target : NaN;
+    trigger.addEventListener("click", syncClosed);
+  }
+  function syncClosed() {
+    if (
+      $("meeting-date").getAttribute("aria-expanded") === "false" &&
+      Number.isFinite(preferred)
+    )
+      editor?.write({ mode: "datetime", at: preferred });
   }
   const meetingDuration = () =>
     Number(
@@ -114,11 +147,7 @@ export function mountMeeting(
       $("meeting-cities").querySelectorAll<HTMLInputElement>("input:checked"),
       (b) => b.value,
     );
-  function meetingTarget() {
-    return meetingChoices.length === 1
-      ? meetingChoices[0]!
-      : Number($("meeting-overlap").value);
-  }
+  const meetingTarget = () => preferred;
   function cancelMeetingPreview() {
     if (meetingPreviewFrame) cancelAnimationFrame(meetingPreviewFrame);
     meetingPreviewFrame = 0;
@@ -134,19 +163,13 @@ export function mountMeeting(
     meetingGeneration++;
     $("meeting-results").replaceChildren();
     $("meeting-status").textContent = "";
-    $("meeting-run").disabled = false;
+    $("meeting-run").disabled = !Number.isFinite(preferred);
     queueMeetingPreview();
   }
   function syncQuickButtons() {
     const target = meetingTarget(),
-      valid = meetingChoices.includes(target),
+      valid = Number.isFinite(target),
       now = Date.now();
-    // Restrict the native picker by local date, not wall-clock minute: a fall-back
-    // transition may repeat an earlier clock time that is actually in the future.
-    // The shared UTC guard enforces the exact minute for every selection.
-    const minDate =
-      G.dateKey(E.local(Q.earliest(now), home(), state.dst)) + "T00:00";
-    if ($("meeting-date").min !== minDate) $("meeting-date").min = minDate;
     for (const button of $("meeting-quick").querySelectorAll<HTMLButtonElement>(
       "[data-minutes]",
     )) {
@@ -183,7 +206,7 @@ export function mountMeeting(
   }
   function syncMeetingSlider(target: number, recenter = false) {
     const slider = $("meeting-slider");
-    if (!meetingChoices.includes(target)) {
+    if (!Number.isFinite(target)) {
       meetingSliderBounds = null;
       slider.disabled = true;
       $("meeting-slider-value").textContent = "—";
@@ -208,9 +231,9 @@ export function mountMeeting(
   }
   function setMeetingStart(
     target: number | null,
-    { recenter = false, within = false, exact = false } = {},
+    { recenter = false, within = false, exact = false, editing = false } = {},
   ) {
-    if (!Number.isFinite(target) || (!meetingChoices.length && !recenter))
+    if (!Number.isFinite(target) || (!Number.isFinite(preferred) && !recenter))
       return false;
     if (target === null) return false;
     const current = meetingTarget(),
@@ -262,47 +285,22 @@ export function mountMeeting(
       syncMeetingSlider(current);
       return false;
     }
-    $("meeting-date").value = value;
-    refreshMeetingChoices(target);
+    preferred = target;
+    if (!editing) editor?.write({ mode: "datetime", at: target });
     const outside = window && Math.abs(target - window.anchor) > 720 * M;
     syncMeetingSlider(target, recenter || !!outside);
     invalidateMeeting();
     return true;
   }
-  function applyMeetingDate() {
-    refreshMeetingChoices();
-    const target = meetingTarget();
-    if (meetingChoices.includes(target)) {
-      const adjusted = !Q.isFuture(target, Date.now());
-      if (setMeetingStart(target, { recenter: true }) && adjusted)
-        $("meeting-status").textContent = t(
-          "Start time adjusted to maintain at least 30 minutes' notice.",
-          "开始时间已调整，确保至少提前30分钟。",
-        );
-    } else {
-      syncMeetingSlider(target, true);
-      invalidateMeeting();
-    }
-  }
-  $("meeting-date").onchange = applyMeetingDate;
-  $("meeting-date").addEventListener(
-    "blur",
-    () => {
-      if ($("meeting-dialog").open) applyMeetingDate();
-    },
-    { signal },
-  );
-  $("meeting-overlap").onchange = () =>
-    setMeetingStart(meetingTarget(), { recenter: true });
   $("meeting-duration").onchange = () => {
     const target = meetingTarget();
-    if (!meetingChoices.includes(target) || !setMeetingStart(target))
+    if (!Number.isFinite(target) || !setMeetingStart(target))
       invalidateMeeting();
   };
   $("meeting-align").onchange = () => {
     const target = meetingTarget();
     if (
-      !meetingChoices.includes(target) ||
+      !Number.isFinite(target) ||
       !setMeetingStart(target, { recenter: true })
     )
       invalidateMeeting();
@@ -321,7 +319,7 @@ export function mountMeeting(
     button.onclick = () => {
       const target = meetingTarget(),
         delta = Number(button.dataset.minutes);
-      if (!meetingChoices.includes(target)) return;
+      if (!Number.isFinite(target)) return;
       const next = Q.quickStart(
         target,
         delta,
@@ -392,7 +390,7 @@ export function mountMeeting(
           .querySelector(".atlas-meeting-axis")!
           .getBoundingClientRect(),
         target = meetingTarget();
-      if (!rect.width || !meetingChoices.includes(target)) return;
+      if (!rect.width || !Number.isFinite(target)) return;
       meetingDrag = {
         id: event.pointerId,
         x: event.clientX,
@@ -439,7 +437,7 @@ export function mountMeeting(
     result.replaceChildren();
     $("meeting-preview-status").textContent = "";
     if (
-      !meetingChoices.includes(target) ||
+      !Number.isFinite(target) ||
       !Q.MEETING_DURATIONS.includes(duration) ||
       !meetingSliderBounds
     ) {
@@ -567,8 +565,7 @@ export function mountMeeting(
     const target =
       Q.normalizeStart(requested, home(), state.dst, 30, true, now) ??
       requested;
-    $("meeting-date").value = E.inputValue(E.local(target, home(), state.dst));
-    refreshMeetingChoices(target);
+    mountDate(target);
     $("meeting-basis").textContent = t(
       "Choose a time in " +
         name(home()) +
@@ -593,8 +590,8 @@ export function mountMeeting(
     $("meeting-preview").replaceChildren();
     $("meeting-status").textContent = "";
     $("meeting-preview-status").textContent = "";
-    $("meeting-run").disabled = false;
-    syncMeetingSlider(target);
+    $("meeting-run").disabled = !Number.isFinite(preferred);
+    syncMeetingSlider(preferred);
     openDialog("meeting-dialog");
     renderPreferredPreview();
   }
@@ -602,9 +599,11 @@ export function mountMeeting(
   $("meeting-dialog").addEventListener(
     "close",
     () => {
+      editor?.dispose();
+      editor = undefined;
       meetingGeneration++;
       cancelMeetingPreview();
-      $("meeting-run").disabled = false;
+      $("meeting-run").disabled = !Number.isFinite(preferred);
       meetingPreviewCache.clear();
       meetingTrackCache.clear();
     },
@@ -774,13 +773,9 @@ export function mountMeeting(
     if (!$("meeting-dialog").open) return;
     const target = meetingTarget(),
       now = Date.now();
-    const dateInput = $("meeting-date"),
-      committed =
-        meetingChoices.includes(target) &&
-        dateInput.value === E.inputValue(E.local(target, home(), state.dst));
     if (
-      committed &&
-      document.activeElement !== dateInput &&
+      Number.isFinite(target) &&
+      $("meeting-date").getAttribute("aria-expanded") !== "true" &&
       !Q.isFuture(target, now)
     ) {
       if (setMeetingStart(target, { recenter: !meetingSliderBounds })) {
@@ -809,12 +804,8 @@ export function mountMeeting(
   }
   const timer = window.setInterval(pruneMeetingResults, 1000);
   $("meeting-run").onclick = async () => {
-    refreshMeetingChoices();
     const requested = meetingTarget();
-    if (
-      meetingChoices.includes(requested) &&
-      !Q.isFuture(requested, Date.now())
-    )
+    if (Number.isFinite(requested) && !Q.isFuture(requested, Date.now()))
       setMeetingStart(requested, { recenter: true });
     const job = ++meetingGeneration,
       duration = meetingDuration(),
@@ -825,9 +816,8 @@ export function mountMeeting(
     const target = meetingTarget();
     if (
       !Q.MEETING_DURATIONS.includes(duration) ||
-      !meetingChoices.includes(target) ||
-      !Q.isFuture(target, Date.now()) ||
-      $("meeting-date").value > "2100-12-30T23:59"
+      !Number.isFinite(target) ||
+      !Q.isFuture(target, Date.now())
     ) {
       status.textContent = t(
         "Choose a valid local time and duration. Skipped DST times are not valid.",
@@ -918,7 +908,8 @@ export function mountMeeting(
           "无法计算该时间。",
         );
     } finally {
-      if (job === meetingGeneration) $("meeting-run").disabled = false;
+      if (job === meetingGeneration)
+        $("meeting-run").disabled = !Number.isFinite(preferred);
     }
   };
 
@@ -932,7 +923,7 @@ export function mountMeeting(
       clearChart();
       $("meeting-results").replaceChildren();
       $("meeting-status").textContent = "";
-      $("meeting-run").disabled = false;
+      $("meeting-run").disabled = !Number.isFinite(preferred);
       renderPreferredPreview();
     },
     disposeMeeting: () => {

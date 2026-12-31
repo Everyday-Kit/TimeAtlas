@@ -1,3 +1,4 @@
+import { field } from "./picker";
 import { emptyCalendar, type Calendar } from "../domain/calendar";
 import { loadCalendars } from "../services/calendars";
 import * as E from "../domain/engine";
@@ -62,7 +63,15 @@ export function mountProfiles({
       .split(/\r?\n/)
       .map((v) => v.trim())
       .filter(Boolean);
+  const times: ReturnType<typeof field>[] = [];
+  function clearTimes() {
+    for (const item of times.splice(0)) item.dispose();
+  }
+  $("profile-dialog").addEventListener("close", clearTimes);
   function fillProfile(id: string) {
+    clearTimes();
+    const city = clock(id);
+    $("profile-save").disabled = false;
     const pr = G.profile(state, id);
     $("profile-note").value = pr.note;
     $("profile-contacts").value = pr.contacts.join("\n");
@@ -72,7 +81,22 @@ export function mountProfiles({
       ["contact-start", pr.contactStart],
       ["contact-end", pr.contactEnd],
     ] as const)
-      $(id).value = timeField(n);
+    {
+      const trigger = $(id);
+      trigger.value = timeField(n);
+      const source = {
+        mode: "time" as const, value: trigger.value,
+        now: () => E.inputValue(E.local(Date.now(), city, state.dst)).slice(11),
+      };
+      const label = trigger.labels![0]!.querySelector(zh() ? ".zh" : ".en")!.textContent!;
+      times.push(field(trigger, source, label,
+        v => v.mode === "time" ? v.time : "",
+        v => {
+          if (v?.mode === "time") trigger.value = v.time;
+          $("profile-save").disabled = times.some(item => !item.read());
+        },
+      ));
+    }
     $("profile-days").replaceChildren();
     for (const day of [1, 2, 3, 4, 5, 6, 0] as const) {
       const l = document.createElement("label"),
@@ -277,6 +301,7 @@ export function mountProfiles({
               holidayDetailsOpen,
               calendarSettingsOpen,
               holidayFilter,
+              () => G.dateKey(E.local(Date.now(), c, state.dst)),
             );
         } else
           view.textContent = t(

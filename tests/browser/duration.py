@@ -1,5 +1,6 @@
 """Focused offline duration and clock-change checks. Run with the project root as argv[1]."""
 import bench as h
+from picker_helpers import choose
 from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as pw:
@@ -21,12 +22,14 @@ with sync_playwright() as pw:
         click(f'#duration-dialog button[title="{title}"]')
 
     click(".atlas-time")
-    page.fill("#date-value", "2026-12-30T23:43")
+    choose(page, "2026-12-30T23:43")
     click("#date-apply")
     page.select_option("#step", "120")
     click("#next-step")
     click(".atlas-time")
-    expect(page.locator("#date-value")).to_have_value("2026-12-31T01:43")
+    expect(page.locator("#date-body .picker-days .primary")).to_have_attribute("data-day","2026-12-31")
+    expect(page.locator("#date-body [data-part=hour]")).to_have_value("01")
+    expect(page.locator("#date-body [data-part=minute]")).to_have_value("43")
     click("#date-close")
     # Observe the synchronous first frame, before lazy tool modules resolve.
     initial = page.evaluate("""()=>{

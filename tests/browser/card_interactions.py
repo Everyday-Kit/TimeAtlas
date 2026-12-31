@@ -1,5 +1,6 @@
 """Verify real pointer reordering, cancellation and ambiguous wall-clock choices."""
 import bench as h
+from picker_helpers import choose
 from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as pw:
@@ -75,12 +76,14 @@ with sync_playwright() as pw:
     p.reload()
     expect(cards.nth(2)).to_have_attribute("data-city-id","new-york")
     cards.nth(2).locator(".atlas-time").click()
-    date = p.locator("#date-value")
-    date.fill("2026-03-08T02:30")
+    choose(p, "2026-03-08T02:30")
     expect(p.locator("#date-apply")).to_be_disabled()
-    date.fill("2026-11-01T01:30")
-    expect(p.locator("#overlap-choice option")).to_have_count(2)
-    p.locator("#overlap-choice").select_option(index=1)
+    options = p.locator("#date-body .picker-options button")
+    expect(options).to_have_count(2)
+    choose(p, "2026-11-01T01:30")
+    expect(p.locator("#date-apply")).to_be_disabled()
+    expect(options).to_have_count(2)
+    options.nth(1).click()
     p.locator("#date-apply").click()
     assert saved()["instant"] == 1793514600000
     swipe(2, -120)

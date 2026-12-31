@@ -1,5 +1,6 @@
 """Drive playback with controlled animation frame timestamps. Real frames are timed separately."""
 import bench as h
+from picker_helpers import dock_time
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
  for mobile in ([False] if __import__("os").environ.get("TIMEATLAS_SMOKE_ONLY")=="1" else [False,True]):
@@ -8,15 +9,11 @@ with sync_playwright() as pw:
   p=h.page(ctx)
   h.load(p,h.url)
   h.ready(p)
+  dock_time(p, "2026-12-31T23:59")
   p.evaluate("""()=>{
    const click=id=>document.getElementById(id).click()
    const step=document.getElementById('step')
    const stored=()=>JSON.parse(localStorage.getItem('dwk-time-atlas-v1'))
-   click('dock-date')
-   const date=document.getElementById('date-value')
-   date.value='2026-12-31T23:59'
-   date.dispatchEvent(new Event('input'))
-   click('date-apply')
    const orig=requestAnimationFrame
    let serial=0
    const callbacks=new Map()
@@ -44,11 +41,8 @@ with sync_playwright() as pw:
   }""")
   p.reload()
   h.ready(p)
+  dock_time(p, "2032-12-30T23:56")
   p.evaluate("""()=>{
-   document.getElementById('dock-date').click()
-   const date=document.getElementById('date-value')
-   date.value='2032-12-30T23:56'
-   date.dispatchEvent(new Event('input'));document.getElementById('date-apply').click()
    document.getElementById('lang').click()
   }""")
   label=p.inner_text('#atlas-time-offset')

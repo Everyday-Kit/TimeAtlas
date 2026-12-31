@@ -2,6 +2,7 @@
 import json
 
 import bench as h
+from picker_helpers import choose
 from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as pw:
@@ -98,8 +99,11 @@ with sync_playwright() as pw:
         expect(p.locator("#profile-dialog")).to_be_visible()
         p.locator(f'#holiday-type input[value="{kind}"] + span').click()
         expect(p.locator(f'#holiday-type input[value="{kind}"]')).to_be_checked()
-        p.fill("#holiday-start","2026-12-31")
-        p.fill("#holiday-end","2027-01-02")
+        for key, day in [("start","2026-12-31"), ("end","2027-01-02")]:
+            trigger = "#holiday-" + key
+            p.click(trigger)
+            choose(p, day, trigger+"-panel")
+            p.click(trigger)
         p.click("#holiday-apply")
 
     entry("work", "Private Shift")

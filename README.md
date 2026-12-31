@@ -107,3 +107,7 @@ Use the calendar-clock between Meeting and World Maps. Tap a time to make it an 
 Open World Maps → Clock Changes. Outlines flag changes in the next 14 days relative to the selected instant. Card alerts still use today. Expand the UTC-year calendar to filter by group, region and direction or download the filtered events as an .ics file. Time Difference Forecast compares each city with Home at the same instant, including constant differences. Expand a city for exact changes. The vertical marker follows the selected instant. Open City Details → Clock Changes for individual rules.
 
 全球地图 → 时钟变更。描边以所选时间为起点，标出未来 14 天内调钟的区域。年度日历可按分组、地区或方向筛选并导出 .ics。时差变化预测以当前城市为基准，按分组顺序列出所有城市，正数表示领先。点击单行查看变更明细。年度图表使用 UTC 年，时间线上的竖线标记所选时刻。城市详情也可展开查看年度规则。离线预测基于已发布规则，未来可能调整。
+
+### Date and Time Entry
+
+The calendar starts on Monday. Changing the visible year or month only browses the calendar. Choose a day to edit the date. Hour and minute fields always use **24-hour input** (00–23, 00–59), including when the display uses AM/PM. Clock adjustments move by elapsed minutes. At a repeated local time, select the UTC offset. For a skipped time, choose an alternative. Work and contact hours wrap at midnight. Meeting previews still apply alignment and minimum notice.

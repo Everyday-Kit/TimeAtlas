@@ -64,11 +64,23 @@ export function calendarPanel(
   months.setAttribute("aria-label", t("Month", "月份"));
   for (let m = 1; m <= 12; m++)
     months.add(new Option(zh() ? m + "月" : monthName(m), pad(m)));
-  group.append(year, years);
+  const down = svg("svg", {
+    viewBox: "0 0 24 24",
+    width: 18,
+    height: 18,
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": 1.8,
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-hidden": true,
+  });
+  down.append(svg("path", { d: "m6 9 6 6 6-6" }));
+  group.append(year, years, down);
   nav.append(prev, group, months, next);
   for (const day of zh()
     ? "一二三四五六日"
-    : ["Mo", "Tu", "We", "Th", "Fr", "Sa"])
+    : ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"])
     days.append(el("span", day));
   const cells = Array.from({ length: 42 }, () => {
     const b = button("", () => change(b.dataset.day!));

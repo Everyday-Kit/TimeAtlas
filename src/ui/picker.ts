@@ -124,6 +124,11 @@ function content(root: HTMLElement, s: Source, label: string, change: Change) {
   }
   function refresh(notify = true) {
     value = resolve();
+    // Use native form validity for embedded forms as well as host callbacks.
+    const validator = box.querySelector("input");
+    validator?.setCustomValidity(
+      value ? "" : error.textContent || t("Check Input", "请检查输入"),
+    );
     quick.enable((n) => !!value && !!step(s, value, n));
     if (notify) change(value);
   }
@@ -166,7 +171,9 @@ export function modal(
   const dialog = $("date-dialog"),
     ok = $("date-apply"),
     reset = $("date-reset");
-  const picker = content(root, s, title(s.mode), (value) => {
+  const caption = title(s.mode);
+  if (!$("date-title").textContent) $("date-title").textContent = caption;
+  const picker = content(root, s, caption, (value) => {
     ok.disabled = !value;
   });
   ok.disabled = !picker.read();
@@ -232,6 +239,7 @@ export function field(
   trigger.setAttribute("aria-expanded", "false");
   function summary(v: Selection | undefined) {
     trigger.textContent = v ? format(v) : t("Check Input", "请检查输入");
+    trigger.setAttribute("aria-label", label + " · " + trigger.textContent);
     trigger.setAttribute("aria-invalid", String(!v));
   }
   const picker = inline(root, s, label, (v) => {
