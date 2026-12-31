@@ -1,6 +1,7 @@
 import { expandCalendar } from "./calendar-wire.mjs";
 import type { Dataset } from "../domain/calendar";
 const requests = new Map<string, Promise<unknown>>(),
+  decoded = new Map<string, Dataset>(),
   loaded = new Map<string, Dataset | null>();
 function get<T>(key: string): Promise<T> {
   if (!requests.has(key))
@@ -30,7 +31,8 @@ export async function loadCalendars(ids: string[]) {
       const area = index?.[id];
       try {
         const value = Array.isArray(area)
-          ? expandCalendar(
+          ? sharedArea(
+              area[1],
               (await get<Record<string, unknown>>(area[0]))[area[1]],
             )
           : area
@@ -51,4 +53,14 @@ export async function loadCalendars(ids: string[]) {
     }),
   );
   return true;
+}
+
+// Share immutable public records only. Profiles and overrides remain per city.
+function sharedArea(area: string, packed: unknown): Dataset {
+  const existing = decoded.get(area);
+  if (existing) return existing;
+  const data = expandCalendar(packed);
+  if (data.area !== area) throw Error("Incompatible holiday data");
+  decoded.set(area, data);
+  return data;
 }

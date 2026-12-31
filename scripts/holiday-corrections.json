@@ -1,24 +1,148 @@
 {
   "EG": {
     "2026": {
-      "source": "https://sis.gov.eg/en/media-center/news/pm-shifts-labor-day-holiday-to-may-7/",
-      "remove": {"0501": "Labor Day"},
-      "add": {"0507": "Labor Day (observed)"}
-    }
-  },
-  "MM": {
-    "2026": {
-      "source": "https://evisa.moip.gov.mm/notice/public-holiday",
+      "source": "https://www.cairo.gov.eg/en/news/2026/may/19-2026/d1c50de4c7d743e9b9bcd7f5971a4e6b",
       "remove": {
-        "0103": "Adjusted Workday", "0420": "Myanmar New Year",
-        "0421": "Myanmar New Year", "0528": "Eid al-Adha (estimated)",
-        "1110": "Diwali"
+        "0501": "Labor Day",
+        "0526": "Day of Arafah (estimated)",
+        "0527": "Eid al-Adha (estimated)",
+        "0528": "Eid al-Adha (estimated)",
+        "0529": "Eid al-Adha (estimated)",
+        "0618": "Islamic New Year (observed, estimated)",
+        "0825": "Prophet's Birthday (estimated)"
       },
       "add": {
-        "0102": "New Year's Day", "0110": "Adjusted Workday",
-        "0213": "Union Day", "0216": "Chinese New Year", "0221": "Adjusted Workday",
-        "0411": "Myanmar New Year", "0412": "Myanmar New Year",
-        "0528": "Eid al-Adha", "1108": "Diwali", "1123": "Tazaungdaing Holidays"
+        "0319": "Eid al-Fitr Holiday",
+        "0322": "Eid al-Fitr Holiday",
+        "0323": "Eid al-Fitr Holiday",
+        "0507": "Labor Day (observed)",
+        "0526": "Day of Arafah",
+        "0527": "Eid al-Adha",
+        "0528": "Eid al-Adha",
+        "0529": "Eid al-Adha",
+        "0530": "Eid al-Adha Holiday",
+        "0531": "Eid al-Adha Holiday",
+        "0618": "Islamic New Year (observed)",
+        "0827": "Prophet's Birthday (observed)"
+      }
+    }
+  },
+  "PK": {
+    "2026": {
+      "source": "https://sgacd.sindh.gov.pk/publice-hoildays",
+      "remove": {
+        "1225": "Quaid-e-Azam Day"
+      },
+      "add": {
+        "0313": "Public Holiday",
+        "0404": "Zulfikar Ali Bhutto Memorial Day",
+        "0729": "Urs of Shah Abdul Latif Bhittai",
+        "1225": "Quaid-e-Azam Day; Christmas Day"
+      }
+    }
+  },
+  "NP": {
+    "2026": {
+      "source": "https://www.moha.gov.np/en/page/government-and-public-holidays-in-2083",
+      "remove": {
+        "0303": "Fagu Poornima (Terai)"
+      },
+      "add": {
+        "0829": "Gai Jatra",
+        "0925": "Indra Jatra",
+        "1017": "Dashain Holiday",
+        "1023": "Dashain Holiday",
+        "1112": "Tihar Holiday",
+        "1224": "Udhauli Parba"
+      }
+    },
+    "2027": {
+      "source": "https://e-aip.caanepal.gov.np/_uploads/_pdf/78c2f6e28989554518e590c91dc6c55f.pdf#page=3",
+      "remove": {
+        "0129": "Martyr's Day",
+        "0207": "Gyalpo Lhosar; Sonam Lhochhar",
+        "0322": "Fagu Poornima (Terai)"
+      },
+      "add": {
+        "0130": "Martyr's Day",
+        "0207": "Sonam Lhochhar",
+        "0309": "Gyalpo Lhosar",
+        "0406": "Ghode Jatra"
+      }
+    }
+  },
+  "BD": {
+    "2026": {
+      "source": "https://www.bssnews.net/news-flash/387075",
+      "remove": {
+        "0320": "Jumu'atul-Wida",
+        "0501": "May Day"
+      },
+      "add": {
+        "0211": "General Election Holiday",
+        "0212": "General Election Holiday",
+        "0318": "Public Holiday",
+        "0319": "Eid al-Fitr Holiday",
+        "0320": "Eid al-Fitr Holiday; Jumu'atul-Wida",
+        "0501": "Buddha Purnima; May Day",
+        "0523": "Adjusted Workday",
+        "0525": "Eid al-Adha Holiday",
+        "0526": "Eid al-Adha Holiday",
+        "0527": "Eid al-Adha Holiday",
+        "0531": "Eid al-Adha Holiday",
+        "0904": "Shree Krishna Janmashtami",
+        "1017": "Adjusted Workday",
+        "1020": "Durga Puja",
+        "1021": "Durga Puja",
+        "1022": "Durga Puja"
+      }
+    },
+    "2027": {
+      "source": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-mopa/2026/10/03fc1c89-fd52-46a7-abca-d5d373663001.pdf",
+      "remove": {
+        "0124": "Mid-Sha'ban",
+        "0307": "Laylat al-Qadr",
+        "0310": "Eid al-Fitr",
+        "0311": "Eid al-Fitr",
+        "0312": "Eid al-Fitr",
+        "0517": "Eid al-Adha",
+        "0518": "Eid al-Adha",
+        "0519": "Eid al-Adha",
+        "0616": "Ashura",
+        "0815": "Prophet's Birthday"
+      },
+      "add": {
+        "0124": "Mid-Sha'ban (estimated)",
+        "0307": "Laylat al-Qadr (estimated)",
+        "0310": "Eid al-Fitr (estimated)",
+        "0311": "Eid al-Fitr (estimated)",
+        "0312": "Eid al-Fitr (estimated)",
+        "0517": "Eid al-Adha (estimated)",
+        "0518": "Eid al-Adha (estimated)",
+        "0519": "Eid al-Adha (estimated)",
+        "0520": "Buddha Purnima (estimated)",
+        "0616": "Ashura (estimated)",
+        "0815": "Prophet's Birthday (estimated)",
+        "0825": "Shree Krishna Janmashtami",
+        "1010": "Durga Puja"
+      }
+    }
+  },
+  "MY-14": {
+    "2027": {
+      "source": "https://jtksm.mohr.gov.my/sites/default/files/2023-06/Akta%20369%20-%20Akta%20Hari%20Kelepasan%201951.pdf#page=6",
+      "remove": {
+        "0310": "Eid al-Fitr",
+        "0311": "Eid al-Fitr (Second Day)",
+        "0517": "Eid al-Adha",
+        "0606": "Islamic New Year"
+      },
+      "add": {
+        "0310": "Eid al-Fitr (estimated)",
+        "0311": "Eid al-Fitr (Second Day) (estimated)",
+        "0517": "Eid al-Adha (estimated)",
+        "0608": "Islamic New Year (observed, estimated)",
+        "0606": "Islamic New Year (estimated)"
       }
     }
   }

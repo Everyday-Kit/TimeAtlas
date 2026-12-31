@@ -43,6 +43,9 @@ LOCAL = {
     ("HK", "Chinese New Year"): ("Lunar New Year (Day 1)", "春节（初一）"),
     ("TW", "National Day"): ("National Day", "双十节"),
     ("TW", "Constitution Day"): ("Constitution Day", "行宪纪念日"),
+    ("TW", "Chinese New Year's Eve", "2026-02-15"): ("Day Before Lunar New Year's Eve", "除夕前一日"),
+    ("TW", "Chinese New Year's Eve", "2026-02-20"): ("Day Before Lunar New Year's Eve", "除夕前一日"),
+    ("TW", "Chinese New Year's Eve", "2027-02-04"): ("Day Before Lunar New Year's Eve", "除夕前一日"),
     ("SG", "National Day"): ("National Day", "国庆日"),
     ("SG", "Chinese New Year"): ("Chinese New Year", "农历新年"),
     ("SG", "Eid al-Adha"): ("Hari Raya Haji", "哈芝节"),
@@ -109,7 +112,7 @@ def display(area, iso, key):
     cc = area.split("-")[0]
     en, zh, short = NAMES[key]
     for region in (area, cc):
-        for candidate in ((region, key, iso[5:]), (region, key)):
+        for candidate in ((region, key, iso), (region, key, iso[5:]), (region, key)):
             if candidate in LOCAL:
                 en, zh = LOCAL[candidate]
                 return en, zh, []

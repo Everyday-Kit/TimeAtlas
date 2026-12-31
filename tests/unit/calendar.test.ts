@@ -151,12 +151,12 @@ test("Calendar presentation preserves source, local meaning and compact labels",
   assert.equal(holidayName(sar, true, true), "香港特区成立日（补假）");
   assert.equal(holidayName(sar, true), "香港特区成立纪念日（补假）");
   assert.equal(label("HK", "2033-10-01")[1], "重阳节 · 国庆节");
-  assert.equal(label("CN", "2020-10-01")[1], "中秋节 · 国庆节");
+  assert.equal(label("CZ", "2026-01-01")[3]?.flags, "pp");
   assert.equal(label("JP", "2026-09-22")[1], "国民假日");
-  assert.deepEqual(label("JP", "2020-02-24").slice(1, 3), ["补假", "observed"]);
-  assert.equal(label("KR", "2020-08-17")[2], "public");
-  assert.equal(label("KR", "2025-05-06")[3]?.flags, "oo");
-  assert.equal(label("ES-MD", "2020-11-02")[2], "observed");
+  assert.deepEqual(label("JP", "2026-05-06").slice(1, 3), ["补假", "observed"]);
+  assert.equal(label("KR", "2026-08-17")[2], "observed");
+  assert.equal(label("MY-14", "2026-02-02")[3]?.flags, "oo");
+  assert.equal(label("ES-MD", "2026-11-02")[2], "observed");
   const estimated = resolveDay("2028-02-28", work("SG"));
   assert.equal(estimated.label?.[1], "开斋节（补假，推定）");
   assert.equal(estimated.quality, "rules");
@@ -241,16 +241,92 @@ test("Regional and time-limited evidence stops at local boundaries", () => {
   assert.equal(resolveDay("2027-01-29", ua).estimated, false);
 });
 
-test("Archive periods include intervening weekends without projecting future shifts", () => {
+test("Older years project only Jan 1 and otherwise use the configured week", () => {
   const cn = work("CN");
-  cn.days = [0, 1, 2, 3, 4, 5, 6];
-  for (const key of ["2020-02-01", "2022-12-31", "2024-02-17", "2025-06-01"])
-    assert.equal(resolveDay(key, cn).working, false);
-  assert.equal(resolveDay("2024-02-09", cn).working, true);
-  assert.equal(resolveDay("2025-02-08", cn).forced, "work");
+  assert.equal(cn.data.years[2025], undefined);
+  for (const date of ["1998-01-01", "2025-01-01"]) {
+    const jan = resolveDay(date, cn);
+    assert.equal(jan.forced, "off");
+    assert.equal(jan.estimated, true);
+    assert.equal(jan.known, true);
+    assert.equal(jan.label?.[1], "元旦");
+  }
+  assert.equal(resolveDay("2025-01-01", work("EG")).forced, undefined);
+  assert.equal(resolveDay("2025-01-01", work("EG")).estimated, true);
+  assert.equal(resolveDay("2025-01-29", cn).working, true);
+  assert.equal(resolveDay("2025-02-08", cn).working, false);
+  assert.equal(resolveDay("2024-02-29", cn).basis, "schedule");
+  assert.equal(countdown("2024-12-31", cn)?.estimated, true);
+  cn.days = [6];
+  assert.equal(resolveDay("2025-02-08", cn).working, true);
+  cn.calendar.holidays = false;
+  assert.equal(resolveDay("2025-01-01", cn).basis, "schedule");
+  cn.calendar.holidays = true;
+  cn.calendar.entries.push({
+    id: "a",
+    name: "Shift",
+    type: "work",
+    start: "2025-01-01",
+    end: "2025-01-01",
+  });
+  assert.equal(resolveDay("2025-01-01", cn).basis, "manual");
+  assert.equal(resolveDay("2025-01-01", cn).working, true);
+});
+
+test("Future rule and coverage boundaries remain distinct", () => {
+  const cn = work("CN");
   assert.equal(resolveDay("2028-01-01", cn).estimated, true);
   assert.equal(countdown("2028-01-01", cn), undefined);
-  assert.equal(resolveDay("2022-03-23", work("UA")).known, false);
-  assert.equal(resolveDay("2022-03-24", work("UA")).basis, "suspended");
+  assert.equal(resolveDay("2036-01-01", cn).known, false);
   assert.equal(resolveDay("2030-06-10", work("PT-20")).label?.[3]?.flags, "pp");
+});
+
+test("Announced calendars retain civil dates, exceptions and tentative components", () => {
+  const day = (area: string, key: string) => resolveDay(key, work(area));
+  assert.equal(day("KZ", "2026-05-27").basis, "official");
+  assert.equal(day("KZ", "2026-08-31").forced, undefined);
+  assert.equal(day("KZ", "2027-03-15").basis, "official");
+  assert.equal(day("KZ", "2027-05-16").basis, "tentative");
+  assert.equal(day("HU", "2026-12-12").forced, undefined);
+  assert.equal(day("HU", "2026-12-24").basis, "official");
+  assert.equal(day("RU", "2027-02-20").forced, "work");
+  assert.match(sourceName(day("RU", "2027-02-22").label!), /02\/20\/2027/);
+  assert.equal(day("PH", "2027-02-25").forced, undefined);
+  assert.equal(day("PH", "2027-03-09").basis, "tentative");
+  assert.equal(countdown("2027-03-08", work("PH")), undefined);
+  assert.equal(day("MM", "2026-04-30").label?.[0], "Full Moon Day of Kason");
+  assert.equal(day("MM", "2026-11-08").forced, "off");
+  assert.equal(day("TW", "2026-02-15").label?.[1], "除夕前一日");
+  assert.equal(day("TW", "2026-02-16").label?.[1], "除夕");
+  assert.equal(day("TW", "2026-02-20").estimated, true);
+  assert.equal(day("MY-14", "2027-06-08").basis, "tentative");
+  assert.equal(day("NP", "2027-03-21").estimated, false);
+  assert.equal(day("NP", "2027-03-22").known, false);
+  assert.equal(day("PK", "2026-07-29").forced, "off");
+  assert.equal(day("EG", "2026-08-25").known, false);
+  assert.equal(day("EG", "2026-08-27").basis, "observed");
+  assert.equal(day("EG", "2026-03-20").estimated, false);
+  assert.equal(day("EG", "2026-03-23").estimated, false);
+});
+
+test("Dhaka office orders, manual leave and uncertain meeting dates", () => {
+  const bd = work("BD");
+  for (const key of ["2026-05-23", "2026-10-17"])
+    assert.equal(resolveDay(key, bd).basis, "adjustment");
+  assert.equal(resolveDay("2026-10-22", bd).forced, "off");
+  bd.calendar.entries.push({
+    id: "leave",
+    name: "Leave",
+    type: "off",
+    start: "2026-05-23",
+    end: "2026-05-23",
+  });
+  assert.equal(resolveDay("2026-05-23", bd).working, false);
+  const start = Date.parse("2027-03-09T19:00Z");
+  assert.equal(resolveDay("2027-03-10", bd).basis, "tentative");
+  assert.equal(
+    timeline({ start, end: start + 3600000 }, { zone: "Asia/Dhaka" }, bd, true)
+      .estimated,
+    true,
+  );
 });

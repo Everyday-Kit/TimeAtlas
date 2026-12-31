@@ -1,23 +1,71 @@
 {
   "TW": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "transfers",
-    "ref": "https://www.mol.gov.tw/1607/28162/28166/28218/28226/81488/post"
+    "ref": "https://www.mol.gov.tw/1607/28162/28166/28218/28226/81488/post",
+    "fixed": {
+      "2026": [
+        "0101",
+        "0215",
+        "0216",
+        "0217",
+        "0218",
+        "0219",
+        "0228",
+        "0404",
+        "0405",
+        "0501",
+        "0619",
+        "0925",
+        "0928",
+        "1010",
+        "1025",
+        "1225"
+      ],
+      "2027": [
+        "0101",
+        "0204",
+        "0205",
+        "0206",
+        "0207",
+        "0208",
+        "0228",
+        "0404",
+        "0405",
+        "0501",
+        "0609",
+        "0915",
+        "0928",
+        "1010",
+        "1025",
+        "1225"
+      ]
+    }
   },
   "MY-14": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "regional",
-    "ref": "https://www.kabinet.gov.my/hari-kelepasan-am/"
+    "ref": "https://www.kabinet.gov.my/hari-kelepasan-am/",
+    "checked": {
+      "2026": [
+        "0201",
+        "0202",
+        "0320",
+        "0321",
+        "0322",
+        "0323"
+      ]
+    }
   },
   "TH": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "employer",
@@ -25,7 +73,7 @@
   },
   "VN": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "employer",
@@ -33,7 +81,7 @@
   },
   "PH": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "announcements",
@@ -41,7 +89,7 @@
   },
   "MM": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "announcements",
@@ -49,7 +97,7 @@
   },
   "IN-DL": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "regional",
@@ -57,7 +105,7 @@
   },
   "IN-MH": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "employer",
@@ -79,38 +127,69 @@
   },
   "PK": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "lunar",
-    "ref": "https://www.cabinet.gov.pk/Detail/OTE2ODBiYmItZmI0MS00NDAwLWE5NGUtYmE1MGVjYzllMzAz?book=bank"
+    "ref": "https://www.cabinet.gov.pk/Detail/OTE2ODBiYmItZmI0MS00NDAwLWE5NGUtYmE1MGVjYzllMzAz?book=bank",
+    "checked": {
+      "2026": [
+        "0320",
+        "0321",
+        "0526",
+        "0527",
+        "0528",
+        "0625",
+        "0626",
+        "0826"
+      ]
+    }
   },
   "BD": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "lunar",
-    "ref": "https://mopa.gov.bd/pages/news/69413c0fa31054345f0f0003"
+    "ref": "https://mopa.gov.bd/pages/news/69413c0fa31054345f0f0003",
+    "checked": {
+      "2026": [
+        "0317",
+        "0321",
+        "0322",
+        "0323",
+        "0528",
+        "0529",
+        "0530"
+      ]
+    }
   },
   "NP": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "regional",
-    "ref": "https://www.moha.gov.np/en/page/government-and-public-holidays-in-2083"
+    "ref": "https://www.moha.gov.np/en/page/government-and-public-holidays-in-2083",
+    "checked": {
+      "2026": [
+        "0302"
+      ],
+      "2027": [
+        "0321"
+      ]
+    }
   },
   "IR": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "lunar"
   },
   "AF": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "announcements",
@@ -118,7 +197,7 @@
   },
   "AE": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "lunar",
@@ -126,7 +205,7 @@
   },
   "SA": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "lunar",
@@ -134,7 +213,7 @@
   },
   "QA": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "employer",
@@ -142,7 +221,7 @@
   },
   "MA": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "lunar",
@@ -150,68 +229,72 @@
   },
   "EG": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "transfers",
-    "ref": "https://cabinet.gov.eg/News/Details/86219"
-  },
-  "RU": {
-    "limited": [
-      2020,
-      2035
-    ],
-    "limit": "transfers",
-    "ref": "https://www.consultant.ru/document/cons_doc_LAW_544706/",
+    "ref": "https://cabinet.gov.eg/News/Details/86219",
     "checked": {
-      "2027": [
-        "0220",
-        "0222",
-        "1105",
-        "1231"
+      "2026": [
+        "0320",
+        "0321",
+        "0702",
+        "1008"
       ]
     }
   },
+  "RU": {
+    "limited": [
+      2026,
+      2035
+    ],
+    "limit": "transfers",
+    "ref": "https://www.consultant.ru/document/cons_doc_LAW_34683/98ef2900507766e70ff29c0b9d8e2353ea80a1cf/",
+    "verified": [
+      2026,
+      2027
+    ]
+  },
   "HU": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "transfers",
     "ref": "https://njt.jog.gov.hu/jogszabaly/2025-10-20-2X",
     "checked": {
-      "2026": [
-        "0102",
-        "0110",
-        "0808",
-        "0821"
+      "2027": [
+        "1224"
       ]
-    }
+    },
+    "verified": [
+      2026
+    ]
   },
   "ID": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "lunar"
   },
   "KZ": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "transfers"
   },
   "LK": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "announcements"
   },
   "UA": {
     "limited": [
-      2020,
+      2026,
       2035
     ],
     "limit": "suspension",
@@ -231,12 +314,6 @@
   },
   "PT": {
     "verified": [
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
       2026,
       2027
     ],
@@ -245,12 +322,6 @@
   },
   "PT-20": {
     "verified": [
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
       2026,
       2027
     ],

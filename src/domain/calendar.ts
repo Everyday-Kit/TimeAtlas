@@ -138,11 +138,20 @@ export function weekdays(id: string, year = 2026) {
   if (id === "kathmandu") return [0, 1, 2, 3, 4, 5];
   return [1, 2, 3, 4, 5];
 }
+export const firstCalendarYear = 2026;
+
+// Only reuse Jan 1 itself. Never carry over an adjoining break or work swap.
+export function projectedJanuary(data?: Dataset) {
+  const i = data?.years[firstCalendarYear]?.days["2026-01-01"];
+  return i !== undefined && data?.labels[i]?.[2] !== "work" ? i : undefined;
+}
 export function resolveDay(key: string, pr: Schedule) {
   const { data, calendar: c } = pr,
     year = key.slice(0, 4),
-    y = data?.years[year];
-  const k = y?.days[key],
+    earlier = +year < firstCalendarYear,
+    y = earlier ? undefined : data?.years[year];
+  const k =
+      earlier && key.endsWith("-01-01") ? projectedJanuary(data) : y?.days[key],
     label = k === undefined ? undefined : data?.labels[k];
   const custom = c?.entries.filter((e) => e.start <= key && key <= e.end);
   const manual = custom?.[0]?.type;
@@ -170,6 +179,11 @@ export function resolveDay(key: string, pr: Schedule) {
   function decision() {
     if (manual) return "manual";
     if (disabled || (label && !official)) return "schedule";
+    if (earlier) {
+      if (!key.endsWith("-01-01") || c?.holidays === false) return "schedule";
+      if (data?.years[firstCalendarYear])
+        return official ? "rule" : "projection";
+    }
     if (suspended) return "suspended";
     if (tentative) return "tentative";
     if (official === "work") return "adjustment";

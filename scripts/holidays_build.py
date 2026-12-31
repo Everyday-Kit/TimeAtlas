@@ -14,8 +14,8 @@ from holiday_names import normalize, source_names
 
 ROOT = Path("public/holidays")
 VERSION = "0.111"
-UPDATED = "2026-12-31"
-FIRST, LAST = 2020, 2035
+UPDATED = "2027-01-01"
+FIRST, LAST = 2026, 2035
 WORK = ("Adjusted Workday", "调休上班", "work")
 OFFICIAL = json.loads(Path("scripts/holiday-official.json").read_text())
 CORRECTIONS = json.loads(Path("scripts/holiday-corrections.json").read_text())
@@ -53,7 +53,8 @@ def assess(area, year, records, spec, patch):
                 raise ValueError((area, year, key))
             annual[key] = days
     if patch:
-        annual.update(correction=patch["source"], checked=sorted(patch["add"]))
+        annual["correction"] = patch["source"]
+        annual["checked"] = sorted(set(annual.get("checked", ())) | patch["add"].keys())
     return dict(quality=quality, **annual)
 
 

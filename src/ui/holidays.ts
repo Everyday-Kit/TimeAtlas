@@ -6,6 +6,8 @@ import { el, button } from "./elements";
 import { svg, t, zh } from "./dom";
 import {
   resolveDay,
+  firstCalendarYear,
+  projectedJanuary,
   shiftDate,
   validateCalendar,
   type Calendar,
@@ -45,16 +47,19 @@ export function holidays(
   today: () => string,
 ) {
   const { data } = pr,
-    y = data?.years[year],
+    earlier = year < firstCalendarYear && !!data?.years[firstCalendarYear],
+    y = earlier ? undefined : data?.years[year],
     first = year + "-01-01",
     last = year + "-12-31";
-  const quality = {
-    confirmed: t("Confirmed Calendar", "已核对年度公告"),
-    verified: t("Verified Rules", "规则已核实"),
-    rules: t("Rule-Based Estimate", "按规则推算"),
-    partial: t("Partial Coverage", "部分覆盖"),
-    unknown: t("Coverage Unknown", "覆盖未知"),
-  }[y?.quality ?? "unknown"];
+  const quality = earlier
+    ? t("Weekly Schedule + Jan 1 Estimate", "每周排班及元旦估算")
+    : {
+        confirmed: t("Confirmed Calendar", "已核对年度公告"),
+        verified: t("Verified Rules", "规则已核实"),
+        rules: t("Rule-Based Estimate", "按规则推算"),
+        partial: t("Partial Coverage", "部分覆盖"),
+        unknown: t("Coverage Unknown", "覆盖未知"),
+      }[y?.quality ?? "unknown"];
   const info = el("div", "", "holiday-info");
   info.append(
     el("strong", [year, data?.area, quality].filter(Boolean).join(" · ")),
@@ -113,7 +118,12 @@ export function holidays(
       range + " · 法定节假日休假规定暂停适用，按每周排班计算。",
     );
   }
-  if (!y || y.quality === "unknown" || y.quality === "partial")
+  if (earlier)
+    note(
+      "Only January 1 uses this city’s January 1, 2026 calendar. Other dates follow your weekly schedule. Personal overrides take priority.",
+      "仅 1 月 1 日参照本市 2026 年同日推算，其余日期按每周排班计算。个人安排优先。",
+    );
+  else if (!y || y.quality === "unknown" || y.quality === "partial")
     note(
       "A hollow dot marks an estimate. Unlisted dates use your weekly schedule.",
       "空心圆点表示估算。未收录日期按每周排班计算。",
@@ -200,7 +210,10 @@ export function holidays(
     detailBody.append(el("small", format(selected) + " · " + reason));
   }
   const rows: Row[] = [];
-  for (const key of Object.keys(y?.days ?? {})) {
+  const hasJanuary = projectedJanuary(data) !== undefined;
+  for (const key of earlier && hasJanuary
+    ? [first]
+    : Object.keys(y?.days ?? {})) {
     const day = resolveDay(key, pr),
       label = day.label!;
     const name = holidayName(label, zh());
@@ -259,6 +272,16 @@ export function holidays(
       .filter((e) => e.type === "off" && e.end >= selected)
       .map((e) => (e.start < selected ? selected : e.start)),
   );
+  if (hasJanuary && calendar.holidays) {
+    const from = +selected.slice(0, 4) + (selected.endsWith("-01-01") ? 0 : 1);
+    for (let n = from; n < firstCalendarYear; n++) {
+      const key = n + "-01-01";
+      if (resolveDay(key, pr).forced === "off") {
+        nextKeys.add(key);
+        break;
+      }
+    }
+  }
   for (const yr of Object.values(data?.years ?? {}))
     for (const key of Object.keys(yr.days))
       if (key >= selected) nextKeys.add(key);
