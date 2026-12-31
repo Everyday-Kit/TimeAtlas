@@ -36,6 +36,9 @@ with sync_playwright() as pw:
     h.poll(page,"document.querySelector('#daylight time').textContent.includes('12:00 UTC')")
     assert '13:00' in page.inner_text('.day-local')
     assert '23.4°N' in page.inner_text('.day-sub')
+    assert page.locator('.day-sub').get_attribute('aria-label').startswith('Subsolar Point ')
+    assert page.locator('.day-alt svg').is_visible()
+    assert page.inner_text('.day-alt-value').startswith('+')
     assert page.evaluate("""()=>{
       const c=document.querySelector('#daylight canvas'), g=c.getContext('2d')
       return g.getImageData(c.width/2,c.height/2,1,1).data[1] > g.getImageData(2,c.height/2,1,1).data[1]+55
@@ -60,6 +63,20 @@ with sync_playwright() as pw:
         page.set_viewport_size({'width':width,'height':840})
         h.poll(page,"document.querySelector('.day-sub').textContent.includes('直射')")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+        assert page.evaluate("""()=>{
+          const select=document.querySelector('.day-info select').getBoundingClientRect();
+          const alt=document.querySelector('.day-alt').getBoundingClientRect();
+          const more=document.querySelector('.day-more').getBoundingClientRect();
+          const local=document.querySelector('.day-local').getBoundingClientRect();
+          return select.right<=alt.left && alt.right<=more.left &&
+            Math.abs(select.top+select.height/2-alt.top-alt.height/2)<1 &&
+            Math.abs(select.top-more.top)<1 && local.top>=select.bottom;
+        }"""),width
+        assert page.locator('.day-sub-coordinates').is_visible()
+        assert page.locator('.day-sub').get_attribute('aria-label').startswith('太阳直射点 ')
+        if width == 320:
+            assert not page.locator('.day-sub-full').is_visible()
+            assert not page.locator('.day-sub-short').is_visible()
         assert page.evaluate("""()=>{
           const tabs=document.querySelector('.map-bar .astro-tabs').getBoundingClientRect();
           const tools=document.querySelector('.map-tools').getBoundingClientRect();

@@ -112,10 +112,13 @@
   padding: 10px 0;
   color: var(--muted);
   font-size: 12px;
-  gap: 6px 14px;
+  gap: 6px 9px;
+  container-type: inline-size;
 }
 .day-key > span {
-  gap: 6px;
+  gap: 4px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 .day-key i {
   height: 10px;
@@ -131,7 +134,24 @@
 }
 .day-key .day-sub {
   margin-left: auto;
-  white-space: pre-wrap;
+  white-space: nowrap;
+  flex: none;
+}
+.day-sub-short {
+  display: none;
+}
+@container (max-width: 465px) {
+  .day-sub-full {
+    display: none;
+  }
+  .day-sub-short {
+    display: inline;
+  }
+}
+@container (max-width: 365px) {
+  .day-sub-short {
+    display: none;
+  }
 }
 .day-sub:before {
   content: "";
@@ -147,6 +167,15 @@
   padding-top: 12px;
   margin: 0;
 }
+.day-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+}
+.day-local {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
 #daylight .day-info :is(select, .day-more) {
   box-sizing: border-box;
   height: var(--button-height-normal);
@@ -154,10 +183,11 @@
   padding-block: 0;
 }
 #daylight .day-info select {
-  width: auto;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
-  padding-inline: 12px;
+  padding-inline: 8px;
+  text-overflow: ellipsis;
   border: 1px solid var(--line);
   border-radius: 9px;
   font: inherit;
@@ -168,9 +198,25 @@
 .day-more {
   margin-left: auto;
   color: var(--brand);
+  white-space: nowrap;
 }
 .day-alt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.day-alt svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.day-alt-value {
+  min-width: 5ch;
+  text-align: center;
 }
 @media (max-width: 720px) {
   #daylight {
@@ -189,16 +235,6 @@
   .day-info {
     gap: 8px;
   }
-  .day-local {
-    order: 4;
-    width: 100%;
-  }
-  .day-alt {
-    order: 5;
-  }
-  .day-key .day-sub {
-    margin-left: 2px;
-  }
   .day-more {
     padding-inline: 8px;
   }
@@ -209,9 +245,6 @@
   .day-sun {
     width: 12px;
     height: 12px;
-  }
-  #daylight .day-info select {
-    max-width: 58%;
   }
 }
 @media (max-width: 370px) {
@@ -243,10 +276,11 @@
     border: 0;
   }
   .day-info {
-    flex-direction: column;
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
   }
   .day-more {
+    grid-column: 1 / -1;
     margin-left: 0;
   }
   .day-key {
