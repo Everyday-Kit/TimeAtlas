@@ -7,7 +7,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 45cqi;
+  /* A long status must not determine the width of the card's left column. */
+  contain: inline-size;
+  min-width: 0;
 }
 .atlas-card .atlas-work-status::before {
   display: inline-block;
@@ -17,8 +19,17 @@
   top: -1px;
   box-sizing: border-box;
 }
+/* Fill only the existing row; keep the home label and the right column intact. */
+.atlas-home > span {
+  flex: none;
+}
 .atlas-home .atlas-work-status:not([hidden]) {
-  max-width: 26cqi;
+  flex: 1 1 0;
+}
+/* When the right column does not already fill the remaining space, let the
+   left column use the otherwise empty flex gap without changing its structure. */
+.atlas-card-top:not(:has(.atlas-home-time-offset:not([hidden]))) > div:first-child:has(.atlas-work-status:not([hidden])) {
+  flex-grow: 1;
 }
 .atlas-countdown {
   display: flex;

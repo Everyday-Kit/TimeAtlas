@@ -46,6 +46,19 @@ with sync_playwright() as pw:
      return a.fontSize===b.fontSize && a.fontWeight===b.fontWeight && a.lineHeight===b.lineHeight
        && getComputedStyle(e).alignItems==='baseline';
    }""")
+   assert p.locator('.atlas-home').first.evaluate("""e=>{
+     const status=e.querySelector('.atlas-work-status'), city=e.closest('.atlas-card-top').querySelector('.atlas-city');
+     const original=status.textContent;
+     const before=city.getBoundingClientRect(), row=e.getBoundingClientRect();
+     try {
+       status.textContent='A very long holiday name '.repeat(20);
+       const after=city.getBoundingClientRect(), r=status.getBoundingClientRect();
+       const style=getComputedStyle(status);
+       return Math.abs(before.left-after.left)<1 && Math.abs(before.width-after.width)<1
+         && Math.abs(r.right-row.right)<1 && r.right<=city.getBoundingClientRect().left+1
+         && style.textOverflow==='ellipsis' && status.scrollWidth>status.clientWidth;
+     } finally { status.textContent=original; }
+   }""")
   original_compact=p.locator('#cards').evaluate("e=>e.classList.contains('atlas-compact')")
   for compact in (False,True):
    if p.locator('#cards').evaluate("e=>e.classList.contains('atlas-compact')")!=compact:
