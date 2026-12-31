@@ -39,6 +39,12 @@ with sync_playwright() as pw:
   p.set_viewport_size(original_viewport)
   # Minimal presentation must not mutate either saved stretch state.
   def verify_home_baseline():
+   # Wait for the measured offset width (including on a fresh load).
+   p.wait_for_function("""()=>{
+     const top=document.querySelector('.atlas-card-top');
+     const offset=top.querySelector('.atlas-offset');
+     return Math.abs(parseFloat(top.style.getPropertyValue('--atlas-offset-width'))-offset.getBoundingClientRect().width)<=1;
+   }""")
    # Content-visibility can defer offscreen cards. Check the first visible secondary status.
    assert p.locator('.atlas-card-top > div > .atlas-work-status').first.evaluate("""e=>
      e.clientWidth>0 && e.getBoundingClientRect().right<=e.closest('.atlas-card-top').getBoundingClientRect().right+1
@@ -53,15 +59,15 @@ with sync_playwright() as pw:
    assert p.locator('.atlas-home').first.evaluate("""e=>{
      const status=e.querySelector('.atlas-work-status'), city=e.closest('.atlas-card-top').querySelector('.atlas-city');
      const original=status.textContent;
-     const top=e.closest('.atlas-card-top'), left=top.firstElementChild;
+     const offset=city.querySelector('.atlas-offset');
      const before=city.getBoundingClientRect();
      try {
        status.textContent='A very long holiday name '.repeat(20);
        const after=city.getBoundingClientRect(), r=status.getBoundingClientRect();
        const style=getComputedStyle(status), row=e.getBoundingClientRect();
        return Math.abs(before.left-after.left)<1 && Math.abs(before.width-after.width)<1
-         && Math.abs(r.right-row.right)<1 && r.right>left.getBoundingClientRect().right+1
-         && r.right<=top.getBoundingClientRect().right+1
+         && Math.abs(r.right-row.right)<1
+         && Math.abs(r.right-(offset.getBoundingClientRect().left-8))<=2
          && style.textOverflow==='ellipsis' && status.scrollWidth>status.clientWidth;
      } finally { status.textContent=original; }
    }""")

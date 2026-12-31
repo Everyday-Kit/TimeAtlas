@@ -2,14 +2,25 @@
 .atlas-minimal .atlas-countdown {
   display: none !important;
 }
+/* Reserve the actual width of the right-aligned Home/UTC offset, plus a
+   small gap. The two grid tracks and all other overflow rules stay unchanged. */
+.atlas-card-top {
+  --atlas-status-max-width: max(
+    0px,
+    calc(100cqi - var(--atlas-offset-width, 50cqi) - 8px)
+  );
+}
+.atlas-card-top .atlas-home {
+  max-width: var(--atlas-status-max-width);
+}
 .atlas-card .atlas-work-status:not([hidden]) {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  /* Intrinsic width can cross the fixed grid track, but never the card edge. */
+  /* Intrinsic width can cross the fixed grid track up to the offset. */
   width: max-content;
-  max-width: 100cqi;
+  max-width: var(--atlas-status-max-width);
   min-width: 0;
 }
 .atlas-card .atlas-work-status::before {
@@ -20,7 +31,7 @@
   top: -1px;
   box-sizing: border-box;
 }
-/* Keep the home label intact; truncate status only at the outer card edge. */
+/* Keep the home label intact; the status shrinks to the reserved boundary. */
 .atlas-home > span {
   flex: none;
 }
