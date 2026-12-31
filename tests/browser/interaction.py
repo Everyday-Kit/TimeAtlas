@@ -48,7 +48,7 @@ with sync_playwright() as pw:
    expect(p.locator('#compact')).to_be_hidden()
    expect(p.locator('#cards')).to_have_class(re.compile(r'\batlas-minimal\b'))
    expect(p.locator('#cards')).to_have_class(re.compile(r'\batlas-compact\b'))
-   assert p.locator('.atlas-card').first.evaluate("e=>getComputedStyle(e).minHeight==='0px'")
+   expect(p.locator('.atlas-card').first).to_have_css('min-height','0px')
    expect(p.locator('.atlas-card-actions').first).to_be_hidden()
    click('compact')  # Even a programmatic click must not mutate the saved mode.
    p.uncheck('#minimal-cards')
