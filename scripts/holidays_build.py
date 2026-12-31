@@ -32,7 +32,7 @@ def assess(area, year, records, spec, patch):
     if spec:
         if not records:
             raise ValueError("Empty announcement requires explicit evidence")
-        return dict(quality="confirmed", source=spec["source"])
+        return dict(quality="confirmed", **{k: spec[k] for k in ("source", "supplement") if k in spec})
     if year in evidence.get("verified", []):
         if not records:
             raise ValueError((area, year, "Missing statutory dates"))

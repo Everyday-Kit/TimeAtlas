@@ -3,7 +3,7 @@
 import unittest
 from holiday_names import normalize, source_names
 from holiday_inventory import Inventory
-from holidays_build import check_names_only
+from holidays_build import check_names_only, review, generate
 
 
 class HolidayNames(unittest.TestCase):
@@ -25,6 +25,14 @@ class HolidayNames(unittest.TestCase):
         label = normalize("CN", "2020-01-24", ("Day off (substituted from 01/19/2020)", "", "public"))
         self.assertEqual(label[1:3], ["调休休息日", "observed"])
         self.assertIn("01/19/2020", source_names(label)[0])
+
+    def test_confirmed_replacement_protection(self):
+        import json
+        files = generate()
+        hk = json.loads(files["HK.json"])
+        hk["years"]["2027"]["days"].pop("2027-12-25")
+        with self.assertRaisesRegex(ValueError, "confirmed correction"):
+            review(files, {**files, "HK.json": json.dumps(hk).encode()}, False)
 
     def test_confirmed_guard(self):
         files = {"index.json": b"{}", "HK.json": b"{}"}

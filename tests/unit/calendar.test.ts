@@ -232,3 +232,17 @@ test("Regional and time-limited evidence stops at local boundaries", () => {
   ua.calendar.holidays = ua.calendar.adjustments = false;
   assert.equal(resolveDay("2027-01-29", ua).estimated, false);
 });
+
+test("Archive periods include intervening weekends without projecting future shifts", () => {
+  const cn = work("CN");
+  cn.days = [0, 1, 2, 3, 4, 5, 6];
+  for (const key of ["2020-02-01", "2022-12-31", "2024-02-17", "2025-06-01"])
+    assert.equal(resolveDay(key, cn).working, false);
+  assert.equal(resolveDay("2024-02-09", cn).working, true);
+  assert.equal(resolveDay("2025-02-08", cn).forced, "work");
+  assert.equal(resolveDay("2028-01-01", cn).estimated, true);
+  assert.equal(countdown("2028-01-01", cn), undefined);
+  assert.equal(resolveDay("2022-03-23", work("UA")).known, false);
+  assert.equal(resolveDay("2022-03-24", work("UA")).basis, "suspended");
+  assert.equal(resolveDay("2030-06-10", work("PT-20")).label?.[3]?.flags, "pp");
+});

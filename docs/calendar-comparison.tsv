@@ -22,7 +22,7 @@ CA-ON	toronto	1	0	matched-code	16	13	16	0	2	0	0	0
 CA-QC	montreal	1	0	matched-code	16	14	0	0	0	0	0	0
 CH-ZH	zurich	1	1	matched-code	16	0	48	0	0	0	0	0
 CL	santiago	1	0	matched-code	16	16	16	0	0	0	0	0
-CN	beijing,shanghai,guangzhou,shenzhen,chengdu,chongqing	1	0	matched-code	16	99	22	19	12	51	0	0
+CN	beijing,shanghai,guangzhou,shenzhen,chengdu,chongqing	1	0	matched-code	16	127	14	25	12	51	0	0
 CO	bogota	1	0	matched-code	16	0	16	0	150	0	0	0
 CZ	prague	1	1	matched-code	16	0	0	0	0	0	0	0
 DE-BE	berlin	1	1	matched-code	16	0	0	0	0	0	0	0

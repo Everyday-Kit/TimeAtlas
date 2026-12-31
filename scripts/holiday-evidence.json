@@ -217,7 +217,7 @@
     "limit": "suspension",
     "ref": "https://zakon.rada.gov.ua/laws/show/2136-20",
     "suspension": {
-      "from": "2026-01-01",
+      "from": "2022-03-24",
       "through": "2027-01-28",
       "source": "https://zakon.rada.gov.ua/laws/show/1060/2026"
     }
@@ -231,6 +231,12 @@
   },
   "PT": {
     "verified": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
       2026,
       2027
     ],
@@ -239,6 +245,12 @@
   },
   "PT-20": {
     "verified": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
       2026,
       2027
     ],
