@@ -53,7 +53,7 @@ export function mount(signal: AbortSignal) {
   });
   const scheduler = createRenderScheduler(signal, instant);
   const { update } = scheduler;
-  const { openDialog, insertDialogs } = mountDialogs(signal);
+  const { openDialog, insertDialogs, requestRoot } = mountDialogs(signal);
   const M = E.MIN,
     name = (c: Clock) => (zh() ? c.zh : c.en);
   $("shared-notice").hidden = shareParam === null;
@@ -227,19 +227,14 @@ export function mount(signal: AbortSignal) {
   $("meeting-open").onclick = async () => {
     if (lockedShare) return;
     finishMotion();
-    const ticket = ++pending;
+    const current = requestRoot();
     try {
       const [mod] = await Promise.all([
         import("./meeting"),
         refreshCalendars(),
         ensureTools(),
       ]);
-      if (
-        ticket !== pending ||
-        signal.aborted ||
-        document.querySelector("dialog[open]")
-      )
-        return;
+      if (!current()) return;
       meeting ??= mod.mountMeeting(signal, {
         openPicker,
         state,
@@ -261,6 +256,7 @@ export function mount(signal: AbortSignal) {
       });
       meeting.open();
     } catch {
+      if (!current()) return;
       $("storage-status").textContent = t(
         "Could not load the planner. Try again.",
         "会议规划加载失败，请重试。",
@@ -400,24 +396,18 @@ export function mount(signal: AbortSignal) {
       },
     });
   }
-  let pending = 0;
   function withTools(run: () => void) {
-    const ticket = ++pending;
+    const current = requestRoot();
     if (profiles) {
-      run();
+      if (current()) run();
       return;
     }
     finishMotion();
     ensureTools()
       .then(() => {
-        if (
-          ticket === pending &&
-          !signal.aborted &&
-          !document.querySelector("dialog[open]")
-        )
-          run();
-      })
-      .catch(() => {
+        if (current()) run();
+      }, () => {
+        if (!current()) return;
         $("storage-status").textContent = t(
           "Close and retry when online.",
           "请联网后重试。",

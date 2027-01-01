@@ -46,7 +46,7 @@
   border-bottom: 1.8px solid currentColor;
 }
 .picker-trigger[aria-invalid="true"] {
-  border-color: var(--danger);
+  border-color: var(--danger, light-dark(#bc2836, #ff929d));
 }
 .atlas-picker :focus-visible,
 .picker-trigger:focus-visible {
@@ -278,7 +278,7 @@
 }
 .picker-error:not(:empty) {
   margin-top: 8px;
-  color: var(--ink);
+  color: var(--danger, light-dark(#bc2836, #ff929d));
   font-size: 13px;
 }
 .picker-options {

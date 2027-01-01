@@ -232,7 +232,7 @@
   margin: 0;
 }
 .holiday-edit-fields [role="alert"] {
-  color: var(--danger);
+  color: var(--danger, light-dark(#bc2836, #ff929d));
 }
 .holiday-source summary {
   cursor: pointer;

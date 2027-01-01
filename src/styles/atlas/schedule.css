@@ -52,7 +52,7 @@
 }
 @media (max-width: 360px) {
   #details-panel .atlas-profile-clock {
-    margin-block: 4px 10px;
+    margin-block-end: 10px;
   }
   #profile-dialog #details-panel .profile-section {
     margin-top: 8px;

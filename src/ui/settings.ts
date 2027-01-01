@@ -103,7 +103,7 @@ export function mountSettings(
       "settings-dialog",
     ).querySelectorAll<HTMLDetailsElement>(".atlas-settings-fold"))
       section.open = false;
-    openDialog("settings-dialog");
+    openDialog("settings-dialog", () => $("settings"));
   }
   $("sky-show-phase").onchange = () => {
     actions.preferences({ showPhase: $("sky-show-phase").checked });

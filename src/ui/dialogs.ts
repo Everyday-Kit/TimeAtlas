@@ -36,10 +36,21 @@ export function mountDialogs(signal: AbortSignal) {
     }
   }
   adopt(document);
+  // Only unmounted root requests compete. Mounted dialogs and their children
+  // already have session signals. Never cancel a shared import or CSS promise.
+  let generation = 0;
+  const occupied = () => !!document.querySelector("dialog[open]");
+  function requestRoot() {
+    const ticket = ++generation;
+    return () => ticket === generation && !signal.aborted && !occupied();
+  }
   function openDialog(
     target: DialogId | AtlasDialog,
     returnTo?: () => HTMLElement | null,
   ) {
+    // A synchronous root (including Settings) wins even if closed before
+    // the pending module settles. Child opens leave their parent intact.
+    if (!occupied()) generation++;
     return manager.open(
       typeof target === "string" ? shells.get($(target))! : target,
       returnTo,
@@ -51,5 +62,5 @@ export function mountDialogs(signal: AbortSignal) {
     adopt(template.content);
     document.body.append(template.content);
   }
-  return { openDialog, insertDialogs };
+  return { openDialog, insertDialogs, requestRoot };
 }
