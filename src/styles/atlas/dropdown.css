@@ -75,7 +75,7 @@ button.atlas-drop,
   border: 1px solid var(--line);
   border-radius: 10px;
   box-shadow: 0 5px 20px #071f3d36;
-  font: inherit;
+  /* Panels may be portaled to body; retain the active UI family from typography.css. */
   font-size: var(--field-font-size);
   font-weight: var(--field-font-weight);
   line-height: var(--field-line-height);
