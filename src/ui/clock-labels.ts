@@ -1,8 +1,9 @@
+import { compactDuration } from "../domain/elapsed";
 import * as C from "../domain/civil";
 import { MIN, offsetLabel } from "../domain/engine";
 import type { Zone } from "../domain/types";
 import { el, button } from "./elements";
-import { t } from "./dom";
+import { t, zh } from "./dom";
 export const stamp = (at: number) =>
   new Date(at).toISOString().slice(0, 16).replace("T", " ");
 export const note = () =>
@@ -48,9 +49,8 @@ export function eventRow(e: C.Change, next = false) {
     timeZone: "UTC", year: next || before.slice(0,10) !== after.slice(0,10) ? "numeric" : undefined,
     month: t("short", "numeric") as "short" | "numeric", day: "numeric",
   }).format(date);
-  const change = Math.abs(e.delta), h = Math.floor(change / 60), m = change % 60;
   const delta = (e.delta < 0 ? "−" : e.delta > 0 ? "+" : "") +
-    (h ? h + t("h", "时") : "") + (m || !h ? m + t("m", "分") : "");
+    compactDuration(Math.abs(e.delta), zh());
   const kind = e.kind === "adjustment" ? t("Offset Change", "时差调整")
     : e.kind === "metadata" ? t("Rule Change", "规则变更")
     : stateLabel(e.after.dst ? "dst" : "standard");

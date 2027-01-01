@@ -1,7 +1,8 @@
+import { compactDuration } from "../domain/elapsed";
 import { closeDialog } from "./dialogs";
 import { rating } from "./observation-rating";
 export { createCalendarRatings } from "./calendar-ratings";
-import { $, t, svg } from "./dom";
+import { $, t, svg, zh } from "./dom";
 import { el, button } from "./elements";
 import { iconFrame } from "./event-icon";
 import { eclipseDetails, solarName } from "./events-eclipse";
@@ -33,10 +34,7 @@ function line(key: keyof typeof paths, label: string, value: string) {
   return row;
 }
 function duration(minutes: number) {
-  const n = Math.round(minutes),
-    h = Math.floor(n / 60),
-    m = n % 60;
-  return (h ? h + t("h", "时") : "") + (m || !h ? m + t("m", "分") : "");
+  return compactDuration(Math.round(minutes), zh());
 }
 function degrees(v: number) {
   return v.toFixed(1) + "°";
@@ -420,11 +418,11 @@ export function observe(
               " " +
               (diff >= 0 ? "+" : "−") +
               (e.precision === "hour"
-                ? "≈ " + Math.round(Math.abs(diff) / 60) + t("h", "时")
+                ? "≈ " + Math.round(Math.abs(diff) / 60) + t("H", "时")
                 : Math.floor(Math.abs(diff) / 60) +
-                  t("h", "时") +
+                  t("H", "时") +
                   String(Math.abs(diff) % 60).padStart(2, "0") +
-                  t("m", "分")),
+                  t("M", "分")),
           ),
         );
       if (e.type === "lunar" || e.type === "solar")

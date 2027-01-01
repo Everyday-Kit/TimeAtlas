@@ -64,14 +64,14 @@ export function eclipseDetails(
       p(
         "C1–C4 · " +
           Math.round((contacts.at(-1)!.at - contacts[0]!.at) / 60000) +
-          t("m", "分"),
+          t("M", "分"),
       );
       if (v.central)
         p(
           t("Central Phase", "中心食阶段") +
             " ≈ " +
             Math.round(v.central / 10000) * 10 +
-            t("s", "秒"),
+            t("S", "秒"),
         );
     }
     if (path)
@@ -127,7 +127,7 @@ export function eclipseDetails(
           end.name +
           " · " +
           Math.round((end.at - c.at) / 60000) +
-          t("m", "分"),
+          t("M", "分"),
       );
     }
     times(e.contacts);

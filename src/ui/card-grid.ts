@@ -368,7 +368,7 @@ export function createCardGrid(
       const { days, work } = result;
       const text = t(
         (work ? "Work" : "Off") +
-          (days === 1 ? " tomorrow" : " in " + days + "d"),
+          (days === 1 ? " tomorrow" : " in " + days + "D"),
         (days === 1 ? "明天" : days + "天后") + (work ? "上班" : "休息"),
       );
       const display = (result.estimated ? "≈ " : "") + text;

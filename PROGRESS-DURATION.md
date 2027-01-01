@@ -23,3 +23,7 @@ User amendment supersedes the P3 same-name exception. Match English and Chinese 
 ## P3 complete
 
 Both modes now patch result rows without replacing focused controls. Name and category share single-line commit handling. Six localized presets, bilingual typed matching, v1 import/restore normalization and aggregation use stable kinds. Keep v1 per user. Leave the existing civil-date domain (1900–2100) intact and report out-of-range endpoints separately from valid minute inputs. Corrected a consumed second Escape and 3px WebKit digit clipping. Types/build, six focused unit checks, offline duration, dual-engine interaction and new mobile matrix (synthetic composition, touch, maximum, DST, negative/zero, 320–1280, both themes/locales) passed. Next P4.
+
+## P4 complete
+
+Uppercase UI suffixes, including static meeting buttons, ruler spacing, summaries, charts and event details. Shared compact magnitude and separate v1 formatting. Existing full-word units and rates unchanged. Types, build, focused elapsed/itinerary/duration tests and Chromium duration flow passed. Next P5, run full regression with ../baseline/dist, then verify remote release before cleanup.

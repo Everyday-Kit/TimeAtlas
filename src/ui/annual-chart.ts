@@ -15,7 +15,7 @@ const hour = 60 * MIN;
 const colors = ["var(--track-moon)", "#c3664c", "#279779", "#ad69bb"];
 function duration(ms: number) {
   const m = Math.round(Math.abs(ms) / MIN);
-  return Math.floor(m / 60) + t("h ", "时 ") + (m % 60) + t("m", "分");
+  return Math.floor(m / 60) + t("H ", "时 ") + (m % 60) + t("M", "分");
 }
 export function annualChart(
   box: HTMLElement,
@@ -256,7 +256,7 @@ export function annualChart(
       base.append(node);
     }
     for (let h = 0; h <= max; h += 6) {
-      label(12, y(h * hour) + 3, h + "h");
+      label(12, y(h * hour) + 3, h + "H");
       path("M27 " + y(h * hour) + "h366", "currentColor", 1, 0.15);
     }
     dates.forEach((date, i) => {

@@ -491,7 +491,7 @@ export function holidays(
       const n = (Date.parse(end) - Date.parse(start)) / 86400000 + 1;
       const date = button(
         format(start, year) +
-          (n > 1 ? " → " + format(end, year) + " · " + n + t("d", "天") : ""),
+          (n > 1 ? " → " + format(end, year) + " · " + n + t("D", "天") : ""),
         () => jump(start),
         t("Go to Date · ", "跳转到日期 · ") + format(start),
       );

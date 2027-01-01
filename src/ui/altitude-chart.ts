@@ -170,7 +170,7 @@ export function mountAltitudeChart(
     const hours = (series.end - series.start) / 3600000;
     setText(
       $("sky-altitude-duration"),
-      hours === 24 ? "" : hours + t(" h civil day", "小时民用日"),
+      hours === 24 ? "" : hours + t(" H civil day", "小时民用日"),
     );
     $("sky-altitude-use").hidden = !!lockedShare;
     altitudeChart.setAttribute(

@@ -1,5 +1,5 @@
 import * as D from "./duration";
-import { elapsedText } from "./elapsed";
+import { itineraryDuration } from "./elapsed";
 import { offsetLabel, parseInput } from "./engine";
 import type { Clock } from "./types";
 const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
@@ -49,7 +49,7 @@ export function serialize(d: D.Draft, catalog: D.Catalog, cn: boolean) {
           "  ↓ " +
             (d.independent ? "" : kind(p, cn) + " ") +
             (p.plus === undefined ? "" : "+") +
-            elapsedText(elapsed!, cn, true),
+            itineraryDuration(elapsed!, cn),
         );
       const c = catalog.get(p.city)!,
         wall = D.timeAt(c, at!),
@@ -77,7 +77,7 @@ export function serialize(d: D.Draft, catalog: D.Catalog, cn: boolean) {
     lines.push("");
   }
   for (const [k, m] of summaries(d, summary, cn))
-    lines.push(k + (cn ? "：" : ": ") + elapsedText(m, cn, true));
+    lines.push(k + (cn ? "：" : ": ") + itineraryDuration(m, cn));
   return lines.join("\n");
 }
 export const limit = 512 * 1024;
@@ -150,7 +150,7 @@ export function parse(text: string, catalog: D.Catalog, localChinese = false) {
     if (
       !Number.isSafeInteger(value) ||
       value > D.maxMinutes * (summary ? 100 : 1) ||
-      elapsedText(value, cn, true) !== raw
+      itineraryDuration(value, cn) !== raw
     )
       fail(
         "Check elapsed units, range and spacing",

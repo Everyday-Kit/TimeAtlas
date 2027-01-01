@@ -1,4 +1,4 @@
-import { elapsedText } from "../domain/elapsed";
+import { compactDuration, elapsedText } from "../domain/elapsed";
 import type { Ports } from "./ports";
 import * as E from "../domain/engine";
 import * as P from "../domain/preferences";
@@ -86,11 +86,8 @@ export function createTimeDisplay({
       hour: t(count.value === 1 ? "hour" : "hours", "小时"),
       minute: t(count.value === 1 ? "min" : "mins", "分钟"),
     }[count.unit];
-    const magnitude = Math.abs(change.delta),
-      h = Math.floor(magnitude / 60),
-      m = magnitude % 60;
-    const delta =
-      (change.delta > 0 ? "+" : "−") + (h ? h + "h" : "") + (m ? m + "m" : "");
+    const delta = (change.delta > 0 ? "+" : "−") +
+      compactDuration(Math.abs(change.delta), zh());
     return zh()
       ? "时钟变更 · " + count.value + unit + "后 · " + delta
       : "Clock change in " + count.value + " " + unit + " · " + delta;
@@ -133,7 +130,7 @@ export function createTimeDisplay({
     const delta = Q.elapsedOffset(ms, Date.now());
     const short = elapsedText(delta.minutes, zh()).replace(
       / (?= *\d)/g,
-      (space, i, str) => (!zh() && /[ydh]/.test(str[i - 1]) ? space : "\u2007"),
+      (space, i, str) => (!zh() && /[YDH]/.test(str[i - 1]) ? space : "\u2007"),
     );
     const value =
       delta.minutes === 0

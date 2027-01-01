@@ -60,9 +60,9 @@ export function renderSun(
     list,
     t("Daylight", "白昼时长"),
     Math.floor(minutes / 60) +
-      t(" h ", " 时 ") +
+      t(" H ", " 时 ") +
       (minutes % 60) +
-      t(" min", " 分"),
+      t(" M", " 分"),
   );
   pair(
     list,

@@ -1,3 +1,4 @@
+import { compactDuration } from "../domain/elapsed";
 import * as E from "../domain/engine";
 import { compactDateText } from "../domain/preferences";
 import type { Wall } from "../domain/types";
@@ -146,11 +147,8 @@ export function cityYear(
         offsetLabel(offset)
       );
     };
-    const d = Math.abs(e.delta);
-    const delta =
-      (e.delta < 0 ? "−" : e.delta > 0 ? "+" : "") +
-      (d >= 60 ? Math.floor(d / 60) + t("h", "时") : "") +
-      (d % 60 || !d ? (d % 60) + t("m", "分") : "");
+    const delta = (e.delta < 0 ? "−" : e.delta > 0 ? "+" : "") +
+      compactDuration(Math.abs(e.delta), zh());
     const row = el("div", "", "holiday-row");
     row.append(
       el("strong", delta),

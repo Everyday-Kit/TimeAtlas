@@ -647,7 +647,7 @@ export function calculator({
           "–" +
           C.last +
           t(
-            " · Device rules outside range · 1d = 24h",
+            " · Device rules outside range · 1D = 24H",
             " · 范围外按设备规则 · 1天 = 24时",
           ),
       ),

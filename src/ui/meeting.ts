@@ -173,7 +173,7 @@ export function mountMeeting(
         button.dataset.minutes = String(delta);
         const n = Math.abs(delta);
         button.textContent =
-          (delta < 0 ? "−" : "+") + (n % 60 === 0 ? n / 60 + "h" : n + "m");
+          (delta < 0 ? "−" : "+") + (n % 60 === 0 ? n / 60 + "H" : n + "M");
       }
       button.disabled =
         !valid ||
