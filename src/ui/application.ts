@@ -199,7 +199,7 @@ export function mount(signal: AbortSignal) {
       if (!calculator) {
         const [mod] = await Promise.all([import("./calculator"), toolStyle(calculatorCSS)]);
         if (session.aborted) return;
-        calculator = mod.calculator({ byId, home, instant, clockLabel, chooseClock, openDate });
+        calculator = mod.calculator({ byId, home, instant, clockLabel, chooseClock, openDate, openDialog });
       }
       calculator();
     } catch (err) {

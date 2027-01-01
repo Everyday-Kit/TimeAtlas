@@ -1,4 +1,4 @@
-import { dialogSignal } from "./dialogs";
+import { closeDialog, createDialog, dialogSignal } from "./dialogs";
 import { saveDrafts, restore } from "../state/duration";
 import { parse, serialize, limit } from "../domain/itinerary";
 import { download } from "./elements";
@@ -12,7 +12,7 @@ import type { mountDatePicker } from "./date-picker";
 import { el, button } from "./elements";
 import { $, svg, t, zh } from "./dom";
 
-type Input = Pick<Ports, "byId" | "home" | "instant" | "clockLabel"> &
+type Input = Pick<Ports, "byId" | "home" | "instant" | "clockLabel" | "openDialog"> &
   Pick<ReturnType<typeof mountPicker>, "chooseClock"> &
   Pick<ReturnType<typeof mountDatePicker>, "openDate">;
 // One consistent, dependency-free outline set for both calculator modes.
@@ -64,6 +64,7 @@ export function calculator({
   clockLabel,
   chooseClock,
   openDate,
+  openDialog,
 }: Input) {
   const body = $("duration-body"),
     tools = $("duration-tools");
@@ -85,6 +86,35 @@ export function calculator({
     if (!saveDrafts(mode, drafts))
       tools.append(el("small", t("Storage unavailable", "无法本地保存")));
   };
+  function confirmReset() {
+    // Reset affects both persisted drafts. Keep the parent and its scroll
+    // position intact until the user explicitly confirms the child dialog.
+    if (!dialogSignal($("duration-dialog"))) return;
+    const cancel = button(t("Cancel", "取消"), () => closeDialog(shell.element));
+    const reset = button(t("Reset", "重置"), () => {
+      closeDialog(shell.element);
+      drafts = fresh();
+      mode = 0;
+      commit();
+    });
+    reset.classList.add("primary");
+    const shell = createDialog({
+      id: "duration-reset-dialog",
+      title: t("Reset Calculator?", "重置时长计算器？"),
+      dismiss: "escape",
+      closeButton: false,
+      right: [cancel, reset],
+    });
+    shell.body.append(
+      el("p", t(
+        "This resets the calculation data in both calculator modes.",
+        "这将重置连续时间轴和独立时段中的计算数据。",
+      )),
+    );
+    document.body.append(shell.element);
+    const session = openDialog(shell, () => tools.querySelector("#duration-reset"));
+    session.addEventListener("abort", () => shell.element.remove(), { once: true });
+  }
   function transfer(importing: boolean) {
     const session = dialogSignal($("duration-dialog"));
     if (!session) return;
@@ -592,19 +622,9 @@ export function calculator({
           ),
       ),
     );
-    tools.replaceChildren(
-      button(t("Reset", "重置"), () =>
-        actions(
-          panel(t("Reset both calculator drafts?", "重置两种模式的计算数据？")),
-          () => {
-            drafts = fresh();
-            mode = 0;
-            commit();
-          },
-          t("Reset", "重置"),
-        ),
-      ),
-    );
+    const reset = button(t("Reset", "重置"), confirmReset);
+    reset.id = "duration-reset";
+    tools.replaceChildren(reset);
     tools.append(
       button(t("Import", "导入"), () => transfer(true)),
       button(t("Export", "导出"), () => transfer(false), undefined, !s),
