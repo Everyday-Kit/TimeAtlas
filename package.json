@@ -11,7 +11,10 @@
     "check": "tsc --noEmit && tsc -p tsconfig.worker.json",
     "test": "node --import tsx --test tests/unit/*.test.*",
     "build": "vite build && node scripts/release.mjs && node scripts/verify.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "prebuild": "node scripts/cities.mjs",
+    "predev": "node scripts/cities.mjs",
+    "pretest": "node scripts/cities.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

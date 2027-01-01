@@ -1,0 +1,12 @@
+{
+  "core": "f53c3e470e95dcee6918ec55ad07fdc19ec727a9fde347011157dd72e7742f7b",
+  "tombstones": [],
+  "cn": {
+    "codes": "0948a41c91e92cb5081bd87c4de0a72077186965bb36f0f00e8afc5410b2447d",
+    "inventory": "24d2f5463db09d3cc3c516595a42cd0220052b8b89ed215a40a1b035e1bee4fb"
+  },
+  "pl": {
+    "codes": "b6105fa449142db3cebd893bda17ea1bfd4d8a6a8a618d7d49d57e8473ce4b7e",
+    "inventory": "3febc7bd8a7dff96f273a11f155f41db074293b2cc69daf862001ef0a413f6c5"
+  }
+}

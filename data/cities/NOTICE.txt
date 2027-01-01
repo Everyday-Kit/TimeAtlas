@@ -1,0 +1,8 @@
+TimeAtlas location catalogue. Place names and administrative IDs are dated facts.
+Coordinates adapted and rounded from GeoNames (2027-01-01, WGS84)
+https://www.geonames.org/ under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+China: Ministry of Civil Affairs, National Geographical Names Database, 2025-12-31
+via https://github.com/yescallop/areacodes (CC0). Poland: Statistics Poland,
+TERYT SIMC 2026-07-17, adapted with Dz.U. 2026 poz. 1023 section 3 (2027-01-01).
+Additional individual coordinate facts from Wikimedia contributors. See the source
+ledger and adaptations at https://github.com/Everyday-Kit/TimeAtlas/tree/main/data/cities
