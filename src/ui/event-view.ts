@@ -1,3 +1,4 @@
+import { closeDialog } from "./dialogs";
 import { compactDateText } from "../domain/preferences";
 import { figure, overhead } from "./event-figures";
 import { earth } from "./event-earth";
@@ -124,7 +125,7 @@ export function explore(
       controls.append(
         button(t("Use Time", "使用此时间"), () => {
           p.selectTime(+range.value);
-          $("events-dialog").close();
+          closeDialog($("events-dialog"));
         }),
       );
     const marks = el("div", "", "view-controls");

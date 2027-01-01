@@ -1,3 +1,4 @@
+import { closeDialog } from "./dialogs";
 import { chartInput } from "./chart-input";
 import type { Ports } from "./ports";
 import * as E from "../domain/engine";
@@ -251,7 +252,7 @@ export function mountAltitudeChart(
   $("sky-altitude-use").onclick = () => {
     if (!altitudeView || lockedShare) return;
     const at = altitudeView.at;
-    $("sky-dialog").close();
+    closeDialog($("sky-dialog"));
     selectTime(at);
   };
 

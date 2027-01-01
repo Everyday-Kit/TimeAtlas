@@ -1,3 +1,4 @@
+import { closeDialog } from "./dialogs";
 import { dropdown } from "./dropdown";
 import type { Ports, Commands } from "./ports";
 import { $, t } from "./dom";
@@ -138,7 +139,6 @@ export function mountSettings(
       { signal },
     );
   $("settings").onclick = openSettings;
-  $("settings-close").onclick = () => $("settings-dialog").close();
   for (const id of [
     "step",
     "hour-format",
@@ -230,7 +230,6 @@ export function mountSettings(
       for (const b of boxes) b.checked = !all;
       syncReset();
     };
-    $("reset-cancel").onclick = () => $("reset-dialog").close();
     $("reset-confirm").onclick = () => {
       const selected = new Set(
         resetInputs()
@@ -258,7 +257,7 @@ export function mountSettings(
         resetSelection();
       }
       refreshGroup();
-      $("reset-dialog").close();
+      closeDialog($("reset-dialog"));
     };
   }
   return { syncSettings, localizeOptions };

@@ -1,3 +1,4 @@
+import { closeDialog } from "./dialogs";
 import type { Ports } from "./ports";
 import { offsetLabel } from "../domain/engine";
 import { dateText } from "../domain/preferences";
@@ -168,7 +169,7 @@ export function modal(
   ok.onclick = () => {
     const value = picker.read();
     if (!value || !dialog.open) return;
-    dialog.close();
+    closeDialog(dialog);
     commit(value);
   };
   dialog.onkeydown = (e) => {

@@ -16,3 +16,7 @@ Baseline checks, 109 unit tests, picker and UI passed. Deferred JS gzip 154,358.
 ## P2 lifecycle
 
 Type check and isolated dialog_api.py passed Chromium 158 and WebKit 26.5 (six children, abort order, duplicate open, same-task reopen, removal, focus, teardown). Each native open owns the stack suffix above it. The mutation observer watches only open flags and ancestor membership during sessions. Next replace old mountDialogs with the manager, starting with the picker.
+
+## P3a template adoption
+
+Migrated date first, then the remaining static/lazy HTML to slots. Removed per-button closures. Check/build passed. Picker initially exposed intrinsic width collapse in the 320px split footer. Using the actual preferred minimum instead of a percentage-dependent minimum restored the 136px button pair. Unmodified offline picker suite passed. Next integrate dynamic shells and per-session cleanup.

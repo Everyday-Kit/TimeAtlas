@@ -1,3 +1,4 @@
+import { closeDialog } from "./dialogs";
 import { field } from "./picker";
 import { projection } from "../domain/picker";
 import * as E from "../domain/engine";
@@ -590,7 +591,6 @@ export function mountMeeting(
     openDialog("meeting-dialog");
     renderPreferredPreview();
   }
-  $("meeting-close").onclick = () => $("meeting-dialog").close();
   $("meeting-dialog").addEventListener(
     "close",
     () => {
@@ -746,7 +746,7 @@ export function mountMeeting(
           meta: meetingMeta(),
         });
         selectTime(s.start);
-        $("meeting-dialog").close();
+        closeDialog($("meeting-dialog"));
       }),
     );
     meetingButton(
@@ -754,7 +754,7 @@ export function mountMeeting(
       t("Share", "分享"),
       fresh(() => {
         const meta = meetingMeta();
-        $("meeting-dialog").close();
+        closeDialog($("meeting-dialog"));
         openShare(s.start, ids, "time", duration, meta);
       }),
     );

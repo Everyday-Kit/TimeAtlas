@@ -1,3 +1,4 @@
+import { closeDialog } from "./dialogs";
 import { mountCardSwipe } from "./card-swipe";
 import type { Ports, Commands } from "./ports";
 import { $, t, targetOf } from "./dom";
@@ -140,13 +141,14 @@ export function mountCardInteractions(
       "从当前分组删除“" + name(clock(id)) + "”？",
     );
     $("remove-confirm").onclick = () => {
-      $("remove-dialog").close();
+      closeDialog($("remove-dialog"));
       if (state.activeGroup !== group) return;
       const card = Array.from(cardGrid.children).find(
         (el) => el instanceof HTMLElement && el.dataset.cityId === id,
       );
       if (!(card instanceof HTMLElement)) return;
-      document.querySelector<HTMLDialogElement>("#profile-dialog")?.close();
+      const profile = document.querySelector<HTMLDialogElement>("#profile-dialog");
+      if (profile) closeDialog(profile);
       removeCityCard(id, card);
     };
     openDialog("remove-dialog");
@@ -487,7 +489,7 @@ export function mountCardInteractions(
   );
   $("reorder-cities").onclick = () => {
     if (lockedShare || sortMode) return;
-    $("settings-dialog").close();
+    closeDialog($("settings-dialog"));
     setSortMode(true);
     $("sort").focus({ preventScroll: true });
   };

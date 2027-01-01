@@ -208,7 +208,6 @@ export function mountGroups(
     groupForm();
     openDialog("group-dialog");
   };
-  $("group-close").onclick = () => $("group-dialog").close();
   function addGroup(source: ReadView<Group> | null = null) {
     if (state.groups.length >= 30) return;
     const suffix = t(" copy", " 副本"),

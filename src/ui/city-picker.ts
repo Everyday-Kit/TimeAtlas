@@ -1,3 +1,4 @@
+import { closeDialog } from "./dialogs";
 import * as E from "../domain/engine";
 import * as Q from "../domain/meeting";
 import * as Z from "../data/zones";
@@ -245,12 +246,12 @@ export function mountPicker(
   $("location-keep").onclick = () => {
     if (pendingLocationReview) saveLocationAnchor(pendingLocationReview.point);
     pendingLocationReview = null;
-    $("location-review-dialog").close();
+    closeDialog($("location-review-dialog"));
   };
   $("location-reselect").onclick = () => {
     const review = pendingLocationReview;
     pendingLocationReview = null;
-    $("location-review-dialog").close();
+    closeDialog($("location-review-dialog"));
     if (!review) return;
     openCity("home");
     homeDraftMode = "location";
@@ -622,7 +623,7 @@ export function mountPicker(
         mode: cityMode === "home" ? homeDraftMode : null,
         point: homeDraftPoint,
       };
-      $("city-dialog").close();
+      closeDialog($("city-dialog"));
       if (replacement) {
         replacement.accept(draft);
         return;
@@ -635,7 +636,7 @@ export function mountPicker(
     }
     rememberCities(draftCities.filter((id) => !state.others.includes(id)));
     actions.setCities(draftCities);
-    $("city-dialog").close();
+    closeDialog($("city-dialog"));
     renderCards();
     update();
   };
@@ -663,7 +664,6 @@ export function mountPicker(
     { signal },
   );
   $("add").onclick = () => openCity("add");
-  $("city-close").onclick = () => $("city-dialog").close();
   $("city-search").oninput = () => {
     $("city-results").scrollTop = 0;
     renderCities();

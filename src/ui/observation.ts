@@ -1,3 +1,4 @@
+import { closeDialog } from "./dialogs";
 import { rating } from "./observation-rating";
 export { createCalendarRatings } from "./calendar-ratings";
 import { $, t, svg } from "./dom";
@@ -371,7 +372,7 @@ export function observe(
         if (p.lockedShare) return;
         const b = button(text, () => {
           p.selectTime(at);
-          $("events-dialog").close();
+          closeDialog($("events-dialog"));
         });
         b.prepend(icon("time"));
         b.classList.add("obs-use");

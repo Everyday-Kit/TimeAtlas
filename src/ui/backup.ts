@@ -1,3 +1,4 @@
+import { closeDialog } from "./dialogs";
 import type { Ports, Commands } from "./ports";
 import { $, t } from "./dom";
 import * as G from "../domain/planner";
@@ -102,7 +103,6 @@ export function mountBackup(
       );
     }
   };
-  $("backup-cancel").onclick = () => $("backup-dialog").close();
   $("backup-dialog").addEventListener(
     "close",
     () => {
@@ -118,12 +118,12 @@ export function mountBackup(
         "Browser storage is unavailable. Settings were not restored.",
         "浏览器存储不可用，设置未恢复。",
       );
-      $("backup-dialog").close();
+      closeDialog($("backup-dialog"));
       return;
     }
     clearLocation();
     refreshGroup();
-    $("backup-dialog").close();
+    closeDialog($("backup-dialog"));
     refreshHomeLocation();
     backupStatus.textContent = t("Settings restored.", "设置已恢复。");
   };

@@ -119,9 +119,7 @@
   width: min(520px, calc(100% - 28px));
   max-height: 90dvh;
 }
-.atlas-dialog[data-size="tool"],
-#events-dialog,
-#duration-dialog {
+.atlas-dialog[data-size="tool"] {
   width: min(620px, calc(100% - 20px));
   height: min(90dvh, 870px);
   max-height: 94dvh;
@@ -146,7 +144,7 @@
 /* Date picker geometry is the shared default. Short labels are equal-width;
    longer translations may grow rather than clipping or shrinking type. */
 .atlas-dialog > .atlas-fixed-footer .atlas-btn {
-  min-width: min(100%, var(--dialog-footer-button-width));
+  min-width: var(--dialog-footer-button-width);
   width: max-content;
   max-width: 100%;
   overflow-wrap: anywhere;

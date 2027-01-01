@@ -1,3 +1,4 @@
+import { closeDialog } from "./dialogs";
 import { dropdown, yearChoices } from "./dropdown";
 import { scheduleFields } from "./schedule-fields";
 import { emptyCalendar, type Calendar } from "../domain/calendar";
@@ -388,7 +389,6 @@ export function mountProfiles({
     };
     openDialog("profile-dialog");
   }
-  $("profile-cancel").onclick = () => $("profile-dialog").close();
   function save(
     group: string,
     original: string,
@@ -428,7 +428,7 @@ export function mountProfiles({
       return;
     }
     if (changed) commitSelection(draft);
-    $("profile-dialog").close();
+    closeDialog($("profile-dialog"));
     onSaved(draft.id);
     if (pos >= 0) moveTo(draft.id, pos);
   }

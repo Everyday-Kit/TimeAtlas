@@ -1,75 +1,50 @@
-import { $, t, type DialogId } from "./dom";
-import { closeIcon } from "./atlas-dialog";
-export { closeIcon, showDialogStatus } from "./atlas-dialog";
+import { $, type DialogId } from "./dom";
+import { createDialog, type AtlasDialog } from "./atlas-dialog";
+import { createDialogManager } from "./dialog-manager";
+export { closeIcon, showDialogStatus, createDialog } from "./atlas-dialog";
+export { closeDialog, dialogSignal } from "./dialog-manager";
 
 export function mountDialogs(signal: AbortSignal) {
-  /* Freeze the document even when a short modal has no scrollable content.
-   Keep the lock across nested dialogs and restore the original viewport. */
-  let modalScroll: { x: number; y: number; top: string; left: string } | null =
-    null;
-  function lockModalScroll() {
-    if (modalScroll) return;
-    const body = document.body;
-    modalScroll = {
-      x: window.scrollX,
-      y: window.scrollY,
-      top: body.style.top,
-      left: body.style.left,
-    };
-    body.style.top = -modalScroll.y + "px";
-    body.style.left = -modalScroll.x + "px";
-    document.documentElement.classList.add("atlas-modal-open");
-  }
-  function unlockModalScroll() {
-    if (!modalScroll || document.querySelector("dialog[open]")) return;
-    const saved = modalScroll;
-    modalScroll = null;
-    const body = document.body;
-    body.style.top = saved.top;
-    body.style.left = saved.left;
-    document.documentElement.classList.remove("atlas-modal-open");
-    window.scrollTo({ left: saved.x, top: saved.y, behavior: "instant" });
-  }
-  document.addEventListener("close", unlockModalScroll, {
-    signal,
-    capture: true,
-  });
-
-  /* Focus the static heading before any native input can receive modal autofocus. */
-  function openDialog(id: DialogId) {
-    const dialog = $(id);
-    if (dialog.open) return;
-    const heading = dialog.querySelector("h2");
-    lockModalScroll();
-    try {
-      dialog.showModal();
-    } catch (error) {
-      unlockModalScroll();
-      throw error;
-    }
-    dialog.querySelector(".atlas-dialog-body")!.scrollTop = 0;
-    heading!.focus({ preventScroll: true });
-  }
-
-  function bindClose(root: ParentNode) {
-    for (const b of root.querySelectorAll<HTMLElement>("[data-dialog-close]")) {
-      if (!b.firstElementChild) b.replaceChildren(closeIcon());
-      b.addEventListener("click", () => b.closest("dialog")!.close(), {
-        signal,
-      });
-      const localize = () => {
-        b.setAttribute("aria-label", t("Close", "关闭"));
-        b.title = t("Close", "关闭");
-      };
-      localize();
-      window.addEventListener("dwk-language", localize, { signal });
+  const manager = createDialogManager(signal);
+  const shells = new WeakMap<HTMLDialogElement, AtlasDialog>();
+  function adopt(root: ParentNode) {
+    for (const element of root.querySelectorAll("dialog")) {
+      const { id } = element;
+      const shell = createDialog(
+        {
+          id,
+          title: element.querySelector<HTMLHeadingElement>(":scope > h2")!,
+          closeButton: id !== "remove-dialog",
+          dismiss:
+            id === "location-review-dialog"
+              ? "explicit"
+              : ["remove-dialog", "reset-dialog", "backup-dialog"].includes(id)
+                ? "escape"
+                : "outside",
+          size:
+            id === "events-dialog" || id === "duration-dialog"
+              ? "tool"
+              : "normal",
+        },
+        element,
+      );
+      shells.set(element, shell);
     }
   }
-  bindClose(document);
+  adopt(document);
+  function openDialog(
+    target: DialogId | AtlasDialog,
+    returnTo?: () => HTMLElement | null,
+  ) {
+    return manager.open(
+      typeof target === "string" ? shells.get($(target))! : target,
+      returnTo,
+    );
+  }
   function insertDialogs(html: string) {
     const template = document.createElement("template");
     template.innerHTML = html;
-    bindClose(template.content);
+    adopt(template.content);
     document.body.append(template.content);
   }
   return { openDialog, insertDialogs };

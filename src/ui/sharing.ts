@@ -419,7 +419,6 @@ export function mountSharing({
         sharedMetadata,
       );
     };
-    $("share-close").onclick = () => $("share-dialog").close();
   }
   $("shared-calendar").onclick = () => {
     if (lockedShare?.duration)

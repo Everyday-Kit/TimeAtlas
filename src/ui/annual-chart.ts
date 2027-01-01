@@ -1,3 +1,4 @@
+import { closeDialog } from "./dialogs";
 import { dropdown, yearChoices } from "./dropdown";
 import { calendar, type Day, type YearData } from "../domain/annual";
 import type { Location } from "../domain/astronomy";
@@ -400,7 +401,7 @@ export function annualChart(
   use.onclick = () => {
     const d = selected();
     if (d && !ports.lockedShare) {
-      box.closest("dialog")!.close();
+      closeDialog(box.closest("dialog")!);
       ports.selectTime(instant(d));
     }
   };

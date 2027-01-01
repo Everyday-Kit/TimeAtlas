@@ -1,3 +1,4 @@
+import { closeDialog } from "./dialogs";
 import {
   altitudeSeries,
   phase,
@@ -112,7 +113,7 @@ export function pathChart(
   use.hidden = !!ports.lockedShare;
   use.onclick = () => {
     if (!ports.lockedShare) {
-      box.closest("dialog")!.close();
+      closeDialog(box.closest("dialog")!);
       ports.selectTime(at);
     }
   };
