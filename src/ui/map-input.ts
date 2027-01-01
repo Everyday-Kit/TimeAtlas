@@ -1,6 +1,9 @@
 import { Viewport, maxZoom } from "../domain/projection";
 import type { Site } from "../domain/types";
 import { t } from "./dom";
+
+// One toolbar contract for world and eclipse maps; mapInput binds the buttons in this order.
+export const mapToolsMarkup = `<div class="map-tools"><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.75"/><path d="M15.5 15.5 21 21 M7.5 10.5h6 M10.5 7.5v6"/></svg></button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.75"/><path d="M15.5 15.5 21 21 M7.5 10.5h6"/></svg></button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 9A8.25 8.25 0 1 1 5.7 17.7M4.5 3.5V9H10"/></svg></button></div>`;
 export function mapInput(
   panel: HTMLElement,
   canvas: HTMLCanvasElement,

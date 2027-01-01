@@ -2,7 +2,7 @@ import pathURL from "../worker/events-path.ts?worker&url";
 import { moonFrame, rowLimits } from "../domain/events-lunar";
 import type { EventRow } from "../domain/events";
 import type { Site } from "../domain/types";
-import { mapInput } from "./map-input";
+import { mapInput, mapToolsMarkup } from "./map-input";
 import { mapSize } from "./map-size";
 import { mapPaths } from "./map-paths";
 import { t } from "./dom";
@@ -35,10 +35,7 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
           moonFrame(start + ((end - start) * i) / n),
         );
     const toolbar = el("div", "", "event-bar"),
-      select = el("button"),
-      tools = el("div", "", "map-tools");
-    for (const label of ["+", "−", "↺"])
-      tools.append(el("button", label, "atlas-btn"));
+      select = el("button");
     select.setAttribute("aria-label", t("Map Interval", "地图时段"));
     if (!solar)
       dropdown(
@@ -52,7 +49,7 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
         { width: "fit" },
       );
     if (!solar) toolbar.append(select);
-    toolbar.append(tools);
+    toolbar.insertAdjacentHTML("beforeend", mapToolsMarkup);
     const world = el("div", "", "event-world"),
       canvas = el("canvas"),
       key = el("div", "", "event-key");

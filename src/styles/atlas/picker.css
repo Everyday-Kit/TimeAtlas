@@ -117,11 +117,13 @@
   color: var(--button-fill-primary-text);
 }
 .inline-time {
-  --inline-time-digit: max(24px, calc(2ch + 2px));
+  /* Widen the digit tracks instead of adding inert outer padding: edge
+     whitespace remains part of the native input's documented hit area. */
+  --inline-time-digit: max(27px, calc(2ch + 5px));
   --inline-time-track: minmax(var(--inline-time-digit), 1fr);
   --inline-time-blank: minmax(0, 1fr);
   --inline-time-colon: 6px;
-  --inline-time-period-padding: 12px;
+  --inline-time-period-padding: 18px;
   display: grid;
   grid-template-columns: var(--inline-time-track) var(--inline-time-colon) var(--inline-time-track);
   text-align: center;
@@ -156,7 +158,7 @@
 }
 /* E: both halves remain equal, even when one contains the period. */
 .inline-time[data-time-mode="12-full-center"] {
-  --inline-time-period-padding: 4px;
+  --inline-time-period-padding: 6px;
   grid-template-columns: minmax(0, 1fr) var(--inline-time-colon) minmax(0, 1fr);
 }
 .inline-time[data-time-mode="12-full-center"] .inline-half {
@@ -223,7 +225,7 @@
 .inline-time[data-size="compact"] {
   --inline-time-track: var(--inline-time-digit);
   --inline-time-blank: 0px;
-  --inline-time-period-padding: 6px;
+  --inline-time-period-padding: 9px;
   width: max-content;
   flex: none;
 }

@@ -3,7 +3,7 @@ import { mapSize } from "./map-size";
 import { showDialogStatus } from "./dialogs";
 import { bands, type Band } from "../domain/solar-light";
 import { terrain } from "./sunlight";
-import { mapInput } from "./map-input";
+import { mapInput, mapToolsMarkup } from "./map-input";
 import { subsolar, sunElevation, valid } from "../domain/astronomy";
 import { local, offsetLabel, effective, MIN } from "../domain/engine";
 import type { Site, City } from "../domain/types";
@@ -22,7 +22,7 @@ export function showMap(
     ports;
   panel.innerHTML = `
  <header class="day-head"><h2><span class="en">World Map</span><span class="zh">全球地图</span></h2><time></time><button type="button" class="day-close">×</button></header>
- <div class="map-bar"><div class="astro-tabs"><button class="map-day" aria-pressed="true"><span class="en">Daylight</span><span class="zh">昼夜</span></button><button class="map-zones" aria-pressed="false"><span class="en">Time Zones</span><span class="zh">时区</span></button><button class="map-changes" aria-pressed="false"><span class="en">Changes</span><span class="zh">时钟变更</span></button></div><div class="map-tools"><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.75"/><path d="M15.5 15.5 21 21 M7.5 10.5h6 M10.5 7.5v6"/></svg></button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.75"/><path d="M15.5 15.5 21 21 M7.5 10.5h6"/></svg></button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 9A8.25 8.25 0 1 1 5.7 17.7M4.5 3.5V9H10"/></svg></button></div></div>
+ <div class="map-bar"><div class="astro-tabs"><button class="map-day" aria-pressed="true"><span class="en">Daylight</span><span class="zh">昼夜</span></button><button class="map-zones" aria-pressed="false"><span class="en">Time Zones</span><span class="zh">时区</span></button><button class="map-changes" aria-pressed="false"><span class="en">Changes</span><span class="zh">时钟变更</span></button></div>${mapToolsMarkup}</div>
  <div class="day-world">
   <canvas role="img"></canvas>
   <div class="day-sun" aria-hidden="true"></div><div class="day-pins"></div>

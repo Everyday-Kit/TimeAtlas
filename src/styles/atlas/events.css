@@ -95,7 +95,6 @@
   outline: 2px solid var(--brand);
 }
 .event-bar,
-.event-bar .map-tools,
 .event-key,
 .event-key span {
   display: flex;

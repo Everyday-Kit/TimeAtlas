@@ -112,7 +112,11 @@ with sync_playwright() as pw:
                     t=e.lastElementChild.getBoundingClientRect();
                 const children=[...e.lastElementChild.querySelectorAll('input,strong,button')].map(n=>n.getBoundingClientRect());
                 const expected=2+children.reduce((sum,n)=>sum+n.width,0);
-                return Math.abs(t.width-expected)<1 && Math.abs(t.right-r.right)<1 &&
+                const digits=[...e.lastElementChild.querySelectorAll('input')];
+                const period=e.lastElementChild.querySelector('.picker-period');
+                return digits.every(n=>n.getBoundingClientRect().width>=27) &&
+                    (!period || getComputedStyle(period).paddingLeft==='9px') &&
+                    Math.abs(t.width-expected)<1 && Math.abs(t.right-r.right)<1 &&
                     Math.abs(t.left-l.right-8)<1 &&
                     Math.abs(l.top+l.height/2-t.top-t.height/2)<1;
             }""")

@@ -56,12 +56,23 @@
   padding: 2px 1px;
   font-size: 12px;
 }
+/* Shared map toolbar must be styled even before the world-map chunk is loaded. */
 .map-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   flex: none;
   flex-wrap: nowrap;
   justify-content: flex-start;
 }
 .map-tools button {
+  box-sizing: border-box;
+  font: inherit;
+  background: var(--soft);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
   width: var(--button-height-normal);
   height: var(--button-height-normal);
   min-width: 0;
@@ -70,6 +81,10 @@
   display: inline-grid;
   place-items: center;
   overflow: hidden;
+}
+.map-tools button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .map-tools button svg {
   display: block;

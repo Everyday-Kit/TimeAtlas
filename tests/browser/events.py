@@ -29,6 +29,22 @@ with sync_playwright() as pw:
     workers = []
     p.on("worker", lambda w: workers.append(w.url))
     dialog = p.locator("#events-dialog")
+
+    def check_map_tools():
+        tools = dialog.locator(".map-tools button")
+        assert tools.count() == 3
+        assert tools.evaluate_all("""buttons => buttons.every(b => {
+            const r=b.getBoundingClientRect(), icon=b.querySelector('svg');
+            return icon && !b.textContent.trim() && b.getAttribute('aria-label') &&
+                Math.abs(r.width-r.height)<1 && r.width>=24 &&
+                getComputedStyle(b).display==='inline-grid';
+        })""")
+        assert tools.nth(1).is_disabled()
+        tools.nth(0).click()
+        assert tools.nth(1).is_enabled()
+        tools.nth(2).click()
+        assert tools.nth(1).is_disabled()
+
     for width in (320, 1280):
         p.set_viewport_size(dict(width=width, height=800))
         if width == 1280:
@@ -65,6 +81,7 @@ with sync_playwright() as pw:
         pick_option(p.locator("#events-filter"), "lunar")
         canvas = dialog.locator("canvas")
         canvas.wait_for()
+        check_map_tools()
         canvas.focus()
         p.keyboard.press("+")
         p.keyboard.press("ArrowLeft")
@@ -72,6 +89,7 @@ with sync_playwright() as pw:
         assert canvas.evaluate("e=>!!e.getContext('2d').getImageData(5,5,1,1).data[3]")
         pick_option(p.locator("#events-filter"), "solar")
         dialog.locator("canvas[data-drawn]").wait_for()
+        check_map_tools()
         # Rapid keyboard zoom and pan must be coalesced without discarding the final frame.
         version = canvas.get_attribute("data-drawn")
         canvas.evaluate("""e=>{for(const key of ["+","+", "ArrowLeft","Home"])
