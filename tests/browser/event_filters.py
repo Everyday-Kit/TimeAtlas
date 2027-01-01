@@ -41,6 +41,24 @@ with sync_playwright() as pw:
         ids = rows.evaluate_all("els=>els.map(e=>e.dataset.eventId)")
         assert len(ids) == len(set(ids))
         assert rows.count() == dialog.locator(".event-row svg.event-icon").count()
+        assert rows.count() == dialog.locator(".event-about").count()
+        assert rows.first.evaluate("""e=>{
+            const name=e.querySelector('.event-name').getBoundingClientRect();
+            const time=e.querySelector('time').getBoundingClientRect();
+            return time.top >= name.bottom && Math.abs(time.left-name.left)<1 &&
+                getComputedStyle(e.querySelector('time')).textAlign==='start'
+        }""")
+        about = dialog.locator(".event-about").first
+        about.click()
+        education = p.locator("#event-education-dialog")
+        education.wait_for()
+        assert education.locator("svg[role=img]").count() == 1
+        assert education.locator(".atlas-dialog-body h3").count() == 4
+        p.keyboard.press("Escape")
+        education.wait_for(state="detached")
+        assert about.evaluate("e=>document.activeElement===e")
+        assert scope.evaluate("e=>e.value") == "next3"
+        assert dialog.is_visible()
         assert p.evaluate("""() => {
             const box = id => document.querySelector('#events-'+id).getBoundingClientRect();
             return Math.abs(box('city').width-box('filter').width)<1 &&

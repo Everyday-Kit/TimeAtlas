@@ -11,6 +11,7 @@ import { events } from "../services/events";
 import { upcoming, supermoon, type EventRow } from "../domain/events";
 import { eventRange, type EventRange } from "../domain/event-range";
 import { eventIcon } from "./event-icon";
+import { openEventEducation } from "./event-education";
 
 type Panel = Pick<
   Ports,
@@ -292,19 +293,27 @@ export function openEvents(
         list.append(el("h3", key));
         group = key;
       }
+      const entry = el("div", "", "event-entry");
       const b = el("button", "", "event-row");
+      b.type = "button";
       b.dataset.type = e.type;
       b.dataset.eventId = e.id;
       const heading = el("strong", "", "event-name");
       heading.append(eventIcon(e), el("span", title(e)));
       b.append(heading, el("time", when(e)));
-      b.onclick = () => {
+      const visibility = () => {
         selected = e.id;
         view = 1;
         render();
         list.querySelector("h3")?.focus({ preventScroll: true });
       };
-      list.append(b);
+      b.onclick = visibility;
+      const about = button(t("About", "了解"), () => {
+        openEventEducation(e, title(e), about, signal, visibility);
+      }, t("About", "了解") + " · " + title(e));
+      about.classList.add("event-about");
+      entry.append(b, about);
+      list.append(entry);
     }
     if (!matches.length)
       list.append(

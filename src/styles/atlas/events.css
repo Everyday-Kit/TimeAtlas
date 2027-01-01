@@ -26,14 +26,16 @@
   align-items: center;
   gap: 7px;
   min-width: 0;
-  flex: 1 1 150px;
+  min-height: var(--button-height-small);
+  padding-inline-end: 86px;
 }
 .event-icon {
   flex: none;
 }
 .event-row time {
-  margin-inline-start: auto;
-  text-align: end;
+  text-align: start;
+  display: block;
+  width: 100%;
 }
 #events-body .astro-tabs button[aria-pressed="true"] {
   color: var(--event-heading);
@@ -45,12 +47,9 @@
   background: none;
   color: inherit;
   border: 0;
-  border-bottom: 1px solid var(--line);
   cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 5px 12px;
+  display: grid;
+  gap: 5px;
   font: inherit;
 }
 .event-row:hover,
@@ -150,4 +149,76 @@
 }
 #events-dialog .drop-panel .active {
   box-shadow: inset 3px 0 var(--event-heading);
+}
+
+.event-entry {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+.event-about.atlas-btn {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 10px;
+  min-height: var(--button-height-small);
+  padding: 3px 8px;
+  color: var(--event-heading);
+  font-size: 12px;
+}
+#event-education-dialog {
+  width: min(520px, calc(100% - 20px));
+  max-height: 90dvh;
+  --event-heading: var(--button-fill-primary);
+}
+:root[data-theme="dark"] #event-education-dialog {
+  --event-heading: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #event-education-dialog {
+    --event-heading: var(--ink);
+  }
+}
+#event-education-dialog .atlas-dialog-body {
+  padding-top: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+#event-education-dialog h3 {
+  color: var(--event-heading);
+  font-size: 15px;
+  margin: 14px 0 4px;
+}
+#event-education-dialog p {
+  margin: 0 0 8px;
+}
+.event-education-figure {
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px;
+}
+.event-education-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 180px;
+}
+.event-education-figure figcaption {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+#event-education-dialog .atlas-fixed-footer {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+}
+#event-education-dialog .atlas-fixed-footer .atlas-btn {
+  min-width: 0;
+  white-space: normal;
+}
+.event-education-safety {
+  border-inline-start: 3px solid var(--event-heading);
+  padding-inline-start: 10px;
 }
