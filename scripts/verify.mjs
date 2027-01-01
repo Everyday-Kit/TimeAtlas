@@ -1,3 +1,4 @@
+import { checkArtwork } from "./check-art.mjs";
 import { expandCalendar } from "../src/services/calendar-wire.mjs";
 import { checkPerformance } from "./performance.mjs";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -116,7 +117,15 @@ for (const [city, area] of Object.entries(sourceIndex)) {
   const data = JSON.parse(read("holidays/" + file + ".json"));
   assert.equal((Array.isArray(route) ? data[area] : data).area, area);
 }
-assert.equal(read("cities/regional.json"), readFileSync("public/cities/regional.json", "utf8"), "Regional artwork must match validated generator output");
+// A downloaded Pages artifact is verified on a fresh checkout without
+// generated public/cities files. Check the actual distributed records.
+const coreArt = new Set(files.filter((f) => /^art\/.*\.json$/.test(f))
+  .flatMap((file) => Object.keys(JSON.parse(read(file)))));
+const codes = [...readFileSync("src/data/share-codes.ts", "utf8")
+  .matchAll(/\["([\w-]+)", "([A-Z]+)", \d+\]/g)]
+  .filter(([, id]) => coreArt.has(id)).map(([, , code]) => code);
+checkArtwork(JSON.parse(read("cities/regional.json")),
+  ["cn", "pl"].map((k) => JSON.parse(read("cities/" + k + ".json"))), new Set(codes));
 const entry = read(files.find((f) => /^assets\/index-.*\.js$/.test(f)));
 for (const path of files.filter(
   (p) => p.endsWith(".css") && !html.includes(p),

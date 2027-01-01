@@ -73,13 +73,26 @@ async function drawSvg(ctx: CanvasRenderingContext2D, original: SVGSVGElement, b
   clone.style.removeProperty("width"); clone.style.removeProperty("height");
   clone.style.opacity = "1";
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  clone.setAttribute("width", String(rect.width)); clone.setAttribute("height", String(rect.height));
+  // A standalone SVG image clips overflow even when the inline sky is
+  // visible above its viewport. Extend the raster to the card top, keeping
+  // xMidYMax, the measured user-unit scale and the bottom edge fixed. The
+  // existing rounded card clip remains the final boundary.
+  let extra = 0;
+  if (original.classList.contains("atlas-outline") && rootStyle.overflowY === "visible") {
+    const scale = original.getScreenCTM()?.d;
+    if (scale && scale > 0) {
+      extra = Math.max(0, rect.top - base.top);
+      const box = original.viewBox.baseVal, units = extra / scale;
+      clone.setAttribute("viewBox", [box.x, box.y - units, box.width, box.height + units].join(" "));
+    }
+  }
+  clone.setAttribute("width", String(rect.width)); clone.setAttribute("height", String(rect.height + extra));
   const pic = new Image();
   pic.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
   await pic.decode();
   ctx.save();
   ctx.globalAlpha = Number(rootStyle.opacity) || 0;
-  ctx.drawImage(pic, rect.left - base.left, rect.top - base.top, rect.width, rect.height);
+  ctx.drawImage(pic, rect.left - base.left, rect.top - base.top - extra, rect.width, rect.height + extra);
   ctx.restore();
 }
 

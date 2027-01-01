@@ -58,5 +58,12 @@ self.addEventListener('message',e=>{if(e.data==='restore-storage')deny=false})
         p.locator(".map-zones").click()
         p.locator(".region-picker").click()
         expect(p.locator(".drop-panel [role=option]")).to_have_count(420)
+        # Upgrades must not retain the old stroke-only regional bundle.
+        assert p.goto(h.url + "?s=1.CAN-CN0XC-PL24.KB:thunxc").from_service_worker
+        h.poll(p, "document.querySelectorAll('#cards [data-art=ready]').length===3")
+        regional = json.loads((h.root / "cities/regional.json").read_text())
+        masks = p.locator("#cards mask path[fill=black]").evaluate_all("ps=>ps.slice(1).map(p=>p.getAttribute('d'))")
+        assert masks == [regional[k]["maskPath"] for k in ("CN-TJ", "town-Katowice")]
+        print("upgraded regional fills match while offline")
         ctx.close()
     browser.close()
