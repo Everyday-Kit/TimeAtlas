@@ -59,6 +59,19 @@ with sync_playwright() as pw:
             with p.expect_download(timeout=30000) as png:
                 p.eval_on_selector("#share-export-png","e=>e.click()")
             assert png.value.path().read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
+            # Long county, prefecture and Polish names must not cross the time,
+            # even when an AM/PM label occupies the first column.
+            p.goto(h.url+"?s=1.CN440-CN43H.SJ-PL26.OI~~~1")
+            expect(p.locator(".atlas-card")).to_have_count(3)
+            for language in ("en", "zh"):
+                if language == "zh":
+                    p.click("#lang")
+                assert p.locator(".atlas-card").evaluate_all("""cards=>cards.every(c=>{
+                    const title=c.querySelector("h2"), clock=c.querySelector(".atlas-clock-line")
+                    return title.getBoundingClientRect().left>=clock.getBoundingClientRect().right
+                      && title.querySelector("button").getAttribute("aria-label").includes(title.textContent)
+                })""")
+            p.click("#lang")
             p.goto(h.url+"?s=1.CAN.ZZ")
             expect(p.locator("#shared-notice")).to_contain_text("unsupported")
             assert saved==p.evaluate("localStorage.getItem('dwk-time-atlas-v1')")

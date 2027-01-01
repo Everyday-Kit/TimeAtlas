@@ -169,6 +169,7 @@ export async function exportSharePng(data: ShareImage, signal: AbortSignal) {
       const p = E.local(instant, c, dst), a = document.createElement("article");
       a.className = "atlas-card";
       a.dataset.period = period(p); a.dataset.clockType = c.type || "city";
+      a.dataset.cityId = c.id;
       a.innerHTML = CARD_MARKUP;
       const q = (selector: string) => a.querySelector<HTMLElement>(selector)!;
       const tm = q(".atlas-time span"), ap = q(".atlas-time small");
