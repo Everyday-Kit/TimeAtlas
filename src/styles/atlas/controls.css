@@ -22,25 +22,10 @@
   outline: none;
 }
 /* Keep the footer inside the dialog even when the list fills a mobile viewport. */
-#city-dialog {
-  box-sizing: border-box;
-  max-height: calc(100vh - 36px);
-  max-height: calc(100dvh - 36px);
-  overflow: hidden;
-}
-#city-dialog[open] {
-  display: flex;
-  flex-direction: column;
-}
-#city-dialog h2,
-#city-dialog .field,
-#city-dialog .dialog-actions {
+#city-dialog .field {
   flex: 0 0 auto;
 }
 #city-dialog .city-results {
-  flex: 0 1 auto;
-  min-height: 0;
-  max-height: 45vh;
   overflow-y: auto;
   overscroll-behavior: contain;
 }

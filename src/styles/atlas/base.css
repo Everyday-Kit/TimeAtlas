@@ -353,19 +353,10 @@ html {
   border-radius: 18px;
   background: var(--paper);
   color: var(--ink);
-  padding: 22px;
-  max-width: min(460px, calc(100% - 28px));
-  width: 100%;
-  max-height: 85dvh;
-  overflow: auto;
   box-shadow: 0 20px 60px #0004;
 }
 .atlas-dialog::backdrop {
   background: #10182780;
-}
-.atlas-dialog h2 {
-  font-size: 24px;
-  margin-bottom: 14px;
 }
 .atlas-dialog .field {
   display: grid;

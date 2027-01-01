@@ -1,13 +1,4 @@
 /* Constrain native inputs across all dialogs. */
-.atlas-dialog {
-  box-sizing: border-box;
-  width: min(460px, calc(100% - 28px));
-  max-width: calc(100% - 28px);
-  max-height: min(85dvh, calc(100dvh - 28px));
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-}
 .atlas-dialog:focus,
 .atlas-dialog h2[tabindex="-1"]:focus {
   outline: none;

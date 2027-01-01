@@ -50,11 +50,6 @@
   font-size: 13px;
   color: var(--muted);
 }
-@media (max-width: 340px) {
-  #profile-dialog .atlas-dialog-body:has(#details-panel:not([hidden])) {
-    padding-inline: 12px;
-  }
-}
 @media (max-width: 360px) {
   #details-panel .atlas-profile-clock {
     margin-block: 4px 10px;

@@ -1,8 +1,3 @@
-/* Keep the first group card clear of the fixed dialog heading. */
-#group-dialog .atlas-dialog-body {
-  padding-top: 14px;
-}
-
 /* A real, readable home symbol in both card layouts. */
 .atlas-home:not(:empty) {
   display: flex;

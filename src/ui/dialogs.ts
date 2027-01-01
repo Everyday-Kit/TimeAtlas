@@ -1,29 +1,6 @@
-import { $, svg, t, type DialogId } from "./dom";
-
-export function closeIcon() {
-  const icon = svg("svg", {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    "stroke-width": 1.8,
-    "stroke-linecap": "round",
-    "aria-hidden": true,
-  });
-  icon.append(svg("path", { d: "m6 6 12 12M18 6 6 18" }));
-  return icon;
-}
-
-// Shared, accessible placeholder for lazily loaded dialog content.
-export function showDialogStatus(container: HTMLElement, kind: "loading" | "calculating" = "loading") {
-  const status = document.createElement("div");
-  status.className = "atlas-dialog-status";
-  status.setAttribute("role", "status");
-  status.textContent = kind === "loading"
-    ? t("Loading…", "加载中…")
-    : t("Calculating…", "计算中…");
-  container.replaceChildren(status);
-  return status;
-}
+import { $, t, type DialogId } from "./dom";
+import { closeIcon } from "./atlas-dialog";
+export { closeIcon, showDialogStatus } from "./atlas-dialog";
 
 export function mountDialogs(signal: AbortSignal) {
   /* Freeze the document even when a short modal has no scrollable content.

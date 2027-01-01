@@ -155,9 +155,6 @@
   width: 28%;
 }
 @media (max-width: 400px) {
-  #sky-dialog .atlas-dialog-body {
-    padding-inline: 14px;
-  }
   #sky-sun table {
     font-size: 12px;
   }
@@ -167,9 +164,6 @@
 }
 #sky-dialog .hint {
   line-height: 1.55;
-}
-#sky-dialog .atlas-dialog-body {
-  padding-top: 12px;
 }
 
 /* Keep astronomy directly under the clock/home/work label, independent of

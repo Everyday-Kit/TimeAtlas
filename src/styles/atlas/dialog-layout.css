@@ -1,15 +1,16 @@
 /* Fixed modal heading, independent scrolling body; never focus a native picker. */
-.atlas-dialog,
-#city-dialog,
-#date-dialog {
+.atlas-dialog {
+  box-sizing: border-box;
+  width: min(460px, calc(100% - 28px));
+  max-width: calc(100% - 28px);
+  overscroll-behavior: contain;
   --dialog-inline-inset: var(--dialog-body-inset);
   padding: 0;
   overflow: hidden;
   min-width: min(320px, calc(100% - 28px));
   max-height: min(85dvh, calc(100dvh - 28px));
 }
-.atlas-dialog[open],
-#city-dialog[open] {
+.atlas-dialog[open] {
   display: flex;
   flex-direction: column;
 }
@@ -26,8 +27,7 @@
   border-bottom: 1px solid var(--line);
   background: var(--paper);
 }
-.atlas-dialog .atlas-dialog-header h2,
-#city-dialog .atlas-dialog-header h2 {
+.atlas-dialog .atlas-dialog-header h2 {
   margin: 0;
   min-width: 0;
   font-size: var(--dialog-title-font-size);
@@ -90,7 +90,7 @@
   align-items: center;
   justify-content: flex-end;
   flex: 0 0 auto;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: var(--dialog-chrome-spacing);
   margin: 0;
   padding: var(--dialog-chrome-spacing);
@@ -115,6 +115,11 @@
 }
 
 /* Geometry and loading state must be available before deferred tool CSS. */
+.atlas-dialog[data-size="wide"] {
+  width: min(520px, calc(100% - 28px));
+  max-height: 90dvh;
+}
+.atlas-dialog[data-size="tool"],
 #events-dialog,
 #duration-dialog {
   width: min(620px, calc(100% - 20px));
@@ -141,8 +146,10 @@
 /* Date picker geometry is the shared default. Short labels are equal-width;
    longer translations may grow rather than clipping or shrinking type. */
 .atlas-dialog > .atlas-fixed-footer .atlas-btn {
-  width: var(--dialog-footer-button-width);
-  min-width: max-content;
+  min-width: min(100%, var(--dialog-footer-button-width));
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 4px;
   font-weight: var(--button-font-weight);
   white-space: normal;
@@ -152,6 +159,17 @@
 }
 .atlas-footer-group {
   display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
   gap: var(--dialog-chrome-spacing);
   margin-inline-start: auto;
 }
+.atlas-dialog-hidden-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  margin: 0;
+}
+.atlas-footer-split > .atlas-footer-group:first-child:not(:only-child) { margin-inline-start: 0; }
