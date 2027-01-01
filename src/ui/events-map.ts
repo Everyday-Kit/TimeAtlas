@@ -1,3 +1,4 @@
+import { grid, Tiles, tileBytes } from "../domain/eclipse-grid";
 import pathURL from "../worker/events-path.ts?worker&url";
 import { moonFrame, rowLimits } from "../domain/events-lunar";
 import type { EventRow } from "../domain/events";
@@ -79,6 +80,11 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
       zoom: number;
     };
     let latest: Frame | undefined, worldImage: Frame | undefined;
+    const date = new Date(e.peak).toISOString().slice(0, 10);
+    const tiles = new Tiles<Frame>(
+      (view.width || canvas.clientWidth) < 600 ? 1048576 : 2097152,
+    );
+    let tilePending = false;
     const preview = el(
       "span",
       t("Preview · Refining…", "预览 · 正在细化…"),
@@ -115,6 +121,7 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
         () => {
           clearTimeout(timer);
           worker?.terminate();
+          tiles.clear();
           latest = worldImage = undefined;
         },
         {
@@ -127,9 +134,25 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
         if (signal.aborted) return;
         if (!data.pixels) return fail();
         if (data.line) line = data.line;
+        if (data.tile) {
+          tilePending = false;
+          const image = el("canvas");
+          image.width = 128;
+          image.height = 64;
+          image
+            .getContext("2d")!
+            .putImageData(
+              new ImageData(new Uint8ClampedArray(data.pixels.buffer), 128),
+              0,
+              0,
+            );
+          tiles.add(data.tile.id, { image, ...data.tile });
+          return;
+        }
         if (data.revision !== view.revision) return;
         loading.remove();
-        const image = el("canvas");
+        const image =
+          latest && latest !== worldImage ? latest.image : el("canvas");
         image.width = view.pixelsX;
         image.height = view.pixelsY;
         image
@@ -219,13 +242,64 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
         if (canvas.width !== w) canvas.width = w;
         if (canvas.height !== h) canvas.height = h;
         clearTimeout(timer);
+        if (pending >= 0 && !tilePending) {
+          worker.postMessage({ cancel: true });
+          pending = -1;
+        }
+        // Reserve destination, world, last exact, transferred buffer and tile staging.
+        canvas.dataset.bytes = String(
+          4 *
+            (2 * w * h +
+              (worldImage
+                ? worldImage.image.width * worldImage.image.height
+                : w * h) +
+              (latest ? latest.image.width * latest.image.height : w * h)) +
+            tiles.bytes +
+            2 * tileBytes,
+        );
+        const exact = [latest, worldImage].find(
+          (f) =>
+            f &&
+            f.zoom === zoom &&
+            f.left === view.bounds.left &&
+            f.top === view.bounds.top &&
+            f.image.width === w &&
+            f.image.height === h,
+        );
+        if (exact) {
+          ctx.drawImage(exact.image, 0, 0);
+          delete canvas.dataset.preview;
+          preview.hidden = true;
+          overlay(line);
+          return;
+        }
         // Reproject immutable coverage only. Coast, axis and observer stay sharp.
         if (latest) {
           ctx.fillStyle = "#59636c";
           ctx.fillRect(0, 0, w, h);
           ctx.imageSmoothingEnabled = false;
-          if (worldImage && worldImage !== latest) blit(worldImage);
-          blit(latest);
+          if (worldImage) blit(worldImage);
+          if (zoom > 1) {
+            // At most one small tile in flight. Retain it across reversals.
+            for (const cell of grid(date, view)) {
+              const hit = tiles.get(cell.id);
+              if (hit) blit(hit);
+              else if (!tilePending) {
+                tilePending = true;
+                pending = view.revision;
+                worker.postMessage({
+                  ...cell,
+                  w: 128,
+                  h: 64,
+                  palette,
+                  key: date,
+                  tile: cell,
+                  revision: pending,
+                });
+              }
+            }
+          }
+          if (latest !== worldImage || zoom === 1) blit(latest);
           canvas.dataset.preview = String(view.revision);
           preview.hidden = false;
           overlay(line);
@@ -235,9 +309,10 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
           if (
             signal.aborted ||
             revision !== view.revision ||
-            pending === revision
+            (pending === revision && !tilePending)
           )
             return;
+          tilePending = false;
           pending = revision;
           worker!.postMessage({
             w,
@@ -246,10 +321,10 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
             palette,
             revision,
             ...view.bounds,
-            key: new Date(e.peak).toISOString().slice(0, 10),
+            key: date,
           });
         };
-        if (latest) timer = window.setTimeout(send, 140);
+        if (latest || pending >= 0) timer = window.setTimeout(send, 140);
         else send();
         return;
       }

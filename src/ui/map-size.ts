@@ -43,7 +43,9 @@ export function mapSize(
     settle = 0;
   signal.addEventListener("abort", () => clearTimeout(settle), { once: true });
   return () => {
-    if (revision >= 0 && revision !== view.revision) {
+    // The solar worker already waits for quiet input. Changing its backing
+    // density here would schedule a second identical refinement.
+    if (!deferResize && revision >= 0 && revision !== view.revision) {
       const now = performance.now();
       if (now - lastMotion < 140 || settle) {
         clearTimeout(settle);

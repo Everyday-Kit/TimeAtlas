@@ -4,7 +4,19 @@ import { unproject, project } from "../domain/map-coordinates";
 let current = "",
   cached: ReturnType<typeof bessel>,
   line: ReturnType<typeof centerline> | undefined;
+// Channel tasks avoid timer clamping on long refinements.
+const queue = new MessageChannel();
+let resume: (() => void) | undefined;
+queue.port1.onmessage = () => {
+  const next = resume;
+  resume = undefined;
+  next?.();
+};
+let serial = 0;
 self.onmessage = ({ data }) => {
+  const token = ++serial;
+  if (data.cancel) return;
+
   const { key, w, h, left, top, zoom, palette, revision } = data;
   if (key !== current) {
     current = key;
@@ -19,6 +31,8 @@ self.onmessage = ({ data }) => {
   }
   const pixels = new Uint32Array(w * h);
   // Subdivide near a limit or a low Sun. Only the viewport is retained.
+  type Rect = [number, number, number, number];
+  const stack: Rect[] = [[0, 0, w, h]];
   function tile(x: number, y: number, width: number, height: number) {
     const point = unproject(
       left + (x + width / 2) / w / zoom,
@@ -41,10 +55,10 @@ self.onmessage = ({ data }) => {
     ) {
       const a = Math.floor(width / 2),
         b = Math.floor(height / 2);
-      if (a && b) tile(x, y, a, b);
-      if (a) tile(x, y + b, a, height - b);
-      if (b) tile(x + a, y, width - a, b);
-      tile(x + a, y + b, width - a, height - b);
+      if (a && b) stack.push([x, y, a, b]);
+      if (a) stack.push([x, y + b, a, height - b]);
+      if (b) stack.push([x + a, y, width - a, b]);
+      stack.push([x + a, y + b, width - a, height - b]);
       return;
     }
     const color =
@@ -60,9 +74,25 @@ self.onmessage = ({ data }) => {
     for (let j = y; j < y + height; j++)
       pixels.fill(color, j * w + x, j * w + x + width);
   }
-  tile(0, 0, w, h);
-  self.postMessage({ revision, pixels, line, calls }, [pixels.buffer]);
-  line = undefined;
+  // Yield to receive cancellation. Traverse the same disjoint rectangles
+  // as the original recursive renderer, including odd dimensions.
+  function batch() {
+    if (token !== serial) return;
+    const end = performance.now() + 8;
+    while (stack.length) {
+      tile(...stack.pop()!);
+      if (!(calls % 256) && performance.now() >= end) {
+        resume = batch;
+        queue.port2.postMessage(0);
+        return;
+      }
+    }
+    self.postMessage({ revision, pixels, line, calls, tile: data.tile }, [
+      pixels.buffer,
+    ]);
+    line = undefined;
+  }
+  batch();
 };
 function centerline(model: NonNullable<ReturnType<typeof bessel>>) {
   // Sample axis intersections with extra resolution near the two limbs.
