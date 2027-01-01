@@ -484,7 +484,7 @@ export function mountPicker(
         if (session.aborted) return;
         $("city-results").removeAttribute("aria-busy");
         complete = true;
-        if (count === cities.length) return;
+        if (count === cities.length && !$("city-search").value) return;
         if (homeDraftPoint) syncHomePicker();
         renderCities();
       },

@@ -131,7 +131,12 @@ export function attachCatalogue(list: City[], map: Map<string, Clock>) {
   }
   attach();
   return async () => {
-    await Promise.all([load("cn").then(attach), load("pl").then(attach)]);
+    // A failed request may finish first. Publish all healthy rows before
+    // the picker renders a partial result and offers retry.
+    const results = await Promise.allSettled([load("cn"), load("pl")]);
+    attach();
+    for (const result of results)
+      if (result.status === "rejected") throw result.reason;
   };
 }
 // A stored draft or linked clock must be resolved before session validation.

@@ -97,7 +97,7 @@ if __name__=='__main__':
 def select_core(p):
  # Exercise the actual picker across pages without selecting thousands of additions.
  p.click("#add")
- h.poll(p,"document.querySelector('.city-pages')?.textContent.includes('/ 87')")
+ poll(p,"document.querySelector('.city-pages')?.textContent.includes('/ 87')")
  p.evaluate("""()=>{
   let seen=new Set()
   while(true){
