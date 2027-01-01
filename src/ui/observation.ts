@@ -109,7 +109,7 @@ export function observe(
   root: HTMLElement,
   row: EventRow,
   city: Clock,
-  p: Pick<Ports, "name" | "selectTime" | "lockedShare">,
+  p: Pick<Ports, "name" | "clockLabel" | "selectTime" | "lockedShare">,
   reference: number,
   stamp: (at: number, utc?: boolean) => string,
   when: (e: EventRow, utc?: boolean) => string,
@@ -450,6 +450,48 @@ export function observe(
               ),
           ),
         );
+      if (site && instant.sample) {
+        const toggle = button(t("Explore Charts", "探索图表"), open),
+          panel = el("section", "", "event-view");
+        toggle.setAttribute("aria-expanded", "false");
+        list.before(toggle, panel);
+        let active: AbortController | undefined;
+        function open() {
+          if (active) {
+            active.abort();
+            active = undefined;
+            panel.replaceChildren();
+            toggle.setAttribute("aria-expanded", "false");
+            return;
+          }
+          const controller = (active = new AbortController());
+          toggle.setAttribute("aria-expanded", "true");
+          showDialogStatus(panel, "calculating");
+          import("./event-view")
+            .then(({ explore }) => {
+              if (!controller.signal.aborted)
+                explore(
+                  panel,
+                  plan as Exclude<typeof plan, Error>,
+                  site,
+                  device,
+                  city,
+                  p,
+                  stamp,
+                  controller.signal,
+                );
+            })
+            .catch(() => {
+              if (!controller.signal.aborted)
+                panel.textContent = t("Chart unavailable.", "图表不可用。");
+            });
+        }
+        const previous = dispose;
+        dispose = () => {
+          active?.abort();
+          previous();
+        };
+      }
       list.append(el("p", e.source + " · " + e.coverage, "event-reference"));
     });
   }

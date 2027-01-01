@@ -14,7 +14,7 @@ const names: Record<string, string> = {
   Uranus: "天王星",
   Neptune: "海王星",
 };
-const body = (key: string) => t(key, names[key]!);
+export const body = (key: string) => t(key, names[key]!);
 type Shower = keyof typeof showers;
 export function planetTitle(e: EventRow) {
   const b = body(e.subtype);

@@ -338,3 +338,48 @@
   color: var(--button-fill-primary-text);
   font-size: 12px;
 }
+.event-view {
+  font-variant-numeric: tabular-nums;
+}
+.event-view svg[role="slider"] {
+  display: block;
+  width: 100%;
+  max-height: 310px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.event-view input[type="range"] {
+  width: 100%;
+  margin: 0;
+  min-height: var(--button-height-normal);
+  accent-color: var(--brand);
+}
+.view-controls,
+.view-legend {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-block: 6px;
+}
+.view-controls .atlas-btn {
+  min-height: var(--button-height-normal);
+  flex: 1 0 auto;
+  justify-content: center;
+  padding: 4px 7px;
+}
+.view-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-inline-end: 4px;
+}
+.view-clock {
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.5;
+  min-height: 3em;
+}
+.view-legend {
+  min-height: 3em;
+}
