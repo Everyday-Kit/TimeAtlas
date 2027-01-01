@@ -383,3 +383,16 @@
 .view-legend {
   min-height: 3em;
 }
+
+.event-view svg[role="img"] {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+}
+.event-view .view-caption {
+  min-height: 5em;
+}
+.event-view .astro-tabs button {
+  flex-basis: 29%;
+  overflow-wrap: normal;
+}

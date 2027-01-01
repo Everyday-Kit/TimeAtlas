@@ -107,6 +107,9 @@ with sync_playwright() as pw:
     assert "Device Estimate" in panel.inner_text()
     assert p.locator("#events-city").evaluate("e=>e.value") == clock
     assert p.evaluate("fixes") == 4
+    panel.get_by_text("Explore Charts").click()
+    panel.locator(".event-view [role=slider]").wait_for()
+    panel.locator(".event-view .view-controls button").first.click()
     assert p.locator("#events-body").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
     for coordinate in ("32.77678912", "-96.79745678"):
         assert (
@@ -119,6 +122,7 @@ with sync_playwright() as pw:
     p.evaluate("revoke()")
     panel.get_by_text("City Estimate").wait_for()
     assert "discarded" in panel.inner_text()
+    assert not panel.locator(".event-view [role=slider]").count()
     p.keyboard.press("Escape")
     if not mobile:
         assert (

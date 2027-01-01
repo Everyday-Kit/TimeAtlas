@@ -1,4 +1,5 @@
 """Run against a built release. Measure visible revision changes separately from RAF."""
+
 import json
 import bench as h
 from picker_helpers import pick_option
@@ -29,7 +30,7 @@ gesture = """async (canvas, level) => {
  const stop=performance.now()
  await new Promise(r=>setTimeout(r,900))
  const intervals=stamps.slice(1).map((s,i)=>s-stamps[i]).sort((a,b)=>a-b)
- 
+
  if(data.preview || data.drawn===old || !canvas.getContext('2d').getImageData(1,1,1,1).data[3])throw Error('stale')
  return {level,frames:new Set(seen).size,p50:intervals[17],p95:intervals[33],
    slow:intervals.filter(v=>v>25).length,settle:Math.max(0,finished-stop),
@@ -39,11 +40,15 @@ gesture = """async (canvas, level) => {
 }"""
 
 with sync_playwright() as pw:
-    b=h.launch(pw,False)
-    for width,dpr in [(390,3),(1280,1)]:
-        ctx=b.new_context(viewport=dict(width=width,height=844),device_scale_factor=dpr,
-                          timezone_id='Asia/Shanghai',has_touch=width<500)
-        p=h.page(ctx)
+    b = h.launch(pw, False)
+    for width, dpr in [(390, 3), (1280, 1)]:
+        ctx = b.new_context(
+            viewport=dict(width=width, height=844),
+            device_scale_factor=dpr,
+            timezone_id="Asia/Shanghai",
+            has_touch=width < 500,
+        )
+        p = h.page(ctx)
         p.goto(h.url)
         h.ready(p)
         ctx.set_offline(True)
@@ -65,25 +70,38 @@ with sync_playwright() as pw:
               super.postMessage(d,...rest)}
           }
         }""")
-        p.click('#events-open')
-        p.locator('.event-row').first.wait_for()
-        pick_option(p.locator('#events-range'),'all')
-        pick_option(p.locator('#events-year'),'2024')
-        p.locator('.astro-tabs button').nth(1).click()
-        pick_option(p.locator('#events-filter'),'solar')
-        for year,kind in [(2024,'total'),(2024,'annular'),(2023,'hybrid'),(2025,'partial')]:
-            if year!=2024:
-                pick_option(p.locator('#events-year'),str(year))
-            trigger=p.locator('#events-body').locator('button[value^="solar/"]')
+        p.click("#events-open")
+        p.locator(".event-row").first.wait_for()
+        pick_option(p.locator("#events-range"), "all")
+        pick_option(p.locator("#events-year"), "2024")
+        p.locator(".astro-tabs button").nth(1).click()
+        pick_option(p.locator("#events-filter"), "solar")
+        for year, kind in [
+            (2024, "total"),
+            (2024, "annular"),
+            (2023, "hybrid"),
+            (2025, "partial"),
+        ]:
+            if year != 2024:
+                pick_option(p.locator("#events-year"), str(year))
+            trigger = p.locator("#events-body").locator('button[value^="solar/"]')
             trigger.first.wait_for()
-            if kind=='annular':
+            if kind == "annular":
                 trigger.first.click()
                 p.locator('.drop-panel [data-value^="solar/"]').nth(1).click()
-            canvas=p.locator('.event-map canvas[data-drawn]')
+            canvas = p.locator(".event-map canvas[data-drawn]")
             canvas.wait_for()
             p.wait_for_timeout(250)
-            print(b.version,width,dpr,trigger.first.evaluate('e=>e.value'),p.evaluate('({cold:finished-opened,worker:jobs.find(j=>j.start>=opened)?.ms})'))
-            for level in (1,2,4,8):
-                print(json.dumps(canvas.evaluate(gesture,level)),flush=True)
+            print(
+                b.version,
+                width,
+                dpr,
+                trigger.first.evaluate("e=>e.value"),
+                p.evaluate(
+                    "({cold:finished-opened,worker:jobs.find(j=>j.start>=opened)?.ms})"
+                ),
+            )
+            for level in (1, 2, 4, 8):
+                print(json.dumps(canvas.evaluate(gesture, level)), flush=True)
         ctx.close()
     b.close()

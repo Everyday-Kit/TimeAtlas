@@ -70,6 +70,20 @@ for (const line of readFileSync("tests/fixtures/legacy.sha256", "utf8")
     file,
   );
 }
+// Production art must retain the exact SVG token stream and star field.
+for (const path of files.filter((p) => p.startsWith("art/"))) {
+  const original = JSON.parse(readFileSync("public/" + path, "utf8"));
+  const packed = JSON.parse(read(path));
+  assert.deepEqual(Object.keys(original), Object.keys(packed));
+  const tokens = (d) => d?.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)/g);
+  for (const [id, art] of Object.entries(original)) {
+    const compact = packed[id];
+    assert.deepEqual(compact.sky.stars, art.sky.stars);
+    assert.equal(compact.outline, art.outline);
+    for (const key of ["path", "detailPath", "maskPath"])
+      assert.deepEqual(tokens(art[key]), tokens(compact[key]));
+  }
+}
 const calendarIndex = JSON.parse(read("holidays/index.json"));
 const sourceIndex = JSON.parse(
   readFileSync("public/holidays/index.json", "utf8"),

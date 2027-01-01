@@ -182,6 +182,7 @@ export function checkPerformance(html, files, read, total) {
     ["daylight", entry],
     ["events", entry],
     ["observation", read(deferred("events"))],
+    ["event-view", read(deferred("observation"))],
     ["event-education-content", read(deferred("events"))],
     ["share-export", entry],
     ["share-qr", entry],

@@ -1,3 +1,4 @@
+import type { MapCell } from "./map-coordinates";
 import type { Viewport } from "./projection";
 export const tileBytes = 128 * 64 * 4;
 // Density is bucketed in backing pixels per world. A square in normalized
@@ -11,10 +12,7 @@ export function grid(date: string, view: Viewport, level?: number) {
         1,
         Math.min(5, Math.round(Math.log2((view.pixelsX * view.zoom) / 256))),
       );
-  const cells = new Map<
-    string,
-    { id: string; left: number; top: number; zoom: number; priority: number }
-  >();
+  const cells = new Map<string, MapCell>();
   for (
     let y = Math.max(0, Math.floor(top * n));
     y < Math.min(n, Math.ceil(bottom * n));

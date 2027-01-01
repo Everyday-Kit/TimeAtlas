@@ -1,5 +1,4 @@
-import { orbit } from "../domain/event-geometry";
-import { moonSize, pair, stages } from "../domain/event-geometry";
+import { moonSize, pair, stages, orbit } from "../domain/event-geometry";
 import { disk } from "../domain/sky";
 import type { EventRow } from "../domain/events-model";
 import type { Series } from "../domain/event-series";
@@ -146,16 +145,16 @@ export function figure(e: EventRow, site: Site | undefined, data: Series) {
         : "Greatest elongation is " +
           (e.east ? "east" : "west") +
           " of the Sun along the ecliptic, independent of compass direction. ") +
-        "Topocentric, celestial north up, east left. Radial separation to scale, symbols enlarged. Never aim optics at the Sun.",
+        "Topocentric, celestial north up, east left. Gold center to blue point. Ring shows angular scale, symbols enlarged. Never aim optics at the Sun.",
       (close
         ? ""
         : (e.east ? "东" : "西") +
           "大距指沿黄道相对太阳的方向，与地平方位不同。") +
-        "站心视角，天北朝上、东在左。径向角距按比例，符号放大。切勿将光学设备对准太阳。",
+        "站心视角，天北朝上、东在左。从金色中心至蓝点，圆环表示角距刻度，符号放大。切勿将光学设备对准太阳。",
     );
     return (at: number) => {
       const { angle, bearing } = pair(a, b, site!, at);
-      const limit = close ? Math.max(1, Math.ceil(angle)) : 50;
+      const limit = close ? Math.max(1, Math.ceil((e.angle ?? 3) + 2)) : 50;
       const r = (62 * angle) / limit;
       plot.replaceChildren();
       circle(160, 80, 62, "none", blue);

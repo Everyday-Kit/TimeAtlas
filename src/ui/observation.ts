@@ -455,6 +455,7 @@ export function observe(
         e.type === "season" ||
         e.subtype === "newMoon"
       ) {
+        const calculated = plan;
         const toggle = button(t("Explore Charts", "探索图表"), open),
           panel = el("section", "", "event-view");
         toggle.setAttribute("aria-expanded", "false");
@@ -476,7 +477,7 @@ export function observe(
               if (!controller.signal.aborted)
                 explore(
                   panel,
-                  plan as Exclude<typeof plan, Error>,
+                  calculated,
                   site,
                   device,
                   city,

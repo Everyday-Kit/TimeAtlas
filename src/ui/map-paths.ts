@@ -1,3 +1,4 @@
+import type { Site } from "../domain/types";
 import { decode } from "../domain/zone-geometry";
 import { project, unproject, type Viewport } from "../domain/projection";
 
@@ -31,7 +32,6 @@ export function mapPaths(bytes: Uint8Array) {
   return { names, hit, visible };
 }
 
-import type { Site } from "../domain/types";
 export async function coastlines(signal: AbortSignal) {
   const response = await fetch(
     "./coast.bin?v=" + import.meta.env.VITE_VERSION,
@@ -86,11 +86,11 @@ export function blit(
 ) {
   const { pixelsX: w, pixelsY: h, bounds } = view;
   const x = left - bounds.left,
-    y = (top - bounds.top) * h * view.zoom;
+    y = Math.round((top - bounds.top) * h * view.zoom),
+    bottom = Math.round((top + 1 / zoom - bounds.top) * h * view.zoom);
   for (const i of [-1, 0, 1]) {
     const l = Math.round((x + i) * w * view.zoom),
       r = Math.round((x + i + 1 / zoom) * w * view.zoom);
-    if (l < w && r > 0)
-      ctx.drawImage(image, l, y, r - l, (h * view.zoom) / zoom);
+    if (l < w && r > 0) ctx.drawImage(image, l, y, r - l, bottom - y);
   }
 }

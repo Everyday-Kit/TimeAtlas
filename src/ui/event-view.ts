@@ -1,7 +1,8 @@
+import { compactDateText } from "../domain/preferences";
 import { figure, overhead } from "./event-figures";
 import { earth } from "./event-earth";
 import { el, button } from "./elements";
-import { svg, t, $ } from "./dom";
+import { svg, t, $, zh } from "./dom";
 import { body } from "./events-planets";
 import { chartInput } from "./chart-input";
 import { polar } from "../domain/paths";
@@ -177,6 +178,20 @@ export function explore(
       draw(at);
     }
     const diagram = figure(e, site, data);
+    if (
+      (e.type === "lunar" && !diagram) ||
+      (e.type === "solar" && e.local?.status === "uncertain")
+    )
+      tabs.before(
+        el(
+          "p",
+          t(
+            "Stage diagram unavailable near this boundary. Use the listed contact estimates.",
+            "边界附近无法提供可靠食相图，请参考已列出的接触时刻。",
+          ),
+          "event-reference",
+        ),
+      );
     const views =
       data.basis === "global"
         ? []
@@ -224,7 +239,14 @@ export function explore(
         return;
       }
       if (e.type === "season" || fixed) {
-        draw = earth(box, caption, site, controller.signal, e, data);
+        try {
+          draw = earth(box, caption, site, controller.signal, e, data);
+        } catch {
+          controller.abort();
+          box.textContent = t("Map unavailable.", "地图不可用。");
+          caption.replaceChildren();
+          draw = () => {};
+        }
         render();
         return;
       }
@@ -235,7 +257,7 @@ export function explore(
       }
       const sky = index === 1;
       const plot = svg("svg", {
-        viewBox: sky ? "0 0 300 300" : "0 0 320 190",
+        viewBox: sky ? "0 0 300 300" : "0 0 320 204",
         role: "slider",
         tabindex: 0,
         "aria-label": views[index],
@@ -307,7 +329,13 @@ export function explore(
         }
         for (const fraction of [0, 0.5, 1]) {
           const at = start + span * fraction;
-          label(58 + 224 * fraction, 183, p.clockLabel(local(at, city, true)));
+          const wall = local(at, city, true);
+          label(63 + 214 * fraction, 183, p.clockLabel(wall));
+          label(
+            63 + 214 * fraction,
+            198,
+            compactDateText(wall, local(start, city, true).year, zh()),
+          );
         }
         function strip(a: number, b: number, row: number, color: string) {
           plot.append(

@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         assert page.locator("#cards > article").count() == 6
         assert not page.evaluate(
             """performance.getEntriesByType('resource')
-            .some(r => /\\/(daylight|share-export|sky-dialog|annual-chart|annual-worker|zone-layer|events|observation|event-education-content)-/.test(r.name))"""
+            .some(r => /\\/(daylight|share-export|sky-dialog|annual-chart|annual-worker|zone-layer|events|event-view|conditions|observation|event-education-content)-/.test(r.name))"""
         )
         if not trials[path]:
             threshold = page.evaluate("performance.timeOrigin+clockTime")

@@ -113,7 +113,7 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
       );
       worker.onerror = fail;
       worker.onmessage = ({ data }) => {
-        pending = -1;
+        if (data.revision === pending) pending = -1;
         if (signal.aborted) return;
         if (!data.pixels) return fail();
         if (data.line) line = data.line;
@@ -265,6 +265,9 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
           if (zoom > 1) {
             // At most one small tile in flight. Retain it across reversals.
             for (const cell of grid("gsfc1/" + date, view)) {
+              // Never replace a sharper complete world with a coarser cell.
+              if (worldImage && 128 * cell.zoom <= worldImage.image.width)
+                continue;
               const hit = tiles.get(cell.id);
               if (hit) blit(view, ctx, hit);
               else if (!tilePending) {
@@ -282,7 +285,7 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
               }
             }
           }
-          if (latest !== worldImage || zoom === 1) blit(view, ctx, latest);
+          if (latest !== worldImage) blit(view, ctx, latest);
           canvas.dataset.preview = String(view.revision);
           preview.hidden = false;
           overlay(line);

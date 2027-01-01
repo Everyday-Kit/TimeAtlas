@@ -89,6 +89,21 @@ with sync_playwright() as pw:
         assert canvas.evaluate("e=>!!e.getContext('2d').getImageData(5,5,1,1).data[3]")
         pick_option(p.locator("#events-filter"), "solar")
         dialog.locator("canvas[data-drawn]").wait_for()
+        # Real canvas pixels must move on the very next animation tick even
+        # before a full worker result, then reset exactly to the original.
+        assert canvas.evaluate("""async c=>{
+          const paint=()=>new Promise(requestAnimationFrame)
+          const key=key=>c.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}))
+          const pixels=()=>c.toDataURL()
+          const before=pixels()
+          key('ArrowLeft');await paint()
+          if(!c.dataset.preview||pixels()===before)return false
+          key('Home');await paint()
+          if(c.dataset.preview||pixels()!==before)return false
+          key('+');await new Promise(r=>setTimeout(r,148))
+          key('Home');await paint();await new Promise(r=>setTimeout(r,300))
+          return pixels()===before&&!c.dataset.preview
+        }""")
         check_map_tools()
         # Rapid keyboard zoom and pan must be coalesced without discarding the final frame.
         version = canvas.get_attribute("data-drawn")
@@ -148,6 +163,12 @@ with sync_playwright() as pw:
     dialog.locator(".observation summary").click()
     dialog.get_by_text("No Geographic Coordinates", exact=True).wait_for()
     assert not dialog.get_by_text("Use Global Maximum").count()
+    assert not dialog.get_by_text("Explore Charts").count()
+    pick_option(p.locator("#events-city"), "london")
+    dialog.get_by_text("Explore Charts").click()
+    dialog.locator(".event-view [role=slider]").wait_for()
+    assert not dialog.get_by_text("Use Time", exact=True).count()
+    pick_option(p.locator("#events-city"), "fixed-utc-p330")
     pick_option(p.locator("#events-year"), "2029")
     dialog.locator(".observation summary").click()
     dialog.get_by_text("Verified paths cover 2023–2028 only.").wait_for()
