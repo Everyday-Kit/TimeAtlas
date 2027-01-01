@@ -1,3 +1,4 @@
+import { compose } from "./art-motif.mjs";
 // Original outline motifs in the same 360 × 105 coordinate space as the core
 // skyline. Names describe a regional subject, not a landmark in every town.
 const ridge =
@@ -155,30 +156,26 @@ export const reuse = {
   "PL-12": "KRK",
   "PL-14": "WAW",
 };
+export const aliases = {
+  "PL-02": "Wrocław",
+  "PL-04": "Toruń",
+  "PL-06": "Lublin",
+  "PL-10": "Łódź",
+  "PL-22": "Gdańsk",
+  "PL-30": "Poznań",
+  "PL-32": "Szczecin",
+};
+const ground = { path: "M8 86H352", detailPath: "M32 90h21m251 0h22" };
 export const artwork = {};
 export function artFor(iso, en) {
   const town = iso.startsWith("PL-") && towns[en];
   const id = town ? "town-" + en : iso;
-  const [subject, path] =
-    town ||
-    regional[iso] ||
-    Object.entries(towns).find(
-      ([n]) =>
-        ({
-          "PL-02": "Wrocław",
-          "PL-04": "Toruń",
-          "PL-06": "Lublin",
-          "PL-10": "Łódź",
-          "PL-22": "Gdańsk",
-          "PL-30": "Poznań",
-          "PL-32": "Szczecin",
-        })[iso] === n,
-    )?.[1] ||
-    [];
+  const [subject, path] = town || regional[iso] || towns[aliases[iso]] || [];
   if (!path) return [reuse[iso]];
+  const drawing = compose(ground, { path });
   artwork[id] = {
-    path: "M8 86H352" + path,
-    detailPath: "M32 90h21m251 0h22",
+    path: drawing.path,
+    detailPath: drawing.detailPath,
     outline: true,
     sky: {
       stars: [
