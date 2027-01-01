@@ -426,7 +426,13 @@ with sync_playwright() as pw:
   expect(p).to_have_url(url)
   expect(p.locator('.atlas-card')).to_have_count(6)
   expect(p.locator('#shared-notice')).to_be_hidden()
+  previous_viewport=p.viewport_size
+  p.set_viewport_size(dict(width=320,height=844))
   p.locator(".atlas-city-details-trigger").first.click()
+  clock=p.locator("#details-panel .atlas-profile-clock")
+  expect(clock).to_be_visible()
+  assert abs(clock.evaluate("e=>e.getBoundingClientRect().top-e.closest('.atlas-dialog-body').getBoundingClientRect().top")-14)<1.5
+  p.set_viewport_size(previous_viewport)
   p.locator("#holidays-tab").click()
   info=p.locator('.holiday-info')
   details=info.locator('.holiday-details')

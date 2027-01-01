@@ -1,0 +1,8 @@
+# TimeAtlas F0–F7 checkpoint
+
+Branch refactor/audit-f0-f7 from clean main 74bedd7. Resume with git status -sb, git log -10, REFACTOR-TODO.md, this log and the stage results. Local commit IDs may differ after GitHub imports the same trees. Keep other work lists and device checks.
+
+## F0 · P2-11
+Only CI and docs changed since 5b278a9. PROJECT-AUDIT.md restored from 44dbd99, blob 84224d0933f33602bf593a83b0046d677bcf9b95. No CSS or TS candidates closed upstream. Main publishes mixed pushes, skips root Markdown/docs/LICENSE, review the latest remote tree before integration. Full history, npm ci, check, 109/109 unit tests and build passed. Node 24.24.0, Python 3.12.16, Playwright 1.62.0, CHROMIUM=/tmp/chromium (158), Linux WebKit. Baseline 270101-330, 83 files / 1904277 B, entry 191024/72589 B. Raw timing, matrix and build logs in scratch ../base.*. Use PROJECT-AUDIT sections 4–5 and appendices B/C as initial component matrix and review ledger, match by selector, condition, property and location. Next reproduce P1 and verify failure aggregation.
+
+regression.sh mock failure returned 1 and still ran storage, mock build failure returned 1 with SKIP. dialogs.py reproduced 18px on both engines and continued after Chromium failed. New dialog_requests.py reproduced stale meeting after Settings closed on both engines. control_snapshot.py measures four independent views. interaction.py now checks narrow profile geometry even in smoke. tinycss2/cssselect2 recount matches 101/218/22/39/37 exactly. Audit data in ../before.json, scan procedure ../scan.py. F1 next.

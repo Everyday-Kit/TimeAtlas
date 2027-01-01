@@ -248,10 +248,24 @@ def exercise(browser, mobile):
         print(browser.version, lang, "checked", len(results)*2, problems[:5], flush=True)
     assert len(results) == 16*2*6
     assert not problems, problems
-    browser.close()
-    h.fail = ""
 
 
+failures = []
 with sync_playwright() as pw:
     for mobile in [False, True]:
-        exercise(h.launch(pw, mobile), mobile)
+        engine = "WebKit" if mobile else "Chromium"
+        try:
+            browser = h.launch(pw, mobile)
+            try:
+                exercise(browser, mobile)
+            finally:
+                browser.close()
+        except Exception as error:
+            print("FAIL", engine, error)
+            failures.append(error)
+        else:
+            print("PASS", engine)
+        finally:
+            h.fail = ""
+if failures:
+    raise ExceptionGroup("Dialog regression", failures)
