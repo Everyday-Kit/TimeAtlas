@@ -72,6 +72,7 @@ with sync_playwright() as pw:
         pick_option(p.locator("#events-range"), "all")
         pick_option(p.locator("#events-year"), "2024")
         pick_option(p.locator("#events-city"), "london")
+        pick_option(p.locator("#events-importance"), "all")
         pick_option(p.locator("#events-filter"), "season")
         p.locator(".event-row[data-type=season]").first.wait_for()
         assert p.locator(".event-row").count() == 4

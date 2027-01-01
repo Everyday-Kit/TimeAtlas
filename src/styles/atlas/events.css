@@ -72,7 +72,7 @@
   max-width: 100%;
   min-height: var(--button-height-normal);
 }
-#events-body > div:last-child > .atlas-drop {
+#events-body > .event-results > .atlas-drop {
   width: 100%;
 }
 .event-world {
@@ -123,7 +123,7 @@
   background: var(--soft);
 }
 
-#events-body > div:last-child > .atlas-btn {
+#events-body > .event-results > .atlas-btn {
   margin: 4px 6px 4px 0;
   min-height: var(--button-height-normal);
   white-space: normal;
@@ -379,7 +379,39 @@
   overflow-wrap: normal;
 }
 
-/* Reuse the shared six-option radio geometry and rating palette. */
+/* Shared dropdowns align with the existing two-column controls. */
+.event-filter-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+.event-filter-label { font-weight: 600; }
+.event-filter-field[hidden], .event-empty[hidden], .event-empty button[hidden] { display: none; }
+.event-empty .atlas-btn { min-height: var(--button-height-normal); }
+.event-rating-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap-small);
+  min-height: 18px;
+}
+.event-rating-line .event-rating { min-width: 0; }
+.event-rating-line .event-rating[data-status="pending"] { visibility: hidden; }
+.event-importance {
+  flex: none;
+  margin-inline-start: auto;
+  text-align: end;
+  color: var(--muted);
+  font-size: 13px;
+}
+.event-importance[data-level="2"], .event-importance[data-level="3"] {
+  color: var(--event-heading);
+  font-weight: 600;
+}
+
+/* Preserve the shared rating palette and group geometry. */
 .event-rating-filter[hidden],
 .event-rating-status[hidden],
 .event-entry[hidden],

@@ -1,5 +1,7 @@
 import { el } from "./elements";
 import { t } from "./dom";
+import { dropdown } from "./dropdown";
+import type { ImportanceFilter } from "../domain/event-importance";
 import { supermoon, type EventRow } from "../domain/events";
 import type { RatingEntry } from "./calendar-ratings";
 
@@ -37,7 +39,56 @@ export function createCalendarLayout() {
   let minimum = Number(read("minimum-rating", "0"));
   if (!Number.isInteger(minimum) || minimum < 0 || minimum > 5) minimum = 0;
   let byType = read("group-mode", "date") === "type";
-  const api = { controls, status, minimum: () => minimum, arrange, onFilter: () => {}, onMode: () => {} };
+  const storedImportance = read("importance", "notable");
+  let importance: ImportanceFilter = storedImportance === "all" || storedImportance === "major"
+    ? storedImportance : "notable";
+  const importanceField = el("div", "", "event-filter-field"),
+    ratingField = el("div", "", "event-filter-field event-rating-filter"),
+    importanceButton = el("button"),
+    ratingButton = el("button");
+  importanceButton.id = "events-importance";
+  ratingButton.id = "events-rating";
+  const importanceLabel = t("Importance", "天象重要性");
+  importanceButton.setAttribute("aria-label", importanceLabel);
+  ratingButton.setAttribute("aria-label", t("Viewing Conditions", "观测条件"));
+  importanceField.append(el("span", importanceLabel, "event-filter-label"), importanceButton);
+  ratingField.append(el("span", t("Rating", "观测条件"), "event-filter-label"), ratingButton);
+  const writeImportance = dropdown(importanceButton, [
+    { value: "all", label: t("All Levels", "全部级别") },
+    { value: "notable", label: t("Notable+", "重要及以上") },
+    { value: "major", label: t("Major Only", "仅重大") },
+  ], importance);
+  const writeRating = dropdown(ratingButton, [
+    { value: "0", label: t("All Ratings", "全部星级") },
+    ...[1, 2, 3, 4, 5].map(n => ({
+      value: String(n), label: n + "★" + (n === 5 ? "" : "+"),
+    })),
+  ], String(minimum));
+  const api = {
+    controls, status, note, importanceField, ratingField, importance: () => importance,
+    minimum: () => minimum, arrange, onFilter: () => {}, onMode: () => {}, onImportance: () => {},
+    relax(calendar: boolean) {
+      importance = "all";
+      writeImportance(importance);
+      save("importance", importance);
+      if (calendar) {
+        minimum = 0;
+        writeRating("0");
+        save("minimum-rating", "0");
+      }
+      api.onImportance();
+    },
+  };
+  importanceButton.onchange = () => {
+    importance = importanceButton.value as ImportanceFilter;
+    save("importance", importance);
+    api.onImportance();
+  };
+  ratingButton.onchange = () => {
+    minimum = Number(ratingButton.value);
+    save("minimum-rating", String(minimum));
+    api.onFilter();
+  };
   function radio(key: string, label: string, options: string[], selected: number, change: (n: number) => void) {
     const host = el("div", "", "atlas-duration-options " + key);
     host.setAttribute("role", "group");
@@ -45,12 +96,10 @@ export function createCalendarLayout() {
     options.forEach((text, i) => {
       const wrapper = el("label"), input = el("input");
       input.type = "radio";
-      input.name = key === "event-rating-filter" ? "events-rating" : key;
+      input.name = key;
       input.value = String(i);
       input.checked = i === selected;
-      input.setAttribute("aria-label", key === "event-rating-filter"
-        ? i === 0 ? t("All Ratings", "全部星级") : t("At Least " + i + " Stars", "至少 " + i + " 星")
-        : text);
+      input.setAttribute("aria-label", text);
       input.onchange = () => change(i);
       wrapper.append(input, el("span", text));
       host.append(wrapper);
@@ -58,13 +107,10 @@ export function createCalendarLayout() {
     return host;
   }
   controls.append(
-    radio("event-rating-filter", t("Minimum Observing Rating", "最低观测星级"),
-      [t("All", "全部"), "1★+", "2★+", "3★+", "4★+", "5★"], minimum,
-      n => { minimum = n; save("minimum-rating", String(n)); api.onFilter(); }),
     radio("event-group-mode", t("Group Events", "天象分组"),
       [t("By Date", "按日期"), t("By Type", "按类型")], Number(byType),
       n => { byType = n === 1; save("group-mode", byType ? "type" : "date"); api.onMode(); }),
-    note, status,
+    status,
   );
   function arrange(list: HTMLElement, entries: RatingEntry[], date: (e: EventRow) => string) {
     const groups = new Map<string, { heading: HTMLElement; target: HTMLElement }>();

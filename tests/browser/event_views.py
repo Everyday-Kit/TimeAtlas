@@ -29,6 +29,7 @@ with sync_playwright() as pw:
             p.click("#theme")
         p.click("#events-open")
         p.locator(".event-row").first.wait_for()
+        pick_option(p.locator("#events-importance"), "all")
         pick_option(p.locator("#events-range"), "all")
         pick_option(p.locator("#events-year"), "2024")
         pick_option(p.locator("#events-city"), "new-york")

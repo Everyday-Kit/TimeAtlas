@@ -51,6 +51,7 @@ with sync_playwright() as pw:
     if not mobile:
         before = exports()
     p.click("#events-open")
+    pick_option(p.locator("#events-importance"), "all")
     full = p.locator(".event-row[data-event-id*='fullMoon']").first
     full.wait_for()
     p.evaluate("""window.started=performance.now()

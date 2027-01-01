@@ -36,23 +36,40 @@ with sync_playwright() as pw:
             const s=getComputedStyle(e);
             return ['Top','Right','Bottom','Left'].every(side=>s['padding'+side]==='14px');
         }""")
-        ratings = dialog.locator(".event-rating-filter")
-        assert ratings.locator("input").count() == 6
-        assert ratings.locator("input:checked").input_value() == "0"
-        assert ratings.locator("label").evaluate_all("""els=>els.every(e=>{
-            const box=e.getBoundingClientRect(), s=getComputedStyle(e.querySelector('span'));
-            return box.height===34 && box.width>=24 && s.fontSize==='13px' && s.fontWeight==='600';
+        ratings = dialog.locator("#events-rating")
+        importance = dialog.locator("#events-importance")
+        assert ratings.evaluate("e=>e.value") == "0"
+        assert importance.evaluate("e=>e.value") == "notable"
+        assert not dialog.locator(".event-row[data-type=phase], .event-row[data-type=season]").count()
+        assert rows.count() == dialog.locator(".event-importance").count()
+        assert rows.evaluate_all("""els=>els.every(e=>{
+            const line=e.querySelector('.event-rating-line'), score=line.querySelector('.event-rating');
+            const tag=line.querySelector('.event-importance'), a=score.getBoundingClientRect(),
+                b=tag.getBoundingClientRect(), c=line.getBoundingClientRect();
+            return Number(tag.dataset.level)>=2 && b.left>=a.right &&
+                Math.abs(b.right-c.right)<1 &&
+                Math.abs((a.top+a.bottom)-(b.top+b.bottom))<2 &&
+                (score.dataset.status!=='pending'||getComputedStyle(score).visibility==='hidden');
         })""")
-        assert rows.count() == dialog.locator(".event-rating").count()
         pick_option(p.locator("#events-filter"), "phase")
+        assert not rows.count()
+        assert dialog.locator(".event-empty button").is_visible()
+        dialog.locator(".event-empty button").click()
+        assert importance.evaluate("e=>e.value") == "all"
+        assert p.evaluate("localStorage.getItem('timeatlas-event-importance')") == "all"
+        rows.first.wait_for()
+        assert rows.count() == dialog.locator(".event-rating").count()
+        pick_option(importance, "major")
+        assert not rows.count()
+        pick_option(importance, "all")
         p.wait_for_function("""()=>[...document.querySelectorAll('.event-rating')].some(e=>e.dataset.stars)""", timeout=30000)
-        ratings.locator("label").nth(5).click()
+        pick_option(ratings, "5")
         assert dialog.locator(".event-entry:visible .event-rating").evaluate_all("""els=>els.every(e=>
             e.dataset.status==='pending'||Number(e.dataset.stars)>=5)""")
         p.wait_for_function("()=>!document.querySelector('.event-rating-status').textContent", timeout=60000)
         assert dialog.locator(".event-entry:visible .event-rating").evaluate_all("""els=>els.every(e=>Number(e.dataset.stars)>=5)""")
         assert p.evaluate("localStorage.getItem('timeatlas-event-minimum-rating')") == "5"
-        ratings.locator("label").first.click()
+        pick_option(ratings, "0")
         pick_option(p.locator("#events-filter"), "all")
         assert scope.evaluate("e=>e.value") == "next3"
         assert year.is_disabled()
@@ -111,7 +128,9 @@ with sync_playwright() as pw:
             const box = id => document.querySelector('#events-'+id).getBoundingClientRect();
             return Math.abs(box('city').width-box('filter').width)<1 &&
                 Math.abs(box('year').width-box('range').width)<1 &&
-                ['year','range','filter'].every(id=>Math.abs(box(id).height-box('city').height)<1) &&
+                Math.abs(box('city').width-box('importance').width)<1 &&
+                Math.abs(box('year').width-box('rating').width)<1 &&
+                ['year','range','filter','importance','rating'].every(id=>Math.abs(box(id).height-box('city').height)<1) &&
                 document.querySelector('#events-body').scrollWidth<=document.querySelector('#events-body').clientWidth+1
         }""")
         pick_option(scope, "all")
@@ -129,6 +148,13 @@ with sync_playwright() as pw:
         assert year.is_disabled()
         rows.first.click()
         assert dialog.locator(".astro-tabs button").nth(1).get_attribute("aria-pressed") == "true"
+        assert importance.is_visible() and not ratings.is_visible()
+        p.keyboard.press("Escape")
+        dialog.wait_for(state="hidden")
+        p.click("#events-open")
+        rows.first.wait_for(timeout=30000)
+        assert importance.evaluate("e=>e.value") == "all"
+        pick_option(importance, "notable")
         p.keyboard.press("Escape")
         dialog.wait_for(state="hidden")
     assert not errors, errors

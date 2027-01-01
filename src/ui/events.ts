@@ -10,6 +10,7 @@ import { effective, local, offsetLabel } from "../domain/engine";
 import { events } from "../services/events";
 import { upcoming, supermoon, type EventRow } from "../domain/events";
 import { eventRange, type EventRange } from "../domain/event-range";
+import { eventImportance, importanceMatches } from "../domain/event-importance";
 import { eventIcon } from "./event-icon";
 import { openEventEducation } from "./event-education";
 import type { CalendarRatings, RatingEntry } from "./calendar-ratings";
@@ -86,10 +87,10 @@ function mountEvents(
   const controls = el("div", "", "event-controls"),
     tabs = el("div", "", "astro-tabs"),
     note = el("p", "", "event-reference"),
-    list = el("div");
+    list = el("div", "", "event-results");
   const layout = layoutFactory();
   const ratingStatus = layout.status;
-  body.replaceChildren(tabs, controls, note, layout.controls, list);
+  body.replaceChildren(tabs, controls, layout.controls, note, list, layout.note);
   const field = (id: string, label: string) => {
     const b = el("button");
     b.id = "events-" + id;
@@ -101,6 +102,7 @@ function mountEvents(
     period = field("year", t("Local Year", "当地年份")),
     filter = field("filter", t("Event Type", "天象类型")),
     range = field("range", t("Time Range", "时间范围"));
+  controls.append(layout.importanceField, layout.ratingField);
   dropdown(
     place,
     cities.map((c) => ({ value: c.id, label: name(c) })),
@@ -146,7 +148,12 @@ function mountEvents(
     cancel = () => {},
     clean = () => {};
   const entries: RatingEntry[] = [];
-  const empty = el("p", t("No matching events in this range.", "此时间范围内没有匹配的天象。"));
+  const empty = el("div", "", "event-empty");
+  const relax = button(t("Relax Filters", "放宽筛选"), () => layout.relax(view === 0));
+  empty.append(el("p", t("No matching events in this range.", "此时间范围内没有匹配的天象。")), relax);
+  function updateRelax() {
+    relax.hidden = layout.importance() === "all" && (view !== 0 || layout.minimum() === 0);
+  }
   let ratings: CalendarRatings | undefined;
   let loadingRatings = false;
   let dateGroup = (row: EventRow) => String(row.peak);
@@ -156,7 +163,8 @@ function mountEvents(
     empty.hidden = entries.length !== 0;
     ratings?.apply();
   }
-  layout.onFilter = () => ratings?.apply();
+  layout.onFilter = () => { updateRelax(); ratings?.apply(); };
+  layout.onImportance = () => render();
   layout.onMode = () => { if (rows && view === 0) arrange(); };
   function startRatings() {
     if (ratings) return ratings.refresh();
@@ -251,6 +259,9 @@ function mountEvents(
     ratings?.stop(view === 1 ? selected : undefined);
     entries.length = 0;
     layout.controls.hidden = view !== 0;
+    layout.ratingField.hidden = view !== 0;
+    layout.note.hidden = view !== 0;
+    updateRelax();
     ratingStatus.textContent = "";
     body.scrollTop = 0;
     buttons.forEach((b, i) =>
@@ -264,7 +275,7 @@ function mountEvents(
         (filter.value === "all" ||
           filter.value === e.type ||
           (filter.value === "supermoon" && supermoon(e))) &&
-        window.includes(e),
+        window.includes(e) && importanceMatches(e, layout.importance()),
     );
     const next = upcoming(matches, reference);
     if (view === 1 && matches.length) {
@@ -307,7 +318,15 @@ function mountEvents(
       const score = el("span", "", "event-rating");
       score.dataset.status = "pending";
       score.append(el("span", "—", "event-rating-placeholder"), el("span", t("Calculating…", "计算中…")));
-      b.append(heading, el("time", when(e)), score);
+      const level = eventImportance(e);
+      const importance = el("span", level === 3 ? t("Major", "重大")
+        : level === 2 ? t("Notable", "重要") : t("Routine", "常规"), "event-importance");
+      importance.dataset.level = String(level);
+      importance.setAttribute("aria-label", t("Importance", "重要程度") + " · " + importance.textContent);
+      // Keep the static classification outside the asynchronously replaced score.
+      const ratingLine = el("span", "", "event-rating-line");
+      ratingLine.append(score, importance);
+      b.append(heading, el("time", when(e)), ratingLine);
       const visibility = () => {
         selected = e.id;
         view = 1;
