@@ -18,6 +18,7 @@ Use the semantic CSS tokens in `src/styles/atlas/base.css`. Field line-height is
 The paired Clock Format / Offset Basis settings use concise English labels (24-Hour / 12-Hour and Home / UTC) and Chinese labels (24小时 / 12小时 and 当前城市 / UTC). Legends use 14px/600 and options 13px/600 at all widths. At viewport widths up to 360px, reduce only the group gap and horizontal option padding (to 8px and 1px respectively). Keep equal-width 34px-minimum controls and accessible radio targets; do not reintroduce a narrow-screen font-size exception.
 
 ## Dialog heading
+Build application modals with [AtlasDialog and DialogManager](dialog-component.md). Keep shell layout in the initial dialog-layout.css and feature-specific layout inside the content slots.
 
 Use shared `.atlas-dialog-header`, 18px/600 title, line-height 1.25, 8px top/right/bottom padding, body-aligned left inset, 28px square close button with 16px icon. Minimum single-line height 45px including separator; never set a fixed header height. Keep fixed header/footer and independent body scrolling. Use the shared `--dialog-chrome-spacing` (8px) for the top, right, bottom and action gap. The title starts at the body's `--dialog-inline-inset`, derived from `--dialog-body-inset` (14px). All modal bodies use 14px on every side at every viewport width, including while loading. Preserve the close button's equal top/right/bottom inset.
 

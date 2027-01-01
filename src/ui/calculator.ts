@@ -1,3 +1,4 @@
+import { dialogSignal } from "./dialogs";
 import { saveDrafts, restore } from "../state/duration";
 import { parse, serialize, limit } from "../domain/itinerary";
 import { download } from "./elements";
@@ -85,6 +86,8 @@ export function calculator({
       tools.append(el("small", t("Storage unavailable", "无法本地保存")));
   };
   function transfer(importing: boolean) {
+    const session = dialogSignal($("duration-dialog"));
+    if (!session) return;
     const box = panel(
       importing
         ? t("Paste or open a UTF-8 itinerary", "粘贴或打开 UTF-8 行程文本")
@@ -107,8 +110,10 @@ export function calculator({
         button(t("Copy", "复制"), async () => {
           try {
             await navigator.clipboard.writeText(text.value);
+            if (session.aborted || !box.isConnected) return;
             status.textContent = t("Copied", "已复制");
           } catch {
+            if (session.aborted || !box.isConnected) return;
             text.select();
             status.textContent = document.execCommand("copy")
               ? t("Copied", "已复制")
@@ -133,11 +138,12 @@ export function calculator({
       text.value = "";
       try {
         if (f.size > limit) throw Error();
-        text.value = new TextDecoder("utf-8", { fatal: true }).decode(
-          await f.arrayBuffer(),
-        );
+        const buffer = await f.arrayBuffer();
+        if (session.aborted || !box.isConnected || input.files?.[0] !== f) return;
+        text.value = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
         status.textContent = "";
       } catch {
+        if (session.aborted || !box.isConnected || input.files?.[0] !== f) return;
         status.textContent = t(
           "Use UTF-8 text up to 512 KiB",
           "请使用不超过 512 KiB 的 UTF-8 文本",

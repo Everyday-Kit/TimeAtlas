@@ -403,13 +403,6 @@ html {
   gap: 9px;
   align-items: center;
 }
-.atlas-dialog .dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 18px;
-}
 .atlas-dialog .hint {
   color: var(--muted);
   font-size: 13px;

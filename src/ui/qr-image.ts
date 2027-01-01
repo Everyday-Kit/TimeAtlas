@@ -16,16 +16,17 @@ export function drawShareQr(ctx: CanvasRenderingContext2D, qr: Code, x: number, 
         ctx.fillRect(x + (col + QUIET) * module, y + (row + QUIET) * module, module, module);
 }
 
-export async function downloadPng(canvas: HTMLCanvasElement, name: string) {
+export async function downloadPng(canvas: HTMLCanvasElement, name: string, signal: AbortSignal) {
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(b => b ? resolve(b) : reject(Error("PNG encoding failed")), "image/png"));
+  if (signal.aborted) return;
   const url = URL.createObjectURL(blob), link = document.createElement("a");
   link.href = url; link.download = name;
   document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-export async function exportQrPng(qr: Code) {
+export async function exportQrPng(qr: Code, signal: AbortSignal) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1024;
   const ctx = canvas.getContext("2d");
@@ -37,5 +38,5 @@ export async function exportQrPng(qr: Code) {
   if (module < 1) throw new RangeError("QR code too large");
   const inset = Math.floor((canvas.width - modules * module) / 2);
   drawShareQr(ctx, qr, inset, inset, module);
-  await downloadPng(canvas, "TimeAtlas-qr.png");
+  await downloadPng(canvas, "TimeAtlas-qr.png", signal);
 }

@@ -1,3 +1,4 @@
+import { dialogSignal } from "./dialog-manager";
 import { svg } from "./dom";
 import { el } from "./elements";
 import { placement, type PanelSize } from "./dropdown-placement";
@@ -287,7 +288,7 @@ export function dropdown(
       },
       capture,
     );
-    dialog?.addEventListener("close", () => close?.(), { signal });
+    if (dialog) dialogSignal(dialog)?.addEventListener("abort", () => close?.(), { signal });
     window.addEventListener(
       "scroll",
       (e) => {

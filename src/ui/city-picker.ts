@@ -271,14 +271,9 @@ export function mountPicker(
     },
     { signal },
   );
-  for (const dialog of document.querySelectorAll("dialog"))
-    dialog.addEventListener(
-      "close",
-      () => {
-        if (pendingLocationReview) queueMicrotask(showLocationReview);
-      },
-      { signal },
-    );
+  document.addEventListener("close", () => {
+    if (pendingLocationReview) queueMicrotask(showLocationReview);
+  }, { signal, capture: true });
   function syncHomePicker() {
     const isHome = cityMode === "home",
       manual = !isHome || homeDraftMode === "manual";
@@ -453,7 +448,7 @@ export function mountPicker(
         : t("Add Clocks", "添加时钟");
   }
   function openCity(mode: "home" | "add" | "replace", change?: Replacement) {
-    if (lockedShare) return;
+    if (lockedShare || $("city-dialog").open) return;
     if (!change?.calculator) finishMotion();
     replacement = change;
     cityMode = mode;
@@ -479,7 +474,12 @@ export function mountPicker(
     $("city-search").value = "";
     $("city-results").scrollTop = 0;
     renderCities();
-    openDialog("city-dialog");
+    openDialog("city-dialog").addEventListener("abort", () => {
+      replacement = undefined;
+      draftCities = [];
+      homeRequest++;
+      homeDraftPoint = null;
+    }, { once: true });
   }
   function renderCities() {
     const query = $("city-search").value.trim().toLowerCase(),
@@ -623,9 +623,10 @@ export function mountPicker(
         mode: cityMode === "home" ? homeDraftMode : null,
         point: homeDraftPoint,
       };
+      const change = replacement;
       closeDialog($("city-dialog"));
-      if (replacement) {
-        replacement.accept(draft);
+      if (change) {
+        change.accept(draft);
         return;
       }
       actions.setHome(id, homeDraftMode);
@@ -640,17 +641,6 @@ export function mountPicker(
     renderCards();
     update();
   };
-  $("city-dialog").addEventListener(
-    "close",
-    () => {
-      if ($("city-dialog").open) return;
-      replacement = undefined;
-      draftCities = [];
-      homeRequest++;
-      homeDraftPoint = null;
-    },
-    { signal },
-  );
   $("city-category").addEventListener(
     "click",
     (event) => {

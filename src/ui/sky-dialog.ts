@@ -312,20 +312,15 @@ export function mountSkyDialog(
     detailCity = c;
     $("sky-result").textContent = "";
     skyDetails();
-    openDialog("sky-dialog");
-  }
-  $("sky-dialog").addEventListener(
-    "close",
-    () => {
+    openDialog("sky-dialog").addEventListener("abort", () => {
       detailCity = null;
       clearPanel();
       resetChart();
 
       locationRequest++;
       $("sky-locate").disabled = false;
-    },
-    { signal },
-  );
+    }, { once: true });
+  }
   window.addEventListener("atlas-astronomy", skyDetails, { signal });
   $("sky-locate").onclick = () => {
     const c = detailCity,
@@ -372,11 +367,5 @@ export function mountSkyDialog(
   return {
     openSky,
     skyDetails,
-    disposeDialog() {
-      locationRequest++;
-      detailCity = null;
-      clearPanel();
-      resetChart();
-    },
   };
 }

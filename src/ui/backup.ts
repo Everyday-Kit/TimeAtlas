@@ -1,4 +1,4 @@
-import { closeDialog } from "./dialogs";
+import { closeDialog, dialogSignal } from "./dialogs";
 import type { Ports, Commands } from "./ports";
 import { $, t } from "./dom";
 import * as G from "../domain/planner";
@@ -68,6 +68,7 @@ export function mountBackup(
     $("backup-file").click();
   };
   $("backup-file").onchange = async () => {
+    const parent = dialogSignal($("settings-dialog"));
     const file = $("backup-file").files?.[0];
     if (!file) return;
     pendingBackup = null;
@@ -76,6 +77,7 @@ export function mountBackup(
       if (file.size > 8 * 1024 * 1024) throw new Error("size");
       const raw = JSON.parse(await file.text()),
         has = (id: string) => byId.has(id);
+      if (signal.aborted || parent?.aborted) return;
       if (raw?.app !== "TimeAtlas" || ![2, 3].includes(raw.schemaVersion))
         throw Error("schema");
       const validated = G.validateGroups(raw, has);
@@ -95,21 +97,15 @@ export function mountBackup(
         validated.groups.length +
         t(" · Active: ", " · 当前：") +
         validated.groups.find((g) => g.id === validated.activeGroup)!.name;
-      openDialog("backup-dialog");
+      openDialog("backup-dialog").addEventListener("abort", () => { pendingBackup = null; }, { once: true });
     } catch {
+      if (signal.aborted || parent?.aborted) return;
       backupStatus.textContent = t(
         "Invalid or unsupported TimeAtlas backup. Existing settings were not changed.",
         "无效或不受支持的 TimeAtlas 备份，现有设置未改变。",
       );
     }
   };
-  $("backup-dialog").addEventListener(
-    "close",
-    () => {
-      pendingBackup = null;
-    },
-    { signal },
-  );
   $("backup-confirm").onclick = () => {
     if (!pendingBackup || sharedView) return;
     finishMotion();

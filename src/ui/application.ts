@@ -184,7 +184,6 @@ export function mount(signal: AbortSignal) {
   let calculator:
     | ReturnType<typeof import("./calculator").calculator>
     | undefined;
-  let calculatorLoading: Promise<ReturnType<typeof import("./calculator").calculator>> | undefined;
   const duration = $("duration-open");
   function labelDuration() {
     duration.title = t("Duration Calculator", "时长计算");
@@ -193,28 +192,20 @@ export function mount(signal: AbortSignal) {
   labelDuration();
   window.addEventListener("dwk-language", labelDuration, { signal });
   duration.onclick = async () => {
-    if (lockedShare) return;
+    if (lockedShare || $("duration-dialog").open) return;
     if (!calculator) showDialogStatus($("duration-body"));
-    openDialog("duration-dialog");
+    const session = openDialog("duration-dialog");
     try {
       if (!calculator) {
-        calculatorLoading ??= Promise.all([import("./calculator"), toolStyle(calculatorCSS)])
-          .then(([mod]) => mod.calculator({
-            byId,
-            home,
-            instant,
-            clockLabel,
-            chooseClock,
-            openDate,
-          }));
-        calculator = await calculatorLoading;
+        const [mod] = await Promise.all([import("./calculator"), toolStyle(calculatorCSS)]);
+        if (session.aborted) return;
+        calculator = mod.calculator({ byId, home, instant, clockLabel, chooseClock, openDate });
       }
-      if (!signal.aborted && $("duration-dialog").open) calculator();
+      calculator();
     } catch (err) {
-      calculatorLoading = undefined;
+      if (session.aborted) return;
       console.error(err);
-      if (!signal.aborted && $("duration-dialog").open)
-        $("duration-body").textContent = t("Close and retry.", "请关闭后重试。");
+      showDialogStatus($("duration-body"), "error");
     }
   };
   function finishMotion() {
@@ -326,45 +317,30 @@ export function mount(signal: AbortSignal) {
   }
   labelEvents();
   window.addEventListener("dwk-language", labelEvents, { signal });
-  let session: AbortController | undefined;
-  eventDialog.addEventListener(
-    "close",
-    () => {
-      // A queued close from a previous visit can arrive after reopening.
-      if (eventDialog.open) return;
-      session?.abort();
-      $("events-body").replaceChildren();
-    },
-    { signal },
-  );
-  signal.addEventListener("abort", () => session?.abort(), { once: true });
   eventButton.onclick = async () => {
     finishMotion();
     const reference = instant(),
       body = $("events-body");
-    session?.abort();
-    const task = (session = new AbortController());
+    if (eventDialog.open) return;
     showDialogStatus(body);
-    openDialog("events-dialog");
+    const session = openDialog("events-dialog");
+    session.addEventListener("abort", () => body.replaceChildren(), { once: true });
     try {
       const [panel] = await Promise.all([
         import("./events"),
         toolStyle(eventsCSS),
         initAstronomy(),
       ]);
-      if (!task.signal.aborted && eventDialog.open)
+      if (!session.aborted && eventDialog.open)
         panel.openEvents(
           body,
-          { state, clock, name, dateText, clockLabel, selectTime, lockedShare },
+          { state, clock, name, dateText, clockLabel, selectTime, lockedShare, openDialog },
           reference,
-          task.signal,
+          session,
         );
     } catch {
-      if (!task.signal.aborted)
-        showDialogStatus(body).textContent = t(
-          "Close and retry.",
-          "请关闭后重试。",
-        );
+      if (!session.aborted)
+        showDialogStatus(body, "error");
     }
   };
   mountDaylight(signal, {
@@ -638,7 +614,6 @@ export function mount(signal: AbortSignal) {
     dispose() {
       clearInterval(ticker);
       disposeRuler();
-      meeting?.disposeMeeting();
       disposeSky();
       clearLocation();
       finishCardRemovals();

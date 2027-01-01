@@ -1,4 +1,4 @@
-import { closeDialog } from "./dialogs";
+import { closeDialog, dialogSignal } from "./dialogs";
 import { field } from "./picker";
 import { projection } from "../domain/picker";
 import * as E from "../domain/engine";
@@ -443,6 +443,7 @@ export function mountMeeting(
       );
       return;
     }
+    const session = dialogSignal($("meeting-dialog"));
     const warning = document.createElement("p");
     warning.className = "hint";
     warning.hidden = true;
@@ -451,7 +452,7 @@ export function mountMeeting(
     result.before(warning);
     void import("../domain/civil")
       .then((civil) => {
-        if (!warning.isConnected || signal.aborted) return;
+        if (!warning.isConnected || !session || session.aborted) return;
         const lines = ids.flatMap((id) => {
           const c = clock(id);
           return civil
@@ -536,6 +537,7 @@ export function mountMeeting(
   option.className = "holiday-check";
   $("meeting-run").before(calendarNote, option);
   function open() {
+    if ($("meeting-dialog").open) return;
     option.replaceChildren(
       allow,
       t("Allow Days Off Except Personal Leave", "允许休息日（个人休假除外）"),
@@ -588,13 +590,10 @@ export function mountMeeting(
     $("meeting-preview-status").textContent = "";
     $("meeting-run").disabled = !Number.isFinite(preferred);
     syncMeetingSlider(preferred);
-    openDialog("meeting-dialog");
-    renderPreferredPreview();
-  }
-  $("meeting-dialog").addEventListener(
-    "close",
-    () => {
-      if ($("meeting-dialog").open) return;
+    const session = openDialog("meeting-dialog");
+    const timer = window.setInterval(pruneMeetingResults, 1000);
+    session.addEventListener("abort", () => {
+      clearInterval(timer);
       editor?.dispose();
       editor = undefined;
       meetingGeneration++;
@@ -602,9 +601,9 @@ export function mountMeeting(
       $("meeting-run").disabled = !Number.isFinite(preferred);
       meetingPreviewCache.clear();
       meetingTrackCache.clear();
-    },
-    { signal },
-  );
+    }, { once: true });
+    renderPreferredPreview();
+  }
   // One UTC coordinate system per chart; HTML headings avoid SVG text overflow.
   function renderMeetingSummary(
     card: HTMLElement,
@@ -798,7 +797,6 @@ export function mountMeeting(
         "已移除不足30分钟的方案，请重新查看方案。",
       );
   }
-  const timer = window.setInterval(pruneMeetingResults, 1000);
   $("meeting-run").onclick = async () => {
     const requested = meetingTarget();
     if (Number.isFinite(requested) && !Q.isFuture(requested, Date.now()))
@@ -921,11 +919,6 @@ export function mountMeeting(
       $("meeting-status").textContent = "";
       $("meeting-run").disabled = !Number.isFinite(preferred);
       renderPreferredPreview();
-    },
-    disposeMeeting: () => {
-      clearInterval(timer);
-      meetingGeneration++;
-      cancelMeetingPreview();
     },
   };
 }

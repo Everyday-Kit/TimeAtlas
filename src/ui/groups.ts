@@ -201,6 +201,7 @@ export function mountGroups(
     }
   }
   $("group-manage").onclick = () => {
+    if ($("group-dialog").open) return;
     finishMotion();
     renamingGroup = null;
     $("group-name").value = "";

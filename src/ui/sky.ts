@@ -1,3 +1,4 @@
+import { showDialogStatus } from "./dialogs";
 import "../styles/atlas/astro-tabs.css";
 import skyCSS from "../styles/atlas/altitude-chart.css?url";
 import { toolStyle } from "../services/tool-style";
@@ -63,19 +64,26 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
     | undefined;
   const skyDetails = () => dialog?.skyDetails();
   async function openSky(c: Clock) {
+    if ($("sky-dialog").open) return;
     if (!dialog) {
       ports.finishMotion();
       $("sky-title").textContent = name(c);
-      $("sky-context").textContent = t("Loading…", "正在加载…");
-      ports.openDialog("sky-dialog");
+      const body = $("sky-dialog").querySelector<HTMLElement>(".atlas-dialog-body")!;
+      const status = showDialogStatus(document.createElement("div"));
+      body.prepend(status);
+      const session = ports.openDialog("sky-dialog");
+      session.addEventListener("abort", () => status.remove(), { once: true });
       try {
         const module = (
           await Promise.all([import("./sky-dialog"), toolStyle(skyCSS)])
         )[0];
-        if (signal.aborted || !$("sky-dialog").open) return;
+        if (session.aborted) return;
+        status.remove();
         dialog ??= module.mountSkyDialog(signal, { ...ports, point });
       } catch {
-        $("sky-context").textContent = t(
+        if (session.aborted) return;
+        status.setAttribute("role", "alert");
+        status.textContent = t(
           "Close and retry when online.",
           "联网后请关闭并重试。",
         );
@@ -409,7 +417,6 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       visibleSky?.disconnect();
       observed.clear();
       unsubscribe();
-      dialog?.disposeDialog();
     },
   };
 }

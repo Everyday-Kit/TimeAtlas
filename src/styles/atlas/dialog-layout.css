@@ -79,7 +79,6 @@
   display: none !important;
 }
 
-.atlas-dialog .dialog-actions,
 #share-dialog .atlas-settings-buttons {
   flex-wrap: nowrap;
   gap: 5px;
@@ -97,23 +96,6 @@
   border-top: 1px solid var(--line);
   background: var(--paper);
 }
-.atlas-dialog .dialog-actions .atlas-btn,
-.atlas-dialog .atlas-fixed-footer .atlas-btn {
-  box-sizing: border-box;
-  min-height: var(--button-height-footer);
-  min-width: 88px;
-  flex: 0 1 auto;
-  padding: 4px var(--control-padding-wide);
-  font-size: var(--button-font-size);
-  white-space: nowrap;
-}
-@media (max-width: 380px) {
-  .atlas-dialog .dialog-actions:not(.atlas-fixed-footer) .atlas-btn {
-    min-width: 76px;
-    padding-inline: var(--control-padding-wide);
-  }
-}
-
 /* Geometry and loading state must be available before deferred tool CSS. */
 .atlas-dialog[data-size="wide"] {
   width: min(520px, calc(100% - 28px));
@@ -137,6 +119,9 @@
   font-size: 14px;
   text-align: center;
 }
+.atlas-dialog-body:has(> .atlas-dialog-status) > :not(.atlas-dialog-status) {
+  display: none;
+}
 .atlas-dialog-body:has(> .atlas-dialog-status) {
   display: grid;
   flex: 1 1 auto;
@@ -144,6 +129,9 @@
 /* Date picker geometry is the shared default. Short labels are equal-width;
    longer translations may grow rather than clipping or shrinking type. */
 .atlas-dialog > .atlas-fixed-footer .atlas-btn {
+  box-sizing: border-box;
+  min-height: var(--button-height-footer);
+  font-size: var(--button-font-size);
   min-width: var(--dialog-footer-button-width);
   width: max-content;
   max-width: 100%;

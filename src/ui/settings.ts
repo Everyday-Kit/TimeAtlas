@@ -1,4 +1,4 @@
-import { closeDialog } from "./dialogs";
+import { closeDialog, dialogSignal } from "./dialogs";
 import { dropdown } from "./dropdown";
 import type { Ports, Commands } from "./ports";
 import { $, t } from "./dom";
@@ -96,7 +96,7 @@ export function mountSettings(
     syncRadio("offset-mode", state.offsetMode);
   }
   function openSettings() {
-    if (lockedShare) return;
+    if (lockedShare || $("settings-dialog").open) return;
     finishMotion();
     syncSettings();
     for (const section of $(
@@ -195,13 +195,16 @@ export function mountSettings(
   );
   let resetBound = false;
   $("reset-cities").onclick = async () => {
+    const parent = dialogSignal($("settings-dialog"));
+    if (!parent) return;
     try {
       await ensureTools();
     } catch {
+      if (parent.aborted) return;
       $("reset-cities").textContent = t("Retry Reset", "重试重置");
       return;
     }
-    if (signal.aborted || !$("settings-dialog").open) return;
+    if (parent.aborted || $("reset-dialog").open) return;
     if (!resetBound) {
       bindReset();
       resetBound = true;

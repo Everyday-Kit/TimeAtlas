@@ -160,8 +160,6 @@
   font-size: var(--button-font-size-small);
 }
 #event-education-dialog {
-  width: min(520px, calc(100% - 20px));
-  max-height: 90dvh;
   --event-heading: var(--button-fill-primary);
 }
 :root[data-theme="dark"] #event-education-dialog {
@@ -201,9 +199,6 @@
   color: var(--muted);
   font-size: 12px;
   text-align: center;
-}
-#event-education-dialog.atlas-dialog > .atlas-fixed-footer {
-  justify-content: space-between;
 }
 #event-education-dialog .atlas-fixed-footer .atlas-btn {
   display: inline-flex;

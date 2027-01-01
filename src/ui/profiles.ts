@@ -124,7 +124,7 @@ export function mountProfiles({
   function openProfile(original: string, holidays = false) {
     const home = original === state.home,
       group = state.activeGroup;
-    if (lockedShare || (!home && !state.others.includes(original))) return;
+    if (dialog.open || lockedShare || (!home && !state.others.includes(original))) return;
     finishMotion();
     let draft: ClockDraft = {
       id: original,
@@ -256,6 +256,7 @@ export function mountProfiles({
           const savedProfile = G.profile(state, c.id), days = readDays();
           if (ticket === generation)
             mod.holidays(
+              openDialog,
               openPicker,
               view,
               year,
@@ -387,7 +388,10 @@ export function mountProfiles({
         $("profile-status").scrollIntoView({ block: "nearest" });
       }
     };
-    openDialog("profile-dialog");
+    openDialog("profile-dialog").addEventListener("abort", () => {
+      generation++;
+      view.replaceChildren();
+    }, { once: true });
   }
   function save(
     group: string,

@@ -1,3 +1,4 @@
+import { dialogSignal } from "./dialogs";
 import * as E from "../domain/engine";
 import * as Q from "../domain/meeting";
 import { encodeShare } from "../domain/share-codec";
@@ -174,10 +175,14 @@ export function mountSharing({
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   async function copyOrShow(value: string, status: HTMLElement) {
+    const session = dialogSignal($("share-dialog"));
+    if (!session) return;
     try {
       await navigator.clipboard.writeText(value);
+      if (session.aborted) return;
       status.textContent = t("Copied", "已复制");
     } catch {
+      if (session.aborted) return;
       const field = $("share-url");
       field.value = value;
       field.focus();
@@ -195,6 +200,7 @@ export function mountSharing({
     duration: number | null = null,
     metadata: Metadata = {},
   ) {
+    if ($("share-dialog").open) return;
     finishMotion();
     if (lockedShare) {
       ms = lockedShare.instant;
@@ -222,7 +228,9 @@ export function mountSharing({
       'input[value="none"]',
     )!.checked = true;
     refreshShare();
-    openDialog("share-dialog");
+    openDialog("share-dialog").addEventListener("abort", () => {
+      $("share-export-png").disabled = $("share-export-qr").disabled = false;
+    }, { once: true });
   }
   $("share").onclick = () =>
     withTools(() => {
@@ -250,7 +258,8 @@ export function mountSharing({
     $("share-export-png").onclick = async () => {
       const button = $("share-export-png"),
         status = $("share-dialog-status");
-      if (button.disabled) return;
+      const session = dialogSignal($("share-dialog"));
+      if (!session || button.disabled) return;
       button.disabled = true;
       status.textContent = t("Preparing image…", "正在生成图片…");
       try {
@@ -293,10 +302,13 @@ export function mountSharing({
         };
         const { selectShareQr, exportSharePng } =
           await import("./share-export");
+        if (session.aborted) return;
         const { qr } = selectShareQr(root, link, payload);
-        await exportSharePng({ ...snapshot, qr });
+        await exportSharePng({ ...snapshot, qr }, session);
+        if (session.aborted) return;
         status.textContent = t("PNG ready.", "PNG 已生成。");
       } catch (error) {
+        if (session.aborted) return;
         status.textContent =
           error instanceof RangeError
             ? t(
@@ -305,13 +317,14 @@ export function mountSharing({
               )
             : t("Unable to export PNG. Try again.", "无法导出 PNG，请重试。");
       } finally {
-        button.disabled = false;
+        if (!session.aborted) button.disabled = false;
       }
     };
     $("share-export-qr").onclick = async () => {
       const button = $("share-export-qr"),
         status = $("share-dialog-status");
-      if (button.disabled) return;
+      const session = dialogSignal($("share-dialog"));
+      if (!session || button.disabled) return;
       button.disabled = true;
       status.textContent = t("Preparing QR code…", "正在生成二维码…");
       try {
@@ -338,14 +351,17 @@ export function mountSharing({
         const [{ selectShareQr, shareQr }, { exportQrPng }] = await Promise.all(
           [import("../domain/share-qr"), import("./qr-image")],
         );
+        if (session.aborted) return;
         // Only fixed-time shares use the compact fragment protocol; live city
         // groups and the application link must preserve their original meaning.
         const qr = payload
           ? selectShareQr(root, link, payload).qr
           : shareQr(link);
-        await exportQrPng(qr);
+        await exportQrPng(qr, session);
+        if (session.aborted) return;
         status.textContent = t("QR code ready.", "二维码已生成。");
       } catch (error) {
+        if (session.aborted) return;
         status.textContent =
           error instanceof RangeError
             ? t(
@@ -357,7 +373,7 @@ export function mountSharing({
                 "无法导出二维码，请重试。",
               );
       } finally {
-        button.disabled = false;
+        if (!session.aborted) button.disabled = false;
       }
     };
     $("share-duration").onchange = () => {
@@ -373,7 +389,8 @@ export function mountSharing({
     $("share-send").onclick = async () => {
       refreshShare();
       const url = $("share-url").value;
-      if (!url) return;
+      const session = dialogSignal($("share-dialog"));
+      if (!session || !url) return;
       if (navigator.share) {
         try {
           await navigator.share({
@@ -388,7 +405,7 @@ export function mountSharing({
           if (error instanceof Error && error.name === "AbortError") return;
         }
       }
-      await copyOrShow(url, $("share-dialog-status"));
+      if (!session.aborted) await copyOrShow(url, $("share-dialog-status"));
     };
     $("share-copy-times").onclick = () => {
       const d = Q.shareOptions(

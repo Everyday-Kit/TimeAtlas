@@ -23,6 +23,7 @@ type Panel = Pick<
   | "dateText"
   | "clockLabel"
   | "selectTime"
+  | "openDialog"
   | "lockedShare"
 >;
 const labels = () => ({
@@ -210,7 +211,7 @@ function mountEvents(
     const heading = el("h3", "", "observation-heading");
     heading.tabIndex = -1;
     const about = button(t("About", "了解"), () =>
-      openEventEducation(e, title(e), about, signal, () =>
+      openEventEducation(p.openDialog, e, title(e), about, signal, () =>
         heading.focus({ preventScroll: true }),
       ),
     );
@@ -317,7 +318,7 @@ function mountEvents(
       const about = button(
         t("About", "了解"),
         () => {
-          openEventEducation(e, title(e), about, signal, visibility);
+          openEventEducation(p.openDialog, e, title(e), about, signal, visibility);
         },
         t("About", "了解") + " · " + title(e),
       );

@@ -141,7 +141,7 @@ function background(ctx: CanvasRenderingContext2D, el: HTMLElement, base: DOMRec
   rounded(ctx, r.left - base.left, r.top - base.top, r.width, r.height, radius);
   ctx.fill();
 }
-export async function exportSharePng(data: ShareImage) {
+export async function exportSharePng(data: ShareImage, signal: AbortSignal) {
   const { clocks, instant, duration, dst, chinese } = data;
   const t = (en: string, zh: string) => chinese ? zh : en;
   if (!clocks.length) throw Error("No clocks");
@@ -153,6 +153,7 @@ export async function exportSharePng(data: ShareImage) {
   const date = (p: Wall) => P.dateText(p, chinese, false);
   await data.prepareAstronomy();
   await document.fonts.ready;
+  if (signal.aborted) return;
   const stage = document.createElement("div");
   stage.className = "atlas-cards atlas-show-solar atlas-png-stage";
   stage.classList.toggle("atlas-show-phase", data.showPhase);
@@ -200,6 +201,7 @@ export async function exportSharePng(data: ShareImage) {
       }
       q(".atlas-solar-anchor").append(solar);
       a.append(await data.artwork(c));
+      if (signal.aborted) return;
       stage.append(a);
       data.prepareCard({ c, a, phase, solar, time: tm, ampm: ap, date: q(".atlas-date-text"),
         relation: q(".atlas-day-relation"), offset: q(".atlas-offset"), work: q(".atlas-work-status"),
@@ -243,6 +245,6 @@ export async function exportSharePng(data: ShareImage) {
       rounded(ctx, .5, .5, r.width-1, r.height-1, parseFloat(style.borderRadius)); ctx.stroke();
       ctx.restore();
     }
-    await downloadPng(canvas, duration ? "TimeAtlas-meeting.png" : "TimeAtlas-share.png");
+    await downloadPng(canvas, duration ? "TimeAtlas-meeting.png" : "TimeAtlas-share.png", signal);
   } finally { stage.remove(); }
 }

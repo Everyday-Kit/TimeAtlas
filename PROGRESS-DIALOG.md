@@ -20,3 +20,7 @@ Type check and isolated dialog_api.py passed Chromium 158 and WebKit 26.5 (six c
 ## P3a template adoption
 
 Migrated date first, then the remaining static/lazy HTML to slots. Removed per-button closures. Check/build passed. Picker initially exposed intrinsic width collapse in the 320px split footer. Using the actual preferred minimum instead of a percentage-dependent minimum restored the 136px button pair. Unmodified offline picker suite passed. Next integrate dynamic shells and per-session cleanup.
+
+## P3b session ownership
+
+All 16 shells now use the manager. Picker, interaction, UI and astronomy filters passed after dynamic adoption. Converted queued feature cleanup to session abort, scoped the meeting timer, protected async import/location/file/export updates, removed legacy footer CSS and retained shared caches. Final type check and build passed. Next run each full suite separately, add bilingual geometry and cascade tests, compare startup and deferred sizes, verify deployed hashes and offline use before removing checklists.
