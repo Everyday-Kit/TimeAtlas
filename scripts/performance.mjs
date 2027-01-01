@@ -115,8 +115,8 @@ export function checkPerformance(html, files, read, total) {
       !entry.includes(educationFile.slice(7)),
     "Deferred education budget",
   );
-  // One visibility-only chunk. Meter it separately like education, keeping all
-  // existing entry/calendar/core ceilings and requiring a lazy versioned edge.
+  // Shared observation and rating controller, loaded after calendar paint or on
+  // entering details. Keep both existing ceilings and the versioned lazy edge.
   const observation = files.filter((p) =>
     /^assets\/observation-[\w-]+\.js$/.test(p),
   );

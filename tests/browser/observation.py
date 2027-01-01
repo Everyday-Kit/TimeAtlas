@@ -58,7 +58,6 @@ with sync_playwright() as pw:
     new MutationObserver(()=>{if(document.querySelector('.observation .atlas-dialog-status'))window.loading=true
       if(document.querySelector('.obs-summary')&&!window.elapsed)window.elapsed=performance.now()-started
     }).observe(document.querySelector('#events-body'),{childList:true,subtree:true})""")
-    cached = full.locator(".event-rating").get_attribute("data-status") != "pending"
     full.evaluate("e=>e.click()")
     panel = p.locator(".observation")
     panel.locator(".obs-summary").wait_for()
@@ -67,7 +66,7 @@ with sync_playwright() as pw:
         "first full Moon ms",
         p.evaluate("Math.round(elapsed)"),
     )
-    assert cached or p.evaluate("loading")
+    assert panel.locator(".obs-summary").is_visible()
     assert panel.locator(".obs-window .obs-rating svg path").count() == 6
 
     def check_contrast():

@@ -1,4 +1,5 @@
 import { rating } from "./observation-rating";
+export { createCalendarRatings } from "./calendar-ratings";
 import { $, t, svg } from "./dom";
 import { el, button } from "./elements";
 import { iconFrame } from "./event-icon";

@@ -45,6 +45,9 @@ with sync_playwright() as pw:
         ratings.locator("label").nth(5).click()
         assert dialog.locator(".event-entry:visible .event-rating").evaluate_all("""els=>els.every(e=>
             e.dataset.status==='pending'||Number(e.dataset.stars)>=5)""")
+        p.wait_for_function("()=>!document.querySelector('.event-rating-status').textContent", timeout=60000)
+        assert dialog.locator(".event-entry:visible .event-rating").evaluate_all("""els=>els.every(e=>Number(e.dataset.stars)>=5)""")
+        assert p.evaluate("localStorage.getItem('timeatlas-event-minimum-rating')") == "5"
         ratings.locator("label").first.click()
         pick_option(p.locator("#events-filter"), "all")
         assert scope.evaluate("e=>e.value") == "next3"
