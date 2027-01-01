@@ -24,3 +24,6 @@ Consolidated field sizing, paired columns, radio counts, holiday spacing, toolba
 
 ## F5 · P2-09/10, P3-01/03/04
 One downloadBlob lifecycle (60s, cleanup even on throw), explicit display values in preferences for live UI and PNG. Local range check shared by the three city-picker paths only. Close/dropdown strokes share a same-entry helper. No Worker changes: 175 B observation raw headroom and distinct cancellation. Three new unit tests pass. npm run check/build passed, entry 190890/72632 B. Follow with real browser export, location and offline tests.
+
+## F6 · P2-08, P3-02/05/06
+Only index.html plus four lazy templates ship; searched generated non-CSS assets, dynamic schedule codes, event layout, site entry and public files. Removed obsolete tool/portfolio rules, event-rating-note and schedule-tick. Preserved both solar card classes. Kept real gesture vs DOM click tests separate. Updated owner docs. Added optional bounded suite concurrency, default serial. Injected failures still returned nonzero through storage. 192 intermediate views captured; F7 full validation next.

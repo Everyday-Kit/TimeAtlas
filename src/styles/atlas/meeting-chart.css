@@ -45,10 +45,7 @@
   font-size: 10px;
   fill: currentColor;
 }
-.atlas-schedule-tick {
-  stroke: currentColor;
-  opacity: 0.45;
-}
+
 .atlas-meeting-graphic figcaption {
   font-size: 11px;
   padding-inline: 3.5%;

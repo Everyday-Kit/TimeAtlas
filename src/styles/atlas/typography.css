@@ -17,9 +17,7 @@
 .drop-panel {
   font-family: var(--atlas-font);
 }
-html[lang="zh-CN"] :is(.atlas-main, .atlas-dock, .atlas-dialog, .drop-panel) {
-  font-family: var(--atlas-font-cn);
-}
+
 html[lang="zh-CN"]
   :is(
     .atlas-city h2,
@@ -27,8 +25,7 @@ html[lang="zh-CN"]
     .atlas-landmark,
     .atlas-meeting-quick .atlas-btn,
     .atlas-dialog h2,
-    .atlas-dialog h3,
-    .atlas-intro .eyebrow
+    .atlas-dialog h3
   ) {
   letter-spacing: 0;
 }

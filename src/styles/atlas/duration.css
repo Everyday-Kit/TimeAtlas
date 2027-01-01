@@ -44,9 +44,11 @@
 .duration-chevron {
   display: block;
   flex: none;
+  pointer-events: none;
+}
+.duration-icon {
   width: var(--control-icon-normal);
   height: var(--control-icon-normal);
-  pointer-events: none;
 }
 .duration-chevron {
   width: var(--control-icon-small);
@@ -58,8 +60,7 @@
   border-color: var(--button-fill-primary);
 }
 .duration-total,
-.duration-panel,
-.duration-block {
+.duration-panel {
   padding: 14px;
   border-radius: 15px;
   background: var(--soft);

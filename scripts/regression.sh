@@ -30,12 +30,41 @@ SKIP annual and browser suites (build failed)"
     exit 1
   fi
 fi
+# Keep serial execution by default. Parallel runs isolate each suite's log
+# and wait for every process before reporting results or removing its files.
+jobs=${TIMEATLAS_JOBS:-1}
+logs=$(mktemp -d) || exit 1
+trap 'rm -rf "$logs"' EXIT
+queue=""
+count=0
+collect() {
+  item=${queue%% *}
+  queue=${queue#* }
+  count=$((count - 1))
+  pid=${item%%:*}
+  label=${item#*:}
+  run "$label" wait "$pid"
+  cat "$logs/$label"
+}
+submit() {
+  name=$1
+  shift
+  if [ "$jobs" -le 1 ]; then
+    run "$name" "$@"
+    return
+  fi
+  if [ "$count" -ge "$jobs" ]; then collect; fi
+  "$@" >"$logs/$name" 2>&1 &
+  queue="$queue$!:$name "
+  count=$((count + 1))
+}
 run annual-data node --import tsx scripts/check-annual.mjs
 for suite in dialog_api dialogs dialog_requests interaction picker ui acceptance recovery update solar daylight map_viewport card_interactions card_bench playback distribution migration order charts annual zones offline_tools calendars tab_order coverage duration events event_filters observation event_views; do
-  run "$suite" python -u "tests/browser/$suite.py" .
+  submit "$suite" python -u "tests/browser/$suite.py" .
 done
-run observation-webkit env WEBKIT=1 python -u tests/browser/observation.py .
-run event_views-webkit env WEBKIT=1 python -u tests/browser/event_views.py .
-run storage python -u tests/browser/storage.py . "$@"
+submit observation-webkit env WEBKIT=1 python -u tests/browser/observation.py .
+submit event_views-webkit env WEBKIT=1 python -u tests/browser/event_views.py .
+submit storage python -u tests/browser/storage.py . "$@"
+while [ "$count" -gt 0 ]; do collect; done
 echo "$results"
 exit "$failed"

@@ -46,3 +46,9 @@ try {
 - A child keeps its parent mounted. The manager restores the parent body scroll offset after focus, even if the browser or an asynchronous view moved it during the child session. Pass an explicit trigger resolver when buttons may be rebuilt or the platform does not focus a clicked button. A missing parent control falls back to the parent heading. The page unlocks after the final close.
 - Programmatic close synchronously closes descendants first. Native close and removal are reconciled even when a queued close event arrives after reopening. Session abort is the cleanup point for timers, transient DOM, observers, listeners and per-open jobs. Use a separate signal for a replaceable subview. Shared imports and caches can finish independently. Check the captured session after awaits and before mutating UI or starting a download.
 - Keep exact coordinates and private drafts out of the component. No manager state is serialized. Test both engines with tests/browser/dialog_api.py and tests/browser/dialogs.py plus feature suites.
+
+## Open priority and edges
+
+The 320px minimum is capped at viewport width minus 28px (292px at 320). The body alone supplies the 14px outer inset, including on active tabs. Check visible nested boxes with scrollTop zero.
+
+Before awaiting an independent root tool without a mounted shell, capture the predicate returned by requestRoot(). Check it immediately before committing UI or reporting an error. Any subsequent root intent, including a synchronous Settings open followed by dismissal, supersedes the ticket. A mounted parent opens children through openDialog and keeps its own session. Shared imports, calendar loads and CSS promises remain usable by other consumers. Pending tool styles become active before their promise resolves to allow focus restoration during the fetch.

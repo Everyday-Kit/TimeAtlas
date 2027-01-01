@@ -64,3 +64,9 @@
 ## Calendar names
 - Select announced or upstream records before translating. Maintain reviewed exact keys, aliases and jurisdiction-specific meanings in the generator. Keep original sources, Simplified Chinese and English names, dates, work/rest effects and coverage separate. Never translate private entries or infer a festival from a generic closure.
 - Review each component of a compound holiday independently, including substitute and estimated flags. Use shared compact/full presentation helpers and preserve raw source names in details. Verify generator inventory, confirmed-year protections, packed data, narrow screens and offline upgrades when changing labels.
+
+## Refactoring boundaries
+
+- Keep ordinary action alignment in base.css, separate from group placement. Preserve start or split alignment for navigation, data and selection. See [CSS ownership](docs/control-design-system.md#css-ownership) before adding overrides.
+- Use requestRoot for deferred unmounted top-level dialogs. Check the ticket on failure as well as success. Mounted content uses the dialog session instead.
+- Run independent regressions through scripts/regression.sh. An unavailable or failed suite is not a pass. Preserve the real first-content distance and build budgets. Keep real-device follow-ups in TODO.md.

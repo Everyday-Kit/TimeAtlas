@@ -73,7 +73,6 @@
 }
 
 /* Phase 1: compact app header, date relations and a collapsible time dock. */
-.atlas-standalone .atlas-intro > .eyebrow,
 .atlas-standalone .atlas-intro > p {
   display: none;
 }
