@@ -15,7 +15,7 @@ This specification covers dialogs, ordinary form fields, functional panels, and 
 
 Use the semantic CSS tokens in `src/styles/atlas/base.css`. Field line-height is 1.25, field horizontal inset 8px. Normal buttons use 8px horizontal padding, compact buttons 6px and footer buttons 10px; equal-width date-picker footer buttons retain their existing geometry. Buttons and fields on one row should align; allow wrapping/growth for long translations. Icon-only ordinary actions use square targets. Preserve responsive toolbar sizes 34 and 28, and any necessary space-constrained exceptions. Dropdown option selection may use stronger weight. Multi-line fields grow with content; sliders, calendar day grids, card surfaces, map pins and content links have their own interaction geometry.
 
-The paired Clock Format / Offset Relative To settings are a deliberate narrow-screen typography exception: at viewport widths up to 360px, use 12px legends and 11px option text with 1px horizontal option padding. Keep equal-width 34px-minimum controls and the existing accessible radio targets. Other segmented controls retain their shared styles.
+The paired Clock Format / Offset Basis settings use concise English labels (24-Hour / 12-Hour and Home / UTC) and unchanged Chinese labels. Legends use 14px/600 and options 13px/600 at all widths. At viewport widths up to 360px, reduce only the group gap and horizontal option padding (to 8px and 1px respectively). Keep equal-width 34px-minimum controls and accessible radio targets; do not reintroduce a narrow-screen font-size exception.
 
 ## Dialog heading
 

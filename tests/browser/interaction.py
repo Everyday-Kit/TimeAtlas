@@ -308,14 +308,17 @@ with sync_playwright() as pw:
    if p.evaluate('document.documentElement.lang') != language:click('lang')
    for width in (320,360,390,430,1280):
     p.set_viewport_size({'width':width,'height':844})
-    expected_font='11px' if width<=360 else '12px'
+    for legend in p.locator('.atlas-clock-settings-pair legend').all():
+     expect(legend).to_have_css('font-size','14px')
     for option in p.locator('.atlas-clock-settings-pair .atlas-duration-options label > span').all():
-     expect(option).to_have_css('font-size',expected_font)
+     expect(option).to_have_css('font-size','13px')
+    if language=='en':
+     expect(p.locator('#offset-mode input[value="home"] + span')).to_have_text('Home',use_inner_text=True)
     assert p.evaluate("""()=>{
       const groups=[...document.querySelectorAll('.atlas-clock-settings-pair .atlas-duration-options')];
       const rects=groups.map(g=>g.getBoundingClientRect());
       return groups.length===2 && Math.abs(rects[0].width-rects[1].width)<1 &&
-        Math.abs(rects[0].top-rects[1].top)<1 &&
+        Math.abs(rects[0].top-rects[1].top)<1 && Math.abs(rects[0].height-rects[1].height)<1 &&
         groups.every(g=>g.querySelectorAll('input:checked').length===1 &&
           [...g.querySelectorAll('label > span')].every(s=>s.scrollWidth<=s.clientWidth+1)) &&
         document.querySelector('#settings-dialog').scrollWidth<=document.querySelector('#settings-dialog').clientWidth;
