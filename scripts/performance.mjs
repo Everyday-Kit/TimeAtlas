@@ -132,8 +132,9 @@ export function checkPerformance(html, files, read, total) {
       !entry.includes(obsFile.slice(7)),
     "Observation budget",
   );
-  // Calendar presentation is separately lazy, but shares the original combined
-  // calendar + observation ceiling. Splitting chunks cannot create extra budget.
+  // Calendar presentation is separately lazy and shares the combined budget.
+  // User-approved 2 kB gzip allowance for type grouping (measured 34,156 bytes).
+  // Raw, startup, individual module and other offline limits remain unchanged.
   const layoutFiles = files.filter((p) => /^assets\/calendar-layout-[\w-]+\.js$/.test(p));
   assert.equal(layoutFiles.length, 1);
   const layoutFile = layoutFiles[0];
@@ -142,7 +143,7 @@ export function checkPerformance(html, files, read, total) {
   assert.ok(
     !html.includes(layoutFile) && !entry.includes(layoutFile.slice(7)) &&
       eventRaw + obs.length + layout.length <= 76000 &&
-      eventGzip + obsGzip + layoutGzip <= 34000,
+      eventGzip + obsGzip + layoutGzip <= 36000,
     "Combined deferred calendar and observation budget",
   );
   const appBytes =
