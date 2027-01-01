@@ -12,3 +12,7 @@ Base d7940ec (main, Pages run 53100328608 successful). Keep commits local until 
 ## P1 shell
 
 Baseline checks, 109 unit tests, picker and UI passed. Deferred JS gzip 154,358. Central shell owns geometry, optional heading/close/footer, named focus target and localized status. Retain native elements and bilingual title spans. Removed competing group, profile and sky insets. Type check passed. Next connect manager and migrate templates.
+
+## P2 lifecycle
+
+Type check and isolated dialog_api.py passed Chromium 158 and WebKit 26.5 (six children, abort order, duplicate open, same-task reopen, removal, focus, teardown). Each native open owns the stack suffix above it. The mutation observer watches only open flags and ancestor membership during sessions. Next replace old mountDialogs with the manager, starting with the picker.
