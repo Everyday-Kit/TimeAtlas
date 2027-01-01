@@ -45,6 +45,14 @@ with sync_playwright() as pw:
         assert p.locator("#events-year").is_disabled()
         assert p.locator("#events-range").evaluate("e=>e.value") == "next3"
         assert dialog.locator(".event-row .event-icon").count() == dialog.locator(".event-row").count()
+        # The educational chunk must be usable on the first offline visit.
+        about = dialog.locator(".event-about").first
+        about.click()
+        education = p.locator("#event-education-dialog")
+        education.locator("svg[role=img]").wait_for()
+        p.keyboard.press("Escape")
+        education.wait_for(state="detached")
+        assert about.evaluate("e=>document.activeElement===e")
         pick_option(p.locator("#events-range"), "all")
         pick_option(p.locator("#events-year"), "2024")
         pick_option(p.locator("#events-city"), "london")

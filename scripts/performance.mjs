@@ -94,16 +94,32 @@ export function checkPerformance(html, files, read, total) {
       eventFiles.every((p) => !html.includes(p)),
     "Deferred astronomy budget",
   );
+  // The educational feature is independently deferred, not a way to relax
+  // the calendar/worker/map budget. Bound both the new chunk and its import.
+  const educationFiles = files.filter((p) =>
+    /^assets\/event-education-content-[\w-]+\.js$/.test(p),
+  );
+  assert.equal(educationFiles.length, 1, "Expected one deferred education chunk");
+  const educationFile = educationFiles[0];
+  const educationRaw = read(educationFile, true).length;
+  const educationGzip = gzipSync(read(educationFile, true)).length;
+  console.log("Deferred education raw/gzip", educationRaw, educationGzip);
+  assert.ok(
+    educationRaw <= 22000 && educationGzip <= 11000 &&
+      !html.includes(educationFile) && !entry.includes(educationFile.slice(7)),
+    "Deferred education budget",
+  );
   const appBytes =
     total -
     eventRaw -
+    educationRaw -
     geometry.length -
     data.length -
     localeBytes -
     holidayBytes;
   assert.ok(
     appBytes <= 1100000 &&
-      total - eventRaw - data.length - localeBytes - holidayBytes <= 1430000,
+      total - eventRaw - educationRaw - data.length - localeBytes - holidayBytes <= 1430000,
     `Offline package grew to ${total} bytes (application: ${appBytes}, geography: ${geometry.length}, civil rules: ${data.length})`,
   );
   const compressed = files.reduce(
@@ -111,7 +127,7 @@ export function checkPerformance(html, files, read, total) {
     0,
   );
   assert.ok(
-    compressed - dataGzip - localeGzip - holidayGzip - eventGzip <= 840000,
+    compressed - dataGzip - localeGzip - holidayGzip - eventGzip - educationGzip <= 840000,
     "Full offline gzip budget",
   );
   const deferred = (name) => {
@@ -127,6 +143,7 @@ export function checkPerformance(html, files, read, total) {
   for (const [name, source] of [
     ["daylight", entry],
     ["events", entry],
+    ["event-education-content", read(deferred("events"))],
     ["share-export", entry],
     ["share-qr", entry],
     ["qr-image", entry],

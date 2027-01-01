@@ -52,6 +52,7 @@ with sync_playwright() as pw:
         about.click()
         education = p.locator("#event-education-dialog")
         education.wait_for()
+        education.locator("svg[role=img]").wait_for()
         assert education.locator("svg[role=img]").count() == 1
         assert education.locator(".atlas-dialog-body h3").count() == 4
         p.keyboard.press("Escape")

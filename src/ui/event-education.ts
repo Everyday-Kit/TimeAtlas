@@ -1,7 +1,6 @@
 import { el, button } from "./elements";
 import { svg, t, zh } from "./dom";
-import { education } from "../data/event-education";
-import { eventDiagram } from "./event-diagrams";
+import { showDialogStatus } from "./dialogs";
 import type { EventRow } from "../domain/events-model";
 
 export function openEventEducation(
@@ -27,21 +26,32 @@ export function openEventEducation(
   close.append(x);
   header.append(heading, close);
   const content = el("div", "", "atlas-dialog-body");
-  const figure = el("figure", "", "event-education-figure");
-  figure.append(eventDiagram(event), el("figcaption", t("Conceptual illustration · Not to scale or a local prediction", "原理示意 · 非实际比例或当地预测")));
-  content.append(figure);
-  const info = education(event);
-  const sections = [
-    [t("What Is It?", "这是什么？"), info.what],
-    [t("Why Observe It?", "为什么值得观测？"), info.value],
-    [t("How to Observe", "如何观测？"), info.how],
-    [t("Things to Know", "注意事项"), info.caution],
-  ] as const;
-  for (const [i, [name, copy]] of sections.entries()) {
-    const section = el("section");
-    if (i === 3 && event.type === "solar") section.classList.add("event-education-safety");
-    section.append(el("h3", name), el("p", copy[zh() ? 1 : 0]));
-    content.append(section);
+  // Keep the modal shell responsive; the independently cached content is loaded only on demand.
+  function loadContent() {
+    showDialogStatus(content);
+    import("./event-education-content").then(({ education, eventDiagram }) => {
+      if (!dialog.open || signal.aborted) return;
+      content.replaceChildren();
+      const figure = el("figure", "", "event-education-figure");
+      figure.append(eventDiagram(event), el("figcaption", t("Conceptual illustration · Not to scale or a local prediction", "原理示意 · 非实际比例或当地预测")));
+      content.append(figure);
+      const info = education(event);
+      const sections = [
+        [t("What Is It?", "这是什么？"), info.what],
+        [t("Why Observe It?", "为什么值得观测？"), info.value],
+        [t("How to Observe", "如何观测？"), info.how],
+        [t("Things to Know", "注意事项"), info.caution],
+      ] as const;
+      for (const [i, [name, copy]] of sections.entries()) {
+        const section = el("section");
+        if (i === 3 && event.type === "solar") section.classList.add("event-education-safety");
+        section.append(el("h3", name), el("p", copy[zh() ? 1 : 0]));
+        content.append(section);
+      }
+    }).catch(() => {
+      if (!dialog.open || signal.aborted) return;
+      content.replaceChildren(button(t("Loading Failed · Retry", "加载失败 · 重试"), loadContent));
+    });
   }
   const footer = el("div", "", "atlas-fixed-footer");
   const back = button(t("Back", "返回"), () => dialog.close());
@@ -65,4 +75,5 @@ export function openEventEducation(
   document.body.append(dialog);
   dialog.showModal();
   heading.focus({ preventScroll: true });
+  loadContent();
 }
