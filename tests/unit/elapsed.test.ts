@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compactDuration, elapsedText, itineraryDuration, stepInstant } from "../../src/domain/elapsed";
+import {
+  compactDuration,
+  elapsedText,
+  itineraryDuration,
+  stepInstant,
+} from "../../src/domain/elapsed";
 test("relative slots and elapsed steps", () => {
   for (const [days, h, m, s] of [
     [0, 0, 5, "05分"],

@@ -115,6 +115,9 @@ export function inlineDuration(
     }
     if (
       original !== undefined &&
+      original > maxMinutes &&
+      /^\d+$/.test(h.value) &&
+      /^\d+$/.test(m.value) &&
       +h.value === Math.floor(original / 60) &&
       +m.value === original % 60
     ) {

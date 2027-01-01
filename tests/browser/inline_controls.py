@@ -112,6 +112,11 @@ with h.sync_playwright() as pw:
         hours.fill("0")
         hours.press("Enter")
         assert p.evaluate("calls")==[299,120000000,0,0]
+        # Number("1e0") equals 1, but exponent notation is invalid input.
+        p.evaluate("editor.setMinutes(60)")
+        hours.fill("1e0")
+        hours.press("Enter")
+        assert p.evaluate("editor.minutes()===0 && calls.length===5")
         p.evaluate("editor.setDisabled(true)")
         assert hours.is_disabled() and minutes.is_disabled()
         print(browser.version, "inline duration passed")

@@ -27,3 +27,7 @@ Both modes now patch result rows without replacing focused controls. Name and ca
 ## P4 complete
 
 Uppercase UI suffixes, including static meeting buttons, ruler spacing, summaries, charts and event details. Shared compact magnitude and separate v1 formatting. Existing full-word units and rates unchanged. Types, build, focused elapsed/itinerary/duration tests and Chromium duration flow passed. Next P5, run full regression with ../baseline/dist, then verify remote release before cleanup.
+
+## P5 release candidate
+
+115 tests, check/build and both-engine dialog, interaction and inline checks passed. Full independent suites running on 270102-350, prior 270102-345. Extra WebKit port of Chromium-only picker.py fails selection after click in pre-existing work hours. Confirmed identical baseline (click/tap 0–0 vs focus 0–2). No edits to Inline Time Editor. Fixed invalid exponent input bypass in elapsed unchanged-value check, rechecked both engines and types. Permanent guidance updated. Next build final candidate, audit budgets, review all results and publish verified trees together before final report and cleanup.

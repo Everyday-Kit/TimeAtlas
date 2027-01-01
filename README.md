@@ -98,9 +98,13 @@ The collapsed **Install TimeAtlas** footer guide adapts to iOS Safari/Chrome, An
 
 ### Duration Calculator / 时长计算器
 
-Use the calendar-clock between Meeting and World Maps. Tap a time to make it an absolute local anchor, or its incoming duration to link it to the previous instant. Changing an anchor's city retains its wall time. A linked destination keeps elapsed minutes. Only the edited calculator draft changes. A day is 24 hours. Independent totals count overlaps, idle excludes the union of occupied intervals. Use the up/down controls to reorder. Only unchanged adjacent pairs keep their categories. Reset clears both calculator drafts.
+Use the calendar-clock between Meeting and World Maps. Set a time to make it an absolute local anchor. Changing the incoming H/M value links it to the previous instant. Focus and unchanged edits preserve the existing anchor. Changing an anchor's city retains its wall time. A linked destination keeps elapsed minutes. Only the edited calculator draft changes. A day is 24 hours. Independent totals count overlaps, idle excludes the union of occupied intervals. Use the up/down controls to reorder. Only unchanged adjacent pairs keep their categories. Reset clears only the active draft after confirmation.
 
-点击时间设置当地绝对时刻，点击相邻时长建立相对关系。换城市时，绝对时间保留当地钟点，相对时间保留经过的分钟数。独立时段允许重叠，空闲时间按完整跨度减去实际占用时间计算。重置仅清除两种计算草稿。导入需先预览，确认后只替换对应模式。计算器按实际规则计算，覆盖期外使用设备的时区偏移。
+设置时间可固定当地时刻。修改相邻时长后才会关联上一时间点，仅点击或保持原值不会改变关联。换城市时，绝对时间保留当地钟点，相对时间保留经过的分钟数。独立时段允许重叠，空闲时间按完整跨度减去实际占用时间计算。确认重置后仅清除当前模式的草稿。导入需先预览，确认后只替换对应模式。计算器按实际规则计算，覆盖期外使用设备的时区偏移。
+
+Edit a point label or category directly. Use the arrow for the six presets. Typed text, imported custom labels and restored categories matching either language become presets. Matching ignores surrounding whitespace and English letter case. Blank category edits select General. Enter or leaving the field commits, Escape cancels. The editor accepts 0–120,000,000 minutes. A calculated endpoint must also fit the supported civil date range (1900–2100).
+
+直接编辑名称和分类，点击箭头可选择六种预设。手输、导入或恢复草稿时，匹配中英文预设名称的分类会自动归并，忽略首尾空格和英文大小写。分类留空恢复为普通时段。按 Enter 或离开控件保存，按 Escape 取消。时长范围为 0 至 120,000,000 分钟，计算出的日期仍须在 1900–2100 年内。
 
 **Readable v1 text.** Export the current mode, then edit that example. Import accepts either language. UTF-8 up to 512 KiB, up to 200 points, optional BOM, LF or CRLF and one optional final newline. Preserve case, indentation, blank lines, category headings and summary order. The header is `TimeAtlas · Continuous Timeline (v1)` or `TimeAtlas · Independent Intervals (v1)` (连续时间轴 or 独立时段). Separate header, blocks and summary by one empty line.
 

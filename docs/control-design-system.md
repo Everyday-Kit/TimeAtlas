@@ -17,6 +17,12 @@ Use the semantic CSS tokens in `src/styles/atlas/base.css`. Field line-height is
 
 The paired Clock Format / Offset Basis settings use concise English labels (24-Hour / 12-Hour and Home / UTC) and Chinese labels (24小时 / 12小时 and 当前城市 / UTC). Legends use 14px/600 and options 13px/600 at all widths. At viewport widths up to 360px, reduce only the group gap and horizontal option padding (to 8px and 1px respectively). Keep equal-width 34px-minimum controls and accessible radio targets; do not reintroduce a narrow-screen font-size exception.
 
+## Elapsed durations and editable dropdowns
+
+Follow [Inline Duration Editor Models](inline-duration-editor-models.md) for elapsed minutes. Calculator rows use compact right alignment, one 34px field and uppercase H/M in both languages. Keep compact Latin unit suffixes uppercase in the UI. Preserve localized Chinese summaries, clock notation, UTC offsets and literal itinerary v1 text.
+
+Use `dropdown` for both text-only selections and editable combinations. A choice or trigger icon factory supplies a fresh decorative SVG for each use. Use 17px icons (16px compact) and 6px gaps. The button stores the machine value. The left input edits the caption, the divided arrow opens the shared listbox. Only a matching machine value gets the selection mark. For custom entries supply the caption and fallback icon to the returned writer.
+
 ## Dialog heading
 
 Build application modals with [AtlasDialog and DialogManager](dialog-component.md). Keep shell layout in the initial dialog-layout.css and feature-specific layout inside the content slots.

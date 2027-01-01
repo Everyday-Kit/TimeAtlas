@@ -11,7 +11,12 @@ type Choice = {
   disabled?: boolean;
   short?: string;
 };
-type Settings = PanelSize & { input?: HTMLInputElement; divider?: boolean; icon?: Icon; compact?: boolean };
+type Settings = PanelSize & {
+  input?: HTMLInputElement;
+  divider?: boolean;
+  icon?: Icon;
+  compact?: boolean;
+};
 function decoration(factory: Icon) {
   const icon = factory();
   icon.classList.add("drop-icon");
@@ -22,7 +27,11 @@ function decoration(factory: Icon) {
 let dismiss: (() => void) | undefined;
 
 function chevron() {
-  const icon = controlIcon({ width: 18, height: 18, "stroke-linejoin": "round" });
+  const icon = controlIcon({
+    width: 18,
+    height: 18,
+    "stroke-linejoin": "round",
+  });
   icon.append(svg("path", { d: "m6 9 6 6 6-6" }));
   const end = el("span", "", "drop-end");
   end.append(icon);
@@ -43,7 +52,7 @@ export function dropdown(
   trigger.type = "button";
   anchor.classList.add("atlas-drop");
   anchor.classList.toggle("drop-divided", !!input || !!settings.divider);
-  if (settings.compact) anchor.classList.add("drop-compact");
+  anchor.classList.toggle("drop-compact", !!settings.compact);
   if (input) {
     const label = el("label", "", "drop-edit");
     input.before(label);
@@ -52,7 +61,8 @@ export function dropdown(
     // WebKit may blur to body before a button click. Move focus inside
     // the combo first, so focusout cannot commit pending free text.
     trigger.onpointerdown = () => {
-      if (!input.disabled && !trigger.disabled) trigger.focus({ preventScroll: true });
+      if (!input.disabled && !trigger.disabled)
+        trigger.focus({ preventScroll: true });
     };
     trigger.classList.add("drop-toggle");
     trigger.replaceChildren(chevron());
@@ -85,7 +95,8 @@ export function dropdown(
   let close: ((focus?: boolean) => void) | undefined;
   trigger.onclick = () => (close ? close(true) : open());
   function start(e: KeyboardEvent) {
-    if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || empty) return;
+    if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || empty)
+      return;
     const type = !input && e.key.length === 1 && e.key !== " ";
     if (
       type ||
@@ -172,7 +183,8 @@ export function dropdown(
         !rect ||
         !anchor.isConnected ||
         !anchor.getClientRects().length ||
-        trigger.disabled || input?.disabled ||
+        trigger.disabled ||
+        input?.disabled ||
         (dialog && !dialog.open)
       ) {
         close?.();
@@ -209,9 +221,11 @@ export function dropdown(
     dismiss = close;
     function choose(i: number) {
       const item = items[i]!;
-      if (item.disabled || trigger.disabled || input?.disabled || !close) return;
+      if (item.disabled || trigger.disabled || input?.disabled || !close)
+        return;
       close(true);
-      if (item.value === selected && (!input || input.value === item.label)) return;
+      if (item.value === selected && (!input || input.value === item.label))
+        return;
       write(item.value);
       trigger.dispatchEvent(new Event("change", { bubbles: true }));
     }
@@ -252,7 +266,8 @@ export function dropdown(
           close?.();
           return;
         }
-        if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey) return;
+        if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey)
+          return;
         if (e.key === "Escape") close?.(true);
         else if (e.key === "Enter" || e.key === " ") choose(active);
         else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
@@ -305,7 +320,10 @@ export function dropdown(
       },
       capture,
     );
-    if (dialog) dialogSignal(dialog)?.addEventListener("abort", () => close?.(), { signal });
+    if (dialog)
+      dialogSignal(dialog)?.addEventListener("abort", () => close?.(), {
+        signal,
+      });
     window.addEventListener(
       "scroll",
       (e) => {

@@ -1,10 +1,10 @@
 # Inline Duration Editor Models
 
-Normative design specification for the new shared Inline Duration Editor. Implementation is tracked in the root duration task plan while pending. See [Control Design System](control-design-system.md) and [Inline Time Editor Models](inline-time-editor-models.md) for existing conventions. This is an elapsed-duration control, not a civil clock. Do not modify the existing Inline Time Editor or introduce an InlineNumericField abstraction for this work.
+Normative design specification for the shared Inline Duration Editor in `src/ui/inline-duration.ts`. See [Control Design System](control-design-system.md) and [Inline Time Editor Models](inline-time-editor-models.md) for existing conventions. This is an elapsed-duration control, not a civil clock. Do not modify the existing Inline Time Editor or introduce an InlineNumericField abstraction for this work.
 
 ## Model registry
 
-Use a standalone component, proposed `inlineDuration(alignment, options)`, with a single root `.inline-duration` and `data-duration-align`. The API may be refined during implementation without changing the visual and interaction contract. Model letters are for discussion, not persistent IDs.
+Use a standalone component, `inlineDuration(alignment, options)`, with a single root `.inline-duration` and `data-duration-align`. The API may be refined during implementation without changing the visual and interaction contract. Model letters are for discussion, not persistent IDs.
 
 | Model | Identifier | Layout | Blank hit area |
 |---|---|---|---|
@@ -41,6 +41,13 @@ Both locales render exactly the same unit order and uppercase Latin suffixes: `1
 ## Calculator-specific meaning
 
 A displayed elapsed value can represent an absolute endpoint or an explicitly relative endpoint. Focus or cancellation must not change the endpoint type. A changed, valid committed value sets the following point's `plus` to total minutes, clears its fold choice as the old relative editor did, recomputes downstream points and persists only the current draft as appropriate. An unchanged committed value leaves its existing absolute/relative status intact. Preserve relative zero, the + indicator, exact elapsed-time arithmetic across DST, both modes and existing import/export semantics. For an unknown elapsed value (currently an em dash), keep the placeholder until explicitly edited; a valid user-entered zero is distinct from unknown. Do not silently commit an unknown or negative derived duration as zero simply by focusing.
+
+### Integration contract
+
+- Import the shared editor stylesheet through the owning lazy feature. Pass `maxMinutes`, `change` and optional `compact` and `relative`. Read the committed value through `minutes()`. Use `setMinutes(undefined)` for unknown values, `setRelative` for the read-only plus and `setDisabled` to discard unfinished edits when disabling.
+- The absolute date range (1900–2100) remains a separate constraint. A valid minute count may produce an out-of-range endpoint. Preserve the entered duration for correction, report the fault and disable export. Do not shift an anchor to make it fit.
+- Store presets by kind. Match trimmed input against both localized label sets, ignoring English case. Clear custom text on a match. Empty edits select General. Preserve other custom text exactly. Apply the same rule to restored and imported custom categories. Validate the supplied v1 summary before merging categories and regenerating the preview. Preserve the v1 header.
+- Label and category inputs accept up to 160 UTF-16 code units. Escape restores the last displayed value. Keep the text input and arrow in one focus boundary. An explicit list selection supersedes unfinished text. Update derived rows in place so blur cannot remove the next pointer target.
 
 ## UI duration capitalization
 
