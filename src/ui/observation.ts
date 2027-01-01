@@ -1,3 +1,5 @@
+import {assess} from "../domain/observation-rating";
+import {rating} from "./observation-rating";
 import { $, t, svg } from "./dom";
 import { el, button } from "./elements";
 import { eyeIcon } from "./event-icon";
@@ -228,8 +230,11 @@ export function observe(
           when(e),
         ),
       );
-      if (site && e.type !== "season")
-        quantities(summary, sample(e, site, e.peak), e);
+      const sky=site&&e.type!=="season"?sample(e,site,e.peak):undefined;
+      if(e.type==="meteor")summary.append(line("time",t("Illustrative Sample","示例时刻"),stamp(e.peak)));
+      summary.append(rating(assess(e,sky)));
+      if(sky)quantities(summary,sky,e);
+      summary.append(el("p",t("TimeAtlas estimates geometry only. This unofficial scale gives no probability or forecast. Location cannot predict weather, atmosphere, terrain, buildings or skyglow.","TimeAtlas 仅按天文几何条件估算，星级为非官方建议，不代表概率或天气预报。定位无法判断天气、大气、地形、建筑遮挡或光污染。"),"event-reference"));
       function action(text: string, at: number) {
         if (p.lockedShare) return;
         const b = button(text, () => {
