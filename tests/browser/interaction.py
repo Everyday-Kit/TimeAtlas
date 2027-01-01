@@ -198,15 +198,22 @@ with sync_playwright() as pw:
      const [left,right]=top.children, title=right.querySelector('h2');
      const probe=document.createElement('div');
      const initial=top.getBoundingClientRect();
-     const a=left.getBoundingClientRect(), b=right.getBoundingClientRect();
-     if (getComputedStyle(top).display!=='grid' || Math.abs(a.width-b.width)>1) return false;
-     // A long right-aligned city title may use the left track without moving either track.
+     const card=top.closest('.atlas-card'), originalId=card.dataset.cityId;
+     // Probe the same DOM under both ordinary and location/county selectors.
+     // Both must allow the title to cross the centre without shrinking either track.
      const original=title.style.width;
-     title.style.width='100cqi';
      try {
-       const t=title.getBoundingClientRect();
-       if (t.left>=b.left-1 || Math.abs(t.right-b.right)>1) return false;
-     } finally { title.style.width=original; }
+       for (const id of [originalId,'loc-cn-CAN-TH']) {
+         card.dataset.cityId=id;
+         const a=left.getBoundingClientRect(), b=right.getBoundingClientRect();
+         if (getComputedStyle(top).display!=='grid' || Math.abs(a.width-b.width)>1) return false;
+         title.style.width='100cqi';
+         const t=title.getBoundingClientRect(), after=right.getBoundingClientRect();
+         if (t.left>=b.left-1 || Math.abs(t.right-b.right)>1
+           || Math.abs(after.width-b.width)>1 || Math.abs(left.getBoundingClientRect().width-a.width)>1) return false;
+         title.style.width=original;
+       }
+     } finally { title.style.width=original; card.dataset.cityId=originalId; }
      // Each column contributes in-flow height independently.
      for (const column of [left,right]) {
        probe.style.height=(initial.height+32)+'px';

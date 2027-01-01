@@ -211,12 +211,3 @@
   font-variant-numeric: tabular-nums;
 }
 #city-results .city-option > small { flex: none; }
-
-/* Long administrative names must stay clear of the clock, including AM/PM
-   and the optional manual offset. Keep the original core card geometry. */
-.atlas-card[data-city-id^="loc-"] .atlas-card-top {
-  grid-template-columns: min-content minmax(0, 1fr);
-}
-.atlas-card[data-city-id^="loc-"] .atlas-city h2 {
-  max-width: 100%;
-}

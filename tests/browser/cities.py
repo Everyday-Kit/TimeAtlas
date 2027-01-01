@@ -59,17 +59,27 @@ with sync_playwright() as pw:
             with p.expect_download(timeout=30000) as png:
                 p.eval_on_selector("#share-export-png","e=>e.click()")
             assert png.value.path().read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
-            # Long county, prefecture and Polish names must not cross the time,
-            # even when an AM/PM label occupies the first column.
+            # Expanded cities use the same independent tracks as core cities.
+            # Long titles may cross the centre or overlap the clock; preserve
+            # full accessible names and never squeeze the opposite track.
             p.goto(h.url+"?s=1.CN440-CN43H.SJ-PL26.OI:f1")
             expect(p.locator(".atlas-card")).to_have_count(3)
             for language in ("en", "zh"):
                 if language == "zh":
                     p.click("#lang")
                 assert p.locator(".atlas-card").evaluate_all("""cards=>cards.every(c=>{
-                    const title=c.querySelector("h2"), clock=c.querySelector(".atlas-clock-line")
-                    return title.getBoundingClientRect().left>=clock.getBoundingClientRect().right
-                      && title.querySelector("button").getAttribute("aria-label").includes(title.textContent)
+                    const top=c.querySelector(".atlas-card-top"), title=top.querySelector("h2")
+                    const [left,right]=top.children, a=left.getBoundingClientRect(), b=right.getBoundingClientRect()
+                    if (getComputedStyle(top).display!=="grid" || Math.abs(a.width-b.width)>1
+                        || !title.querySelector("button").getAttribute("aria-label").includes(title.textContent)) return false
+                    const original=title.style.width
+                    try {
+                        title.style.width="100cqi"
+                        const t=title.getBoundingClientRect()
+                        return t.left<b.left-1 && Math.abs(t.right-b.right)<=1
+                          && Math.abs(right.getBoundingClientRect().width-b.width)<=1
+                          && Math.abs(left.getBoundingClientRect().width-a.width)<=1
+                    } finally { title.style.width=original }
                 })""")
             p.click("#lang")
             p.goto(h.url+"?s=1.CAN.ZZ")
