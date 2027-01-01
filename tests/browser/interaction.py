@@ -431,7 +431,11 @@ with sync_playwright() as pw:
   p.locator(".atlas-city-details-trigger").first.click()
   clock=p.locator("#details-panel .atlas-profile-clock")
   expect(clock).to_be_visible()
-  assert abs(clock.evaluate("e=>e.getBoundingClientRect().top-e.closest('.atlas-dialog-body').getBoundingClientRect().top")-14)<1.5
+  tabs=p.locator("#profile-dialog > .atlas-dialog-body > .calendar-tabs")
+  expect(tabs).to_be_visible()
+  assert abs(tabs.evaluate("e=>e.getBoundingClientRect().top-e.parentElement.getBoundingClientRect().top")-14)<1.5
+  assert abs(clock.evaluate("e=>e.getBoundingClientRect().top-e.parentElement.getBoundingClientRect().top"))<1.5
+  assert abs(clock.evaluate("e=>e.getBoundingClientRect().top-e.closest('.atlas-dialog-body').querySelector('.calendar-tabs').getBoundingClientRect().bottom")-14)<1.5
   p.set_viewport_size(previous_viewport)
   p.locator("#holidays-tab").click()
   info=p.locator('.holiday-info')

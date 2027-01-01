@@ -4,7 +4,7 @@ Use the native top layer for every application modal. See [control geometry](con
 
 ## Static or lazy content
 
-Place an unmounted shell in index.html or an existing lazy tool template. Register its stable ID in the DOM typings. Supply one direct h2 (bilingual spans or set the generated title before opening), one scrolling body, optional feature navigation and an optional footer. The title ID is derived from the dialog ID. Keep body-local actions inside the body.
+Place an unmounted shell in index.html or an existing lazy tool template. Register its stable ID in the DOM typings. Supply one direct h2 (bilingual spans or set the generated title before opening), one scrolling body and an optional footer. Feature navigation (including tabs) belongs inside the scrolling body by default; fixed feature navigation requires an explicit design requirement. City Details tabs and their panels must scroll together. The title ID is derived from the dialog ID. Keep body-local actions inside the body.
 
 ```html
 <dialog id="example-dialog">

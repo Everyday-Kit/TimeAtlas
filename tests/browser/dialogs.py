@@ -64,8 +64,16 @@ GEOMETRY = """d => {
         }
       }
       if(d.id==='profile-dialog'){
-        atStart(body.querySelector('#details-panel:not([hidden]) > .atlas-profile-clock'),'profile clock');
-        atStart(body.querySelector('#year-panel:not([hidden]) > .city-year'),'year navigation');
+        const tabs=body.querySelector(':scope > .calendar-tabs');
+        check(!!tabs && first===tabs,'profile tabs belong to body');
+        if(tabs){
+          check(Math.abs(rect(tabs).left-rect(body).left-14)<1.5,'profile tab inset');
+          for(const panel of body.querySelectorAll(':scope > [role=tabpanel]:not([hidden])')){
+            const child=panel.firstElementChild;
+            check(Math.abs(rect(panel).top-rect(tabs).bottom-14)<1.5,'profile tab gap');
+            check(Math.abs(rect(child).top-rect(panel).top)<1.5,'profile panel first content');
+          }
+        }
       }
       if(d.id==='holiday-edit-dialog'){
         const fields=body.querySelector('.holiday-edit-fields');
@@ -84,8 +92,12 @@ GEOMETRY = """d => {
       }
     }
     const y=rect(header).top, bottom=footer&&rect(footer).top, saved=body.scrollTop;
+    const tabs=d.id==='profile-dialog' && body.querySelector(':scope > .calendar-tabs');
+    const tabsY=tabs && rect(tabs).top;
     body.scrollTop=body.scrollHeight;
     check(rect(header).top===y && (!footer || rect(footer).top===bottom),'scroll');
+    if(tabs && body.scrollTop!==saved)
+      check(Math.abs(rect(tabs).top-tabsY+body.scrollTop-saved)<1.5,'profile tabs scroll with body');
     body.scrollTop=saved;
   }
   if(old===undefined)delete document.documentElement.dataset.theme;
