@@ -1,3 +1,6 @@
+#events-dialog {
+  --event-heading: var(--button-fill-primary);
+}
 #events-body {
   flex: 1;
   font-variant-numeric: tabular-nums;
@@ -10,15 +13,30 @@
 }
 .event-controls {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 96px;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 34%);
   gap: 7px;
 }
 .event-controls button {
   min-width: 0;
   min-height: var(--button-height-normal);
+  width: 100%;
 }
-.event-controls button:last-child {
-  grid-column: 1/-1;
+.event-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1 1 150px;
+}
+.event-icon {
+  flex: none;
+}
+.event-row time {
+  margin-inline-start: auto;
+  text-align: end;
+}
+#events-body .astro-tabs button[aria-pressed="true"] {
+  color: var(--event-heading);
 }
 .event-row {
   width: 100%;
@@ -41,7 +59,7 @@
 }
 .event-row strong,
 #events-body h3 {
-  color: var(--brand);
+  color: var(--event-heading);
 }
 #events-body p {
   line-height: 1.5;
@@ -116,4 +134,20 @@
   margin: 4px 6px 4px 0;
   min-height: var(--button-height-normal);
   white-space: normal;
+}
+
+:root[data-theme="dark"] #events-dialog {
+  --event-heading: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #events-dialog {
+    --event-heading: var(--ink);
+  }
+}
+
+#events-dialog .drop-panel [aria-selected="true"]::after {
+  border-color: var(--event-heading);
+}
+#events-dialog .drop-panel .active {
+  box-shadow: inset 3px 0 var(--event-heading);
 }

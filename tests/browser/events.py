@@ -41,7 +41,11 @@ with sync_playwright() as pw:
         p.click("#events-open")
         p.locator(".event-row").first.wait_for()
         print(width, "offline first row ms", round(1000 * (time.monotonic() - start)))
-        dialog.locator(".astro-tabs button").nth(1).click()
+        assert dialog.locator(".astro-tabs button").count() == 2
+        assert p.locator("#events-year").is_disabled()
+        assert p.locator("#events-range").evaluate("e=>e.value") == "next3"
+        assert dialog.locator(".event-row .event-icon").count() == dialog.locator(".event-row").count()
+        pick_option(p.locator("#events-range"), "all")
         pick_option(p.locator("#events-year"), "2024")
         pick_option(p.locator("#events-city"), "london")
         pick_option(p.locator("#events-filter"), "season")
@@ -105,9 +109,10 @@ with sync_playwright() as pw:
     dialog.locator(".event-row").first.wait_for()
     assert "PM" in dialog.inner_text()
     assert "UTC+01:00" in dialog.inner_text()
+    pick_option(p.locator("#events-range"), "all")
     pick_option(p.locator("#events-city"), "fixed-utc-p330")
     pick_option(p.locator("#events-filter"), "solar")
-    dialog.locator(".astro-tabs button").nth(2).click()
+    dialog.locator(".astro-tabs button").nth(1).click()
     dialog.get_by_text("No Geographic Coordinates", exact=True).wait_for()
     assert not dialog.get_by_text("Use Global Maximum").count()
     pick_option(p.locator("#events-year"), "2029")
@@ -123,6 +128,7 @@ with sync_playwright() as pw:
     )
     p.click("#events-open")
     p.locator(".event-row").first.wait_for()
+    pick_option(p.locator("#events-range"), "all")
     year = p.locator("#events-year")
     year.evaluate("""e=>{for(const y of [1900,2000,2100,2024]){
         e.value=String(y);e.dispatchEvent(new Event("change"))}}""")
@@ -146,7 +152,7 @@ with sync_playwright() as pw:
     p.click("#events-open")
     dialog.get_by_text("Calculation Failed · Retry").click()
     pick_option(p.locator("#events-filter"), "conjunction")
-    dialog.get_by_text("No matching events in this year.").wait_for()
+    dialog.get_by_text("No matching events in this range.").wait_for()
     p.keyboard.press("Escape")
     assert not external, external
     assert not errors, errors

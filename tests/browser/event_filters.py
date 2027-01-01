@@ -1,0 +1,70 @@
+"""Focused astronomy calendar filter, layout, and icon regression."""
+from datetime import datetime, timezone
+import json
+from urllib.parse import quote
+from playwright.sync_api import sync_playwright
+from picker_helpers import pick_option
+import bench as h
+
+reference = int(datetime(2027, 11, 15, 12, tzinfo=timezone.utc).timestamp() * 1000)
+link = h.url + "?atlas=" + quote(json.dumps(dict(
+    home="london", others=["fixed-utc-p330"], format=24, dst=True, instant=reference
+)))
+
+with sync_playwright() as pw:
+    browser = h.launch(pw, False)
+    ctx = h.context(browser, False, 6)
+    p = h.page(ctx)
+    errors = []
+    p.on("pageerror", lambda error: errors.append(str(error)))
+    p.set_viewport_size(dict(width=320, height=820))
+    h.load(p, link)
+    if p.locator("html").get_attribute("lang") == "zh-CN":
+        p.click("#lang")
+    for attempt in range(2):
+        if attempt:
+            p.click("#lang")
+            p.click("#theme")
+        p.click("#events-open")
+        dialog = p.locator("#events-dialog")
+        rows = dialog.locator(".event-row")
+        year = p.locator("#events-year")
+        scope = p.locator("#events-range")
+        rows.first.wait_for(timeout=30000)
+        assert dialog.locator(".astro-tabs button").count() == 2
+        assert scope.evaluate("e=>e.value") == "next3"
+        assert year.is_disabled()
+        assert year.evaluate("e=>e.value") == "2027"
+        captions = dialog.locator("#events-body h3").all_text_contents()
+        assert any("2027" in s for s in captions), captions
+        assert any("2028" in s for s in captions), captions
+        ids = rows.evaluate_all("els=>els.map(e=>e.dataset.eventId)")
+        assert len(ids) == len(set(ids))
+        assert rows.count() == dialog.locator(".event-row svg.event-icon").count()
+        assert p.evaluate("""() => {
+            const box = id => document.querySelector('#events-'+id).getBoundingClientRect();
+            return Math.abs(box('city').width-box('filter').width)<1 &&
+                Math.abs(box('year').width-box('range').width)<1 &&
+                ['year','range','filter'].every(id=>Math.abs(box(id).height-box('city').height)<1) &&
+                document.querySelector('#events-body').scrollWidth<=document.querySelector('#events-body').clientWidth+1
+        }""")
+        pick_option(scope, "all")
+        assert year.is_enabled()
+        pick_option(year, "2026")
+        rows.first.wait_for(timeout=30000)
+        pick_option(scope, "upcoming")
+        assert year.evaluate("e=>e.value") == "2027"
+        rows.first.wait_for(timeout=30000)
+        year.click()
+        assert p.locator('.drop-panel [data-value="2026"]').get_attribute("aria-disabled") == "true"
+        p.keyboard.press("Escape")
+        pick_option(scope, "next3")
+        rows.first.wait_for(timeout=30000)
+        assert year.is_disabled()
+        rows.first.click()
+        assert dialog.locator(".astro-tabs button").nth(1).get_attribute("aria-pressed") == "true"
+        p.keyboard.press("Escape")
+        dialog.wait_for(state="hidden")
+    assert not errors, errors
+    ctx.close()
+    browser.close()

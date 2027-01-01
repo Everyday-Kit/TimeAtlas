@@ -38,8 +38,9 @@ with sync_playwright() as pw:
     p.click("#events-open")
     p.locator(".event-row").first.wait_for()
     home_year = int(p.locator("#events-year").evaluate("e=>e.value"))
+    pick_option(p.locator("#events-range"), "all")
     load_year(2024)
-    p.locator(".astro-tabs button").nth(2).click()
+    p.locator(".astro-tabs button").nth(1).click()
     pick_option(p.locator("#events-filter"), "solar")
     canvas = p.locator("#events-dialog canvas[data-drawn]")
     canvas.wait_for()
@@ -62,6 +63,7 @@ with sync_playwright() as pw:
     p.click("#events-open")
     p.locator(".event-row").first.wait_for()
     assert count() == before
+    pick_option(p.locator("#events-range"), "all")
     for year in [y for y in range(1990, 1998) if y != home_year][:6]:
         load_year(year)
     assert count() == before + 6

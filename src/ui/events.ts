@@ -9,6 +9,8 @@ import { monthName } from "../domain/preferences";
 import { effective, local, offsetLabel } from "../domain/engine";
 import { events } from "../services/events";
 import { upcoming, supermoon, type EventRow } from "../domain/events";
+import { eventRange, type EventRange } from "../domain/event-range";
+import { eventIcon } from "./event-icon";
 
 type Panel = Pick<
   Ports,
@@ -76,7 +78,8 @@ export function openEvents(
   };
   const place = field("city", t("Clock", "时钟")),
     period = field("year", t("Local Year", "当地年份")),
-    filter = field("filter", t("Event Type", "天象类型"));
+    filter = field("filter", t("Event Type", "天象类型")),
+    range = field("range", t("Time Range", "时间范围"));
   dropdown(
     place,
     cities.map((c) => ({ value: c.id, label: name(c) })),
@@ -84,13 +87,21 @@ export function openEvents(
     { width: "fit" },
   );
   dropdown(
-    period,
+    range,
+    [
+      { value: "all", label: t("All", "全部") },
+      { value: "next3", label: t("Next 3 Mo", "近三月") },
+      { value: "upcoming", label: t("Upcoming", "将来") },
+    ],
+    "next3",
+  );
+  const years = (minimum: number) =>
     Array.from({ length: 201 }, (_, i) => ({
       label: String(i + 1900),
       value: String(i + 1900),
-    })),
-    String(year),
-  );
+      disabled: i + 1900 < minimum,
+    }));
+  dropdown(period, years(1900), String(year));
   const types = [
     "all",
     "phase",
@@ -114,8 +125,7 @@ export function openEvents(
     cancel = () => {},
     clean = () => {};
   const buttons = [
-    t("Events", "天象"),
-    t("Calendar", "日历"),
+    t("Calendar", "天象日历"),
     t("Visibility", "可见性"),
   ].map((label, i) => {
     const b = el("button", label);
@@ -240,15 +250,16 @@ export function openEvents(
     );
     if (!rows) return;
     list.replaceChildren();
+    const window = eventRange(range.value as EventRange, year, reference, city);
     const matches = rows.filter(
       (e) =>
         (filter.value === "all" ||
           filter.value === e.type ||
           (filter.value === "supermoon" && supermoon(e))) &&
-        local(e.peak, city, true).year === year,
+        window.includes(e),
     );
     const next = upcoming(matches, reference);
-    if (view === 2 && matches.length) {
+    if (view === 1 && matches.length) {
       const e = matches.find((e) => e.id === selected) ?? next ?? matches[0]!;
       selected = e.id;
       const select = el("button");
@@ -272,26 +283,24 @@ export function openEvents(
     }
     let group = "";
     for (const e of matches) {
-      const month = local(e.peak, city, true).month;
-      const key =
-        view === 1
-          ? zh()
-            ? month + "月"
-            : monthName(month)
-          : e.peak < reference
-            ? t("Past", "已发生")
-            : t("Upcoming", "即将发生");
-      if (view === 0 && next && e.peak < reference) continue;
+      const wall = local(e.peak, city, true);
+      const month = zh() ? wall.month + "月" : monthName(wall.month);
+      const key = window.years.length > 1
+        ? zh() ? wall.year + "年" + month : month + " " + wall.year
+        : month;
       if (group !== key) {
         list.append(el("h3", key));
         group = key;
       }
       const b = el("button", "", "event-row");
       b.dataset.type = e.type;
-      b.append(el("strong", title(e)), el("time", when(e)));
+      b.dataset.eventId = e.id;
+      const heading = el("strong", "", "event-name");
+      heading.append(eventIcon(e), el("span", title(e)));
+      b.append(heading, el("time", when(e)));
       b.onclick = () => {
         selected = e.id;
-        view = 2;
+        view = 1;
         render();
         list.querySelector("h3")?.focus({ preventScroll: true });
       };
@@ -299,37 +308,71 @@ export function openEvents(
     }
     if (!matches.length)
       list.append(
-        el("p", t("No matching events in this year.", "本年没有匹配的天象。")),
+        el("p", t("No matching events in this range.", "此时间范围内没有匹配的天象。")),
       );
   }
+  let generation = 0;
   function load() {
+    const current = ++generation;
     cancel();
     clean();
     rows = undefined;
     city = clock(place.value);
-    year = Number(period.value);
+    const mode = range.value as EventRange;
+    const referenceYear = local(reference, city, true).year;
+    const minimum = mode === "upcoming" ? Math.max(1900, Math.min(2100, referenceYear)) : 1900;
+    year = mode === "next3"
+      ? Math.max(1900, Math.min(2100, referenceYear))
+      : Math.max(minimum, Math.min(2100, Number(period.value)));
+    dropdown(period, years(minimum), String(year));
+    period.disabled = mode === "next3";
+    period.setAttribute("aria-disabled", String(period.disabled));
+    const window = eventRange(mode, year, reference, city);
     note.textContent =
       t("Civil Time · Reference", "当地法定时间 · 参考时刻") +
       " · " +
       (city.fixedOffset === undefined ? city.zone + " · " : "") +
-      stamp(reference);
+      stamp(reference) +
+      (window.truncated ? t(" · Coverage: 1900–2100", " · 数据范围：1900–2100") : "");
     showDialogStatus(list, "calculating");
     render();
     const site =
       city.type === "city" ? { lat: city.lat, lon: city.lon } : undefined;
-    cancel = events({ year, site }, (data) => {
-      if (signal.aborted) return;
-      if (data instanceof Error) {
-        list.replaceChildren(
-          button(t("Calculation Failed · Retry", "计算失败 · 重试"), load),
-        );
-        return;
-      }
-      rows = [...data, ...typical(year, city)].sort((a, b) => a.peak - b.peak);
+    const subscriptions: (() => void)[] = [];
+    cancel = () => subscriptions.forEach((stop) => stop());
+    const collected = new Map<string, EventRow>();
+    let pending = window.years.length, failed = false;
+    if (!pending) {
+      rows = [];
       render();
-    });
+      return;
+    }
+    for (const y of window.years) {
+      if (failed) break;
+      const stop = events({ year: y, site }, (data) => {
+        if (signal.aborted || current !== generation || failed) return;
+        if (data instanceof Error) {
+          failed = true;
+          cancel();
+          list.replaceChildren(
+            button(t("Calculation Failed · Retry", "计算失败 · 重试"), load),
+          );
+          return;
+        }
+        for (const e of [...data, ...typical(y, city)]) {
+          // Year jobs overlap by one UTC day; retain each event's civil year only.
+          if (local(e.peak, city, true).year === y) collected.set(e.id, e);
+        }
+        if (--pending === 0) {
+          rows = [...collected.values()].sort((a, b) => a.peak - b.peak);
+          render();
+        }
+      });
+      subscriptions.push(stop);
+      if (failed) stop();
+    }
   }
-  place.onchange = period.onchange = load;
+  place.onchange = period.onchange = range.onchange = load;
   filter.onchange = render;
   signal.addEventListener(
     "abort",
