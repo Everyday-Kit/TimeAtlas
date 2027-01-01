@@ -187,3 +187,23 @@ Run `python tests/browser/startup.py . /path/to/previous/dist` with six clocks, 
 ### Astronomy education split (01-Jan-2027)
 
 Run 53063464938 (build 270101-280) passed TypeScript and all 91 unit tests and produced the Vite bundle, but failed the deferred astronomy size gate. The combined calendar, workers, map, educational prose and diagrams measured 57,220 raw / 26,643 gzip bytes against 52,000 / 22,000. The startup script was 187.49 kB raw / 71.31 kB gzip in Vite's report. The integrity check covered 76 resources and 1,861,106 raw bytes before the size failure. The new education content is now dynamically imported from the already deferred calendar when About is opened; its shell appears immediately with a loading state. All output files remain versioned and included in the offline manifest. Keep the original 52,000 / 22,000 astronomy gate and all initial/core/dataset limits unchanged. Allocate the new, independently deferred educational content a maximum 22,000 raw / 11,000 gzip bytes (including the bilingual text and SVG renderers), based on the measured combined overage and the source content size, not a new measured bundle. Verify the versioned dynamic import, absence from HTML/entry, and the separate gate; account for both chunks in the offline total without charging them twice to the baseline app budget. Recheck actual split sizes in CI before declaring release success. No static images, additional libraries or initial-load content are added.
+
+### Observation visibility (01-Jan-2027)
+
+Compared with f4cbf7e (270101-282), the staged release 75c7caa (270101-288) adds one offline resource. Production byte counts include versioned URLs. Rebuilding after a documentation commit can shift compressed totals slightly.
+
+| Resource | Before raw | After raw | Before gzip | After gzip |
+| --- | ---: | ---: | ---: | ---: |
+| Entry JS | 187,660 | 187,660 | 71,335 | 71,338 |
+| Deferred calendar, CSS, maps and workers | 43,609 | 42,874 | 20,614 | 19,876 |
+| Deferred education | 14,102 | 14,102 | 6,964 | 6,965 |
+| Deferred observation | 0 | 20,088 | 0 | 9,459 |
+| Full offline inventory | 1,861,597 | 1,880,950 | 925,551 | 934,296 |
+
+The observation chunk contains the visibility view, bilingual reasons, position lifecycle, scoring and time search. An intermediate build reached 1,102,725 bytes charged to the 1,100,000 core gate before window search. As with education, measure this independently deferred module once in the total and separately enforce 24,000 raw / 12,000 gzip. This allows about 4 kB raw for changes to explanations and edge handling. The verifier requires one versioned dynamic import and excludes the module from HTML and entry. All existing entry, core, calendar, education, geometry and data ceilings are unchanged.
+
+Chromium 158, six clocks, six alternating cold trials per build with 55 ms latency and 420,000 compressed bytes/s per response (tests/browser/startup.py, baseline and final code before the release counter advanced). The first trial logged five initial requests on both builds, 425,397 raw bytes each, 217,697 → 217,703 gzip. Median two-frame clock paint was 431 → 433 ms and offline readiness 2,711.5 → 2,740 ms. These small changes are within observed variation. No observation resource was required for clock paint.
+
+In tests/browser/observation.py at 320 px after offline readiness, a single full Moon click to rendered results took 119 ms in Chromium 158 and 189 ms in WebKit 26.5. Reopening the cached event took 11 ms and 6 ms respectively. These include module loading and scheduling, measured with a fixed date and mocked permissions. They do not measure physical phone performance or GPS acquisition. The storage test upgraded a real 270101-282 cache to 270101-288 with 78 resources and one surviving application cache. The offline distribution test compares cached response bodies with the manifest and opens an eclipse, observation and education in a new tab without network.
+
+[Release validation](https://github.com/Everyday-Kit/TimeAtlas/actions/runs/53066976194) passed. The published worker, directory entry and all 78 versioned response digests matched the local production build. A separate Chromium run against Pages verified all actual cached bodies and first offline use including the visibility and About panels, solar map, annual chart, zone picker, locked link, QR fragment and PNG export. Browser automation used the environment proxy with its CA in a temporary profile and a longer readiness wait. No changes to application network policy were needed.
