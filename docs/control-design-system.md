@@ -15,6 +15,8 @@ This specification covers dialogs, ordinary form fields, functional panels, and 
 
 Use the semantic CSS tokens in `src/styles/atlas/base.css`. Field line-height is 1.25, field horizontal inset 8px. Normal buttons use 8px horizontal padding, compact buttons 6px and footer buttons 10px; equal-width date-picker footer buttons retain their existing geometry. Buttons and fields on one row should align; allow wrapping/growth for long translations. Icon-only ordinary actions use square targets. Preserve responsive toolbar sizes 34 and 28, and any necessary space-constrained exceptions. Dropdown option selection may use stronger weight. Multi-line fields grow with content; sliders, calendar day grids, card surfaces, map pins and content links have their own interaction geometry.
 
+The paired Clock Format / Offset Relative To settings are a deliberate narrow-screen typography exception: at viewport widths up to 360px, use 12px legends and 11px option text with 1px horizontal option padding. Keep equal-width 34px-minimum controls and the existing accessible radio targets. Other segmented controls retain their shared styles.
+
 ## Dialog heading
 
 Use shared `.atlas-dialog-header`, 18px/600 title, line-height 1.25, 8px vertical padding, 28px square close button with 16px icon. Minimum single-line height 45px including separator; never set a fixed header height. Keep fixed header/footer and independent body scrolling. Align with body horizontal inset; narrow/feature-specific content spacing may differ.

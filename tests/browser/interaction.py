@@ -306,8 +306,11 @@ with sync_playwright() as pw:
   assert p.locator('#settings-close').bounding_box()['height']==34
   for language in ('en','zh-CN'):
    if p.evaluate('document.documentElement.lang') != language:click('lang')
-   for width in (320,390,430,1280):
+   for width in (320,360,390,430,1280):
     p.set_viewport_size({'width':width,'height':844})
+    expected_font='11px' if width<=360 else '12px'
+    for option in p.locator('.atlas-clock-settings-pair .atlas-duration-options label > span').all():
+     expect(option).to_have_css('font-size',expected_font)
     assert p.evaluate("""()=>{
       const groups=[...document.querySelectorAll('.atlas-clock-settings-pair .atlas-duration-options')];
       const rects=groups.map(g=>g.getBoundingClientRect());
@@ -316,7 +319,10 @@ with sync_playwright() as pw:
         groups.every(g=>g.querySelectorAll('input:checked').length===1 &&
           [...g.querySelectorAll('label > span')].every(s=>s.scrollWidth<=s.clientWidth+1)) &&
         document.querySelector('#settings-dialog').scrollWidth<=document.querySelector('#settings-dialog').clientWidth;
-    }"""),(language,width)
+    }"""),(language,width,p.evaluate("""()=>[...document.querySelectorAll('.atlas-clock-settings-pair .atlas-duration-options')].map(g=>({
+      width:g.getBoundingClientRect().width,top:g.getBoundingClientRect().top,height:g.getBoundingClientRect().height,
+      options:[...g.querySelectorAll('label > span')].map(s=>({text:s.innerText,font:getComputedStyle(s).fontSize,width:s.clientWidth,scroll:s.scrollWidth,height:s.clientHeight}))
+    }))"""))
   if p.evaluate('document.documentElement.lang')!='en':click('lang')
   p.set_viewport_size(original_viewport)
   p.locator('#hour-format input[value="12"] + span').click()

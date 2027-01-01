@@ -20,9 +20,22 @@
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
+.atlas-clock-settings-pair .atlas-duration-options label > span > span {
+  min-width: 0;
+}
 @media (max-width: 360px) {
+  /* Four translated options share a very narrow row. Preserve 34px targets
+     and use a local type exception rather than shrinking global radio styles. */
   .atlas-clock-settings-pair {
     gap: 8px;
+  }
+  .atlas-clock-settings-pair legend {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .atlas-clock-settings-pair .atlas-duration-options label > span {
+    font-size: 11px;
+    padding-inline: 1px;
   }
 }
 
