@@ -78,15 +78,6 @@
   padding-top: 12px;
   padding-bottom: 12px;
 }
-#profile-dialog .atlas-fixed-footer,
-#settings-dialog .atlas-fixed-footer,
-#city-dialog .atlas-fixed-footer {
-  flex: 0 0 auto;
-  margin: 0;
-  padding: 10px 20px 12px;
-  border-top: 1px solid var(--line);
-  background: var(--paper);
-}
 #city-dialog .atlas-dialog-body {
   flex: 0 1 auto;
   min-height: 0;
@@ -132,14 +123,6 @@
 #city-dialog .city-results {
   max-height: 40dvh;
   overflow-y: auto;
-}
-@media (max-width: 360px) {
-  #city-dialog .atlas-dialog-body,
-  #profile-dialog .atlas-fixed-footer,
-  #settings-dialog .atlas-fixed-footer,
-  #city-dialog .atlas-fixed-footer {
-    padding-inline: var(--dialog-inline-inset);
-  }
 }
 
 #city-dialog #home-locate {

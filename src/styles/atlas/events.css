@@ -7,10 +7,6 @@
   font-size: 14px;
   overflow-wrap: anywhere;
 }
-#events-dialog .atlas-fixed-footer {
-  padding: 10px 16px;
-  border-top: 1px solid var(--line);
-}
 .event-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(112px, 34%);
@@ -208,12 +204,6 @@
   text-align: center;
 }
 #event-education-dialog.atlas-dialog > .atlas-fixed-footer {
-  display: flex;
-  gap: 10px;
-  flex: none;
-  margin: 0;
-  padding: 10px 14px;
-  border-top: 1px solid var(--line);
   justify-content: space-between;
 }
 #event-education-dialog .atlas-fixed-footer .atlas-btn {

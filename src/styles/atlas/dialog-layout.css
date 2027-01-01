@@ -21,7 +21,7 @@
   box-sizing: border-box;
   min-height: calc(var(--button-height-small) + 2 * var(--dialog-header-padding-block) + 1px);
   gap: 8px;
-  padding: var(--dialog-header-padding-block) var(--dialog-inline-inset);
+  padding: var(--dialog-header-padding-block) var(--dialog-chrome-padding-inline);
   border-bottom: 1px solid var(--line);
   background: var(--paper);
 }
@@ -93,10 +93,22 @@
 }
 
 .atlas-dialog .dialog-actions,
-.atlas-dialog .atlas-fixed-footer,
 #share-dialog .atlas-settings-buttons {
   flex-wrap: nowrap;
   gap: 5px;
+}
+/* Fixed modal chrome has its own compact inset; body spacing stays independent. */
+.atlas-dialog > .atlas-fixed-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: var(--dialog-footer-gap);
+  margin: 0;
+  padding: var(--dialog-footer-padding-block) var(--dialog-chrome-padding-inline);
+  border-top: 1px solid var(--line);
+  background: var(--paper);
 }
 .atlas-dialog .dialog-actions .atlas-btn,
 .atlas-dialog .atlas-fixed-footer .atlas-btn {
@@ -145,15 +157,11 @@
   --dialog-inline-inset: 14px;
 }
 #date-dialog > .atlas-fixed-footer {
-  flex: 0 0 auto;
-  margin: 0;
-  padding: 10px 14px;
-  border-top: 1px solid var(--line);
   justify-content: space-between;
 }
 #date-dialog .picker-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--dialog-footer-gap);
 }
 #date-dialog .atlas-fixed-footer .atlas-btn {
   min-width: 0;

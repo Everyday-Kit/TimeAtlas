@@ -21,6 +21,26 @@ with sync_playwright() as pw:
   def click(id):p.eval_on_selector('#'+id,'e=>e.click()')
   assert p.locator('.atlas-card').count()==6
   assert not p.locator("select,datalist,input[list]").count()
+  def verify_dialog_chrome(selector):
+   dialog=p.locator(selector)
+   header=dialog.locator('.atlas-dialog-header')
+   footer=dialog.locator(':scope > .atlas-fixed-footer')
+   for side in ('left','right'):
+    expect(header).to_have_css('padding-'+side,'14px')
+    expect(footer).to_have_css('padding-'+side,'14px')
+   for side in ('top','bottom'):
+    expect(header).to_have_css('padding-'+side,'8px')
+    expect(footer).to_have_css('padding-'+side,'8px')
+   expect(header.locator('h2')).to_have_css('font-size','18px')
+   close=header.locator('.atlas-dialog-x').bounding_box()
+   assert close['width']==28 and close['height']==28,close
+   assert header.bounding_box()['height']>=45
+   expect(footer).to_have_css('column-gap','8px')
+   assert footer.bounding_box()['height']>=51
+   for button in footer.locator('.atlas-btn:visible').all():
+    expect(button).to_have_css('font-size','13px')
+    assert button.bounding_box()['height']>=34
+   assert dialog.evaluate('d=>d.scrollWidth<=d.clientWidth+1')
   # Automatic geolocation may read an already granted permission, never prompt.
   saved=p.evaluate("JSON.parse(localStorage.getItem('dwk-time-atlas-v1'))")
   saved["homeMode"]="location"
@@ -75,6 +95,7 @@ with sync_playwright() as pw:
    click('now')
    for trigger in ['#dock-date','[data-city-id="new-york"] .atlas-time']:
     p.locator(trigger).click()
+    verify_dialog_chrome('#date-dialog')
     p.locator('#date-apply').click()
     expect(p.locator('#live-label')).to_contain_text('Live')
     expect(p.locator('#atlas-time-offset')).to_be_hidden()
@@ -312,6 +333,9 @@ with sync_playwright() as pw:
    expect(p.locator('.atlas-clock-settings-pair label > span')).to_have_text(labels,use_inner_text=True)
    for width in (320,360,390,430,768,1280):
     p.set_viewport_size({'width':width,'height':844})
+    verify_dialog_chrome('#settings-dialog')
+    for side in ('left','right'):
+     expect(p.locator('#settings-dialog .atlas-dialog-body')).to_have_css('padding-'+side,'16px' if width<=360 else '22px')
     for legend in p.locator('.atlas-clock-settings-pair legend').all():
      expect(legend).to_have_css('font-size','14px')
     for option in p.locator('.atlas-clock-settings-pair .atlas-duration-options label > span').all():

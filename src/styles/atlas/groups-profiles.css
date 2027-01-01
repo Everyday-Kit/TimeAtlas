@@ -174,12 +174,14 @@ textarea,
   }
 }
 
-.atlas-profile-clock,
-#profile-dialog .atlas-fixed-footer {
+.atlas-profile-clock {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+#profile-dialog > .atlas-fixed-footer {
+  justify-content: space-between;
 }
 .atlas-profile-clock {
   margin: 16px 0;
@@ -192,7 +194,7 @@ textarea,
 }
 #profile-dialog .atlas-fixed-footer > div {
   display: flex;
-  gap: 5px;
+  gap: var(--dialog-footer-gap);
   margin-left: auto;
 }
 #profile-delete,
