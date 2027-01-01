@@ -97,6 +97,10 @@ with sync_playwright() as pw:
     reset_dialog = page.locator("#duration-reset-dialog")
     action("Reset")
     expect(reset_dialog).to_be_visible()
+    expect(reset_dialog.get_by_role("heading")).to_have_text("Reset Independent Intervals?")
+    expect(reset_dialog.locator(".atlas-dialog-body")).to_have_text(
+        "This clears the current calculation data without affecting Continuous Timeline."
+    )
     expect(page.locator("#duration-dialog")).to_have_attribute("open", "")
     expect(page.locator("#duration-body .duration-panel")).to_have_count(0)
     expect(reset_dialog.locator(".atlas-fixed-footer button")).to_have_count(2)
@@ -110,14 +114,40 @@ with sync_playwright() as pw:
     expect(page.locator(".duration-block")).to_have_count(2)
     action("Continuous Timeline")
     expect(page.locator(".duration-total")).to_contain_text("3h00m")
+    def saved_drafts():
+        return page.evaluate("JSON.parse(localStorage.getItem('time-atlas-duration-v1'))")
+
     action("Independent Intervals")
+    before = saved_drafts()
     action("Reset")
     reset_dialog.get_by_role("button", name="Reset", exact=True).click()
     expect(reset_dialog).to_have_count(0)
-    expect(page.locator(".duration-total")).to_contain_text("1h00m")
-    action("Independent Intervals")
     expect(page.locator(".duration-block")).to_have_count(1)
     expect(page.locator(".duration-total")).to_contain_text("1h00m")
+    after = saved_drafts()
+    assert after["mode"] == 1 and after["drafts"][0] == before["drafts"][0]
+    action("Add Interval")
+    expect(page.locator(".duration-block")).to_have_count(2)
+    action("Continuous Timeline")
+    expect(page.locator(".duration-total")).to_contain_text("3h00m")
+    before = saved_drafts()
+    action("Reset")
+    expect(reset_dialog.get_by_role("heading")).to_have_text("Reset Continuous Timeline?")
+    expect(reset_dialog.locator(".atlas-dialog-body")).to_have_text(
+        "This clears the current calculation data without affecting Independent Intervals."
+    )
+    reset_dialog.get_by_role("button", name="Reset", exact=True).click()
+    expect(reset_dialog).to_have_count(0)
+    expect(page.locator(".duration-track")).to_have_count(1)
+    expect(page.locator(".duration-total")).to_contain_text("1h00m")
+    after = saved_drafts()
+    assert after["mode"] == 0 and after["drafts"][1] == before["drafts"][1]
+    page.reload()
+    click("#duration-open")
+    expect(page.locator(".duration-track")).to_have_count(1)
+    expect(page.locator(".duration-total")).to_contain_text("1h00m")
+    action("Independent Intervals")
+    expect(page.locator(".duration-block")).to_have_count(2)
     action("Continuous Timeline")
     page.keyboard.press("Escape")
     click("#daylight-toggle")
@@ -142,9 +172,21 @@ with sync_playwright() as pw:
     assert "连续时间轴" in text.input_value()
     action("取消")
     action("重置")
-    expect(reset_dialog.get_by_role("heading")).to_have_text("重置时长计算器？")
+    expect(reset_dialog.get_by_role("heading")).to_have_text("重置连续时间轴？")
+    expect(reset_dialog.locator(".atlas-dialog-body")).to_have_text(
+        "将清除当前模式的计算数据，不影响独立时段。"
+    )
     reset_dialog.get_by_role("button", name="取消", exact=True).click()
     expect(reset_dialog).to_have_count(0)
+    action("独立时段")
+    action("重置")
+    expect(reset_dialog.get_by_role("heading")).to_have_text("重置独立时段？")
+    expect(reset_dialog.locator(".atlas-dialog-body")).to_have_text(
+        "将清除当前模式的计算数据，不影响连续时间轴。"
+    )
+    reset_dialog.get_by_role("button", name="取消", exact=True).click()
+    expect(reset_dialog).to_have_count(0)
+    expect(page.locator(".duration-block")).to_have_count(2)
     assert not errors, errors
     print("Offline calculator, rollover, map, calendar, group and city forecasts passed")
     browser.close()

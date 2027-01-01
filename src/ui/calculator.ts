@@ -87,29 +87,40 @@ export function calculator({
       tools.append(el("small", t("Storage unavailable", "无法本地保存")));
   };
   function confirmReset() {
-    // Reset affects both persisted drafts. Keep the parent and its scroll
-    // position intact until the user explicitly confirms the child dialog.
+    // Capture the mode at confirmation time; reset only that persisted draft.
+    // The other mode and the active tab must survive unchanged.
     if (!dialogSignal($("duration-dialog"))) return;
+    const targetMode = mode,
+      independent = current().independent;
     const cancel = button(t("Cancel", "取消"), () => closeDialog(shell.element));
     const reset = button(t("Reset", "重置"), () => {
       closeDialog(shell.element);
-      drafts = fresh();
-      mode = 0;
+      drafts[targetMode] = D.initial(home(), instant(), independent);
       commit();
     });
     reset.classList.add("primary");
     const shell = createDialog({
       id: "duration-reset-dialog",
-      title: t("Reset Calculator?", "重置时长计算器？"),
+      title: independent
+        ? t("Reset Independent Intervals?", "重置独立时段？")
+        : t("Reset Continuous Timeline?", "重置连续时间轴？"),
       dismiss: "escape",
       closeButton: false,
       right: [cancel, reset],
     });
     shell.body.append(
-      el("p", t(
-        "This resets the calculation data in both calculator modes.",
-        "这将重置连续时间轴和独立时段中的计算数据。",
-      )),
+      el(
+        "p",
+        independent
+          ? t(
+              "This clears the current calculation data without affecting Continuous Timeline.",
+              "将清除当前模式的计算数据，不影响连续时间轴。",
+            )
+          : t(
+              "This clears the current calculation data without affecting Independent Intervals.",
+              "将清除当前模式的计算数据，不影响独立时段。",
+            ),
+      ),
     );
     document.body.append(shell.element);
     const session = openDialog(shell, () => tools.querySelector("#duration-reset"));
