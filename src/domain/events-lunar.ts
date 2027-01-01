@@ -15,7 +15,7 @@ const grazing: Record<string, number[]> = {
   "2096-06-06": [21.2, 0, 0, 0.0047],
   "2097-10-21": [323.1, 195.2, 15.2, 1.0097],
 };
-function magnitude(at: Date, penumbra: boolean) {
+export function magnitude(at: Date, penumbra: boolean) {
   const s = Astronomy.GeoVector("Sun", at, true),
     m = Astronomy.GeoMoon(at);
   const u =

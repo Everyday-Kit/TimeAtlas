@@ -109,8 +109,15 @@ export function checkPerformance(html, files, read, total) {
       !html.includes(educationFile) && !entry.includes(educationFile.slice(7)),
     "Deferred education budget",
   );
+  // One visibility-only chunk. Meter it separately like education, keeping all
+  // existing entry/calendar/core ceilings and requiring a lazy versioned edge.
+  const observation = files.filter(p=>/^assets\/observation-[\w-]+\.js$/.test(p));
+  assert.equal(observation.length,1);
+  const obsFile=observation[0],obs=read(obsFile,true),obsGzip=gzipSync(obs).length;
+  console.log("Deferred observation raw/gzip",obs.length,obsGzip);
+  assert.ok(obs.length<=24000 && obsGzip<=12000 && !html.includes(obsFile) && !entry.includes(obsFile.slice(7)), "Observation budget");
   const appBytes =
-    total -
+    total - obs.length -
     eventRaw -
     educationRaw -
     geometry.length -
@@ -119,7 +126,7 @@ export function checkPerformance(html, files, read, total) {
     holidayBytes;
   assert.ok(
     appBytes <= 1100000 &&
-      total - eventRaw - educationRaw - data.length - localeBytes - holidayBytes <= 1430000,
+      total - obs.length - eventRaw - educationRaw - data.length - localeBytes - holidayBytes <= 1430000,
     `Offline package grew to ${total} bytes (application: ${appBytes}, geography: ${geometry.length}, civil rules: ${data.length})`,
   );
   const compressed = files.reduce(
@@ -127,7 +134,7 @@ export function checkPerformance(html, files, read, total) {
     0,
   );
   assert.ok(
-    compressed - dataGzip - localeGzip - holidayGzip - eventGzip - educationGzip <= 840000,
+    compressed - obsGzip - dataGzip - localeGzip - holidayGzip - eventGzip - educationGzip <= 840000,
     "Full offline gzip budget",
   );
   const deferred = (name) => {
@@ -143,6 +150,7 @@ export function checkPerformance(html, files, read, total) {
   for (const [name, source] of [
     ["daylight", entry],
     ["events", entry],
+    ["observation", read(deferred("events"))],
     ["event-education-content", read(deferred("events"))],
     ["share-export", entry],
     ["share-qr", entry],

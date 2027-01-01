@@ -41,28 +41,8 @@ export function* solarSite(
   global: number,
   site: Site,
 ): Generator<void, Circumstances> {
-  const o = new Astronomy.Observer(site.lat, site.lon, 0),
+  const disks = solarDisks(site),
     rad = Math.PI / 180;
-  function disks(t: number) {
-    const at = new Date(t);
-    const a = Astronomy.Equator("Sun", at, o, true, true),
-      b = Astronomy.Equator("Moon", at, o, true, true);
-    const sun = Math.asin(695700 / (a.dist * 149597870.7)),
-      moon = Math.asin(1737.4 / (b.dist * 149597870.7));
-    const h =
-      Math.sin(((a.dec - b.dec) * rad) / 2) ** 2 +
-      Math.cos(a.dec * rad) *
-        Math.cos(b.dec * rad) *
-        Math.sin(((a.ra - b.ra) * 15 * rad) / 2) ** 2;
-    const separation = 2 * Math.asin(Math.sqrt(h));
-    return {
-      outer: separation - sun - moon,
-      inner: separation - Math.abs(moon - sun),
-      sun,
-      moon,
-      separation,
-    };
-  }
   let lo = global - 5 * 3600000,
     hi = global + 5 * 3600000;
   while (hi - lo > 250) {
@@ -107,4 +87,30 @@ export function* solarSite(
   }
   v.contacts!.sort((a, b) => a.at - b.at);
   return v;
+}
+
+// Share the same apparent radii and centre separation with per-sample ratings.
+export function solarDisks(site: Site) {
+  const o = new Astronomy.Observer(site.lat, site.lon, 0),
+    rad = Math.PI / 180;
+  return function disks(t: number) {
+    const at = new Date(t);
+    const a = Astronomy.Equator("Sun", at, o, true, true),
+      b = Astronomy.Equator("Moon", at, o, true, true);
+    const sun = Math.asin(695700 / (a.dist * 149597870.7)),
+      moon = Math.asin(1737.4 / (b.dist * 149597870.7));
+    const h =
+      Math.sin(((a.dec - b.dec) * rad) / 2) ** 2 +
+      Math.cos(a.dec * rad) *
+        Math.cos(b.dec * rad) *
+        Math.sin(((a.ra - b.ra) * 15 * rad) / 2) ** 2;
+    const separation = 2 * Math.asin(Math.sqrt(h));
+    return {
+      outer: separation - sun - moon,
+      inner: separation - Math.abs(moon - sun),
+      sun,
+      moon,
+      separation,
+    };
+  };
 }

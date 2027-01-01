@@ -27,6 +27,41 @@ const messages: Record<Reason, [string, string]> = {
   ],
   limited: ["Moderate altitude limits the rating.", "目标高度有限，影响评分。"],
   clear: ["High target with favorable geometry.", "目标位置高，几何条件有利。"],
+  none: ["No eclipse at this location.", "此地没有这次日食。"],
+  outside: [
+    "The local eclipse is not in progress at this instant.",
+    "该时刻当地不在食的过程中。",
+  ],
+  tiny: [
+    "Only a very small part of the disk is affected.",
+    "仅有极小部分进入食相。",
+  ],
+  partial: ["Only a partial phase at this time.", "此时只能看见偏食阶段。"],
+  penumbra: ["Penumbral shading is hard to discern.", "半影变暗很难辨别。"],
+  brief: ["The available interval is short.", "可用时段较短。"],
+  twilight: ["Twilight reduces contrast.", "晨昏光降低了对比度。"],
+  sun: [
+    "The sky is too bright for this recommendation. Avoid looking near the Sun.",
+    "天空过亮，不建议观测。切勿朝太阳附近观看。",
+  ],
+  bright: [
+    "The sky is too bright for faint meteors.",
+    "天空太亮，难以看清暗流星。",
+  ],
+  aid: ["Plan on optical aid under dark skies.", "建议在暗夜使用望远镜。"],
+  mercury: [
+    "Mercury is difficult in low twilight.",
+    "水星在低空晨昏光中较难辨认。",
+  ],
+  wide: ["The planets are more than 1° apart.", "两颗行星相距超过 1°。"],
+  nearSun: [
+    "Small separation from the Sun. Never point optics near it.",
+    "离太阳较近，切勿将光学设备对准太阳附近。",
+  ],
+  morning: ["Look before sunrise.", "适合日出前寻找。"],
+  evening: ["Look after sunset.", "适合日落后寻找。"],
+  moonlight: ["Moonlight may hide faint meteors.", "月光可能掩盖暗流星。"],
+  dayMoon: ["Daylight reduces lunar contrast.", "白昼会降低月面对比度。"],
   data: ["Required geometry is unavailable.", "缺少必要的几何数据。"],
 };
 export function rating(a: Assessment) {

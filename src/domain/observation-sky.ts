@@ -1,3 +1,5 @@
+import { solarDisks } from "./events-solar";
+import { magnitude } from "./events-lunar";
 import type { EventRow } from "./events-model";
 import { showers } from "./events-planets";
 import type { Site } from "./types";
@@ -19,8 +21,50 @@ export function sample(e: EventRow, site: Site, at: number) {
     if (e.type === "phase" || e.type === "lunar") return point("Moon");
     return point(e.type === "conjunction" ? "Venus" : e.subtype);
   }
+  function angle(a: string, b: string) {
+    return Astronomy.AngleBetween(
+      Astronomy.GeoVector(a, time, true),
+      Astronomy.GeoVector(b, time, true),
+    );
+  }
+  function shadow() {
+    if (e.type === "solar") {
+      const { outer, inner, sun, moon } = solarDisks(site)(at);
+      if (outer >= 0) return;
+      return {
+        kind: inner >= 0 ? "partial" : moon > sun ? "total" : "annular",
+        magnitude: inner >= 0 ? -outer / (2 * sun) : moon / sun,
+      };
+    }
+    if (e.type !== "lunar" || !e.contacts) return;
+    // The contact table (including GSFC grazing corrections) takes precedence
+    // over the approximate shadow cone when choosing a phase.
+    const between = (a: string, b: string) =>
+      at >= (e.contacts!.find((c) => c.name === a)?.at ?? Infinity) &&
+      at <= (e.contacts!.find((c) => c.name === b)?.at ?? -Infinity);
+    if (!between("P1", "P4")) return;
+    const kind = between("U2", "U3")
+      ? "total"
+      : between("U1", "U4")
+        ? "partial"
+        : "penumbral";
+    const value =
+      at === e.peak ? e.magnitude : magnitude(time, kind === "penumbral");
+    return { kind, magnitude: value };
+  }
   return {
     at,
+    shadow: shadow(),
+    angle:
+      e.type === "elongation"
+        ? angle(e.subtype, "Sun")
+        : e.type === "conjunction"
+          ? angle("Venus", "Jupiter")
+          : undefined,
+    solarGap:
+      e.type === "conjunction"
+        ? Math.min(angle("Venus", "Sun"), angle("Jupiter", "Sun"))
+        : undefined,
     ...target(),
     sun: sun.altitude,
     second: e.type === "conjunction" ? point("Jupiter") : undefined,

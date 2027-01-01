@@ -1,5 +1,5 @@
-import {assess} from "../domain/observation-rating";
-import {rating} from "./observation-rating";
+import { assess } from "../domain/observation-rating";
+import { rating } from "./observation-rating";
 import { $, t, svg } from "./dom";
 import { el, button } from "./elements";
 import { eyeIcon } from "./event-icon";
@@ -68,6 +68,20 @@ function quantities(root: HTMLElement, s: Sample, e: EventRow) {
     );
   if (e.type !== "solar")
     root.append(line("sky", t("Solar Altitude", "太阳高度"), degrees(s.sun)));
+  if (s.angle !== undefined)
+    root.append(line("sky", t("Angular Separation", "角距"), degrees(s.angle)));
+  if (s.shadow && s.shadow.magnitude !== undefined)
+    root.append(
+      line(
+        "sky",
+        s.shadow.kind === "penumbral"
+          ? t("Penumbral Magnitude", "半影食分")
+          : e.type === "lunar"
+            ? t("Umbral Magnitude", "本影食分")
+            : t("Magnitude", "食分"),
+        s.shadow.magnitude.toFixed(3),
+      ),
+    );
   if (s.moon !== undefined)
     root.append(
       line(
@@ -230,11 +244,34 @@ export function observe(
           when(e),
         ),
       );
-      const sky=site&&e.type!=="season"?sample(e,site,e.peak):undefined;
-      if(e.type==="meteor")summary.append(line("time",t("Illustrative Sample","示例时刻"),stamp(e.peak)));
-      summary.append(rating(assess(e,sky)));
-      if(sky)quantities(summary,sky,e);
-      summary.append(el("p",t("TimeAtlas estimates geometry only. This unofficial scale gives no probability or forecast. Location cannot predict weather, atmosphere, terrain, buildings or skyglow.","TimeAtlas 仅按天文几何条件估算，星级为非官方建议，不代表概率或天气预报。定位无法判断天气、大气、地形、建筑遮挡或光污染。"),"event-reference"));
+      const sky =
+        site && e.type !== "season" ? sample(e, site, e.peak) : undefined;
+      if (e.type === "meteor")
+        summary.append(
+          line("time", t("Illustrative Sample", "示例时刻"), stamp(e.peak)),
+        );
+      summary.append(rating(assess(e, sky)));
+      if (e.type === "meteor")
+        summary.append(
+          el(
+            "div",
+            t(
+              "Typical date and fixed radiant only. No annual peak time or hourly rate is predicted.",
+              "仅采用典型日期与固定辐射点，不预测当年极大时刻或每小时流星数。",
+            ),
+          ),
+        );
+      if (sky) quantities(summary, sky, e);
+      summary.append(
+        el(
+          "p",
+          t(
+            "TimeAtlas estimates geometry only. This unofficial scale gives no probability or forecast. Location cannot predict weather, atmosphere, terrain, buildings or skyglow.",
+            "TimeAtlas 仅按天文几何条件估算，星级为非官方建议，不代表概率或天气预报。定位无法判断天气、大气、地形、建筑遮挡或光污染。",
+          ),
+          "event-reference",
+        ),
+      );
       function action(text: string, at: number) {
         if (p.lockedShare) return;
         const b = button(text, () => {
