@@ -126,9 +126,7 @@ export function qrFragments(value: Share): string[] {
   const packed = pack(value);
   return (Object.keys(alphabets) as QrRadix[]).map(k => "#" + k + radix(packed, alphabets[k]));
 }
-export function qrShareParam(hash: string): string | null {
-  return /^#[QNB]/.test(hash) ? hash.slice(1) : null;
-}
+export { qrShareParam } from "./qr-marker";
 export function decodeQrShare(param: string, hasCity: (id: string) => boolean) {
   const marker = param[0] as QrRadix;
   if (!Object.hasOwn(alphabets, marker)) throw Error("Unknown QR version");

@@ -1,4 +1,4 @@
-import { qrShareParam } from "../domain/qr-codec";
+import { qrShareParam } from "../domain/qr-marker";
 
 export function initTheme(signal: AbortSignal) {
   const root = document.documentElement;

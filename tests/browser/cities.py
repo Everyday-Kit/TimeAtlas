@@ -14,7 +14,7 @@ with sync_playwright() as pw:
             p.on("pageerror", lambda error: errors.append(str(error)))
             p.goto(h.url)
             h.ready(p)
-            assert not p.evaluate("performance.getEntriesByType('resource').some(e=>e.name.includes('/cities/'))")
+            assert not p.evaluate(r"performance.getEntriesByType('resource').some(e=>/\/cities\/|\/(qr-codec|tools)-.*[.]js/.test(e.name))")
             if webkit:
                 h.fail="TimeAtlas"
             else:
@@ -48,6 +48,11 @@ with sync_playwright() as pw:
             h.poll(p,'document.querySelectorAll("[data-art=ready]").length===4')
             assert p.locator(".atlas-card .atlas-time span").all_text_contents()==["16:00","16:00","09:00","09:00"]
             assert p.locator(".atlas-card .atlas-outline-buildings").count()==4
+            with p.expect_download(timeout=30000) as ics:
+                p.click("#shared-calendar")
+            calendar = ics.value.path().read_text()
+            assert "DTSTART:20270104T080000Z" in calendar
+            assert "DTEND:20270104T090000Z" in calendar
             p.click("#shared-reshare")
             expect(p.locator("#share-url")).to_have_value(h.url+meeting)
             p.locator("#share-kind input[value=image]").check()

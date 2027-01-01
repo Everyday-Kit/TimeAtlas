@@ -14,7 +14,8 @@ export function checkPerformance(html, files, read, total) {
   const bytes = Buffer.byteLength(entry),
     gzip = gzipSync(entry).length;
   assert.ok(
-    bytes <= 210000 && gzip <= 82000,
+    // Keep normal launches at or below the last pre-expansion production build.
+    bytes <= 191761 && gzip <= 72940,
     `Entry JS grew to ${bytes} bytes (${gzip} gzip)`,
   );
   // Retain the original limit for the application; budget the ODbL database independently.
@@ -212,9 +213,11 @@ export function checkPerformance(html, files, read, total) {
     ["calendar-layout", read(deferred("events"))],
     ["event-view", read(deferred("observation"))],
     ["event-education-content", read(deferred("events"))],
-    ["share-export", entry],
-    ["share-qr", entry],
-    ["qr-image", entry],
+    ["qr-codec", entry],
+    ["tools", entry],
+    ["share-export", read(deferred("tools"))],
+    ["share-qr", read(deferred("tools"))],
+    ["qr-image", read(deferred("tools"))],
     ["sky-dialog", entry],
     ["annual-chart", read(deferred("sky-dialog"))],
     ["zone-layer", read(deferred("daylight"))],

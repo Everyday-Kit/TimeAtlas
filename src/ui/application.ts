@@ -13,9 +13,8 @@ import { mountSettings } from "./settings";
 import { mountDaylight } from "./daylight-panel";
 import { createRenderScheduler } from "../services/render-scheduler";
 import { mountPicker } from "./city-picker";
-import { mountSharing } from "./sharing";
 import { createCardGrid } from "./card-grid";
-import { qrShareParam } from "../domain/qr-codec";
+import { qrShareParam } from "../domain/qr-marker";
 import { loadCalendars } from "../services/calendars";
 import { mountRuler } from "./ruler";
 import * as E from "../domain/engine";
@@ -26,7 +25,10 @@ import { mountDialogs, showDialogStatus } from "./dialogs";
 import { $, t, zh } from "./dom";
 import { mountSky, type CardRef } from "./sky";
 import { createArtwork } from "../data/artwork";
-export function mount(signal: AbortSignal) {
+export function mount(
+  signal: AbortSignal,
+  qr?: typeof import("../domain/qr-codec"),
+) {
   let storageFailed = false;
   const {
     homeDefault,
@@ -51,7 +53,7 @@ export function mount(signal: AbortSignal) {
   } = createSession((failed) => {
     storageFailed = failed;
     showStorage();
-  });
+  }, qr);
   const scheduler = createRenderScheduler(signal, instant);
   const { update } = scheduler;
   const { openDialog, insertDialogs, requestRoot } = mountDialogs(signal);
@@ -62,7 +64,8 @@ export function mount(signal: AbortSignal) {
   if (shareParam !== null && !sharedView) {
     $("shared-notice").querySelector(".en")!.textContent =
       "Invalid or unsupported shared link. Check the city codes or request a new link.";
-    $("shared-notice").querySelector(".zh")!.textContent = "分享链接无效或不受支持，请核对城市编码或重新分享。";
+    $("shared-notice").querySelector(".zh")!.textContent =
+      "分享链接无效或不受支持，请核对城市编码或重新分享。";
   }
   $("shared-exit").onclick = () => {
     const url = new URL(location.href);
@@ -93,24 +96,45 @@ export function mount(signal: AbortSignal) {
   }
   const formats = createTimeFormats(state);
   const { locale, pad, clockLabel, dateText, dayDelta } = formats;
-  const { localLabel, downloadCalendar, openShare, choose, bindShare } =
-    mountSharing({
-      withTools,
-      state,
-      instant,
-      lockedShare,
-      clock,
-      openDialog,
-      finishMotion,
-      clockLabel,
-      dateText,
-      name,
-      artwork: (c) => exportSky(c),
-      prepareAstronomy: () => initAstronomy(),
-      prepareCard: (ref, ms) => paintExport(ref, ms),
-      addSolarRows: (slot, c) => addSolarRows(slot, c),
-      diskIcon: () => diskIcon(),
-    });
+  function localLabel(ms: number, id: string) {
+    const c = clock(id),
+      p = E.local(ms, c, state.dst);
+    return (
+      dateText(p) +
+      " " +
+      clockLabel(p) +
+      " (UTC" +
+      E.offsetLabel(E.effective(ms, c, state.dst)) +
+      ")"
+    );
+  }
+  // Share actions belong to the same lazy boundary as their dialog.
+  // Keep just the three entry points and locked-view labels on first paint.
+  let sharing: ReturnType<typeof import("./tools").mountSharing> | undefined;
+  $("share").onclick = () => withTools(() => sharing!.shareCurrent());
+  $("shared-reshare").onclick = () => {
+    if (lockedShare)
+      withTools(() =>
+        sharing!.openShare(
+          lockedShare.instant,
+          lockedShare.ids,
+          "time",
+          lockedShare.duration,
+        ),
+      );
+  };
+  $("shared-calendar").onclick = () => {
+    const duration = lockedShare?.duration;
+    if (lockedShare && duration)
+      withTools(() =>
+        sharing!.downloadCalendar(
+          lockedShare.instant,
+          lockedShare.instant + duration * M,
+          lockedShare.ids,
+          lockedShare,
+        ),
+      );
+  };
   const {
     chooseClock,
     commitSelection,
@@ -199,9 +223,21 @@ export function mount(signal: AbortSignal) {
     const session = openDialog("duration-dialog");
     try {
       if (!calculator) {
-        const [mod] = await Promise.all([import("./calculator"), toolStyle(calculatorCSS), ensureCities()]);
+        const [mod] = await Promise.all([
+          import("./calculator"),
+          toolStyle(calculatorCSS),
+          ensureCities(),
+        ]);
         if (session.aborted) return;
-        calculator = mod.calculator({ byId, home, instant, clockLabel, chooseClock, openDate, openDialog });
+        calculator = mod.calculator({
+          byId,
+          home,
+          instant,
+          clockLabel,
+          chooseClock,
+          openDate,
+          openDialog,
+        });
       }
       calculator();
     } catch (err) {
@@ -252,9 +288,9 @@ export function mount(signal: AbortSignal) {
         selectTime,
         finishMotion,
         openDialog,
-        openShare,
-        downloadCalendar,
-        choose,
+        openShare: sharing!.openShare,
+        downloadCalendar: sharing!.downloadCalendar,
+        choose: sharing!.choose,
       });
       meeting.open();
     } catch {
@@ -323,7 +359,9 @@ export function mount(signal: AbortSignal) {
     if (eventDialog.open) return;
     showDialogStatus(body);
     const session = openDialog("events-dialog");
-    session.addEventListener("abort", () => body.replaceChildren(), { once: true });
+    session.addEventListener("abort", () => body.replaceChildren(), {
+      once: true,
+    });
     try {
       const [panel] = await Promise.all([
         import("./events"),
@@ -333,20 +371,33 @@ export function mount(signal: AbortSignal) {
       if (!session.aborted && eventDialog.open)
         panel.openEvents(
           body,
-          { state, clock, name, dateText, clockLabel, selectTime, lockedShare, openDialog },
+          {
+            state,
+            clock,
+            name,
+            dateText,
+            clockLabel,
+            selectTime,
+            lockedShare,
+            openDialog,
+          },
           reference,
           session,
         );
     } catch {
-      if (!session.aborted)
-        showDialogStatus(body, "error");
+      if (!session.aborted) showDialogStatus(body, "error");
     }
   };
   mountDaylight(signal, {
     addCity: sharedView
       ? undefined
       : (id) => {
-          if (id === state.home || state.others.includes(id) || state.others.length >= 500) return;
+          if (
+            id === state.home ||
+            state.others.includes(id) ||
+            state.others.length >= 500
+          )
+            return;
           actions.setCities([...state.others, id]);
           renderCards();
           update();
@@ -370,7 +421,22 @@ export function mount(signal: AbortSignal) {
     )[0];
     if (profiles || signal.aborted) return;
     insertDialogs(tools.html);
-    bindShare();
+    sharing = tools.mountSharing({
+      state,
+      instant,
+      lockedShare,
+      clock,
+      openDialog,
+      finishMotion,
+      clockLabel,
+      dateText,
+      name,
+      artwork: (c) => exportSky(c),
+      prepareAstronomy: () => initAstronomy(),
+      prepareCard: (ref, ms) => paintExport(ref, ms),
+      addSolarRows: (slot, c) => addSolarRows(slot, c),
+      diskIcon: () => diskIcon(),
+    });
     profiles = tools.mountProfiles({
       openPicker,
       selectTime,
@@ -406,16 +472,18 @@ export function mount(signal: AbortSignal) {
       return;
     }
     finishMotion();
-    ensureTools()
-      .then(() => {
+    ensureTools().then(
+      () => {
         if (current()) run();
-      }, () => {
+      },
+      () => {
         if (!current()) return;
         $("storage-status").textContent = t(
           "Close and retry when online.",
           "请联网后重试。",
         );
-      });
+      },
+    );
   }
   const openProfile = (id: string, holidays?: boolean) =>
     withTools(() => profiles!.openProfile(id, holidays));
@@ -492,7 +560,7 @@ export function mount(signal: AbortSignal) {
     clearLocation();
   }
   function resetSelection() {
-    choose(null);
+    sharing?.choose(null);
     resetTap();
   }
   function refreshGroup() {

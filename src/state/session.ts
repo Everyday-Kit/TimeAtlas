@@ -7,7 +7,7 @@ import * as G from "../domain/planner";
 import * as P from "../domain/preferences";
 import * as Q from "../domain/meeting";
 import { decodeShare } from "../domain/share-codec";
-import { decodeQrShare, qrShareParam } from "../domain/qr-codec";
+import { qrShareParam } from "../domain/qr-marker";
 import * as Z from "../data/zones";
 import {
   plain,
@@ -24,7 +24,10 @@ export interface Locked extends Required<Metadata> {
   duration: number | null;
   ids: readonly string[];
 }
-export function createSession(storageStatus: (failed: boolean) => void) {
+export function createSession(
+  storageStatus: (failed: boolean) => void,
+  qr?: typeof import("../domain/qr-codec"),
+) {
   const supportedZones = new Set(Intl.supportedValuesOf?.("timeZone") || []);
   const cities = catalog.filter(
       (c) => supportedZones.has(c.zone) || E.canonical(c.zone),
@@ -179,7 +182,7 @@ export function createSession(storageStatus: (failed: boolean) => void) {
     try {
       if (shareParam.length > 16000) throw Error("size");
       let x;
-      if (qrParam !== null) x = decodeQrShare(qrParam, hasCity);
+      if (qrParam !== null) x = qr!.decodeQrShare(qrParam, hasCity);
       else if (shortShare !== null) {
         try {
           x = decodeShare(shortShare, hasCity);

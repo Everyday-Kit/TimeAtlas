@@ -1,3 +1,4 @@
+import { qrShareParam } from "./domain/qr-marker";
 import { requiredCatalogue } from "./data/catalogue";
 import "./styles/site.css";
 import "./styles/atlas.css";
@@ -14,14 +15,18 @@ document.addEventListener("gesturestart", (event) => event.preventDefault(), {
 });
 initTheme(signal);
 mountInstallGuide(signal);
-function start() {
+function start(qr?: typeof import("./domain/qr-codec")) {
   if (signal.aborted) return;
-  const app = mount(signal);
+  const app = mount(signal, qr);
   signal.addEventListener("abort", () => app.dispose(), { once: true });
   if (import.meta.env.PROD) mountPwa(signal);
 }
 const pending = requiredCatalogue();
-if (!pending) start();
+const decoder =
+  qrShareParam(location.hash) === null
+    ? undefined
+    : import("./domain/qr-codec");
+if (!pending && !decoder) start();
 else {
   const status = document.createElement("button"),
     cn = document.documentElement.lang.startsWith("zh");
@@ -31,11 +36,11 @@ else {
   const main = document.querySelector("main")!;
   main.inert = true;
   main.before(status);
-  pending.then(
-    () => {
+  Promise.all([pending, decoder]).then(
+    ([, qr]) => {
       status.remove();
       main.inert = false;
-      start();
+      start(qr);
     },
     () => {
       // Do not mount a partial session: it could overwrite valid stored groups.

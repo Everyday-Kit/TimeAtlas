@@ -8,7 +8,6 @@ import { $, t } from "./dom";
 import type { Ports, Selection } from "./ports";
 import type { ShareImage } from "./share-image";
 export function mountSharing({
-  withTools,
   state,
   instant,
   lockedShare,
@@ -34,7 +33,8 @@ export function mountSharing({
   | "clockLabel"
   | "dateText"
   | "name"
-> & { withTools: (run: () => void) => void } & Pick<
+> &
+  Pick<
     ShareImage,
     "artwork" | "prepareAstronomy" | "prepareCard" | "addSolarRows" | "diskIcon"
   >) {
@@ -73,7 +73,7 @@ export function mountSharing({
         url.searchParams.set("atlas", JSON.stringify(payload));
       } else url.searchParams.set("s", encodeShare(payload));
     }
-    return url.href.replaceAll("%7E","~");
+    return url.href.replaceAll("%7E", "~");
   }
   function syncShareOptions() {
     const config = Q.shareOptions(kind(), sharedDuration, shareFixedDuration);
@@ -102,18 +102,6 @@ export function mountSharing({
       field.value = "";
       status.textContent = t("Unable to create link.", "无法生成链接。");
     }
-  }
-  function localLabel(ms: number, id: string) {
-    const c = clock(id),
-      p = E.local(ms, c, state.dst);
-    return (
-      dateText(p) +
-      " " +
-      clockLabel(p) +
-      " (UTC" +
-      E.offsetLabel(E.effective(ms, c, state.dst)) +
-      ")"
-    );
   }
   function selectedCityText(
     ms: number,
@@ -223,31 +211,34 @@ export function mountSharing({
       'input[value="none"]',
     )!.checked = true;
     refreshShare();
-    openDialog("share-dialog").addEventListener("abort", () => {
-      $("share-export-png").disabled = $("share-export-qr").disabled = false;
-    }, { once: true });
+    openDialog("share-dialog").addEventListener(
+      "abort",
+      () => {
+        $("share-export-png").disabled = $("share-export-qr").disabled = false;
+      },
+      { once: true },
+    );
   }
-  $("share").onclick = () =>
-    withTools(() => {
-      const current = instant(),
-        selection = selectedMeeting;
-      if (
-        selection &&
-        selection.start === current &&
-        selection.home === state.home &&
-        selection.ids.every(
-          (id) => id === state.home || state.others.includes(id),
-        )
+  function shareCurrent() {
+    const current = instant(),
+      selection = selectedMeeting;
+    if (
+      selection &&
+      selection.start === current &&
+      selection.home === state.home &&
+      selection.ids.every(
+        (id) => id === state.home || state.others.includes(id),
       )
-        openShare(
-          current,
-          selection.ids,
-          "time",
-          selection.duration,
-          selection.meta,
-        );
-      else openShare(current, [state.home, ...state.others], "tool", null);
-    });
+    )
+      openShare(
+        current,
+        selection.ids,
+        "time",
+        selection.duration,
+        selection.meta,
+      );
+    else openShare(current, [state.home, ...state.others], "tool", null);
+  }
   function bindShare() {
     $("share-kind").onchange = refreshShare;
     $("share-export-png").onclick = async () => {
@@ -432,29 +423,10 @@ export function mountSharing({
       );
     };
   }
-  $("shared-calendar").onclick = () => {
-    if (lockedShare?.duration)
-      downloadCalendar(
-        lockedShare.instant,
-        lockedShare.instant + lockedShare.duration * M,
-        lockedShare.ids,
-        lockedShare,
-      );
-  };
-  $("shared-reshare").onclick = () =>
-    withTools(() => {
-      if (lockedShare)
-        openShare(
-          lockedShare.instant,
-          lockedShare.ids,
-          "time",
-          lockedShare.duration,
-        );
-    });
-
   function choose(selection: Selection | null) {
     selectedMeeting = selection;
   }
 
-  return { bindShare, localLabel, downloadCalendar, openShare, choose };
+  bindShare();
+  return { shareCurrent, downloadCalendar, openShare, choose };
 }
