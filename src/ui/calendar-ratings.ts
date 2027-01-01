@@ -45,7 +45,7 @@ export function createCalendarRatings(c: Context) {
   }
   function apply() {
     if (!c.calendar() || c.signal.aborted) return;
-    const visibleMonths = new Set<HTMLElement>();
+    const visibleMonths = new Map<HTMLElement, number>();
     let count = 0, pending = 0;
     for (const entry of c.entries) {
       const value = values.get(entry.row.id);
@@ -53,12 +53,16 @@ export function createCalendarRatings(c: Context) {
       entry.element.hidden = !show;
       if (show) {
         count++;
-        visibleMonths.add(entry.month);
+        visibleMonths.set(entry.month, (visibleMonths.get(entry.month) ?? 0) + 1);
       }
       if (value === undefined) pending++;
     }
-    for (const entry of c.entries)
-      entry.month.hidden = !visibleMonths.has(entry.month);
+    for (const group of new Set(c.entries.map(e => e.month))) {
+      const matches = visibleMonths.get(group) ?? 0;
+      group.hidden = !matches;
+      const label = group.querySelector(".event-group-count");
+      if (label) label.textContent = String(matches);
+    }
     c.empty.hidden = count !== 0;
     c.status.textContent = pending
       ? t("Calculating observing ratings…", "正在计算观测评分…")

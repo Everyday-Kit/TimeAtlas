@@ -404,3 +404,9 @@
 }
 .event-rating svg { flex: none; }
 .event-rating-placeholder { display: inline-block; min-width: 93px; }
+
+.event-group-mode { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 7px; }
+.event-type-group { margin-block: 10px; }
+.event-type-group summary { cursor: pointer; padding: 7px 2px; color: var(--event-heading); font-weight: 600; }
+.event-group-count { float: inline-end; color: var(--muted); }
+.event-type-group[hidden], .event-layout-controls[hidden] { display: none; }

@@ -132,9 +132,23 @@ export function checkPerformance(html, files, read, total) {
       !entry.includes(obsFile.slice(7)),
     "Observation budget",
   );
+  // Calendar presentation is separately lazy, but shares the original combined
+  // calendar + observation ceiling. Splitting chunks cannot create extra budget.
+  const layoutFiles = files.filter((p) => /^assets\/calendar-layout-[\w-]+\.js$/.test(p));
+  assert.equal(layoutFiles.length, 1);
+  const layoutFile = layoutFiles[0];
+  const layout = read(layoutFile, true), layoutGzip = gzipSync(layout).length;
+  console.log("Calendar layout raw/gzip", layout.length, layoutGzip);
+  assert.ok(
+    !html.includes(layoutFile) && !entry.includes(layoutFile.slice(7)) &&
+      eventRaw + obs.length + layout.length <= 76000 &&
+      eventGzip + obsGzip + layoutGzip <= 34000,
+    "Combined deferred calendar and observation budget",
+  );
   const appBytes =
     total -
     obs.length -
+    layout.length -
     eventRaw -
     educationRaw -
     geometry.length -
@@ -147,6 +161,7 @@ export function checkPerformance(html, files, read, total) {
     appBytes <= 1200000 &&
       total -
         obs.length -
+        layout.length -
         eventRaw -
         educationRaw -
         data.length -
@@ -166,6 +181,7 @@ export function checkPerformance(html, files, read, total) {
       localeGzip -
       holidayGzip -
       eventGzip -
+      layoutGzip -
       educationGzip <=
       840000,
     "Full offline gzip budget",
@@ -184,6 +200,7 @@ export function checkPerformance(html, files, read, total) {
     ["daylight", entry],
     ["events", entry],
     ["observation", read(deferred("events"))],
+    ["calendar-layout", read(deferred("events"))],
     ["event-view", read(deferred("observation"))],
     ["event-education-content", read(deferred("events"))],
     ["share-export", entry],

@@ -13,6 +13,7 @@ import { eventRange, type EventRange } from "../domain/event-range";
 import { eventIcon } from "./event-icon";
 import { openEventEducation } from "./event-education";
 import type { CalendarRatings, RatingEntry } from "./calendar-ratings";
+import type { createCalendarLayout } from "./calendar-layout";
 
 type Panel = Pick<
   Ports,
@@ -62,6 +63,21 @@ export function openEvents(
   reference: number,
   signal: AbortSignal,
 ) {
+  showDialogStatus(body);
+  import("./calendar-layout").then(({ createCalendarLayout }) => {
+    if (!signal.aborted) mountEvents(body, p, reference, signal, createCalendarLayout);
+  }).catch(() => {
+    if (!signal.aborted)
+      body.replaceChildren(button(t("Loading Failed · Retry", "加载失败 · 重试"), () => openEvents(body, p, reference, signal)));
+  });
+}
+function mountEvents(
+  body: HTMLElement,
+  p: Panel,
+  reference: number,
+  signal: AbortSignal,
+  layoutFactory: typeof createCalendarLayout,
+) {
   const { state, clock, name, dateText, clockLabel } = p;
   const cities = [state.home, ...state.others].map((id) => clock(id));
   let city = cities[0]!,
@@ -70,17 +86,9 @@ export function openEvents(
     tabs = el("div", "", "astro-tabs"),
     note = el("p", "", "event-reference"),
     list = el("div");
-  const ratingFilter = el("div", "", "atlas-duration-options event-rating-filter"),
-    ratingNote = el("p", "", "event-reference event-rating-note"),
-    ratingStatus = el("p", "", "event-reference event-rating-status");
-  ratingFilter.setAttribute("role", "group");
-  ratingFilter.setAttribute("aria-label", t("Minimum Observing Rating", "最低观测星级"));
-  ratingStatus.setAttribute("role", "status");
-  ratingNote.textContent = t(
-    "Ratings use city coordinates and geometric conditions only. Open details for precise location.",
-    "星级按城市坐标及天文几何条件估算；精确定位请打开详情。",
-  );
-  body.replaceChildren(tabs, controls, note, ratingFilter, ratingNote, ratingStatus, list);
+  const layout = layoutFactory();
+  const ratingStatus = layout.status;
+  body.replaceChildren(tabs, controls, note, layout.controls, list);
   const field = (id: string, label: string) => {
     const b = el("button");
     b.id = "events-" + id;
@@ -136,33 +144,19 @@ export function openEvents(
     rows: EventRow[] | undefined,
     cancel = () => {},
     clean = () => {};
-  const preferenceKey = "timeatlas-event-minimum-rating";
-  let minimum = 0;
-  try {
-    const saved = Number(localStorage.getItem(preferenceKey));
-    if (Number.isInteger(saved) && saved >= 0 && saved <= 5) minimum = saved;
-  } catch { /* Storage may be unavailable in private browsing. */ }
   const entries: RatingEntry[] = [];
   const empty = el("p", t("No matching events in this range.", "此时间范围内没有匹配的天象。"));
   let ratings: CalendarRatings | undefined;
   let loadingRatings = false;
-  for (let i = 0; i <= 5; i++) {
-    const label = el("label"), input = el("input"), span = el("span",
-      i === 0 ? t("All", "全部") : i + "★" + (i === 5 ? "" : "+"));
-    input.type = "radio";
-    input.name = "events-rating";
-    input.value = String(i);
-    input.checked = i === minimum;
-    input.setAttribute("aria-label", i === 0 ? t("All Ratings", "全部星级") :
-      t("At Least " + i + " Stars", "至少 " + i + " 星"));
-    input.onchange = () => {
-      minimum = i;
-      try { localStorage.setItem(preferenceKey, String(i)); } catch { /* Optional preference. */ }
-      ratings?.apply();
-    };
-    label.append(input, span);
-    ratingFilter.append(label);
+  let dateGroup = (row: EventRow) => String(row.peak);
+  function arrange() {
+    layout.arrange(list, entries, dateGroup);
+    list.append(empty);
+    empty.hidden = entries.length !== 0;
+    ratings?.apply();
   }
+  layout.onFilter = () => ratings?.apply();
+  layout.onMode = () => { if (rows && view === 0) arrange(); };
   function startRatings() {
     if (ratings) return ratings.refresh();
     if (!entries.length || loadingRatings) return;
@@ -172,7 +166,7 @@ export function openEvents(
       if (signal.aborted) return;
       ratings = createCalendarRatings({
         body, entries, empty, status: ratingStatus, signal,
-        city: () => city, minimum: () => minimum, calendar: () => view === 0,
+        city: () => city, minimum: () => layout.minimum(), calendar: () => view === 0,
       });
       ratings.refresh();
     }).catch(() => {
@@ -255,7 +249,7 @@ export function openEvents(
     clean = () => {};
     ratings?.stop(view === 1 ? selected : undefined);
     entries.length = 0;
-    ratingFilter.hidden = ratingNote.hidden = ratingStatus.hidden = view !== 0;
+    layout.controls.hidden = view !== 0;
     ratingStatus.textContent = "";
     body.scrollTop = 0;
     buttons.forEach((b, i) =>
@@ -294,21 +288,14 @@ export function openEvents(
       details(e);
       return;
     }
-    let group = "", monthHeading: HTMLElement;
-    for (const e of matches) {
+    dateGroup = (e: EventRow) => {
       const wall = local(e.peak, city, true);
       const month = zh() ? wall.month + "月" : monthName(wall.month);
-      const key =
-        window.years.length > 1
-          ? zh()
-            ? wall.year + "年" + month
-            : month + " " + wall.year
-          : month;
-      if (group !== key) {
-        monthHeading = el("h3", key);
-        list.append(monthHeading);
-        group = key;
-      }
+      return window.years.length > 1
+        ? zh() ? wall.year + "年" + month : month + " " + wall.year
+        : month;
+    };
+    for (const e of matches) {
       const entry = el("div", "", "event-entry");
       const b = el("button", "", "event-row");
       b.type = "button";
@@ -336,11 +323,9 @@ export function openEvents(
       );
       about.classList.add("event-about");
       entry.append(b, about);
-      list.append(entry);
-      entries.push({ row: e, element: entry, score, month: monthHeading! });
+      entries.push({ row: e, element: entry, score, month: entry });
     }
-    list.append(empty);
-    empty.hidden = entries.length !== 0;
+    arrange();
     if (view === 0) {
       if (entries.length) ratingStatus.textContent = t("Calculating observing ratings…", "正在计算观测评分…");
       startRatings();

@@ -58,6 +58,23 @@ with sync_playwright() as pw:
         assert any("2028" in s for s in captions), captions
         ids = rows.evaluate_all("els=>els.map(e=>e.dataset.eventId)")
         assert len(ids) == len(set(ids))
+        mode = dialog.locator(".event-group-mode")
+        assert mode.locator("input:checked").input_value() == "0"
+        assert mode.locator("label").evaluate_all("els=>els.every(e=>e.getBoundingClientRect().height===34)")
+        mode.locator("label").nth(1).click()
+        groups = dialog.locator(".event-type-group")
+        assert groups.count() > 0
+        assert sorted(rows.evaluate_all("els=>els.map(e=>e.dataset.eventId)")) == sorted(ids)
+        phases = groups.locator("xpath=self::*[@data-group='4']")
+        assert phases.count() == 1 and not phases.evaluate("e=>e.open")
+        phases.locator("summary").click()
+        assert phases.evaluate("e=>e.open")
+        mode.locator("label").first.click()
+        assert rows.evaluate_all("els=>els.map(e=>e.dataset.eventId)") == ids
+        mode.locator("label").nth(1).click()
+        assert phases.evaluate("e=>e.open")
+        phases.locator("summary").click()
+        mode.locator("label").first.click()
         assert rows.count() == dialog.locator(".event-row svg.event-icon").count()
         assert rows.count() == dialog.locator(".event-about").count()
         assert rows.first.evaluate("""e=>{
