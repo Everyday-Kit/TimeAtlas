@@ -1,9 +1,3 @@
-/* The collapsed dock keeps a separate, synchronized playback control outside its inert panel. */
-#collapsed-play-time[hidden] { display: none !important; }
-.atlas-dock-head #collapsed-play-time { display: grid; place-items: center; padding: 0; width: var(--atlas-dock-control-height); flex: none; }
-.atlas-dock-collapsed .atlas-dock-head { flex-wrap: nowrap; }
-.atlas-dock-collapsed .atlas-dock-head #dock-date { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-
 /* A compact, optional installation guide above the footer. */
 .atlas-install-guide[hidden], #atlas-install-native[hidden] { display: none !important; }
 .atlas-install-guide { margin: 14px auto 0; max-width: 580px; color: var(--muted); font-size: 13px; }

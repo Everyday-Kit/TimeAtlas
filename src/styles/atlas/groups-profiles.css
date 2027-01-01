@@ -141,14 +141,6 @@ textarea,
 .atlas-work-status[data-status="off"] {
   --status-color: #b8c5d6;
 }
-.atlas-time-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.atlas-time-pair .field {
-  min-width: 0;
-}
 .atlas-weekdays {
   display: flex;
   flex-wrap: wrap;

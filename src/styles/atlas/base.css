@@ -86,9 +86,7 @@ html {
 .atlas-head p {
   color: var(--muted);
 }
-.atlas-actions,
-.atlas-card-actions,
-.atlas-ruler-controls {
+.atlas-card-actions {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -108,12 +106,15 @@ html {
 }
 /* Align the contents, leaving placement of the action group to its host.
    Hidden buttons must keep the native hidden display outside dialogs too. */
-.atlas-btn:where(:not([hidden], .atlas-card *, .city-option, .atlas-reorder-entry, .holiday-jump, .next-holiday)) {
+.atlas-btn:where(:not(.atlas-card *, .city-option, .atlas-reorder-entry, .holiday-jump, .next-holiday)) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   gap: var(--control-gap-normal);
+}
+.atlas-btn[hidden] {
+  display: none;
 }
 /* Keep all city-card click surfaces on their original geometry. */
 .atlas-btn:where(:not(.atlas-card *)) {
@@ -290,76 +291,6 @@ html {
   color: var(--muted);
   margin: 14px 0;
 }
-.atlas-dock {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  background: var(--paper);
-  border-top: 1px solid var(--line);
-  box-shadow: 0 -8px 35px #0f20331c;
-  padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px));
-}
-.atlas-dock .wrap {
-  max-width: 960px;
-}
-.atlas-dock-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.atlas-dock-head .atlas-btn {
-  font-size: 13px;
-  padding: 4px 10px;
-}
-.atlas-live {
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 500;
-}
-.atlas-ruler {
-  position: relative;
-  height: 66px;
-  overflow: hidden;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  cursor: grab;
-  margin: 6px 0 0;
-  outline-offset: 4px;
-}
-.atlas-ruler:active {
-  cursor: grabbing;
-}
-.atlas-ruler svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.atlas-ruler:after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 4px;
-  width: 2px;
-  height: 33px;
-  background: #e97931;
-  transform: translateX(-50%);
-  border-radius: 2px;
-  pointer-events: none;
-}
-.atlas-ruler-controls {
-  justify-content: space-between;
-}
-.atlas-ruler-controls button {
-  font-size: 13px;
-  padding: 4px 10px;
-}
 .atlas-dialog {
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -373,8 +304,9 @@ html {
 .atlas-dialog .field {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
-  gap: 6px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  gap: var(--control-gap-normal);
   margin: 14px 0;
 }
 .atlas-dialog label {
@@ -393,9 +325,9 @@ html {
   border: 1px solid var(--line);
   border-radius: var(--control-radius);
   box-sizing: border-box;
-  min-width: 0;
-  width: 100%;
-  max-width: 100%;
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: 100%;
 }
 .atlas-dialog input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], .inline-time input)) {
   min-height: var(--button-height-normal);
@@ -479,19 +411,8 @@ html {
   .atlas-time {
     font-size: clamp(37px, 11vw, 57px);
   }
-  .atlas-dock .wrap {
-    padding-inline: 14px;
-  }
   .atlas-city h2 {
     font-size: 21px;
-  }
-  .atlas-dock-head {
-    gap: 6px;
-  }
-  .atlas-dock-head .atlas-btn,
-  .atlas-ruler-controls button {
-    padding: 4px 8px;
-    font-size: 12px;
   }
 }
 @media (max-width: 360px) {

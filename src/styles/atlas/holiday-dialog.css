@@ -11,7 +11,9 @@
 .holiday-tools,
 .city-year {
   display: flex;
-  gap: 6px;
+  gap: var(--control-gap-normal);
+}
+.city-year {
   align-items: center;
 }
 #profile-dialog .calendar-tabs {
@@ -37,12 +39,10 @@
 #profile-dialog .profile-section .field {
   margin-block: 0 8px;
 }
-#profile-dialog #details-panel > .profile-section:last-child > .field:last-child {
+#details-panel > .profile-section:last-child > .field:last-child {
   margin-block-end: 0;
 }
-#profile-dialog .atlas-time-pair {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
+
 #profile-dialog .atlas-weekdays {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -69,7 +69,7 @@
   min-height: var(--button-height-small);
   padding: 2px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   box-sizing: border-box;
   font-size: var(--button-font-size-small);
   font-weight: var(--button-font-weight);
@@ -108,8 +108,6 @@
 .holiday-tools .atlas-btn {
   flex: 1;
   min-width: 0;
-  padding: 4px;
-  font-size: 13px;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -149,7 +147,6 @@
 .holiday-row,
 .holiday-info {
   display: grid;
-  gap: 7px;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
@@ -164,6 +161,10 @@
 .year-view small {
   color: var(--muted);
   font-size: 12px;
+}
+.year-view,
+.holiday-info {
+  gap: 7px;
 }
 .holiday-info {
   padding: 12px;
@@ -185,7 +186,7 @@
 .holiday-info .next-holiday {
   text-align: left;
   white-space: normal;
-  font-size: 13px;
+  font-size: var(--button-font-size);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -259,7 +260,7 @@
   margin: 0;
 }
 #holiday-type {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --segments: 2;
 }
 
 .holiday-edit-fields [role="alert"]:empty {

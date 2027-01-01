@@ -3,29 +3,17 @@
 .atlas-dialog h2[tabindex="-1"]:focus {
   outline: none;
 }
-.atlas-dialog .field {
-  min-width: 0;
-  min-inline-size: 0;
-  max-width: 100%;
-}
 .atlas-time-pair {
+  display: grid;
+  gap: 10px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .atlas-dialog .field > input,
 .atlas-dialog .field > textarea {
   display: block;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  min-inline-size: 0;
-  max-inline-size: 100%;
   margin: 0;
 }
-.atlas-actions .atlas-btn {
-  box-sizing: border-box;
-  aspect-ratio: 1;
-}
+/* Card compatibility rules must follow groups-profiles; preserve their cascade. */
 .atlas-card-top > div:first-child {
   flex: 0 1 auto;
   min-width: 0;

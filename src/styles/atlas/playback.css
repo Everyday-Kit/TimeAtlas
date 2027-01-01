@@ -5,7 +5,8 @@
       0,
       1fr
     ) minmax(0, 1fr);
-  gap: 6px;
+  justify-content: space-between;
+  gap: var(--control-gap-normal);
   align-items: stretch;
 }
 .atlas-ruler-controls button {
@@ -32,19 +33,16 @@
 #sky-moon-events {
   margin-bottom: 8px;
 }
-@media (max-width: 360px) {
-  .atlas-ruler-controls {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--button-height-normal) minmax(
-        0,
-        1fr
-      ) minmax(0, 1fr);
-    gap: 4px;
-  }
+@media (max-width: 700px) {
   .atlas-ruler-controls button {
     font-size: var(--button-font-size-small);
   }
 }
-
+@media (max-width: 360px) {
+  .atlas-ruler-controls {
+    gap: var(--control-gap-small);
+  }
+}
 .atlas-release-meta {
   display: flex;
   align-items: baseline;

@@ -20,7 +20,7 @@
 }
 .atlas-position-actions {
   display: flex;
-  gap: 4px;
+  gap: var(--control-gap-small);
 }
 .atlas-position .atlas-btn {
   display: grid;
@@ -54,11 +54,11 @@
   #details-panel .atlas-profile-clock {
     margin-block-end: 10px;
   }
-  #profile-dialog #details-panel .profile-section {
+  #details-panel .profile-section {
     margin-top: 8px;
     padding-top: 6px;
   }
-  #profile-dialog #details-panel .profile-section h3 {
+  #details-panel .profile-section h3 {
     margin-bottom: 5px;
   }
   .atlas-time-pair .atlas-drop {

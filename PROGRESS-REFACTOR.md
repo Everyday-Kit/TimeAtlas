@@ -18,3 +18,6 @@ WebKit trace showed no focusin after close while a matching slow stylesheet was 
 
 ## F3 · P2-04
 Both engines completed F1 dialogs (768 combinations), plus all 12 request scenarios after stylesheet fix. Ordinary contents centered in base except data/navigation/card controls. Share and calculator normal inset 8px. Meeting actions use elements.button with original fresh callbacks. Extended geometry assertions to ordinary footer/observation/duration/quick controls. npm run check/build and quick Chromium interaction passed, entry 191137/72637 B. Next F4 then rerun expanded matrix.
+
+## F4 · P2-01/02/03/05/06/07
+Consolidated field sizing, paired columns, radio counts, holiday spacing, toolbar, dock (including install-and-dock collapsed behavior), meeting graphic and drag layers. Kept calendar/date/grid exceptions and the SVG non-scaling stroke. CSS rescan 101 → 30 duplicate keys. Build and Chromium interaction passed. Matrix caught hidden share actions losing computed centering. Restored alignment on hidden actions with explicit display:none instead of weakening the assertion. Recheck full matrix and independent snapshots.

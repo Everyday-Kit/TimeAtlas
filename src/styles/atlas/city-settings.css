@@ -15,16 +15,13 @@
   line-height: var(--field-line-height);
 }
 .atlas-clock-settings-pair .atlas-duration-options {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --segments: 2;
 }
 .atlas-clock-settings-pair .atlas-duration-options label > span {
-  min-height: calc(var(--button-height-normal) - 2px);
   height: 100%;
   padding: 2px;
   box-sizing: border-box;
-  font-size: var(--button-font-size);
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+
 }
 .atlas-clock-settings-pair .atlas-duration-options label > span > span {
   min-width: 0;

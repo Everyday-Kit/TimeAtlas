@@ -27,92 +27,6 @@
   }
 }
 
-/* Align all dock controls and reserve separation from the clock status. */
-.atlas-dock-head {
-  --atlas-dock-control-height: var(--button-height-normal);
-  gap: 10px;
-}
-
-.atlas-dock-head .atlas-btn,
-.atlas-dock-step {
-  box-sizing: border-box;
-  height: var(--atlas-dock-control-height);
-  font-family: inherit;
-  font-size: var(--button-font-size);
-  font-weight: var(--button-font-weight);
-  line-height: 1.25;
-  border-radius: var(--control-radius);
-}
-#step {
-  font-size: var(--field-compact-font-size);
-  font-weight: var(--field-compact-font-weight);
-  width: 102px;
-}
-#step .drop-caption {
-  padding-inline: 3px 0;
-  text-align: center;
-}
-@media (max-width: 700px) {
-  #step {
-    font-size: var(--button-font-size-small);
-    width: 90px;
-    --drop-end: 24px;
-  }
-}
-@media (max-width: 390px) {
-  #step {
-    font-size: var(--button-font-size-small);
-    width: 90px;
-  }
-}
-.atlas-dock-head .atlas-btn {
-  padding: 0 10px;
-}
-@media (max-width: 700px) {
-  .atlas-dock-head {
-    gap: 8px;
-  }
-  .atlas-dock-head .atlas-btn {
-    font-size: var(--button-font-size-small);
-    padding: 0 7px;
-  }
-}
-
-/* Four independent controls, with equal gaps instead of a nested status group. */
-.atlas-dock-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: nowrap;
-  gap: 6px;
-}
-.atlas-dock-head > * {
-  flex: 0 0 auto;
-  min-width: 0;
-}
-.atlas-dock-head .atlas-live {
-  white-space: nowrap;
-}
-@media (max-width: 390px) {
-  .atlas-dock-head {
-    gap: 4px;
-  }
-  .atlas-dock-head .atlas-btn {
-    font-size: var(--button-font-size-small);
-    padding-inline: 5px;
-  }
-  .atlas-dock-head .atlas-live {
-    font-size: 10px;
-  }
-}
-@media (max-width: 330px) {
-  .atlas-dock-head {
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
-}
-
-/* Keep the translated labels available to screen readers on small screens. */
 #compact[aria-pressed="true"] .atlas-expand,
 #compact[aria-pressed="false"] .atlas-compress {
   display: none;
@@ -121,15 +35,4 @@
   color: var(--brand);
   background: var(--soft);
   border-color: currentColor;
-}
-@media (max-width: 920px),
-  (max-width: 950px) and (max-height: 500px) and (pointer: coarse) {
-  .atlas-actions .atlas-btn > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 }

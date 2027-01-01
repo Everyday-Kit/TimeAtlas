@@ -5,14 +5,14 @@
   border: 0;
 }
 .atlas-duration-field legend {
-  font-size: 14px;
+  font-size: var(--field-label-font-size);
   font-weight: 650;
   margin-bottom: 6px;
   padding: 0;
 }
 .atlas-duration-options {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--segments, 6), minmax(0, 1fr));
   border: 0;
   border-radius: 10px;
   background: var(--bg);
@@ -52,6 +52,7 @@
   margin: 0;
 }
 .atlas-duration-options label > span {
+  border-radius: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -73,7 +74,4 @@
 }
 .atlas-duration-options label:has(input:focus-visible) {
   z-index: 2;
-}
-.atlas-duration-options label > span {
-  border-radius: inherit;
 }

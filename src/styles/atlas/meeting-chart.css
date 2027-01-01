@@ -6,6 +6,8 @@
   min-width: 0;
 }
 .atlas-meeting-legend {
+  padding-inline: 1%;
+  margin-top: 2px;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -30,42 +32,8 @@
   box-sizing: border-box;
   flex: 0 0 10px;
 }
-.atlas-schedule-work {
-  fill: #55a982;
-  background: #55a982;
-}
-.atlas-schedule-contact {
-  fill: #e9b45f;
-  background: #e9b45f;
-}
-.atlas-schedule-rest {
-  fill: #b8bec9;
-  background: #b8bec9;
-}
-.atlas-schedule-off {
-  fill: #000;
-  background: #000;
-}
-.atlas-schedule-meeting {
-  fill: #2463eb;
-  fill-opacity: 0.12;
-  stroke: #2463eb;
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-.atlas-meeting-legend .atlas-schedule-meeting {
-  border: 2px solid #2463eb;
-  background: transparent;
-}
 .atlas-meeting-graph-row {
   min-width: 0;
-}
-.atlas-meeting-graph-head {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 2px 8px;
-  font-size: 12px;
 }
 .atlas-meeting-graph-row svg {
   display: block;
@@ -83,16 +51,10 @@
 }
 .atlas-meeting-graphic figcaption {
   font-size: 11px;
+  padding-inline: 3.5%;
   color: var(--muted);
 }
 
-/* One common axis, local row labels, legend beneath. */
-.atlas-meeting-graphic {
-  margin: 7px 0;
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-}
 .atlas-meeting-axis {
   display: block;
   width: 100%;
@@ -100,11 +62,11 @@
   overflow: visible;
 }
 .atlas-meeting-graph-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 2px 8px;
+  gap: var(--control-gap-normal);
   font-size: 12px;
   padding-inline: 3.5%;
   overflow-wrap: anywhere;
@@ -130,10 +92,7 @@
   fill-opacity: 0.22;
   stroke: #3b82f6;
   stroke-width: 1.8;
-}
-.atlas-meeting-legend {
-  padding-inline: 1%;
-  margin-top: 2px;
+  vector-effect: non-scaling-stroke;
 }
 @media (max-width: 360px) {
   .atlas-meeting-legend {
@@ -148,9 +107,6 @@
     height: 9px;
     flex-basis: 9px;
   }
-}
-.atlas-meeting-graphic figcaption {
-  padding-inline: 3.5%;
 }
 .atlas-schedule-work {
   fill: #369b6c;
@@ -169,6 +125,25 @@
   background: #000;
 }
 .atlas-meeting-legend .atlas-schedule-meeting {
-  border-color: #3b82f6;
+  border: 2px solid #3b82f6;
   background: rgba(59, 130, 246, 0.22);
+}
+
+.atlas-meeting-timelines {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.atlas-meeting-drag-region {
+  touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Local midnight marks a civil-day boundary, extending beyond the colored bar. */
+.atlas-schedule-midnight {
+  stroke: #9ca3af;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
 }
