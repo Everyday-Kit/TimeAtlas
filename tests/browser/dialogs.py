@@ -26,8 +26,8 @@ GEOMETRY = """d => {
     check(fits(d) && fits(header),'overflow');
     // Share actions and the education footer center the icon/label as one unit.
     const centered = d.querySelectorAll(
-      d.id==='share-dialog' ? '.atlas-share-actions .atlas-btn' :
-      d.id==='event-education-dialog' ? '.atlas-fixed-footer .atlas-btn' : ':not(*)');
+      '.atlas-share-actions .atlas-btn, .atlas-fixed-footer .atlas-btn, ' +
+      '.observation .atlas-btn, .duration-icon-button, .atlas-meeting-quick .atlas-btn');
     for(const b of centered){
       const style=css(b);
       check(style.justifyContent==='center' && style.alignItems==='center' &&

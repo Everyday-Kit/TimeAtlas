@@ -42,22 +42,12 @@
   align-items: stretch;
 }
 #share-dialog .atlas-share-actions .atlas-btn {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
   min-width: 0;
-  min-height: var(--button-height-normal);
-  padding: 4px 10px;
-  font-size: var(--button-font-size);
-  text-align: center;
+  width: 100%;
   white-space: normal;
-  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
-#share-dialog .atlas-share-actions .atlas-btn[hidden] { display: none !important; }
-.atlas-share-action-icon { width: 17px; height: 17px; flex: none; }
+.atlas-share-action-icon { width: var(--control-icon-normal); height: var(--control-icon-normal); flex: none; }
 @media (max-width: 380px) {
-  #share-dialog .atlas-share-actions .atlas-btn { padding-inline: var(--control-padding-normal); gap: var(--control-gap-small); }
+  #share-dialog .atlas-share-actions .atlas-btn { gap: var(--control-gap-small); }
 }

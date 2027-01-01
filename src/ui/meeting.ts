@@ -1,3 +1,4 @@
+import { button } from "./elements";
 import { closeDialog, dialogSignal } from "./dialogs";
 import { field } from "./picker";
 import { projection } from "../domain/picker";
@@ -65,19 +66,6 @@ export function mountMeeting(
     el.textContent = content;
     parent.append(el);
     return el;
-  }
-  function meetingButton(
-    parent: HTMLElement,
-    label: string,
-    action: () => void,
-  ) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "atlas-btn";
-    b.textContent = label;
-    b.onclick = action;
-    parent.append(b);
-    return b;
   }
   function mountDate(target: number) {
     editor?.dispose();
@@ -733,8 +721,7 @@ export function mountMeeting(
       }
       action();
     };
-    meetingButton(
-      actions,
+    actions.append(button(
       t("Select", "选中"),
       fresh(() => {
         choose({
@@ -747,21 +734,19 @@ export function mountMeeting(
         selectTime(s.start);
         closeDialog($("meeting-dialog"));
       }),
-    );
-    meetingButton(
-      actions,
+    ));
+    actions.append(button(
       t("Share", "分享"),
       fresh(() => {
         const meta = meetingMeta();
         closeDialog($("meeting-dialog"));
         openShare(s.start, ids, "time", duration, meta);
       }),
-    );
-    meetingButton(
-      actions,
+    ));
+    actions.append(button(
       t("Calendar", "日历"),
       fresh(() => downloadCalendar(s.start, s.end, ids, meetingMeta())),
-    );
+    ));
     parent.append(card);
   }
   function pruneMeetingResults() {

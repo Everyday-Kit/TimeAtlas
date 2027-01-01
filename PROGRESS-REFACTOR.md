@@ -15,3 +15,6 @@ City results moved to city-settings in final cascade order, city grid belongs to
 
 ### F1 follow-up
 WebKit trace showed no focusin after close while a matching slow stylesheet was pending. Two controlled runs restored Settings focus when the pending media was nonmatching. Activate on load before resolving the same cached promise; preserve error removal/retry. Recheck both engines and lazy host geometry.
+
+## F3 · P2-04
+Both engines completed F1 dialogs (768 combinations), plus all 12 request scenarios after stylesheet fix. Ordinary contents centered in base except data/navigation/card controls. Share and calculator normal inset 8px. Meeting actions use elements.button with original fresh callbacks. Extended geometry assertions to ordinary footer/observation/duration/quick controls. npm run check/build and quick Chromium interaction passed, entry 191137/72637 B. Next F4 then rerun expanded matrix.

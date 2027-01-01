@@ -17,12 +17,8 @@
   margin-right: auto;
 }
 #duration-body .atlas-btn {
-  min-height: var(--button-height-normal);
-  padding: 4px 9px;
   max-width: 100%;
   white-space: normal;
-  font-size: var(--button-font-size);
-  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 /* Reuse the shared World Map segmented control, including its selected style. */
@@ -38,10 +34,6 @@
   overflow-wrap: anywhere;
 }
 #duration-body .duration-icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
   min-width: 0;
 }
 .duration-button-label {
@@ -117,6 +109,7 @@
 #duration-body .duration-point > .duration-actions:first-child > button {
   color: var(--muted);
   min-width: 0;
+  justify-content: flex-start;
   text-align: left;
 }
 #duration-body .duration-point > .duration-actions:nth-child(2) > button {

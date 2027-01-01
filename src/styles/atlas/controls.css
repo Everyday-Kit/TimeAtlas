@@ -1,10 +1,5 @@
 /* Consistent vector icons and dialog spacing. */
-.atlas-actions .atlas-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--control-gap-normal);
-}
+
 .atlas-button-icon {
   width: var(--control-icon-normal);
   height: var(--control-icon-normal);

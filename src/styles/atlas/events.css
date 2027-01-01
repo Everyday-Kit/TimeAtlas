@@ -203,10 +203,6 @@
   text-align: center;
 }
 #event-education-dialog .atlas-fixed-footer .atlas-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
   gap: var(--control-gap-small);
 }
 .event-education-safety {
@@ -214,17 +210,14 @@
   padding-inline-start: 10px;
 }
 .observation-heading,
-.obs-line,
-.observation .atlas-btn:not(.primary) {
+.obs-line {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--control-gap-normal);
   color: var(--event-heading);
 }
-/* Center action content without centering the observational data rows. */
 .observation .atlas-btn:not(.primary) {
-  justify-content: center;
-  text-align: center;
+  color: var(--event-heading);
 }
 .observation-heading span {
   flex: 1;

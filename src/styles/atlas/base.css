@@ -106,6 +106,15 @@ html {
   font-weight: 600;
   white-space: nowrap;
 }
+/* Align the contents, leaving placement of the action group to its host.
+   Hidden buttons must keep the native hidden display outside dialogs too. */
+.atlas-btn:where(:not([hidden], .atlas-card *, .city-option, .atlas-reorder-entry, .holiday-jump, .next-holiday)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--control-gap-normal);
+}
 /* Keep all city-card click surfaces on their original geometry. */
 .atlas-btn:where(:not(.atlas-card *)) {
   font-size: var(--button-font-size);
