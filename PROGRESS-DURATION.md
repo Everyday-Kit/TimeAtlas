@@ -1,0 +1,11 @@
+# Duration work log
+
+Resume from the last committed stage on main (base a58e493). Run scripts/regression.sh with the prior dist for upgrade coverage. Keep the release atomic on remote main.
+
+## P0 complete
+
+- Read DURATION-TODO, editor models, AGENTS, TODO, design system, calculator, placement, picker, domain, persistence, export and tests. No active root PROGRESS.
+- Full-history 270102-345 baseline. Types passed, 112 unit tests passed, build/20 legacy hashes passed. Entry 190903/72631 bytes raw/gzip, offline 83 resources 1894345/948664. Chromium 158 first paint sample 5 requests 419058/217563, offline duration.py passed including both independent resets. Scratch before screenshots at 320/390/1280. Keep dist for storage upgrade.
+- Remove kindEdit/textEdit/relative and associated Apply/quick actions, keep panel for transfer/errors. Replace legacy seven-option assertions in duration and interaction. Preserve multiline imported data on untouched single-line edits. Patch derived values in place on blur to keep the next click target connected. Absolute values can exceed the relative cap and must not convert on focus.
+- Audit includes elapsed, calendar/card, annual/sky, forecast/clock changes, meetings, eclipse/observation, ruler, summaries. Preserve prose, rates, wall times and v1 lowercase via a separate protocol formatter.
+- Next P1 dropdown, P2 editor, P3 calculator, P4 presentation, P5 validation and report.
