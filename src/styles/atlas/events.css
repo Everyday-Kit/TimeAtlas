@@ -328,3 +328,13 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.event-preview {
+  position: absolute;
+  inset: 4px auto auto 4px;
+  pointer-events: none;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--button-fill-primary);
+  color: var(--button-fill-primary-text);
+  font-size: 12px;
+}

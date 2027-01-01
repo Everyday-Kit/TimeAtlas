@@ -37,7 +37,7 @@ with sync_playwright() as pw:
             const r=b.getBoundingClientRect(), icon=b.querySelector('svg');
             return icon && !b.textContent.trim() && b.getAttribute('aria-label') &&
                 Math.abs(r.width-r.height)<1 && r.width>=24 &&
-                getComputedStyle(b).display==='inline-grid';
+                ['grid','inline-grid'].includes(getComputedStyle(b).display) && getComputedStyle(b).placeItems==='center';
         })""")
         assert tools.nth(1).is_disabled()
         tools.nth(0).click()

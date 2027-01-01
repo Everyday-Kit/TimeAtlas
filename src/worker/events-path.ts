@@ -1,8 +1,18 @@
 import { bessel } from "../domain/bessel";
 import { unproject, project } from "../domain/map-coordinates";
+// Each map owns a worker and its immutable versioned catalog. Never retain a site.
+let current = "",
+  cached: ReturnType<typeof bessel>,
+  line: ReturnType<typeof centerline> | undefined;
 self.onmessage = ({ data }) => {
   const { key, w, h, left, top, zoom, palette, revision } = data;
-  const model = bessel(key);
+  if (key !== current) {
+    current = key;
+    cached = bessel(key);
+    line = cached ? centerline(cached) : undefined;
+  }
+  const model = cached;
+  let calls = 0;
   if (!model) {
     self.postMessage({ revision });
     return;
@@ -14,6 +24,7 @@ self.onmessage = ({ data }) => {
       left + (x + width / 2) / w / zoom,
       top + (y + height / 2) / h / zoom,
     );
+    calls++;
     const m = model!.observer(point);
     const radius = (Math.PI * Math.hypot(width / w, height / h / 2)) / zoom;
     const delta = m
@@ -50,6 +61,10 @@ self.onmessage = ({ data }) => {
       pixels.fill(color, j * w + x, j * w + x + width);
   }
   tile(0, 0, w, h);
+  self.postMessage({ revision, pixels, line, calls }, [pixels.buffer]);
+  line = undefined;
+};
+function centerline(model: NonNullable<ReturnType<typeof bessel>>) {
   // Sample axis intersections with extra resolution near the two limbs.
   const line = [];
   if (model.axis(0)) {
@@ -70,13 +85,9 @@ self.onmessage = ({ data }) => {
         a + ((b - a) * (1 - Math.cos((Math.PI * i) / 1600))) / 2,
       )!;
       const p = project(m);
-      const x = p.x - left;
-      line.push([
-        (x - Math.floor(x)) * w * zoom,
-        (p.y - top) * h * zoom,
-        m.annular,
-      ]);
+      const x = p.x;
+      line.push([x - Math.floor(x), p.y, m.annular]);
     }
   }
-  self.postMessage({ revision, pixels, line }, [pixels.buffer]);
-};
+  return line;
+}

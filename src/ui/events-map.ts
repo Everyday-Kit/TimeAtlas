@@ -68,14 +68,40 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
     const measure = mapSize(canvas, view, request, signal, solar);
     let times = frames;
     let worker: Worker | undefined,
-      busy = false,
-      queued = false;
+      pending = -1,
+      timer = 0,
+      painted = -1;
+    let line: [number, number, boolean][] = [];
+    type Frame = {
+      image: HTMLCanvasElement;
+      left: number;
+      top: number;
+      zoom: number;
+    };
+    let latest: Frame | undefined, worldImage: Frame | undefined;
+    const preview = el(
+      "span",
+      t("Preview · Refining…", "预览 · 正在细化…"),
+      "event-preview",
+    );
+    preview.hidden = true;
+    function blit({ image, left, top, zoom }: Frame) {
+      const { pixelsX: w, pixelsY: h, bounds } = view;
+      const x = left - bounds.left,
+        y = (top - bounds.top) * h * view.zoom;
+      for (const i of [-1, 0, 1]) {
+        const l = Math.round((x + i) * w * view.zoom),
+          r = Math.round((x + i + 1 / zoom) * w * view.zoom);
+        if (l < w && r > 0)
+          ctx.drawImage(image, l, y, r - l, (h * view.zoom) / zoom);
+      }
+    }
     const shades = solar
       ? ["#172944", "#7076ae", "#ff916c", "#f6d260", "#ffffff"]
       : colors;
     if (solar) {
       const loading = showDialogStatus(el("div"), "calculating");
-      world.append(loading);
+      world.append(loading, preview);
       const fail = () => {
         controller.abort();
         map.textContent = t(
@@ -84,34 +110,44 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
         );
       };
       worker = new Worker(pathURL + "?v=" + import.meta.env.VITE_VERSION);
-      signal.addEventListener("abort", () => worker?.terminate(), {
-        once: true,
-      });
+      signal.addEventListener(
+        "abort",
+        () => {
+          clearTimeout(timer);
+          worker?.terminate();
+          latest = worldImage = undefined;
+        },
+        {
+          once: true,
+        },
+      );
       worker.onerror = fail;
       worker.onmessage = ({ data }) => {
-        busy = false;
-        if (!data.pixels) {
-          fail();
-          return;
-        }
-        if (data.revision === view.revision) {
-          loading.remove();
-          if (canvas.width !== view.pixelsX) canvas.width = view.pixelsX;
-          if (canvas.height !== view.pixelsY) canvas.height = view.pixelsY;
-          ctx.putImageData(
+        pending = -1;
+        if (signal.aborted) return;
+        if (!data.pixels) return fail();
+        if (data.line) line = data.line;
+        if (data.revision !== view.revision) return;
+        loading.remove();
+        const image = el("canvas");
+        image.width = view.pixelsX;
+        image.height = view.pixelsY;
+        image
+          .getContext("2d")!
+          .putImageData(
             new ImageData(
               new Uint8ClampedArray(data.pixels.buffer),
-              canvas.width,
+              image.width,
             ),
             0,
             0,
           );
-          overlay(data.line);
-        }
-        if (queued) {
-          queued = false;
-          request();
-        }
+        latest = { image, ...view.bounds, zoom: view.zoom };
+        if (view.zoom === 1) worldImage = latest;
+        ctx.drawImage(image, 0, 0);
+        delete canvas.dataset.preview;
+        preview.hidden = true;
+        overlay(line);
       };
       map.append(
         el(
@@ -178,20 +214,43 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
         parseInt("ff" + hex.slice(5) + hex.slice(3, 5) + hex.slice(1, 3), 16),
       );
       if (worker) {
-        if (busy) {
-          queued = true;
-          return;
+        if (painted === view.revision) return;
+        painted = view.revision;
+        if (canvas.width !== w) canvas.width = w;
+        if (canvas.height !== h) canvas.height = h;
+        clearTimeout(timer);
+        // Reproject immutable coverage only. Coast, axis and observer stay sharp.
+        if (latest) {
+          ctx.fillStyle = "#59636c";
+          ctx.fillRect(0, 0, w, h);
+          ctx.imageSmoothingEnabled = false;
+          if (worldImage && worldImage !== latest) blit(worldImage);
+          blit(latest);
+          canvas.dataset.preview = String(view.revision);
+          preview.hidden = false;
+          overlay(line);
         }
-        busy = true;
-        worker.postMessage({
-          w,
-          h,
-          zoom,
-          palette,
-          revision: view.revision,
-          ...view.bounds,
-          key: new Date(e.peak).toISOString().slice(0, 10),
-        });
+        const revision = view.revision;
+        const send = () => {
+          if (
+            signal.aborted ||
+            revision !== view.revision ||
+            pending === revision
+          )
+            return;
+          pending = revision;
+          worker!.postMessage({
+            w,
+            h,
+            zoom,
+            palette,
+            revision,
+            ...view.bounds,
+            key: new Date(e.peak).toISOString().slice(0, 10),
+          });
+        };
+        if (latest) timer = window.setTimeout(send, 140);
+        else send();
         return;
       }
       const image = ctx.createImageData(w, h),
@@ -244,10 +303,13 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
       });
       if (line.length) {
         ctx.lineWidth = 1.2 * view.ratio;
-        for (const shift of [0, -w * zoom]) {
+        for (const shift of [-w * zoom, 0, w * zoom]) {
           ctx.beginPath();
           let prev = Infinity;
-          for (const [x, y] of line) {
+          const { left, top } = view.bounds;
+          for (const [u, v] of line) {
+            const x = (u - left) * w * zoom,
+              y = (v - top) * h * zoom;
             if (Math.abs(x - prev) > (w * zoom) / 2) ctx.moveTo(x + shift, y);
             else ctx.lineTo(x + shift, y);
             prev = x;
@@ -256,7 +318,7 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
           ctx.stroke();
         }
       }
-      canvas.dataset.drawn = String(view.revision);
+      if (!canvas.dataset.preview) canvas.dataset.drawn = String(view.revision);
       if (site) {
         const { x, y } = view.locate(site);
         ctx.beginPath();
