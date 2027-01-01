@@ -1,6 +1,6 @@
 # Local work calendars
 
-TimeAtlas maps the 112 catalogue IDs to jurisdictions in [holiday-areas.txt](scripts/holiday-areas.txt). Browser or location detection uses the selected catalogue city. No rules are inferred from translated names, UTC offsets, regional clocks or raw GPS. Scotland and Wales are separate data fixtures for UK comparisons. London uses England. Generic clocks can still use their saved weekly schedule and legacy extra rest dates.
+TimeAtlas maps the 112 core IDs to jurisdictions in [holiday-areas.txt](scripts/holiday-areas.txt). Expanded clocks share public policies through the [catalogue routing table](docs/city-data-model.md). Personal overrides remain keyed by the selected locality. Browser or location detection uses the selected catalogue city. No rules are inferred from translated names, UTC offsets, regional clocks or raw GPS. Scotland and Wales are separate data fixtures for UK comparisons. London uses England. Generic clocks can still use their saved weekly schedule and legacy extra rest dates.
 
 ## Coverage and shared policies
 

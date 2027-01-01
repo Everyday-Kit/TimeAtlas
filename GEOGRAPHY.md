@@ -1,5 +1,7 @@
 # World map data and maintenance
 
+Locality points have [separate sources, coordinate conventions and refresh checks](docs/city-data-model.md). The zone boundary polygons do not define administrative parents or the location of a device.
+
 ## Data notice
 
 [Download the derived database](public/zones.bin) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) · [OpenStreetMap copyright](https://www.openstreetmap.org/copyright)

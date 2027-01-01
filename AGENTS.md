@@ -8,6 +8,10 @@
 
 - Main pushes that change only root Markdown, `docs/**`, or the root `LICENSE` skip automatic builds and publishing. Keep production inputs out of those paths; `public/**` (including Markdown/license assets) remains build-relevant. Mixed code/docs changes still trigger quick publishing. Pull requests retain checks; manual workflow dispatch can force a release. Keep the push filter and stale-build guard exclusions in sync. Do not change VERSION for documentation-only work.
 
+## City catalogue
+- Follow [data and refresh](docs/city-data-model.md), [share codes](docs/city-code-spec.md) and [picker ranking](docs/city-search-ranking.md). Keep the public token, current parent, holiday jurisdiction, location point and artwork reference independent. Preserve published tokens, leading zeroes and tombstones. Never rebuild codes from sorted names.
+- Generate only from reviewed local inputs. Reconcile dated inventories before updating lock digests. Keep expanded resources out of ordinary first paint. Load required countries before validating a saved session, imported data or deep link. Verify partial failure, offline upgrades, mixed QR and PNG, local civil dates, bilingual search and paired startup measurements before publishing.
+
 ## Semantic documentation for AI-assisted maintenance
 - Write concise, high-value English comments and documentation that help future human and AI maintainers understand intent, not merely restate implementation. Prioritize core calculations, public contracts, shared components, data formats, non-obvious decisions, compatibility workarounds, and performance/privacy-sensitive paths.
 - Where useful, document why a behavior exists, what must remain true, assumptions and pre/postconditions, edge cases, side effects, dependencies, units, time references, precision/error bounds, algorithm/data provenance, trade-offs, and the conditions for removing a workaround. Record only relevant, verified information; distinguish known guarantees from assumptions and limitations.

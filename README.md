@@ -4,7 +4,8 @@
 
 A standalone, bilingual world clock and meeting planner. The root URL opens the full app with the TimeAtlas icon, language and theme controls. No account, server API, remote font or analytics is required.
 
-- Compare 112 cities, 25 regional clocks and 105 fixed UTC offsets. IANA rules come from the browser. The default group uses your browser location plus New York, London, Sydney, Tokyo and Hong Kong, skipping duplicates.
+- Compare 4,324 locations, 25 regional clocks and 105 fixed UTC offsets. IANA rules come from the browser. The default group uses your browser location plus New York, London, Sydney, Tokyo and Hong Kong, skipping duplicates.
+- Search by name, parent city, pinyin or code, e.g. Guangzhou Tianhe, Łódź or PL12.WI. The 112 core cities are available immediately. The [expanded catalogue](docs/city-data-model.md) is available offline after preparation. [Coverage and measured costs](CITY-REPORT.md).
 - Drag the ruler or use its keyboard controls, tap a clock’s time to set its local date and time or play through time at one step per second. A step is between one minute and one day. Now resumes real time.
 - Select a clock’s name to open **City Details**. Choose **Change** to pick a replacement, then save in **City Details** to apply it. To remove a clock, swipe left or use **Delete** in its details and confirm. The home clock can be changed but cannot be deleted.
 - In **Astronomy → Visibility**, open **Explore Charts** to follow the local sky, inspect supported eclipse stages, compare Moon diameters, or explore planetary and seasonal geometry. **Conditions** shows a single instant. Only **Use Time** changes your clock.
@@ -22,8 +23,9 @@ On the first connected visit, keep the page open until offline readiness is conf
 
 ## 中文使用说明
 
-TimeAtlas 是中英文世界时钟和会议规划工具。默认组包括浏览器所在地、纽约、伦敦、悉尼、东京和香港，自动去重。支持 112 座城市、25 个区域时钟和 105 个固定偏移。
+TimeAtlas 是中英文世界时钟和会议规划工具。默认组包括浏览器所在地、纽约、伦敦、悉尼、东京和香港，自动去重。支持 4,324 个地点、25 个区域时钟和 105 个固定偏移。
 
+- 添加时钟时可搜中文、拼音、波兰语、上级城市或编码，例如「广州天河」「Lodz」「CAN.TH」。离线准备完成后也能搜索。试用[天河、浦东、克拉科夫和维利奇卡的会议链接](https://everyday-kit.github.io/TimeAtlas/?s=1.CAN.TH-SHA.PD-KRK-PL12.WI~hunxc~1o)。
 - 在「城市详情 → 节假日」查看年度假期、调休和数据来源。自定义休息日或工作日按城市跨组共享，点击「应用」后还需保存。设置中开启「显示工作状态」可查看倒计时，播放和极简卡片模式下隐藏。私人日历随设置备份，不进入公开分享。[数据来源与半年更新](HOLIDAYS.md)
 - 点击卡片上的时间可设置当地日期和时间。拖动时间轴或播放时间后，点击「现在」恢复实时模式。按组设置工作日、跨夜时段和休假，选择会议时间并导出日历。
 - 点击城市名或旁边的箭头打开「城市详情」。点击「修改」选择新时钟，回到详情页保存后生效。左滑卡片或在详情页点击「删除」，确认后即可从当前分组移除。当前城市可以修改，不能删除。
@@ -88,10 +90,10 @@ The [v88 baseline](https://github.com/Doc-Weave-Kit/doc-weave-kit.github.io/tree
 The Share dialog offers App Link, Live City Clocks, Fixed Time & Cities and Export PNG. PNG exports support compact or expanded city cards, local start/end times for meetings, and a locally generated QR code for the same fixed-time data (usually a more compact fragment URL). Meeting metadata may be included; private city profiles and device coordinates are excluded. Export uses no remote image or QR service; city artwork and astronomical details use locally available resources. Extremely large selections or links may exceed canvas/QR capacity. The QR implementation is vendored from [Project Nayuki](https://www.nayuki.io/page/qr-code-generator-library) (MIT license retained).
 
 ### Short share links (v1)
-`?s=1.CAN-NYC-LON.huidc.u` uses immutable clock codes, UTC minutes and duration in base 36. The first code is the home clock. Optional positional slots carry flags (12-hour/DST), browser-local IANA zone, title and description; UTF-8 text slots use Base64URL. Empty trailing slots are omitted. See `src/domain/share-codec.ts` and `src/data/share-codes.ts`. Keep existing codes permanently stable. No external shortener or network lookup is used.
+`?s=1.CAN.TH-SHA.PD-KRK-PL12.WI~hunxc~1o` uses immutable clock codes, UTC minutes and duration in base 36. The first code is the home clock. Hyphens separate clocks, a dot introduces a two-character child and tildes separate fields. Regenerate timed links from the earlier pre-launch grammar. See the [code contract](docs/city-code-spec.md). Optional positional slots carry flags (12-hour/DST), browser-local IANA zone, title and description; UTF-8 text slots use Base64URL. Empty trailing slots are omitted. See `src/domain/share-codec.ts` and `src/data/share-codes.ts`. Keep existing codes permanently stable. No external shortener or network lookup is used.
 
 ### QR-only bit protocol (v1)
-PNG QR codes use a separate immutable bit protocol (`#Q` radix-43, `#N` numeric, `#B` URL-safe radix-64). The application chooses the smallest actual QR matrix across representations and mixed-mode segments, preferring stronger error correction at equal size. Ordinary links retain `?s=1.`; legacy JSON links remain readable. The HTTPS scheme and host may be uppercase; the case-sensitive path never changes. No server or redirect is required.
+Expanded clocks use the ordinary share URL in the QR. Core clocks can also use a separate immutable bit protocol (`#Q` radix-43, `#N` numeric, `#B` URL-safe radix-64). The application chooses the smallest actual QR matrix across representations and mixed-mode segments, preferring stronger error correction at equal size. Ordinary links retain `?s=1.`; legacy JSON links remain readable. The HTTPS scheme and host may be uppercase; the case-sensitive path never changes. No server or redirect is required.
 Numeric IDs in `src/data/share-codes.ts` are stable and independent of display order: 0–7 consume 4 bits, 8–23 consume 6, 24–278 consume 10, and 279+ use an extension varint. IDs 160–264 encode quarter-hour fixed UTC offsets arithmetically. Do not reuse IDs. QR shares preserve city order, fixed minute, duration, DST, hour format and optional UTF-8 meeting metadata/local zone. Exact sub-minute legacy timestamps fall back to the original link. See `src/domain/qr-codec.ts` and `src/domain/share-qr.ts`.
 
 The collapsed **Install TimeAtlas** footer guide adapts to iOS Safari/Chrome, Android, desktop Chrome/Edge and macOS Safari. Chromium's native installation prompt is available when the browser emits `beforeinstallprompt`. Installed standalone sessions hide the guide; installation remains optional and does not change saved groups.
