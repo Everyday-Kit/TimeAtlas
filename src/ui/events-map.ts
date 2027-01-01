@@ -310,7 +310,7 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
             key: date,
           });
         };
-        if (latest || pending >= 0) timer = window.setTimeout(send, 140);
+        if (latest || pending >= 0) timer = window.setTimeout(send, 90);
         else send();
         return;
       }

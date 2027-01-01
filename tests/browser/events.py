@@ -100,7 +100,7 @@ with sync_playwright() as pw:
           if(!c.dataset.preview||pixels()===before)return false
           key('Home');await paint()
           if(c.dataset.preview||pixels()!==before)return false
-          key('+');await new Promise(r=>setTimeout(r,148))
+          key('+');await new Promise(r=>setTimeout(r,98))
           key('Home');await paint();await new Promise(r=>setTimeout(r,300))
           return pixels()===before&&!c.dataset.preview
         }""")

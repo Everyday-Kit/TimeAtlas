@@ -75,7 +75,9 @@ with sync_playwright() as pw:
         assert page.evaluate("""()=>{
           const tabs=document.querySelector('.map-bar .astro-tabs').getBoundingClientRect();
           const tools=document.querySelector('.map-tools').getBoundingClientRect();
-          return Math.abs(tabs.top-tools.top)<1 && tools.left>=tabs.right;
+          // At 320px a 28px toolbar is centered alongside 34px tabs.
+          return Math.abs(tabs.top+tabs.height/2-tools.top-tools.height/2)<1 &&
+            tools.left>=tabs.right && tools.right<=innerWidth;
         }"""),width
         assert page.evaluate("""()=>{
           const a=document.querySelector('.day-info .map-city').getBoundingClientRect();
