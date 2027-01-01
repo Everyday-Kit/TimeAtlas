@@ -14,7 +14,7 @@
 
 ## Skyline artwork
 - Follow [Artwork Design System](docs/artwork-design-system.md). Every new opaque skyline motif must have a reviewed filled occlusion path in the same coordinate system as its drawing; preserve genuine openings and keep decorative lines separate. Use the shared SVG mask renderer for cards and PNG exports. Do not move astronomical objects merely to avoid foreground geometry.
-- Validate generated artwork and shared aliases at build time, including actual mask geometry and representative rendered overlap tests. Preserve existing core artwork, responsive offsets and startup/offline budgets during the regional mask remediation tracked in ARTWORK-TODO.md.
+- Validate generated artwork and shared aliases at build time, including actual mask geometry and representative rendered overlap tests. Use the build-only motif contract, add independently chosen solid and clear probes, and run the geometry, download and offline suites described there. Preserve existing core artwork, responsive offsets and startup/offline budgets. Review intentional data changes before updating any fingerprint.
 
 ## Semantic documentation for AI-assisted maintenance
 - Write concise, high-value English comments and documentation that help future human and AI maintainers understand intent, not merely restate implementation. Prioritize core calculations, public contracts, shared components, data formats, non-obvious decisions, compatibility workarounds, and performance/privacy-sensitive paths.

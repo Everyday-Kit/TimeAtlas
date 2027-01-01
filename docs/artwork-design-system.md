@@ -1,6 +1,6 @@
 # Artwork Design System
 
-This is the long-term contract for TimeAtlas outline skyline artwork. The current regional remediation is tracked in ARTWORK-TODO.md; existing noncompliance is not a claim of completed work.
+This is the long-term contract for TimeAtlas outline skyline artwork. See the [regional acceptance record](../ARTWORK-REPORT.md) for measurements, reference drawings and the limits of coverage.
 
 ## Coordinates, layers and responsibility
 
@@ -19,3 +19,16 @@ Check path syntax and finite numbers, geometric bounds, nonempty required fill, 
 Cards and PNG exports must reuse the shared rendering and mask semantics; ensure unique mask IDs, local references and correct clipping during serialization. Check Chromium/WebKit, light/dark, representative viewport sizes, delayed load, fallback, offline cache and updates. Never claim real-device validation without execution. Add regression tests for the original failure and future additions. Preserve core art hashes when work is regional only. Do not increase startup or offline budgets to bypass a gate; measure raw/gzip and relevant interaction costs. Do not add bitmap downloads or new third-party dependencies to solve a path-data defect.
 
 See [city data model](city-data-model.md) for catalogue identity and [control design system](control-design-system.md) for presentation constraints.
+
+## Adding or changing regional art
+
+1. Author a motif in `scripts/city-art.mjs`. Begin each layer with absolute M. Supply a closed `maskPath` for solids. Set `lineOnly: true` exclusively for components such as ripples with no opaque interior. The entire regional skyline must still have a solid. Keep a shared subject in the town table and reference it from the alias table. Compose layers independently in paint order. Keep ground and detail strokes distinct.
+2. Trace clockwise in screen coordinates using the default nonzero rule. Trace back along an arch's underside before closing. Separate solid parts may overlap. A gate against a mountain can show the mountain through its opening without showing the sky. Never cut a counter-wound hole through an unrelated solid. Leave narrow spokes and cables to the shared 2.5-unit stroke mask. A mine frame can legitimately look identical before and after filling narrow beams.
+3. Use the generator subset M/L/H/V/Q/A/Z, relative continuations, decimal numbers and space or sign separation. Arcs have positive radii, zero rotation and horizontal chords with no radii rescaling. Extend the validator and add tests before using other syntax. Check actual quadratic extrema and swept arc bounds. Positive signed area catches empty or reversed contours but cannot certify a self-intersection or a visually correct roof. Inspect the result.
+4. Generate with `node scripts/cities.mjs`. Review the diff and the mapping in both catalogues. Preserve the six original bundle hashes in `tests/fixtures/legacy.sha256`. The individual core, unmasked drawing and pre-release catalogue hashes in `tests/fixtures/artwork-baseline.json` are review locks. Change only the relevant records and expected counts for intentional changes. Do not regenerate locks to silence a failure.
+5. For every distinct drawing add a record in `tests/fixtures/artwork-points.json`. The first array contains solid points, the second openings and exposed sky. Choose points by inspecting visible structure, independently of filled geometry. The first solid is also used for the downloaded PNG probe. Keep samples away from text and antialiasing boundaries. Include overlapping structures, representative holes and structural strokes. Review both exposed and fully hidden sky objects.
+6. Run `npm test`, `npm run build` and the Playwright suites `python tests/browser/artwork.py .`, `python tests/browser/artwork_export.py .` and `python tests/browser/artwork_offline.py .`. These are part of `sh scripts/regression.sh --built`. Append a previous distribution path to that command for an actual worker upgrade. When reviewing an upgrade, verify the first offline CN/PL load and displayed fills, including alias reuse.
+
+## Rasterization boundary
+
+The card, not the illustration rectangle, clips its sky. A standalone image always has a finite raster. For an overflowing outline, extend the serialized viewBox upward by the card headroom divided by the measured SVG scale. Add the same headroom in CSS pixels to the destination height and subtract it from the draw origin. Preserve xMidYMax, the bottom edge, the local mask URL and both computed celestial offsets. Keep the final rounded canvas clip. Do not apply this expansion to unrelated icons. Verify actual decoded downloads, including the space above the original illustration and cards outside the visible scroll area.

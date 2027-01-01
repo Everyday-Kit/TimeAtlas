@@ -110,6 +110,8 @@ A separate proximity check found 3,178 matching administrative keys in the older
 
 ## Artwork
 
+The figures below describe the original city expansion. For the subsequent filled masks, measured pack growth, alias verification and exports, see the [regional artwork acceptance report](ARTWORK-REPORT.md).
+
 Dedicated art wins, followed by an illustrated actual parent and then the current region. All 47 regions have assignments, so the ordinary fallback skyline is unnecessary for a complete pack. Regional motifs identify a representative subject of the region. They do not locate a monument in every town. Namespaces never select a landmark.
 
 The 112 core illustrations remain intact. The 63 requested assignments comprise 31 mainland regional, 16 Polish regional and 16 Polish city assignments. Seven regions and two Polish city assignments reuse core artwork. The new bundle contains 54 lookup entries with 47 distinct paths. Seven Polish regional entries deliberately share city paths. The bundle costs 17,760 bytes raw and 1,972 gzip. These are original path motifs in the existing 360 × 105 outline renderer. No new fonts, bitmap downloads or external SVG resources.
