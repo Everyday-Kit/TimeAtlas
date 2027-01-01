@@ -2,6 +2,11 @@ name: Publish TimeAtlas
 on:
   push:
     branches: [main]
+    paths-ignore:
+      # Root Markdown and docs are not build inputs; public/ assets are.
+      - '*.md'
+      - 'docs/**'
+      - 'LICENSE'
   workflow_dispatch:
     inputs:
       full_validation:
@@ -30,10 +35,19 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: Reject superseded builds
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+        run: |
+          # A docs-only push does not schedule a replacement build. Allow it
+          # to advance main without invalidating an otherwise current artifact.
+          # Keep these exclusions aligned with the push path filter.
+          git diff --exit-code "$GITHUB_SHA" origin/main -- . \
+            ':(exclude,top,glob)*.md' \
+            ':(exclude,top,glob)docs/**' \
+            ':(exclude,top)LICENSE'
       - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deploy
