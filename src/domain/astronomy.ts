@@ -8,6 +8,8 @@ type Vector = { x: number; y: number; z: number; t: Time };
 type Rotation = { rot: number[][] };
 type Quarter = { quarter: number; time: { date: Date } };
 interface Ephemeris {
+  HelioVector(body: string, time: Time): Vector;
+  Rotation_EQJ_ECL(): Rotation;
   AngleBetween(a: Vector, b: Vector): number;
   SearchMaxElongation(
     body: string,
@@ -236,10 +238,15 @@ const moonPhaseEvents = cache<string, number | null>(128);
 export function nextMoonPhase(ms: number, angle: 0 | 180): number | null {
   check(ms);
   const start = Math.floor(ms / day) * day;
-  const search = (from: number) => moonPhaseEvents(angle + "/" + from, () => {
-    const event = globalThis.Astronomy.SearchMoonPhase(angle, utcDate(from), 35);
-    return event ? +event.date : null;
-  });
+  const search = (from: number) =>
+    moonPhaseEvents(angle + "/" + from, () => {
+      const event = globalThis.Astronomy.SearchMoonPhase(
+        angle,
+        utcDate(from),
+        35,
+      );
+      return event ? +event.date : null;
+    });
   const event = search(start);
   if (event === null) return null;
   if (event > ms) return event;

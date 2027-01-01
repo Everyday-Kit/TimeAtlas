@@ -1,3 +1,4 @@
+import { orbit } from "../domain/event-geometry";
 import { moonSize, pair, stages } from "../domain/event-geometry";
 import { disk } from "../domain/sky";
 import type { EventRow } from "../domain/events-model";
@@ -184,4 +185,81 @@ export function figure(e: EventRow, site: Site | undefined, data: Series) {
     };
   }
   return { title, mount };
+}
+
+export function overhead(e: EventRow, box: HTMLElement, caption: HTMLElement) {
+  const bodies = [
+    "Earth",
+    ...(e.type === "conjunction" ? ["Venus", "Jupiter"] : [e.subtype]),
+  ];
+  const plot = svg("svg", {
+    viewBox: "0 0 320 208",
+    role: "img",
+    "aria-label": t("Heliocentric Positions", "日心位置"),
+  });
+  const legend = el("div", "", "view-legend");
+  box.append(plot);
+  caption.append(
+    legend,
+    el(
+      "p",
+      t(
+        "Geometric positions in AU, viewed from north of the J2000 ecliptic. +X right, +Y up. Radius compressed by square root. Symbols enlarged. Projected angles differ from sky angles.",
+        "几何位置以天文单位计，从 J2000 黄道北侧俯视。+X 向右，+Y 向上。半径按平方根压缩，符号放大。投影夹角与天空角距不同。",
+      ),
+      "event-reference",
+    ),
+  );
+  const colors = [blue, "#c76f50", "#8b74bc"];
+  const scale =
+    86 /
+    Math.sqrt(
+      Math.max(
+        1.1,
+        ...bodies.map((b) => {
+          const p = orbit(b, e.peak);
+          return Math.hypot(p.x, p.y) * 1.05;
+        }),
+      ),
+    );
+  return (at: number) => {
+    plot.replaceChildren(
+      svg("path", {
+        d: "M60 104H260M160 8V200",
+        stroke: "currentColor",
+        opacity: 0.24,
+      }),
+      svg("circle", { cx: 160, cy: 104, r: 6, fill: gold }),
+    );
+    legend.replaceChildren();
+    const entry = (name: string, color: string) => {
+      const text = el("span", name),
+        swatch = el("i");
+      swatch.style.background = color;
+      text.prepend(swatch);
+      legend.append(text);
+    };
+    entry(t("Sun", "太阳"), gold);
+    bodies.forEach((b, i) => {
+      const { x, y, z } = orbit(b, at),
+        k = scale / Math.sqrt(Math.hypot(x, y)),
+        color = colors[i]!;
+      plot.append(
+        svg("circle", {
+          cx: 160 + x * k,
+          cy: 104 - y * k,
+          r: 4,
+          fill: color,
+          stroke: "var(--paper)",
+        }),
+      );
+      entry(
+        (i ? body(b) : t("Earth", "地球")) +
+          " " +
+          Math.hypot(x, y, z).toFixed(3) +
+          " AU",
+        color,
+      );
+    });
+  };
 }

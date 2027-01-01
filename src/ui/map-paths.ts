@@ -74,3 +74,23 @@ export function marker(
   ctx.strokeStyle = "white";
   ctx.stroke();
 }
+export function blit(
+  view: Viewport,
+  ctx: CanvasRenderingContext2D,
+  {
+    image,
+    left,
+    top,
+    zoom,
+  }: { image: HTMLCanvasElement; left: number; top: number; zoom: number },
+) {
+  const { pixelsX: w, pixelsY: h, bounds } = view;
+  const x = left - bounds.left,
+    y = (top - bounds.top) * h * view.zoom;
+  for (const i of [-1, 0, 1]) {
+    const l = Math.round((x + i) * w * view.zoom),
+      r = Math.round((x + i + 1 / zoom) * w * view.zoom);
+    if (l < w && r > 0)
+      ctx.drawImage(image, l, y, r - l, (h * view.zoom) / zoom);
+  }
+}

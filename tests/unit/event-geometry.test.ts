@@ -84,3 +84,48 @@ test("renderable shadow and disk contacts, unverified and grazing stages suppres
     );
   }
 });
+
+import { orbit } from "../../src/domain/event-geometry";
+import { conditions, geometry } from "../../src/domain/conditions";
+import { sample } from "../../src/domain/observation-sky";
+import { assess } from "../../src/domain/observation-rating";
+test("heliocentric geometric vectors against Moshier J2000 and geographic tiles against direct observation", () => {
+  let worst = 0,
+    delta = 0,
+    count = 0,
+    relative = 0;
+  for (const ref of refs) {
+    const at = Date.UTC(ref.year, 5, 4, 1);
+    for (const [body, [a, b, c]] of Object.entries(ref.orbit)) {
+      const { x, y, z } = orbit(body, at);
+      const err = Math.hypot(x - a, y - b, z - c);
+      worst = Math.max(worst, err);
+      relative = Math.max(relative, err / Math.hypot(a, b, c));
+    }
+    for (const e of [
+      event("opposition", "Neptune", at),
+      event("conjunction", "Venus-Jupiter", at),
+      { ...event("elongation", "Mercury", at), east: true },
+      event("meteor", "PER", at),
+    ]) {
+      const f = conditions(e, at);
+      for (const lat of [-90, -66, -1, 0, 23, 67, 90])
+        for (const lon of [-180, -90, 0, 48, 120, 180]) {
+          const p = { lat, lon },
+            a = geometry(f, p),
+            b = sample(e, p, at);
+          delta = Math.max(
+            delta,
+            Math.abs(a.altitude - b.altitude),
+            Math.abs(a.sun - b.sun),
+            Math.abs((a.second?.altitude ?? 0) - (b.second?.altitude ?? 0)),
+            Math.abs((a.moon ?? 0) - (b.moon ?? 0)),
+          );
+          assert.equal(assess(e, a).stars, assess(e, b).stars);
+          count++;
+        }
+    }
+  }
+  console.log({ worst, relative, delta, count });
+  assert.ok(delta < 0.001 && relative < 0.001);
+});

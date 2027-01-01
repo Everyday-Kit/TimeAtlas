@@ -75,3 +75,12 @@ export function stages(e: EventRow, site: Site) {
     };
   }
 }
+
+// Geometric heliocentric AU, not apparent light-time-corrected directions.
+// Rotate all bodies to the same fixed mean J2000 ecliptic before dropping Z.
+export function orbit(body: string, at: number) {
+  return Astronomy.RotateVector(
+    Astronomy.Rotation_EQJ_ECL(),
+    Astronomy.HelioVector(body, new Date(at)),
+  );
+}

@@ -1,4 +1,4 @@
-import { figure } from "./event-figures";
+import { figure, overhead } from "./event-figures";
 import { earth } from "./event-earth";
 import { el, button } from "./elements";
 import { svg, t, $ } from "./dom";
@@ -79,8 +79,10 @@ export function explore(
       sync,
     );
     const play = button("", () => {
-      if (clock.playing()) clock.stop();
-      else {
+      if (clock.playing()) {
+        clock.stop();
+        render();
+      } else {
         if (state.instant >= end) state.instant = start;
         clock.play();
       }
@@ -120,7 +122,7 @@ export function explore(
     if (!p.lockedShare)
       controls.append(
         button(t("Use Time", "使用此时间"), () => {
-          p.selectTime(state.instant);
+          p.selectTime(+range.value);
           $("events-dialog").close();
         }),
       );
@@ -180,6 +182,11 @@ export function explore(
         ? []
         : [t("Altitude", "高度"), t("Sky Path", "天空轨迹")];
     if (diagram) views.push(diagram.title);
+    const planet = ["conjunction", "elongation", "opposition"].includes(e.type);
+    const orbits = t("Solar System", "太阳系"),
+      conditions = t("Conditions", "观测条件");
+    if (planet) views.push(orbits);
+    if (planet || e.type === "meteor") views.push(conditions);
     if (e.type === "season") views.push(t("Daylight", "昼夜"));
     if (e.type === "solar")
       tabs.before(
@@ -208,8 +215,16 @@ export function explore(
       );
       const controller = new AbortController();
       dispose = () => controller.abort();
-      if (e.type === "season") {
-        draw = earth(box, caption, site, controller.signal);
+      const fixed = views[index] === conditions;
+      if (fixed) clock.stop();
+      play.disabled = speed.disabled = fixed;
+      if (views[index] === orbits) {
+        draw = overhead(e, box, caption);
+        render();
+        return;
+      }
+      if (e.type === "season" || fixed) {
+        draw = earth(box, caption, site, controller.signal, e, data);
         render();
         return;
       }

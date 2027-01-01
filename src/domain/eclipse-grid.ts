@@ -2,14 +2,15 @@ import type { Viewport } from "./projection";
 export const tileBytes = 128 * 64 * 4;
 // Density is bucketed in backing pixels per world. A square in normalized
 // coordinates is 2:1 in the raster. Round shared edges only at composition.
-export function grid(date: string, view: Viewport) {
+export function grid(date: string, view: Viewport, level?: number) {
   const { left, right, top, bottom } = view.bounds;
   const n =
+    level ??
     2 **
-    Math.max(
-      1,
-      Math.min(5, Math.round(Math.log2((view.pixelsX * view.zoom) / 256))),
-    );
+      Math.max(
+        1,
+        Math.min(5, Math.round(Math.log2((view.pixelsX * view.zoom) / 256))),
+      );
   const cells = new Map<
     string,
     { id: string; left: number; top: number; zoom: number; priority: number }
@@ -21,7 +22,7 @@ export function grid(date: string, view: Viewport) {
   )
     for (let x = Math.floor(left * n); x < Math.ceil(right * n); x++) {
       const u = (x + n) % n,
-        id = [date, "gsfc1", n, u, y].join("/");
+        id = [date, "grid1", n, u, y].join("/");
       cells.set(id, {
         id,
         left: u / n,

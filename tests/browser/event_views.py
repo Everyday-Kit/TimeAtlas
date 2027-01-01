@@ -52,6 +52,20 @@ with sync_playwright() as pw:
                 view.locator('.astro-tabs button').nth(2).click()
                 view.locator('svg[role=img] circle').first.wait_for()
                 assert view.locator('.view-output').inner_text()
+            if kind in ('elongation','opposition','meteor','conjunction'):
+                if kind!='meteor':
+                    view.locator('.astro-tabs button').nth(-2).click()
+                    assert view.locator('svg[role=img] circle').count()>=3
+                view.locator('.astro-tabs button').last.click()
+                canvas=view.locator('canvas[data-drawn]')
+                canvas.wait_for()
+                old=canvas.get_attribute("data-drawn")
+                view.locator('input[type=range]').press('ArrowLeft')
+                view.locator(f'canvas[data-drawn="{int(old)-60000}"]').wait_for()
+                canvas.press('+')
+                canvas.press('ArrowRight')
+                canvas.press('Home')
+                canvas.wait_for()
             toggle.click()
             assert not chart.count()
         pick_option(p.locator('#events-filter'),'season')

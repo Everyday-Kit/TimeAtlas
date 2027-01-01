@@ -5,7 +5,7 @@ import type { EventRow } from "../domain/events";
 import type { Site } from "../domain/types";
 import { mapInput, mapToolsMarkup } from "./map-input";
 import { mapSize } from "./map-size";
-import { coastlines, paintCoast, marker } from "./map-paths";
+import { blit, coastlines, paintCoast, marker } from "./map-paths";
 import { t } from "./dom";
 import { dropdown } from "./dropdown";
 import { el } from "./elements";
@@ -85,17 +85,6 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
       "event-preview",
     );
     preview.hidden = true;
-    function blit({ image, left, top, zoom }: Frame) {
-      const { pixelsX: w, pixelsY: h, bounds } = view;
-      const x = left - bounds.left,
-        y = (top - bounds.top) * h * view.zoom;
-      for (const i of [-1, 0, 1]) {
-        const l = Math.round((x + i) * w * view.zoom),
-          r = Math.round((x + i + 1 / zoom) * w * view.zoom);
-        if (l < w && r > 0)
-          ctx.drawImage(image, l, y, r - l, (h * view.zoom) / zoom);
-      }
-    }
     const shades = solar
       ? ["#172944", "#7076ae", "#ff916c", "#f6d260", "#ffffff"]
       : colors;
@@ -272,12 +261,12 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
           ctx.fillStyle = "#59636c";
           ctx.fillRect(0, 0, w, h);
           ctx.imageSmoothingEnabled = false;
-          if (worldImage) blit(worldImage);
+          if (worldImage) blit(view, ctx, worldImage);
           if (zoom > 1) {
             // At most one small tile in flight. Retain it across reversals.
-            for (const cell of grid(date, view)) {
+            for (const cell of grid("gsfc1/" + date, view)) {
               const hit = tiles.get(cell.id);
-              if (hit) blit(hit);
+              if (hit) blit(view, ctx, hit);
               else if (!tilePending) {
                 tilePending = true;
                 pending = view.revision;
@@ -293,7 +282,7 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
               }
             }
           }
-          if (latest !== worldImage || zoom === 1) blit(latest);
+          if (latest !== worldImage || zoom === 1) blit(view, ctx, latest);
           canvas.dataset.preview = String(view.revision);
           preview.hidden = false;
           overlay(line);

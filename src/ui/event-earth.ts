@@ -1,3 +1,6 @@
+import { conditionLayer } from "./condition-layer";
+import type { EventRow } from "../domain/events-model";
+import type { Series } from "../domain/event-series";
 import { subsolar } from "../domain/astronomy";
 import { sunlight } from "../domain/solar-light";
 import { mapInput, mapToolsMarkup } from "./map-input";
@@ -13,29 +16,38 @@ export function earth(
   caption: HTMLElement,
   site: Site | undefined,
   signal: AbortSignal,
+  e: EventRow,
+  data: Series,
 ) {
+  const season = e.type === "season";
   const toolbar = el("div", "", "event-bar"),
     world = el("div", "", "event-world"),
     canvas = el("canvas"),
     output = el("div");
   toolbar.innerHTML = mapToolsMarkup;
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", t("Geometric Daylight", "几何昼夜"));
+  canvas.setAttribute(
+    "aria-label",
+    season
+      ? t("Geometric Daylight", "几何昼夜")
+      : t("Instant Conditions", "当前时刻观测条件"),
+  );
   world.append(canvas);
   box.append(toolbar, world);
   const loading = showDialogStatus(el("div"), "calculating");
   world.append(loading);
-  caption.append(
-    output,
-    el(
-      "p",
-      t(
-        "Gold · Sun above 0°. Lines · Equator and approximate tropics (±23.44°). Polar day or night where a parallel stays entirely lit or dark over one rotation at fixed declination. Refraction and the solar disk can make observed equinox daylight longer than 12 hours.",
-        "金色为太阳中心高于 0°。横线为赤道和近似回归线（±23.44°）。固定赤纬下，整条纬线全亮或全暗对应极昼或极夜。折射与太阳视圆面会使二分日实测白昼超过 12 小时。",
+  if (season)
+    caption.append(
+      output,
+      el(
+        "p",
+        t(
+          "Gold · Sun above 0°. Lines · Equator and approximate tropics (±23.44°). Polar day or night where a parallel stays entirely lit or dark over one rotation at fixed declination. Refraction and the solar disk can make observed equinox daylight longer than 12 hours.",
+          "金色为太阳中心高于 0°。横线为赤道和近似回归线（±23.44°）。固定赤纬下，整条纬线全亮或全暗对应极昼或极夜。折射与太阳视圆面会使二分日实测白昼超过 12 小时。",
+        ),
+        "event-reference",
       ),
-      "event-reference",
-    ),
-  );
+    );
   let at = 0,
     frame = 0,
     visible: Awaited<ReturnType<typeof coastlines>> | undefined;
@@ -57,10 +69,21 @@ export function earth(
         world.textContent = t("Map unavailable.", "地图不可用。");
     });
   const ctx = canvas.getContext("2d")!;
+  const layer = season
+    ? undefined
+    : conditionLayer(e, data, view, ctx, caption, request, signal);
   function draw() {
     frame = 0;
     if (!visible || !measure()) return;
     loading.remove();
+    if (layer) {
+      const ready = layer(at);
+      paintCoast(ctx, view, visible);
+      if (site) marker(ctx, view, site);
+      if (ready) canvas.dataset.drawn = String(at);
+      else delete canvas.dataset.drawn;
+      return;
+    }
     const sun = subsolar(at),
       light = sunlight(sun);
     output.textContent =
