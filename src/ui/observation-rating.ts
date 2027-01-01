@@ -116,20 +116,27 @@ export function starIcons(count: number) {
 }
 
 export function calendarRating(root: HTMLElement, value: Assessment | Error | undefined) {
-  let label: string;
-  if (!value) label = t("Calculating…", "计算中…");
-  else if (value instanceof Error) label = t("Rating Unavailable", "评分失败");
-  else if (value.stars === undefined)
-    label = value.status === "na" ? t("Not Applicable", "不适用") : t("Unable to Assess", "无法评估");
-  else label = value.status === "hidden"
-    ? t("Not Visible", "无法观测")
-    : value.stars + "/5";
-  root.dataset.status = !value ? "pending" : value instanceof Error ? "failed" : value.status;
-  root.dataset.stars = value && !(value instanceof Error) && value.stars !== undefined ? String(value.stars) : "";
   root.replaceChildren();
-  if (value && !(value instanceof Error) && value.stars !== undefined)
-    root.append(starIcons(value.stars));
-  else root.append(el("span", "—", "event-rating-placeholder"));
+  root.dataset.stars = "";
+  if (!value) {
+    // The rating row reserves its height; no hidden placeholder DOM is needed.
+    root.dataset.status = "pending";
+    root.removeAttribute("aria-label");
+    return;
+  }
+  const failed = value instanceof Error;
+  const stars = failed ? undefined : value.stars;
+  root.dataset.status = failed ? "failed" : value.status;
+  let label: string;
+  if (stars !== undefined) {
+    root.dataset.stars = String(stars);
+    root.append(starIcons(stars));
+    label = !failed && value.status === "hidden" ? t("Not Visible", "无法观测") : stars + "/5";
+  } else {
+    root.append(el("span", "—", "event-rating-placeholder"));
+    label = failed ? t("Rating Unavailable", "评分失败")
+      : value.status === "na" ? t("Not Applicable", "不适用") : t("Unable to Assess", "无法评估");
+  }
   root.append(el("span", label));
   root.setAttribute("aria-label", t("Observing Rating", "观测推荐指数") + " · " + label);
 }

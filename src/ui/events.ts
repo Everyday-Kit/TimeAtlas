@@ -313,16 +313,16 @@ function mountEvents(
       b.type = "button";
       b.dataset.type = e.type;
       b.dataset.eventId = e.id;
+      const eventTitle = title(e);
       const heading = el("strong", "", "event-name");
-      heading.append(eventIcon(e), el("span", title(e)));
+      heading.append(eventIcon(e), el("span", eventTitle));
       const score = el("span", "", "event-rating");
       score.dataset.status = "pending";
-      score.append(el("span", "—", "event-rating-placeholder"), el("span", t("Calculating…", "计算中…")));
       const level = eventImportance(e);
       const importance = el("span", level === 3 ? t("Major", "重大")
         : level === 2 ? t("Notable", "重要") : t("Routine", "常规"), "event-importance");
       importance.dataset.level = String(level);
-      importance.setAttribute("aria-label", t("Importance", "重要程度") + " · " + importance.textContent);
+      importance.title = t("Importance", "重要程度");
       // Keep the static classification outside the asynchronously replaced score.
       const ratingLine = el("span", "", "event-rating-line");
       ratingLine.append(score, importance);
@@ -337,9 +337,9 @@ function mountEvents(
       const about = button(
         t("About", "了解"),
         () => {
-          openEventEducation(p.openDialog, e, title(e), about, signal, visibility);
+          openEventEducation(p.openDialog, e, eventTitle, about, signal, visibility);
         },
-        t("About", "了解") + " · " + title(e),
+        t("About", "了解") + " · " + eventTitle,
       );
       about.classList.add("event-about");
       entry.append(b, about);
@@ -347,7 +347,6 @@ function mountEvents(
     }
     arrange();
     if (view === 0) {
-      if (entries.length) ratingStatus.textContent = t("Calculating observing ratings…", "正在计算观测评分…");
       startRatings();
     }
   }
