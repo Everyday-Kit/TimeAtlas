@@ -3,13 +3,22 @@ import { controlIcon, svg } from "./dom";
 import { el } from "./elements";
 import { placement, type PanelSize } from "./dropdown-placement";
 
+type Icon = () => SVGElement;
 type Choice = {
+  icon?: Icon;
   value: string;
   label: string;
   disabled?: boolean;
   short?: string;
 };
-type Settings = PanelSize & { input?: HTMLInputElement; divider?: boolean };
+type Settings = PanelSize & { input?: HTMLInputElement; divider?: boolean; icon?: Icon; compact?: boolean };
+function decoration(factory: Icon) {
+  const icon = factory();
+  icon.classList.add("drop-icon");
+  icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("focusable", "false");
+  return icon;
+}
 let dismiss: (() => void) | undefined;
 
 function chevron() {
@@ -34,7 +43,17 @@ export function dropdown(
   trigger.type = "button";
   anchor.classList.add("atlas-drop");
   anchor.classList.toggle("drop-divided", !!input || !!settings.divider);
+  if (settings.compact) anchor.classList.add("drop-compact");
   if (input) {
+    const label = el("label", "", "drop-edit");
+    input.before(label);
+    label.append(input);
+    input.addEventListener("focus", () => input.select());
+    // WebKit may blur to body before a button click. Move focus inside
+    // the combo first, so focusout cannot commit pending free text.
+    trigger.onpointerdown = () => {
+      if (!input.disabled && !trigger.disabled) trigger.focus({ preventScroll: true });
+    };
     trigger.classList.add("drop-toggle");
     trigger.replaceChildren(chevron());
   } else trigger.replaceChildren(caption, chevron());
@@ -48,10 +67,15 @@ export function dropdown(
   }
   const empty = !items.some((i) => !i.disabled);
   trigger.setAttribute("aria-disabled", String(empty));
-  function write(next: string) {
+  function write(next: string, text?: string, icon?: Icon) {
     trigger.value = next;
     const item = items.find((i) => i.value === next);
-    if (!input) {
+    const host = input?.parentElement ?? anchor;
+    host.querySelector(":scope > .drop-icon")?.remove();
+    const factory = icon ?? settings.icon ?? item?.icon;
+    if (factory) host.prepend(decoration(factory));
+    if (input) input.value = text ?? item?.label ?? input.value;
+    else {
       caption.textContent = item?.short ?? item?.label ?? "";
       trigger.title = item?.label ?? "";
       trigger.setAttribute("aria-description", trigger.title);
@@ -61,7 +85,7 @@ export function dropdown(
   let close: ((focus?: boolean) => void) | undefined;
   trigger.onclick = () => (close ? close(true) : open());
   function start(e: KeyboardEvent) {
-    if (e.isComposing || e.ctrlKey || e.metaKey || empty) return;
+    if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || empty) return;
     const type = !input && e.key.length === 1 && e.key !== " ";
     if (
       type ||
@@ -86,9 +110,12 @@ export function dropdown(
     panel.id = "atlas-listbox";
     panel.setAttribute("role", "listbox");
     panel.setAttribute("aria-label", control.getAttribute("aria-label") ?? "");
-    const selected = input?.value ?? trigger.value;
+    if (settings.compact) panel.classList.add("drop-compact");
+    // Display text can be localized, edited, or equal to an unrelated preset.
+    const selected = trigger.value;
     const rows = items.map((item, i) => {
       const row = el("div", item.label);
+      if (item.icon) row.prepend(decoration(item.icon));
       row.id = "atlas-choice-" + i;
       row.dataset.value = item.value;
       row.title = item.label;
@@ -145,7 +172,7 @@ export function dropdown(
         !rect ||
         !anchor.isConnected ||
         !anchor.getClientRects().length ||
-        trigger.disabled ||
+        trigger.disabled || input?.disabled ||
         (dialog && !dialog.open)
       ) {
         close?.();
@@ -182,9 +209,9 @@ export function dropdown(
     dismiss = close;
     function choose(i: number) {
       const item = items[i]!;
-      if (item.disabled || !close) return;
+      if (item.disabled || trigger.disabled || input?.disabled || !close) return;
       close(true);
-      if (item.value === selected) return;
+      if (item.value === selected && (!input || input.value === item.label)) return;
       write(item.value);
       trigger.dispatchEvent(new Event("change", { bubbles: true }));
     }
@@ -225,7 +252,7 @@ export function dropdown(
           close?.();
           return;
         }
-        if (e.isComposing || e.ctrlKey || e.metaKey) return;
+        if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey) return;
         if (e.key === "Escape") close?.(true);
         else if (e.key === "Enter" || e.key === " ") choose(active);
         else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {

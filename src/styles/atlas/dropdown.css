@@ -124,3 +124,62 @@ button.atlas-drop,
     background: var(--soft);
   }
 }
+
+/* The combo's label owns the editable area. Only the arrow opens the list. */
+.atlas-drop .drop-edit,
+.drop-panel [role="option"]:has(.drop-icon) {
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap-normal);
+  min-width: 0;
+}
+.atlas-drop .drop-edit {
+  padding-inline-start: var(--field-inline-inset);
+  cursor: text;
+}
+.atlas-drop .drop-edit input,
+.atlas-drop .drop-toggle {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  border: none;
+  outline: none;
+  font: inherit;
+  font-size: var(--field-font-size);
+  font-weight: var(--field-font-weight);
+  line-height: var(--field-line-height);
+}
+.atlas-drop .drop-edit input {
+  flex: 1;
+  height: 100%;
+  text-overflow: ellipsis;
+}
+.atlas-drop:has(> .drop-icon) {
+  grid-template-columns: auto minmax(0, 1fr) var(--drop-end);
+}
+.drop-icon {
+  flex: none;
+  width: var(--control-icon-normal);
+  height: var(--control-icon-normal);
+  align-self: center;
+  color: inherit;
+  pointer-events: none;
+}
+.atlas-drop > .drop-icon {
+  margin-inline: var(--field-inline-inset) var(--control-gap-normal);
+}
+.drop-icon + .drop-caption {
+  padding-inline-start: 0;
+}
+.drop-compact .drop-icon {
+  width: var(--control-icon-small);
+  height: var(--control-icon-small);
+}
+.atlas-drop.drop-compact {
+  min-height: var(--button-height-small);
+}
+.atlas-drop:has(input:disabled) {
+  opacity: var(--control-disabled-opacity);
+}
