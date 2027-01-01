@@ -19,7 +19,7 @@ The paired Clock Format / Offset Basis settings use concise English labels (24-H
 
 ## Dialog heading
 
-Use shared `.atlas-dialog-header`, 18px/600 title, line-height 1.25, 8px uniform padding, 28px square close button with 16px icon. Minimum single-line height 45px including separator; never set a fixed header height. Keep fixed header/footer and independent body scrolling. Use the shared `--dialog-chrome-spacing` (8px) for all four sides and action gaps, including narrow screens. Do not change the body inset to match it; body spacing remains responsive and feature-specific.
+Use shared `.atlas-dialog-header`, 18px/600 title, line-height 1.25, 8px top/right/bottom padding, body-aligned left inset, 28px square close button with 16px icon. Minimum single-line height 45px including separator; never set a fixed header height. Keep fixed header/footer and independent body scrolling. Use the shared `--dialog-chrome-spacing` (8px) for the top, right, bottom and action gap. The title starts at the body's `--dialog-inline-inset` (normally 22px, 16px at widths up to 360px, and 14px in the date picker). Keep body spacing unchanged and preserve the close button's equal top/right/bottom inset.
 
 ## Fixed dialog footer
 

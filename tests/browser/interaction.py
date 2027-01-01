@@ -26,9 +26,14 @@ with sync_playwright() as pw:
    dialog=p.locator(selector)
    header=dialog.locator('.atlas-dialog-header')
    footer=dialog.locator(':scope > .atlas-fixed-footer')
-   for side in ('left','right','top','bottom'):
+   for side in ('right','top','bottom'):
     expect(header).to_have_css('padding-'+side,'8px')
+   for side in ('left','right','top','bottom'):
     expect(footer).to_have_css('padding-'+side,'8px')
+   body=dialog.locator('.atlas-dialog-body')
+   body_inset=body.evaluate("e=>getComputedStyle(e).paddingLeft")
+   expect(header).to_have_css('padding-left',body_inset)
+   assert abs(header.locator('h2').bounding_box()['x']-body.bounding_box()['x']-float(body_inset.removesuffix('px')))<1
    expect(header).to_have_css('column-gap','8px')
    expect(header.locator('h2')).to_have_css('font-size','18px')
    close=header.locator('.atlas-dialog-x').bounding_box()

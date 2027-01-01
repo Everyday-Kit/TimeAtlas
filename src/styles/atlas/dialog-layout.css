@@ -22,6 +22,7 @@
   min-height: calc(var(--button-height-small) + 2 * var(--dialog-chrome-spacing) + 1px);
   gap: var(--dialog-chrome-spacing);
   padding: var(--dialog-chrome-spacing);
+  padding-inline-start: var(--dialog-inline-inset);
   border-bottom: 1px solid var(--line);
   background: var(--paper);
 }
