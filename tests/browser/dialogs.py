@@ -24,6 +24,16 @@ GEOMETRY = """d => {
     if(close)check(rect(close).height===28 && rect(close).width===28 && close.ariaLabel===(document.documentElement.lang==='zh-CN'?'关闭':'Close'),'close');
     check(css(body).padding==='14px' && rect(body).height>0 && fits(body),'body '+body.clientWidth+'/'+body.scrollWidth);
     check(fits(d) && fits(header),'overflow');
+    // Share actions and the education footer center the icon/label as one unit.
+    const centered = d.querySelectorAll(
+      d.id==='share-dialog' ? '.atlas-share-actions .atlas-btn' :
+      d.id==='event-education-dialog' ? '.atlas-fixed-footer .atlas-btn' : ':not(*)');
+    for(const b of centered){
+      const style=css(b);
+      check(style.justifyContent==='center' && style.alignItems==='center' &&
+        style.textAlign==='center','centered action '+(b.id||b.textContent));
+      if(rect(b).height)check(fits(b),'action overflow '+b.id);
+    }
     // Measure actual visible content, not merely the shell's declared padding.
     // Ignore centered loading placeholders and empty/hidden nodes.
     const originalScroll = body.scrollTop;

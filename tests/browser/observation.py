@@ -69,6 +69,12 @@ with sync_playwright() as pw:
     assert panel.locator(".obs-summary").is_visible()
     assert panel.locator(".obs-window .obs-rating svg path").count() == 6
 
+    def check_action_alignment():
+        assert panel.locator('.observation-heading .atlas-btn:not(.primary), .obs-location .atlas-btn:not(.primary), .obs-actions .atlas-btn:not(.primary)').evaluate_all("""buttons => buttons.length > 0 && buttons.every(b => {
+          const s = getComputedStyle(b);
+          return s.justifyContent === 'center' && s.alignItems === 'center' && s.textAlign === 'center';
+        })""")
+
     def check_contrast():
         assert panel.locator(".obs-window .obs-use").evaluate(r"""e=>{
           const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((sum,v,i)=>{
@@ -80,6 +86,7 @@ with sync_playwright() as pw:
         }""")
 
     check_contrast()
+    check_action_alignment()
     assert panel.locator(".obs-actions button").first.evaluate(
         "e=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1"
     )
@@ -137,6 +144,7 @@ with sync_playwright() as pw:
     panel.locator(".obs-window").wait_for()
     print("cached full Moon ms", p.evaluate("Math.round(elapsed)"))
     check_contrast()
+    check_action_alignment()
     assert "建议观测时段" in panel.inner_text()
     assert "授权精确地理定位" in panel.inner_text()
     assert p.locator("#events-body").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
