@@ -86,7 +86,8 @@
   font-weight: 500;
 }
 .picker-days .outside {
-  color: var(--muted);
+  /* De-emphasize adjacent months without dimming the selected date or its hit area. */
+  color: color-mix(in srgb, var(--muted) 88%, var(--paper));
   background: transparent;
 }
 .picker-days [aria-current="date"] {

@@ -37,6 +37,10 @@ The shared 14px body inset is the only outer content spacing. The first and last
 
 Use shared `.atlas-fixed-footer` on direct dialog children: 8px uniform padding, 8px action gap, opaque background and a 1px top separator. A single row of 34px buttons yields a 51px footer; allow growth when content needs it. Use the shared `--dialog-footer-button-width` (clamp(64px, 20vw, 80px)) and 4px padding; long labels may grow to fit. Use `.atlas-footer-split` and `.atlas-footer-group` for left auxiliary and right primary actions. Final dialog actions live outside the scrolling body; genuine body-local actions and dialogs without a footer retain their semantics.
 
+## Calendar date controls
+
+The shared Date and DateTime picker displays the same localized year in its trigger and options (2027年 in Chinese; 2027 in English). Adjacent-month day numbers blend the muted foreground toward the paper background; preserve the selected date, today outline and disabled states. Calendar entry start/end dates use equal-width columns with aligned labels and triggers, retaining complete dates and allowing wrapping on narrow screens.
+
 ## Time ruler
 
 The dock date trigger uses regular field weight (400); midnight date labels inherit the ruler tick weight (450). Preserve date formatting, midnight accent color and interaction geometry.

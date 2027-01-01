@@ -393,6 +393,8 @@ export function holidays(
     }
     kind.append(choices);
     fields.append(kind);
+    const dates = el("div", "", "holiday-date-pair");
+    fields.append(dates);
     function dateField(id: string, label: string, value: string) {
       const caption = el("label", label), group = el("div", "", "field");
       const trigger = el("button");
@@ -400,7 +402,7 @@ export function holidays(
       caption.htmlFor = trigger.id = "holiday-" + id;
       trigger.value = value;
       group.append(caption, trigger);
-      fields.append(group);
+      dates.append(group);
       const picker = field(openPicker, trigger, {mode:"date", value, today}, label,
         v => v.mode === "date" ? format(v.date) : "",
         v => {

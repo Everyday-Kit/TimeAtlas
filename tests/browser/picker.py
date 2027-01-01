@@ -72,6 +72,17 @@ with sync_playwright() as pw:
                 });
         })""", count)
 
+    def check_date_pair():
+        pair = page.locator(".holiday-date-pair")
+        expect(pair).to_be_visible()
+        assert pair.evaluate("""e=>{
+            const a=e.querySelector("#holiday-start"), b=e.querySelector("#holiday-end");
+            const x=a.getBoundingClientRect(), y=b.getBoundingClientRect();
+            return Math.abs(x.top-y.top)<1 && Math.abs(x.width-y.width)<1 &&
+                Math.abs(x.height-y.height)<1 && x.right<=y.left &&
+                [a,b,e].every(n=>n.scrollWidth<=n.clientWidth+1);
+        }""")
+
     def popup(mode, twelve=False):
         expect(body.locator(".atlas-picker")).to_be_visible()
         expect(dialog).to_have_accessible_name(re.compile(r"\S"))
@@ -81,6 +92,14 @@ with sync_playwright() as pw:
             expect(dialog.locator(selector)).to_be_visible()
         expect(body.locator(".picker-days button")).to_have_count(42)
         expect(body.locator(".picker-days span")).to_have_count(7)
+        year_trigger = body.locator(".picker-year")
+        year_suffix = "年" if page.locator("html").get_attribute("lang") == "zh-CN" else ""
+        expect(year_trigger.locator(".drop-caption")).to_have_text(year_trigger.get_attribute("value") + year_suffix)
+        assert body.locator(".picker-days").evaluate("""e=>{
+            const outside=e.querySelector("button.outside:not(.primary)");
+            const inside=e.querySelector("button:not(.outside):not(.primary)");
+            return !outside || !inside || getComputedStyle(outside).color!==getComputedStyle(inside).color;
+        }""")
         expect(body.locator(".inline-time")).to_have_count(int(mode != "date"))
         expect(body.locator(".picker-period")).to_have_count(1 if twelve and mode != "date" else 0)
         assert not page.evaluate("document.activeElement.matches('input,select')")
@@ -417,6 +436,7 @@ with sync_playwright() as pw:
     page.click("#holidays-tab")
     page.click("#holiday-add")
     page.fill("#holiday-name", "draft")
+    check_date_pair()
     for key in ["start", "end"]:
         trigger = page.locator("#holiday-" + key)
         original = trigger.get_attribute("value")
@@ -573,6 +593,7 @@ with sync_playwright() as pw:
     expect(contact).to_be_disabled()
     page.click("#holidays-tab")
     page.click("#holiday-add")
+    check_date_pair()
     page.click("#holiday-end")
     popup("date", True)
     expect(page.locator("#date-reset")).to_have_text("今天")

@@ -62,7 +62,7 @@ export function calendarPanel(
     { length: +hi.slice(0, 4) - +lo.slice(0, 4) + 1 },
     (_, i) => {
       const value = String(+lo.slice(0, 4) + i);
-      return { value, label: value + t("", "年"), short: value };
+      return { value, label: value + t("", "年") };
     },
   );
   const monthItems = Array.from({ length: 12 }, (_, i) => ({
