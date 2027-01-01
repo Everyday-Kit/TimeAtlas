@@ -99,25 +99,42 @@ export function checkPerformance(html, files, read, total) {
   const educationFiles = files.filter((p) =>
     /^assets\/event-education-content-[\w-]+\.js$/.test(p),
   );
-  assert.equal(educationFiles.length, 1, "Expected one deferred education chunk");
+  assert.equal(
+    educationFiles.length,
+    1,
+    "Expected one deferred education chunk",
+  );
   const educationFile = educationFiles[0];
   const educationRaw = read(educationFile, true).length;
   const educationGzip = gzipSync(read(educationFile, true)).length;
   console.log("Deferred education raw/gzip", educationRaw, educationGzip);
   assert.ok(
-    educationRaw <= 22000 && educationGzip <= 11000 &&
-      !html.includes(educationFile) && !entry.includes(educationFile.slice(7)),
+    educationRaw <= 22000 &&
+      educationGzip <= 11000 &&
+      !html.includes(educationFile) &&
+      !entry.includes(educationFile.slice(7)),
     "Deferred education budget",
   );
   // One visibility-only chunk. Meter it separately like education, keeping all
   // existing entry/calendar/core ceilings and requiring a lazy versioned edge.
-  const observation = files.filter(p=>/^assets\/observation-[\w-]+\.js$/.test(p));
-  assert.equal(observation.length,1);
-  const obsFile=observation[0],obs=read(obsFile,true),obsGzip=gzipSync(obs).length;
-  console.log("Deferred observation raw/gzip",obs.length,obsGzip);
-  assert.ok(obs.length<=24000 && obsGzip<=12000 && !html.includes(obsFile) && !entry.includes(obsFile.slice(7)), "Observation budget");
+  const observation = files.filter((p) =>
+    /^assets\/observation-[\w-]+\.js$/.test(p),
+  );
+  assert.equal(observation.length, 1);
+  const obsFile = observation[0],
+    obs = read(obsFile, true),
+    obsGzip = gzipSync(obs).length;
+  console.log("Deferred observation raw/gzip", obs.length, obsGzip);
+  assert.ok(
+    obs.length <= 24000 &&
+      obsGzip <= 12000 &&
+      !html.includes(obsFile) &&
+      !entry.includes(obsFile.slice(7)),
+    "Observation budget",
+  );
   const appBytes =
-    total - obs.length -
+    total -
+    obs.length -
     eventRaw -
     educationRaw -
     geometry.length -
@@ -126,7 +143,14 @@ export function checkPerformance(html, files, read, total) {
     holidayBytes;
   assert.ok(
     appBytes <= 1100000 &&
-      total - obs.length - eventRaw - educationRaw - data.length - localeBytes - holidayBytes <= 1430000,
+      total -
+        obs.length -
+        eventRaw -
+        educationRaw -
+        data.length -
+        localeBytes -
+        holidayBytes <=
+        1430000,
     `Offline package grew to ${total} bytes (application: ${appBytes}, geography: ${geometry.length}, civil rules: ${data.length})`,
   );
   const compressed = files.reduce(
@@ -134,7 +158,14 @@ export function checkPerformance(html, files, read, total) {
     0,
   );
   assert.ok(
-    compressed - obsGzip - dataGzip - localeGzip - holidayGzip - eventGzip - educationGzip <= 840000,
+    compressed -
+      obsGzip -
+      dataGzip -
+      localeGzip -
+      holidayGzip -
+      eventGzip -
+      educationGzip <=
+      840000,
     "Full offline gzip budget",
   );
   const deferred = (name) => {

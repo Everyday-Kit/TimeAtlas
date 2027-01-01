@@ -125,18 +125,17 @@ export function openEvents(
     rows: EventRow[] | undefined,
     cancel = () => {},
     clean = () => {};
-  const buttons = [
-    t("Calendar", "天象日历"),
-    t("Visibility", "可见性"),
-  ].map((label, i) => {
-    const b = el("button", label);
-    b.onclick = () => {
-      view = i;
-      render();
-    };
-    tabs.append(b);
-    return b;
-  });
+  const buttons = [t("Calendar", "天象日历"), t("Visibility", "可见性")].map(
+    (label, i) => {
+      const b = el("button", label);
+      b.onclick = () => {
+        view = i;
+        render();
+      };
+      tabs.append(b);
+      return b;
+    },
+  );
   const stamp = (ms: number, utc = false) => {
     const zone = utc ? { zone: "UTC", fixedOffset: 0 } : city;
     const wall = local(ms, zone, true);
@@ -155,21 +154,40 @@ export function openEvents(
       : stamp(e.peak, utc);
   }
   function details(e: EventRow) {
-    const heading=el("h3", "", "observation-heading");
-    heading.tabIndex=-1;
-    const about=button(t("About","了解"),()=>openEventEducation(e,title(e),about,signal,()=>heading.focus({preventScroll:true})));
-    heading.append(eventIcon(e),el("span",title(e)),about);
-    const panel=el("div","","observation");
-    list.append(heading,panel);
-    const controller=new AbortController();
-    clean=()=>controller.abort();
-    function start(){
+    const heading = el("h3", "", "observation-heading");
+    heading.tabIndex = -1;
+    const about = button(t("About", "了解"), () =>
+      openEventEducation(e, title(e), about, signal, () =>
+        heading.focus({ preventScroll: true }),
+      ),
+    );
+    heading.append(eventIcon(e), el("span", title(e)), about);
+    const panel = el("div", "", "observation");
+    list.append(heading, panel);
+    const controller = new AbortController();
+    clean = () => controller.abort();
+    function start() {
       showDialogStatus(panel);
-      import("./observation").then(({observe})=>{
-        if(!controller.signal.aborted)observe(panel,e,city,p,reference,stamp,when,controller.signal);
-      }).catch(()=>{
-        if(!controller.signal.aborted)panel.replaceChildren(button(t("Loading Failed · Retry","加载失败 · 重试"),start));
-      });
+      import("./observation")
+        .then(({ observe }) => {
+          if (!controller.signal.aborted)
+            observe(
+              panel,
+              e,
+              city,
+              p,
+              reference,
+              stamp,
+              when,
+              controller.signal,
+            );
+        })
+        .catch(() => {
+          if (!controller.signal.aborted)
+            panel.replaceChildren(
+              button(t("Loading Failed · Retry", "加载失败 · 重试"), start),
+            );
+        });
     }
     start();
   }
@@ -217,9 +235,12 @@ export function openEvents(
     for (const e of matches) {
       const wall = local(e.peak, city, true);
       const month = zh() ? wall.month + "月" : monthName(wall.month);
-      const key = window.years.length > 1
-        ? zh() ? wall.year + "年" + month : month + " " + wall.year
-        : month;
+      const key =
+        window.years.length > 1
+          ? zh()
+            ? wall.year + "年" + month
+            : month + " " + wall.year
+          : month;
       if (group !== key) {
         list.append(el("h3", key));
         group = key;
@@ -239,16 +260,26 @@ export function openEvents(
         list.querySelector("h3")?.focus({ preventScroll: true });
       };
       b.onclick = visibility;
-      const about = button(t("About", "了解"), () => {
-        openEventEducation(e, title(e), about, signal, visibility);
-      }, t("About", "了解") + " · " + title(e));
+      const about = button(
+        t("About", "了解"),
+        () => {
+          openEventEducation(e, title(e), about, signal, visibility);
+        },
+        t("About", "了解") + " · " + title(e),
+      );
       about.classList.add("event-about");
       entry.append(b, about);
       list.append(entry);
     }
     if (!matches.length)
       list.append(
-        el("p", t("No matching events in this range.", "此时间范围内没有匹配的天象。")),
+        el(
+          "p",
+          t(
+            "No matching events in this range.",
+            "此时间范围内没有匹配的天象。",
+          ),
+        ),
       );
   }
   let generation = 0;
@@ -260,10 +291,14 @@ export function openEvents(
     city = clock(place.value);
     const mode = range.value as EventRange;
     const referenceYear = local(reference, city, true).year;
-    const minimum = mode === "upcoming" ? Math.max(1900, Math.min(2100, referenceYear)) : 1900;
-    year = mode === "next3"
-      ? Math.max(1900, Math.min(2100, referenceYear))
-      : Math.max(minimum, Math.min(2100, Number(period.value)));
+    const minimum =
+      mode === "upcoming"
+        ? Math.max(1900, Math.min(2100, referenceYear))
+        : 1900;
+    year =
+      mode === "next3"
+        ? Math.max(1900, Math.min(2100, referenceYear))
+        : Math.max(minimum, Math.min(2100, Number(period.value)));
     dropdown(period, years(minimum), String(year));
     period.disabled = mode === "next3";
     period.setAttribute("aria-disabled", String(period.disabled));
@@ -273,7 +308,9 @@ export function openEvents(
       " · " +
       (city.fixedOffset === undefined ? city.zone + " · " : "") +
       stamp(reference) +
-      (window.truncated ? t(" · Coverage: 1900–2100", " · 数据范围：1900–2100") : "");
+      (window.truncated
+        ? t(" · Coverage: 1900–2100", " · 数据范围：1900–2100")
+        : "");
     showDialogStatus(list, "calculating");
     render();
     const site =
@@ -281,7 +318,8 @@ export function openEvents(
     const subscriptions: (() => void)[] = [];
     cancel = () => subscriptions.forEach((stop) => stop());
     const collected = new Map<string, EventRow>();
-    let pending = window.years.length, failed = false;
+    let pending = window.years.length,
+      failed = false;
     if (!pending) {
       rows = [];
       render();

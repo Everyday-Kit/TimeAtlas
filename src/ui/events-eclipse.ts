@@ -16,7 +16,7 @@ export function eclipseDetails(
   e: EventRow,
   stamp: (ms: number) => string,
   site?: Site,
-  mapRoot=root,
+  mapRoot = root,
 ) {
   const v = e.local!;
   const status = {

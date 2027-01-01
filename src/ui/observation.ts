@@ -1,7 +1,7 @@
 import { rating } from "./observation-rating";
 import { $, t, svg } from "./dom";
 import { el, button } from "./elements";
-import { eyeIcon } from "./event-icon";
+import { iconFrame } from "./event-icon";
 import { eclipseDetails, solarName } from "./events-eclipse";
 import { context, planetTitle } from "./events-planets";
 import { locate, type Fix } from "../services/observation-location";
@@ -21,14 +21,20 @@ const paths = {
     "M19 10Q19 15 12 22Q5 15 5 10a7 7 0 1 1 14 0M14 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
 };
 function icon(key: keyof typeof paths) {
-  const node = eyeIcon();
-  node.replaceChildren(svg("path", { d: paths[key] }));
+  const node = iconFrame();
+  node.append(svg("path", { d: paths[key] }));
   return node;
 }
 function line(key: keyof typeof paths, label: string, value: string) {
   const row = el("div", "", "obs-line");
   row.append(icon(key), el("strong", label), el("span", value));
   return row;
+}
+function duration(minutes: number) {
+  const n = Math.round(minutes),
+    h = Math.floor(n / 60),
+    m = n % 60;
+  return (h ? h + t("h", "时") : "") + (m || !h ? m + t("m", "分") : "");
 }
 function degrees(v: number) {
   return v.toFixed(1) + "°";
@@ -67,9 +73,17 @@ function quantities(root: HTMLElement, s: Sample, e: EventRow) {
     );
   if (e.type !== "solar")
     root.append(line("sky", t("Solar Altitude", "太阳高度"), degrees(s.sun)));
+  if (s.solarGap !== undefined)
+    root.append(
+      line("sky", t("Nearest to Sun", "距太阳最近角距"), degrees(s.solarGap)),
+    );
   if (s.angle !== undefined)
     root.append(line("sky", t("Angular Separation", "角距"), degrees(s.angle)));
-  if (s.shadow && s.shadow.magnitude !== undefined)
+  if (
+    e.local?.status !== "uncertain" &&
+    s.shadow &&
+    s.shadow.magnitude !== undefined
+  )
     root.append(
       line(
         "sky",
@@ -97,7 +111,7 @@ export function observe(
   city: Clock,
   p: Pick<Ports, "name" | "selectTime" | "lockedShare">,
   reference: number,
-  stamp: (at: number,utc?:boolean) => string,
+  stamp: (at: number, utc?: boolean) => string,
   when: (e: EventRow, utc?: boolean) => string,
   signal: AbortSignal,
 ) {
@@ -127,6 +141,8 @@ export function observe(
     refresh();
     find.focus();
   });
+  use.prepend(icon("location"));
+  reset.prepend(icon("location"));
   function controls() {
     location.replaceChildren();
     if (!device) location.append(notice);
@@ -230,7 +246,7 @@ export function observe(
       }
       const { event: e, instant, best, visibleMinutes } = plan;
       const summary = el("div", "", "obs-summary"),
-        actions = el("div", "", "atlas-actions"),
+        actions = el("div", "", "obs-actions"),
         list = el("details"),
         map = el("div");
       list.append(el("summary", t("Calculation and Sources", "计算与来源")));
@@ -252,8 +268,9 @@ export function observe(
               " → " +
               stamp(best.end) +
               " · " +
-              Math.round(best.score.minutes!) +
-              t("m", "分"),
+              duration(
+                Math.floor(best.end / 60000) - Math.floor(best.start / 60000),
+              ),
           ),
           line("time", t("Suggested Time", "建议时刻"), stamp(best.point.at)),
         );
@@ -298,7 +315,7 @@ export function observe(
           line(
             "time",
             t("Eclipse Above Horizon", "地平线上食程"),
-            "≈ " + Math.round(visibleMinutes) + t("m", "分"),
+            "≈ " + duration(visibleMinutes),
           ),
         );
       summary.append(

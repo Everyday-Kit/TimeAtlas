@@ -9,6 +9,7 @@ import { atSite, observation, slices } from "../../src/services/observation";
 import { local, effective } from "../../src/domain/engine";
 import { typical } from "../../src/ui/events-planets";
 import refs from "../fixtures/reference.json";
+import venusEdges from "../fixtures/observation.json";
 import eclipse from "../fixtures/eclipses.json";
 const box = { Date };
 vm.runInNewContext(
@@ -92,7 +93,9 @@ test("geometric maximum may be hidden while the evening window is useful", () =>
   const e = { ...event("elongation", "Venus", 1685876454055), east: true };
   const site = city;
   const r = finish(plan(e, site, zone));
-  console.log("Venus", r.instant.sample.altitude, r.best?.start, r.best?.end);
+  const errors = [r.best.start - venusEdges[0], r.best.end - venusEdges[1]];
+  console.log("New York Venus window vs Moshier, ms", errors);
+  assert.ok(errors.every((ms) => Math.abs(ms) < 60000));
   assert.equal(r.instant.status, "hidden");
   assert.ok(r.best.point.sun <= -4);
   assert.ok(sample(e, site, r.best.point.at + 60000).sun < r.best.point.sun);
