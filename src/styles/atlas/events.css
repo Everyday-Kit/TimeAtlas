@@ -288,11 +288,36 @@
   display: block;
   margin-top: 12px;
 }
-.obs-rating {margin:8px 0}
-.obs-rating strong {font-size:15px}
-.obs-gold {color:#967028}
-.obs-empty {color:var(--muted)}
-:root[data-theme="dark"] .obs-gold {color:#d8b76e}
-@media (prefers-color-scheme:dark) {
-  :root:not([data-theme]) .obs-gold {color:#d8b76e}
+.obs-rating {
+  margin: 8px 0;
+}
+.obs-rating strong {
+  font-size: 15px;
+}
+.obs-gold {
+  color: #967028;
+}
+.obs-empty {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .obs-gold {
+  color: #d8b76e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .obs-gold {
+    color: #d8b76e;
+  }
+}
+.obs-window {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.obs-window > strong,
+.obs-empty-window {
+  color: var(--event-heading);
+  font-size: 15px;
+}
+.obs-window .obs-use {
+  margin-top: 10px;
 }

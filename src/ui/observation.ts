@@ -1,13 +1,12 @@
-import { assess } from "../domain/observation-rating";
 import { rating } from "./observation-rating";
 import { $, t, svg } from "./dom";
 import { el, button } from "./elements";
 import { eyeIcon } from "./event-icon";
-import { eclipseDetails } from "./events-eclipse";
+import { eclipseDetails, solarName } from "./events-eclipse";
 import { context, planetTitle } from "./events-planets";
 import { locate, type Fix } from "../services/observation-location";
-import { atSite, slices } from "../services/observation";
-import { sample, type Sample } from "../domain/observation-sky";
+import { observation } from "../services/observation";
+import type { Sample } from "../domain/observation-sky";
 import { showDialogStatus } from "./dialogs";
 import type { EventRow } from "../domain/events-model";
 import type { Clock } from "../domain/types";
@@ -98,7 +97,7 @@ export function observe(
   city: Clock,
   p: Pick<Ports, "name" | "selectTime" | "lockedShare">,
   reference: number,
-  stamp: (at: number) => string,
+  stamp: (at: number,utc?:boolean) => string,
   when: (e: EventRow, utc?: boolean) => string,
   signal: AbortSignal,
 ) {
@@ -187,6 +186,7 @@ export function observe(
     });
   }
   root.replaceChildren(basis, location, result);
+  if (row.type === "season" || row.subtype === "newMoon") location.remove();
   if (row.type === "solar")
     root.prepend(
       el(
@@ -203,6 +203,7 @@ export function observe(
   function refresh() {
     cancel();
     dispose();
+    dispose = () => {};
     controls();
     const site = device ? fix : catalog;
     basis.replaceChildren(
@@ -220,19 +221,86 @@ export function observe(
       ),
     );
     showDialogStatus(result, "calculating");
-    cancel = slices(atSite(row, device ? site : undefined), (e) => {
-      if (e instanceof Error) {
+    cancel = observation(row, site, city, device, (plan) => {
+      if (plan instanceof Error) {
         result.replaceChildren(
           button(t("Calculation Failed · Retry", "计算失败 · 重试"), refresh),
         );
         return;
       }
+      const { event: e, instant, best, visibleMinutes } = plan;
       const summary = el("div", "", "obs-summary"),
         actions = el("div", "", "atlas-actions"),
         list = el("details"),
         map = el("div");
       list.append(el("summary", t("Calculation and Sources", "计算与来源")));
       result.replaceChildren(summary, actions, list, map);
+      if (best) {
+        const window = el("section", "", "obs-window");
+        window.append(
+          el(
+            "strong",
+            e.type === "meteor"
+              ? t("Typical Observing Window", "典型观测时段")
+              : t("Suggested Window", "建议观测时段"),
+          ),
+          rating(best.score),
+          line(
+            "time",
+            t("Approximate Interval", "大致时段"),
+            stamp(best.start) +
+              " → " +
+              stamp(best.end) +
+              " · " +
+              Math.round(best.score.minutes!) +
+              t("m", "分"),
+          ),
+          line("time", t("Suggested Time", "建议时刻"), stamp(best.point.at)),
+        );
+        quantities(window, best.point, e);
+        summary.append(window);
+        action(
+          t("Use Observation Time", "使用观测时间"),
+          best.point.at,
+          window,
+        );
+      } else if (plan.searched) {
+        summary.append(
+          el(
+            "strong",
+            t("No suitable window found nearby.", "附近未找到合适观测时段。"),
+            "obs-empty-window",
+          ),
+          el(
+            "div",
+            e.local
+              ? t(
+                  "No five-minute stretch reached two stars above the horizon.",
+                  "地平线上没有连续五分钟达到两星的时段。",
+                )
+              : t(
+                  "No ten-minute stretch met the observing criteria.",
+                  "没有连续十分钟符合观测条件的时段。",
+                ),
+          ),
+        );
+      }
+      if (e.local?.kind && e.type === "solar")
+        summary.append(
+          line(
+            "sky",
+            t("Local Geometry", "当地几何食象"),
+            solarName(e.local.kind),
+          ),
+        );
+      if (visibleMinutes !== undefined)
+        summary.append(
+          line(
+            "time",
+            t("Eclipse Above Horizon", "地平线上食程"),
+            "≈ " + Math.round(visibleMinutes) + t("m", "分"),
+          ),
+        );
       summary.append(
         line(
           "time",
@@ -241,16 +309,15 @@ export function observe(
             : e.local
               ? t("Global Maximum", "全球食甚")
               : t("Event Time", "天象时刻"),
-          when(e),
+          e.precision === "hour" ? "≈ " + stamp(e.peak) : when(e),
         ),
       );
-      const sky =
-        site && e.type !== "season" ? sample(e, site, e.peak) : undefined;
+      const sky = instant.sample;
       if (e.type === "meteor")
         summary.append(
           line("time", t("Illustrative Sample", "示例时刻"), stamp(e.peak)),
         );
-      summary.append(rating(assess(e, sky)));
+      summary.append(rating(instant));
       if (e.type === "meteor")
         summary.append(
           el(
@@ -262,6 +329,16 @@ export function observe(
           ),
         );
       if (sky) quantities(summary, sky, e);
+      if (e.type === "opposition" && ["Uranus", "Neptune"].includes(e.subtype))
+        summary.append(
+          el(
+            "div",
+            t(
+              "Usually requires binoculars or a telescope.",
+              "通常需要双筒望远镜或天文望远镜。",
+            ),
+          ),
+        );
       summary.append(
         el(
           "p",
@@ -272,7 +349,7 @@ export function observe(
           "event-reference",
         ),
       );
-      function action(text: string, at: number) {
+      function action(text: string, at: number, target?: HTMLElement) {
         if (p.lockedShare) return;
         const b = button(text, () => {
           p.selectTime(at);
@@ -280,7 +357,10 @@ export function observe(
         });
         b.prepend(icon("time"));
         b.classList.add("obs-use");
-        actions.append(b);
+        if (target) {
+          b.classList.add("primary");
+          target.append(b);
+        } else actions.append(b);
       }
       if (e.local?.peak !== undefined)
         action(t("Use Local Maximum", "使用当地食甚"), e.local.peak);
@@ -292,14 +372,29 @@ export function observe(
           e.peak,
         );
       const diff = Math.round((e.peak - reference) / 60000);
+      if (e.precision === "hour")
+        list.append(
+          el(
+            "p",
+            t(
+              "Planet times may differ by about an hour. Angles use the modeled instant.",
+              "行星时刻精度约为小时，角度按模型时刻计算。",
+            ),
+          ),
+        );
       if (e.type === "meteor") list.append(el("p", when(e)));
       else
         list.append(
           el(
             "p",
-            (e.local ? t("Global Maximum · ", "全球食甚 · ") : "") + when(e),
+            (e.local ? t("Global Maximum · ", "全球食甚 · ") : "") +
+              (e.precision === "hour" ? "≈ " + stamp(e.peak) : when(e)),
           ),
-          el("p", when(e, true), "event-reference"),
+          el(
+            "p",
+            e.precision === "hour" ? "≈ " + stamp(e.peak, true) : when(e, true),
+            "event-reference",
+          ),
           el(
             "p",
             t("From reference", "相对参考时刻") +

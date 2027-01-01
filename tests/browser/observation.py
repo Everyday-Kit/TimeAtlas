@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     if p.locator("html").get_attribute("lang")=="zh-CN":
         p.click("#lang")
     p.click("#events-open")
-    p.locator(".event-row[data-type=phase]").first.click()
+    p.locator(".event-row[data-event-id*='fullMoon']").first.click()
     panel=p.locator(".observation")
     panel.locator(".obs-summary").wait_for()
     clock=p.locator("#events-city").evaluate("e=>e.value")
