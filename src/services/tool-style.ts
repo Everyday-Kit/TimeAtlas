@@ -6,7 +6,13 @@ export function toolStyle(url: string) {
       const link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = url + "?v=" + import.meta.env.VITE_VERSION;
-      link.onload = () => resolve();
+      // Pending matching stylesheets can suppress focus restoration in WebKit.
+      // Activate before notifying subscribers, even on a warm cache hit.
+      link.media = "not all";
+      link.onload = () => {
+        link.media = "all";
+        resolve();
+      };
       link.onerror = () => {
         link.remove();
         loading.delete(url);

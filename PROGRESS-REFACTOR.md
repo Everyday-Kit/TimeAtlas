@@ -12,3 +12,6 @@ regression.sh mock failure returned 1 and still ran storage, mock build failure 
 
 ## F2 · CSS ownership (after local d255c46)
 City results moved to city-settings in final cascade order, city grid belongs to sorting. Reused button and disabled tokens. Split year navigation (clock-labels/daylight) from deferred calculator rows (duration); independent assets now have explicit owners. Kept card overrides at their original cascade positions. Build and budgets passed, entry 191103/72622 B. F1 late CSS failure exposed WebKit lost Settings focus, no dialog or status leak; investigate before F7.
+
+### F1 follow-up
+WebKit trace showed no focusin after close while a matching slow stylesheet was pending. Two controlled runs restored Settings focus when the pending media was nonmatching. Activate on load before resolving the same cached promise; preserve error removal/retry. Recheck both engines and lazy host geometry.
