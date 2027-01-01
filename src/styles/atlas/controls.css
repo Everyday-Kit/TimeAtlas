@@ -81,8 +81,8 @@
   border-radius: 10px;
 }
 #step {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--field-compact-font-size);
+  font-weight: var(--field-compact-font-weight);
   width: 102px;
 }
 #step .drop-caption {

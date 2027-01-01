@@ -1,5 +1,16 @@
 /* Directional elevation shared by the toolbar and city cards. */
 :root {
+  /* Form values share typography; dense toolbar controls opt into compact sizes. */
+  --field-font-size: 16px;
+  --field-font-weight: 400;
+  --field-line-height: 1.25;
+  --field-label-font-size: 14px;
+  --field-label-font-weight: 600;
+  --field-secondary-font-size: 14px;
+  --field-secondary-font-weight: 500;
+  --field-compact-font-size: 13px;
+  --field-compact-font-weight: 500;
+  --field-inline-inset: 8px;
   --button-height-small: 28px;
   --button-height-normal: 34px;
   --button-height-toolbar: 40px;
@@ -338,14 +349,17 @@ html {
   margin: 14px 0;
 }
 .atlas-dialog label {
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: var(--field-label-font-weight);
+  font-size: var(--field-label-font-size);
 }
 .atlas-dialog input,
 .atlas-dialog textarea {
   background: var(--bg);
   color: var(--ink);
   font: inherit;
+  font-size: var(--field-font-size);
+  font-weight: var(--field-font-weight);
+  line-height: var(--field-line-height);
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 8px;

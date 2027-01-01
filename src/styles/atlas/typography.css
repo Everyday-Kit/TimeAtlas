@@ -13,10 +13,11 @@
 }
 .atlas-main,
 .atlas-dock,
-.atlas-dialog {
+.atlas-dialog,
+.drop-panel {
   font-family: var(--atlas-font);
 }
-html[lang="zh-CN"] :is(.atlas-main, .atlas-dock, .atlas-dialog) {
+html[lang="zh-CN"] :is(.atlas-main, .atlas-dock, .atlas-dialog, .drop-panel) {
   font-family: var(--atlas-font-cn);
 }
 html[lang="zh-CN"]
@@ -99,7 +100,7 @@ html[lang="zh-CN"]
 html[lang="zh-CN"] {
   --atlas-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI";
 }
-html[lang="zh-CN"] :is(.atlas-main, .atlas-dock, .atlas-dialog) {
+html[lang="zh-CN"] :is(.atlas-main, .atlas-dock, .atlas-dialog, .drop-panel) {
   font-family: var(--atlas-font-cn);
 }
 .atlas-head h1,

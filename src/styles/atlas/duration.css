@@ -163,6 +163,9 @@
   box-sizing: border-box;
   min-width: 0;
   font: inherit;
+  font-size: var(--field-font-size);
+  font-weight: var(--field-font-weight);
+  line-height: var(--field-line-height);
   background: var(--paper);
   color: inherit;
   border: 1px solid var(--line);
@@ -196,9 +199,6 @@
 }
 #duration-body .duration-panel {
   grid-template-columns: minmax(0, 1fr);
-}
-#duration-body .duration-point .duration-panel textarea {
-  font-size: 16px;
 }
 #duration-body .duration-total {
   white-space: pre-wrap;

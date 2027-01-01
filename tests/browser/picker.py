@@ -269,6 +269,16 @@ with sync_playwright() as pw:
                     }) && Math.abs(group.right-e.getBoundingClientRect().right)<1;
             }"""), (width, twelve, chinese)
             check_time(page.locator("#details-panel .inline-time"), 2)
+            assert page.locator("#details-panel").evaluate("""e => {
+                const digits=[...e.querySelectorAll(".inline-time input,.inline-time strong")];
+                const values=[...e.querySelectorAll(".atlas-time-pair .drop-caption")];
+                const ref=getComputedStyle(digits[0]);
+                const same=n=>{const s=getComputedStyle(n);return s.fontSize==="16px" &&
+                    s.fontWeight==="400" && s.lineHeight==="20px" && s.fontFamily===ref.fontFamily &&
+                    s.fontVariantNumeric==="tabular-nums";};
+                return values.length===2 && [...digits,...values].every(same) &&
+                    [...e.querySelectorAll(".inline-time,.atlas-time-pair .atlas-drop")].every(n=>n.getBoundingClientRect().height===34);
+            }"""), (width, twelve, chinese)
         page.set_viewport_size({"width": 320, "height": 780})
         buttons = order.locator("button")
         names = ["置顶","上移","下移","置底"] if chinese else ["Top","Up","Down","Bottom"]

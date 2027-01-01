@@ -36,7 +36,9 @@
   grid-template-columns: 1fr auto;
   gap: 4px;
   padding-inline: 8px;
-  font-weight: 600;
+  font-size: var(--field-font-size);
+  font-weight: var(--field-font-weight);
+  line-height: var(--field-line-height);
 }
 .picker-trigger::after {
   content: "";
@@ -69,8 +71,8 @@
 }
 .picker-nav .atlas-drop {
   text-align: center;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--field-font-size);
+  font-weight: var(--field-font-weight);
   font-variant-numeric: tabular-nums;
 }
 .picker-days {
@@ -124,7 +126,9 @@
   --inline-time-blank: minmax(0, 1fr);
   --inline-time-colon: 6px;
   /* Match the dropdown caption inset; digit track spacing is independent. */
-  --inline-time-period-padding: 8px;
+  --inline-time-period-padding: var(--field-inline-inset);
+  /* Edge-aligned hour tracks reserve the same text inset as dropdown captions. */
+  --inline-time-leading-digit: max(27px, calc(2ch + var(--field-inline-inset)));
   display: grid;
   grid-template-columns: var(--inline-time-track) var(--inline-time-colon) var(--inline-time-track);
   text-align: center;
@@ -133,11 +137,14 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--paper);
-  font-size: 16px;
+  font-size: var(--field-font-size);
+  font-weight: var(--field-font-weight);
+  line-height: var(--field-line-height);
   font-variant-numeric: tabular-nums;
 }
 .inline-time strong {
   align-self: center;
+  font-weight: inherit;
 }
 .inline-half {
   display: contents;
@@ -145,7 +152,7 @@
 /* A: 24-center (default tracks). B and C: 24-hour edge alignment.
    A stretched input owns the entire corresponding blank hit area. */
 .inline-time[data-time-mode="24-left"] {
-  grid-template-columns: var(--inline-time-digit) var(--inline-time-colon) var(--inline-time-track);
+  grid-template-columns: var(--inline-time-leading-digit) var(--inline-time-colon) var(--inline-time-track);
 }
 .inline-time[data-time-mode="24-right"] {
   grid-template-columns: var(--inline-time-track) var(--inline-time-colon) var(--inline-time-digit);
@@ -168,7 +175,7 @@
 }
 /* F and G: keep blank beyond the period inactive, never grow its button. */
 .inline-time[data-time-mode="12-left"][data-period-side="end"] {
-  grid-template-columns: var(--inline-time-digit) var(--inline-time-colon) var(--inline-time-digit) max-content var(--inline-time-blank);
+  grid-template-columns: var(--inline-time-leading-digit) var(--inline-time-colon) var(--inline-time-digit) max-content var(--inline-time-blank);
 }
 .inline-time[data-time-mode="12-right"][data-period-side="start"] {
   grid-template-columns: var(--inline-time-blank) max-content var(--inline-time-digit) var(--inline-time-colon) var(--inline-time-digit);
@@ -217,8 +224,8 @@
   flex: none;
   padding-inline: var(--inline-time-period-padding);
   text-align: center;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--field-secondary-font-size);
+  font-weight: var(--field-secondary-font-weight);
   white-space: nowrap;
   color: var(--brand);
   touch-action: manipulation;
@@ -228,11 +235,6 @@
   --inline-time-blank: 0px;
   width: max-content;
   flex: none;
-}
-@media (max-width: 360px) {
-  .inline-time .picker-period {
-    font-size: 12px;
-  }
 }
 /* Keep a single border on the whole editor, including during keyboard entry. */
 .inline-time input:focus {

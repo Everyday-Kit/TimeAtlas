@@ -68,8 +68,8 @@ textarea,
 }
 .atlas-group-bar .atlas-drop {
   font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--field-compact-font-size);
+  font-weight: var(--field-compact-font-weight);
   max-width: 45%;
   min-width: 90px;
   box-sizing: border-box;

@@ -2,7 +2,9 @@
   --drop-end: var(--button-height-small);
   box-sizing: border-box;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--field-font-size);
+  font-weight: var(--field-font-weight);
+  line-height: var(--field-line-height);
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--line);
@@ -35,7 +37,7 @@ button.atlas-drop,
 .drop-caption {
   min-width: 0;
   align-self: center;
-  padding-inline: 8px 2px;
+  padding-inline: var(--field-inline-inset) 2px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -74,7 +76,9 @@ button.atlas-drop,
   border-radius: 10px;
   box-shadow: 0 5px 20px #071f3d36;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--field-font-size);
+  font-weight: var(--field-font-weight);
+  line-height: var(--field-line-height);
   font-variant-numeric: tabular-nums;
   overflow: hidden auto;
   overscroll-behavior: contain;
@@ -84,7 +88,7 @@ button.atlas-drop,
   position: relative;
   box-sizing: border-box;
   min-height: var(--button-height-normal);
-  line-height: 1.45;
+  line-height: var(--field-line-height);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
