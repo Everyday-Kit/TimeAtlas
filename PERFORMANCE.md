@@ -1,5 +1,11 @@
 # TimeAtlas performance and release gates
 
+## Project refactoring (1 January 2027, 270101-339)
+
+See the [release report](REFACTOR-REPORT.md) and [paired samples](docs/refactor-measurements.json) for the 74bedd7 to 5e93c14 comparison. Initial CSS fell from 83,106 to 73,344 bytes. Entry JS moved from 191,024 / 72,589 to 190,890 / 72,632 bytes raw / gzip. The offline manifest still contains 83 items, now 1,893,514 bytes in total. All original budgets apply. Observation has only 175 bytes of raw headroom.
+
+Six alternating fresh contexts per build gave median first clock times of 468 and 464 ms. Timing ranges overlap. Playback results at 32 clocks changed direction when the order was reversed. Keep real-device follow-ups open and avoid inferring a speedup from these samples.
+
 ## AtlasDialog and DialogManager (1 January 2027)
 
 Compared main d7940ec (270101-318) with the migrated code (270101-325). Bytes below use the production verifier and independent gzip compression per resource. No budget, preload, remote data or service worker policy changed.
