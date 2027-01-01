@@ -141,7 +141,7 @@ export function createArtwork(
     while (loading < 2 && artQueue.length) {
       const { key, resolve, reject } = artQueue.shift()!;
       loading++;
-      fetch("./art/" + key + ".json?v=" + release, { signal })
+      fetch((key==="regional"?"./cities/":"./art/") + key + ".json?v=" + release, { signal })
         .then((response) => {
           if (!response.ok) throw Error("Artwork unavailable");
           return response.json();
@@ -186,7 +186,7 @@ export function createArtwork(
     }
     if (!c.bundle) return;
     try {
-      const art = (await bundle(c.bundle))[c.id];
+      const art = (await bundle(c.bundle))[c.artId??c.id];
       if (!a.isConnected || !art?.outline || a.dataset.art === "ready") return;
       a.querySelector(".atlas-sky")!.replaceWith(outlineSky(art));
       a.dataset.art = "ready";
@@ -262,7 +262,7 @@ export function createArtwork(
   );
   function sky(c: Clock) {
     if (c.bundle) {
-      const art = bundles.get(c.bundle)?.[c.id];
+      const art = bundles.get(c.bundle)?.[c.artId??c.id];
       if (art) return outlineSky(art);
       // First paint only needs the two outline strokes. Avoid building then discarding
       // masks, animated stars and 8 solar rays on every unhydrated card.
@@ -288,7 +288,7 @@ export function createArtwork(
   async function exportSky(c: Clock) {
     if (c.bundle) {
       try {
-        const art = (await bundle(c.bundle))[c.id];
+        const art = (await bundle(c.bundle))[c.artId??c.id];
         if (art?.outline) return outlineSky(art);
       } catch {
         // Missing offline artwork must not prevent exporting clocks.

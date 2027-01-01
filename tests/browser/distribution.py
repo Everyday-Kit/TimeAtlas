@@ -90,7 +90,7 @@ with sync_playwright() as pw:
  assert p.locator('#share-kind input[value=tool]').is_disabled()
  p.locator('#share-kind input[value=image]').check()
  short_link=p.input_value('#share-url')
- assert parse_qs(urlparse(short_link).query)['s'][0].startswith('1.LON-SYD.')
+ assert parse_qs(urlparse(short_link).query)['s'][0].startswith('1.LON-SYD~')
  with p.expect_download(timeout=30000) as png:
   p.eval_on_selector('#share-export-png','e=>e.click()')
  assert png.value.suggested_filename=='TimeAtlas-share.png'

@@ -75,7 +75,7 @@
 130303	CN107.SH	CN-HE	CN107	district	山海关区	Shanhaiguan District	40.0000	119.7500	gn:6586382
 130304	CN107.BD	CN-HE	CN107	district	北戴河区	Beidaihe District	39.8393	119.4317	gn:6586383
 130306	CN107.FN	CN-HE	CN107	district	抚宁区	Funing District	39.9500	119.2667	gn:1810948
-130321	CN107.QL	CN-HE	CN107	autonomous county	青龙满族自治县	Qinglongmanzu Autonomous County	40.3333	119.1333	gn:2035303
+130321	CN107.QL	CN-HE	CN107	autonomous county	青龙满族自治县	Qinglong Autonomous County	40.3333	119.1333	gn:2035303	Qinglongmanzu
 130322	CN107.CL	CN-HE	CN107	county	昌黎县	Changli County	39.6345	119.0793	gn:1815634
 130324	CN107.LL	CN-HE	CN107	county	卢龙县	Lulong County	39.9000	118.9667	gn:1802021
 130400	CN108	CN-HE		prefecture	邯郸市	Handan	36.6100	114.4876	gn:1808963
@@ -166,9 +166,9 @@
 130822	CN10C.XL	CN-HE	CN10C	county	兴隆县	Xinglong County	40.4369	117.7637	gn:2033736
 130824	CN10C.LP	CN-HE	CN10C	county	滦平县	Luanping County	40.8824	117.4043	gn:2035935
 130825	CN10C.LH	CN-HE	CN10C	county	隆化县	Longhua County	41.3117	117.7250	seat:2035972
-130826	CN10C.FN	CN-HE	CN10C	autonomous county	丰宁满族自治县	Fengningmanzu Autonomous County	41.4205	116.6580	gn:2037400
-130827	CN10C.KC	CN-HE	CN10C	autonomous county	宽城满族自治县	Kuanchengmanzu Autonomous County	40.5667	118.6167	gn:2036284
-130828	CN10C.WC	CN-HE	CN10C	autonomous county	围场满族蒙古族自治县	Weichangmanzumengguzu Autonomous County	41.9476	117.7579	seat:2034194
+130826	CN10C.FN	CN-HE	CN10C	autonomous county	丰宁满族自治县	Fengning Autonomous County	41.4205	116.6580	gn:2037400	Fengningmanzu
+130827	CN10C.KC	CN-HE	CN10C	autonomous county	宽城满族自治县	Kuancheng Autonomous County	40.5667	118.6167	gn:2036284	Kuanchengmanzu
+130828	CN10C.WC	CN-HE	CN10C	autonomous county	围场满族蒙古族自治县	Weichang Autonomous County	41.9476	117.7579	seat:2034194	Weichangmanzumengguzu
 130881	CN10C.PQ	CN-HE	CN10C	city	平泉市	Pingquan City	41.0667	118.7167	gn:2035464
 130900	CN10D	CN-HE		prefecture	沧州市	Cangzhou	38.3112	116.8533	gn:1816080
 130902	CN10D.XH	CN-HE	CN10D	district	新华区	Xinhua District	38.3000	116.8833	gn:6586371
@@ -182,7 +182,7 @@
 130927	CN10D.NP	CN-HE	CN10D	county	南皮县	Nanpi County	38.0167	116.8833	gn:1799835
 130928	CN10D.WQ	CN-HE	CN10D	county	吴桥县	Wuqiao County	37.6500	116.5000	gn:1791031
 130929	CN10D.XX	CN-HE	CN10D	county	献县	Xian County	38.2333	116.1667	gn:1790360
-130930	CN10D.MC	CN-HE	CN10D	autonomous county	孟村回族自治县	Mengcunhuizu Autonomous County	38.0833	117.1500	gn:1800757
+130930	CN10D.MC	CN-HE	CN10D	autonomous county	孟村回族自治县	Mengcun Autonomous County	38.0833	117.1500	gn:1800757	Mengcunhuizu
 130981	CN10D.PT	CN-HE	CN10D	city	泊头市	Botou City	38.0833	116.3833	gn:1816255
 130982	CN10D.RQ	CN-HE	CN10D	city	任丘市	Renqiu City	38.7167	116.1833	gn:1797180
 130983	CN10D.HH	CN-HE	CN10D	city	黄骅市	Huanghua City	38.4167	117.4000	gn:1807459
@@ -195,7 +195,7 @@
 131024	CN10E.XH	CN-HE	CN10E	county	香河县	Xianghe County	39.7333	117.0500	gn:1790572
 131025	CN10E.DC	CN-HE	CN10E	county	大城县	Dacheng County	38.6667	116.5667	gn:1814254
 131026	CN10E.WA	CN-HE	CN10E	county	文安县	Wenan County	38.9000	116.4833	gn:1791548
-131028	CN10E.DZ	CN-HE	CN10E	autonomous county	大厂回族自治县	Dachanghuizu Autonomous County	39.9000	116.9333	gn:1814539
+131028	CN10E.DZ	CN-HE	CN10E	autonomous county	大厂回族自治县	Dachang Autonomous County	39.9000	116.9333	gn:1814539	Dachanghuizu
 131081	CN10E.BZ	CN-HE	CN10E	city	霸州市	Bazhou City	39.1000	116.5667	gn:1816834
 131082	CN10E.SH	CN-HE	CN10E	city	三河市	Sanhe City	39.9500	117.0167	gn:1796810
 131100	CN10F	CN-HE		prefecture	衡水市	Hengshui	37.7391	115.6835	gn:1808392
@@ -338,7 +338,7 @@
 141130	CN137.JK	CN-SX	CN137	county	交口县	Jiaokou County	36.9667	111.3379	gn:1806048
 141181	CN137.XY	CN-SX	CN137	city	孝义市	Xiaoyi City	37.0854	111.6338	gn:1789888
 141182	CN137.FY	CN-SX	CN137	city	汾阳市	Fenyang City	37.3048	111.7657	gn:1811115
-150100	CN15P	CN-NM		prefecture	呼和浩特市	Huhehaote	40.8106	111.6522	gn:2036892	Hohhot
+150100	CN15P	CN-NM		prefecture	呼和浩特市	Hohhot	40.8106	111.6522	gn:2036892	Huhehaote
 150102	CN15P.XC	CN-NM	CN15P	district	新城区	Xincheng District	40.8659	111.6677	gn:6643399
 150103	CN15P.HM	CN-NM	CN15P	district	回民区	Huimin District	40.8608	111.5958	gn:6643396
 150104	CN15P.YQ	CN-NM	CN15P	district	玉泉区	Yuquan District	40.7757	111.6498	gn:6643397
@@ -429,27 +429,27 @@
 150928	CN15X.CB	CN-NM	CN15X	banner	察哈尔右翼后旗	Chahaeryouyihouqi	41.5280	113.1025	gn:2035423
 150929	CN15X.SZ	CN-NM	CN15X	banner	四子王旗	Siziwangqi	41.5131	111.6964	seat:2034310
 150981	CN15X.FZ	CN-NM	CN15X	city	丰镇市	Fengzhen City	40.5074	113.1913	gn:2037390
-152200	CN16A	CN-NM		prefecture	兴安盟	Xinganmeng	46.0863	122.0771	seat:8054117
+152200	CN16A	CN-NM		prefecture	兴安盟	Hinggan League	46.0863	122.0771	seat:8054117	Xinganmeng
 152201	CN16A.WL	CN-NM	CN16A	city	乌兰浩特市	Wulanhaote City	46.1056	122.0858	gn:2034311
 152202	CN16A.AE	CN-NM	CN16A	city	阿尔山市	Aershan City	47.1756	119.9481	seat:8054538
 152221	CN16A.KE	CN-NM	CN16A	banner	科尔沁右翼前旗	Keerqinyouyiqianqi	46.0695	121.9163	seat:8052580
 152222	CN16A.KQ	CN-NM	CN16A	banner	科尔沁右翼中旗	Keerqinyouyizhongqi	45.2182	121.2441	gn:2036807
 152223	CN16A.ZL	CN-NM	CN16A	banner	扎赉特旗	Zhalaiteqi	46.7232	122.8997	seat:8805923
 152224	CN16A.TQ	CN-NM	CN16A	county	突泉县	Tuquan County	45.4030	121.6046	seat:2034323
-152500	CN16D	CN-NM		prefecture	锡林郭勒盟	Xilinguoleimeng	43.9389	116.0702	gn:8054802
+152500	CN16D	CN-NM		prefecture	锡林郭勒盟	Xilingol League	43.9389	116.0702	gn:8054802	Xilinguoleimeng
 152501	CN16D.EL	CN-NM	CN16D	city	二连浩特市	Erlianhaote City	43.6711	111.9811	gn:2037484
 152502	CN16D.XL	CN-NM	CN16D	city	锡林浩特市	Xilinhaote City	43.9485	116.0814	gn:2033823
 152522	CN16D.AB	CN-NM	CN16D	banner	阿巴嘎旗	Abagaqi	44.1633	114.8816	gn:2038681
 152523	CN16D.SN	CN-NM	CN16D	banner	苏尼特左旗	Sunitezuoqi	43.8403	113.7156	seat:2035850
 152524	CN16D.SQ	CN-NM	CN16D	banner	苏尼特右旗	Suniteyouqi	42.8373	112.8719	gn:2034671
-152525	CN16D.DW	CN-NM	CN16D	banner	东乌珠穆沁旗	Dongwuzhumuqinqi	45.7984	117.8665	gn:2037587
+152525	CN16D.DW	CN-NM	CN16D	banner	东乌珠穆沁旗	Dongwuzhumuqinqi	45.5500	116.8333	seat:2034292
 152526	CN16D.XW	CN-NM	CN16D	banner	西乌珠穆沁旗	Xiwuzhumuqinqi	44.7067	117.8108	gn:2033607
 152527	CN16D.TP	CN-NM	CN16D	banner	太仆寺旗	Taipusiqi	41.8751	115.3071	gn:2034608
 152528	CN16D.XH	CN-NM	CN16D	banner	镶黄旗	Xianghuangqi	42.3101	114.0918	gn:2034017
 152529	CN16D.ZX	CN-NM	CN16D	banner	正镶白旗	Zhengxiangbaiqi	42.3028	114.9933	seat:2035434
 152530	CN16D.ZL	CN-NM	CN16D	banner	正蓝旗	Zhenglanqi	42.2501	116.0080	seat:8054418
 152531	CN16D.DL	CN-NM	CN16D	county	多伦县	Duolun County	42.2120	116.5447	gn:2037529
-152900	CN16H	CN-NM		prefecture	阿拉善盟	Alashanmeng	38.8386	105.6686	seat:1816821
+152900	CN16H	CN-NM		prefecture	阿拉善盟	Alxa League	38.8386	105.6686	seat:1816821	Alashanmeng
 152921	CN16H.AL	CN-NM	CN16H	banner	阿拉善左旗	Alashanzuoqi	38.8386	105.6686	seat:1816821
 152922	CN16H.AQ	CN-NM	CN16H	banner	阿拉善右旗	Alashanyouqi	39.2107	101.6690	seat:1811746
 152923	CN16H.EJ	CN-NM	CN16H	banner	额济纳旗	Ejinaqi	41.9653	101.0639	seat:2037927
@@ -484,7 +484,7 @@
 210304	CN1MF.LS	CN-LN	CN1MF	district	立山区	Lishan District	41.1417	123.0172	gn:6599878
 210311	CN1MF.QS	CN-LN	CN1MF	district	千山区	Qianshan District	41.0660	122.9430	gn:6599881
 210321	CN1MF.TA	CN-LN	CN1MF	county	台安县	Taian County	41.3833	122.4500	gn:2034609
-210323	CN1MF.XY	CN-LN	CN1MF	autonomous county	岫岩满族自治县	Xiuyanmanzu Autonomous County	40.2900	123.2700	gn:2033601
+210323	CN1MF.XY	CN-LN	CN1MF	autonomous county	岫岩满族自治县	Xiuyan Autonomous County	40.2900	123.2700	gn:2033601	Xiuyanmanzu
 210381	CN1MF.HC	CN-LN	CN1MF	city	海城市	Haicheng City	40.8570	122.7423	gn:2037084
 210400	CN1MG	CN-LN		prefecture	抚顺市	Fushun	41.8867	123.9436	gn:2037355
 210402	CN1MG.XF	CN-LN	CN1MG	district	新抚区	Xinfu District	41.8336	123.9125	gn:6599895
@@ -492,20 +492,20 @@
 210404	CN1MG.WH	CN-LN	CN1MG	district	望花区	Wanghua District	41.8367	123.8108	gn:6599897
 210411	CN1MG.SC	CN-LN	CN1MG	district	顺城区	Shuncheng District	41.8783	123.9650	gn:6599894
 210421	CN1MG.FS	CN-LN	CN1MG	county	抚顺县	Fushun County	41.8825	123.9064	gn:2037352
-210422	CN1MG.XB	CN-LN	CN1MG	autonomous county	新宾满族自治县	Xinbinmanzu Autonomous County	41.6342	124.8567	gn:2033794
-210423	CN1MG.QY	CN-LN	CN1MG	autonomous county	清原满族自治县	Qingyuanmanzu Autonomous County	42.0967	124.8953	gn:2035273
+210422	CN1MG.XB	CN-LN	CN1MG	autonomous county	新宾满族自治县	Xinbin Autonomous County	41.6342	124.8567	gn:2033794	Xinbinmanzu
+210423	CN1MG.QY	CN-LN	CN1MG	autonomous county	清原满族自治县	Qingyuan Autonomous County	42.0967	124.8953	gn:2035273	Qingyuanmanzu
 210500	CN1MH	CN-LN		prefecture	本溪市	Benxi	41.4945	123.6885	seat:11866411
 210502	CN1MH.PS	CN-LN	CN1MH	district	平山区	Pingshan District	41.2697	123.7447	gn:6599902
 210503	CN1MH.XH	CN-LN	CN1MH	district	溪湖区	Xihu District	41.3290	123.7680	gn:6599903
 210504	CN1MH.MS	CN-LN	CN1MH	district	明山区	Mingshan District	41.2975	123.8247	gn:6599904
 210505	CN1MH.NF	CN-LN	CN1MH	district	南芬区	Nanfen District	41.0800	123.7322	gn:2054303
-210521	CN1MH.BX	CN-LN	CN1MH	autonomous county	本溪满族自治县	Benximanzu Autonomous County	41.2658	124.2664	gn:2038298
-210522	CN1MH.HR	CN-LN	CN1MH	autonomous county	桓仁满族自治县	Huanrenmanzu Autonomous County	41.2640	125.3660	gn:2036711
+210521	CN1MH.BX	CN-LN	CN1MH	autonomous county	本溪满族自治县	Benxi Autonomous County	41.2658	124.2664	gn:2038298	Benximanzu
+210522	CN1MH.HR	CN-LN	CN1MH	autonomous county	桓仁满族自治县	Huanren Autonomous County	41.2640	125.3660	gn:2036711	Huanrenmanzu
 210600	CN1MI	CN-LN		prefecture	丹东市	Dandong	40.0044	124.3511	seat:2054930
 210602	CN1MI.YB	CN-LN	CN1MI	district	元宝区	Yuanbao District	40.1525	124.3811	gn:6599886
 210603	CN1MI.ZX	CN-LN	CN1MI	district	振兴区	Zhenxing District	40.0953	124.3472	gn:6599887
 210604	CN1MI.ZB	CN-LN	CN1MI	district	振安区	Zhenan District	40.1569	124.4197	gn:6599885
-210624	CN1MI.KD	CN-LN	CN1MI	autonomous county	宽甸满族自治县	Kuandianmanzu Autonomous County	40.7200	124.7800	gn:2036282
+210624	CN1MI.KD	CN-LN	CN1MI	autonomous county	宽甸满族自治县	Kuandian Autonomous County	40.7200	124.7800	gn:2036282	Kuandianmanzu
 210681	CN1MI.DG	CN-LN	CN1MI	city	东港市	Donggang City	39.8831	124.1362	seat:11842800
 210682	CN1MI.FC	CN-LN	CN1MI	city	凤城市	Fengcheng City	40.5286	124.0494	gn:2037410
 210700	CN1MJ	CN-LN		prefecture	锦州市	Jinzhou	41.1078	121.1417	seat:2036427
@@ -529,7 +529,7 @@
 210904	CN1ML.TP	CN-LN	CN1ML	district	太平区	Taiping District	42.0264	121.7319	gn:6599899
 210905	CN1ML.QH	CN-LN	CN1ML	district	清河门区	Qinghemen District	41.7778	121.4272	gn:2054307
 210911	CN1ML.XH	CN-LN	CN1ML	district	细河区	Xihe District	42.0560	121.6790	gn:6599900
-210921	CN1ML.FX	CN-LN	CN1ML	autonomous county	阜新蒙古族自治县	Fuxinmengguzu Autonomous County	42.0775	121.7409	gn:2037338
+210921	CN1ML.FX	CN-LN	CN1ML	autonomous county	阜新蒙古族自治县	Fuxin Autonomous County	42.0775	121.7409	gn:2037338	Fuxinmengguzu
 210922	CN1ML.ZW	CN-LN	CN1ML	county	彰武县	Zhangwu County	42.3883	122.5447	gn:2033178
 211000	CN1MM	CN-LN		prefecture	辽阳市	Liaoyang	41.2719	123.1731	seat:2036113
 211002	CN1MM.BT	CN-LN	CN1MM	district	白塔区	Baita District	41.2730	123.1700	gn:6599882
@@ -557,7 +557,7 @@
 211303	CN1MP.LC	CN-LN	CN1MP	district	龙城区	Longcheng District	41.5670	120.3450	gn:6599866
 211321	CN1MP.ZY	CN-LN	CN1MP	county	朝阳县	Chaoyang County	41.5065	120.3921	seat:11878681
 211322	CN1MP.JP	CN-LN	CN1MP	county	建平县	Jianping County	41.3975	119.6408	seat:2033423
-211324	CN1MP.KL	CN-LN	CN1MP	autonomous county	喀喇沁左翼蒙古族自治县	Kalaqinzuoyimengguzu Autonomous County	41.1233	119.7417	seat:2038013
+211324	CN1MP.KL	CN-LN	CN1MP	autonomous county	喀喇沁左翼蒙古族自治县	Kalaqinzuoyi Autonomous County	41.1233	119.7417	seat:2038013	Kalaqinzuoyimengguzu
 211381	CN1MP.BP	CN-LN	CN1MP	city	北票市	Beipiao City	41.8631	120.7928	gn:2038341
 211382	CN1MP.LY	CN-LN	CN1MP	city	凌源市	Lingyuan City	41.2400	119.4011	seat:2036075
 211400	CN1MQ	CN-LN		prefecture	葫芦岛市	Huludao	40.7524	120.8355	gn:2036662
@@ -593,7 +593,7 @@
 220302	CN1P7.TX	CN-JL	CN1P7	district	铁西区	Tiexi District	43.2335	124.3595	gn:6587804
 220303	CN1P7.TD	CN-JL	CN1P7	district	铁东区	Tiedong District	43.1623	124.4097	seat:12465573
 220322	CN1P7.LS	CN-JL	CN1P7	county	梨树县	Lishu County	43.4502	124.3835	gn:2036051
-220323	CN1P7.YT	CN-JL	CN1P7	autonomous county	伊通满族自治县	Yitongmanzu Autonomous County	43.3333	125.2500	gn:2033343
+220323	CN1P7.YT	CN-JL	CN1P7	autonomous county	伊通满族自治县	Yitong Autonomous County	43.3333	125.2500	gn:2033343	Yitongmanzu
 220382	CN1P7.SL	CN-JL	CN1P7	city	双辽市	Shuangliao City	43.5107	123.5007	seat:2033135
 220400	CN1P8	CN-JL		prefecture	辽源市	Liaoyuan	42.8854	125.1367	gn:2036109
 220402	CN1P8.LS	CN-JL	CN1P8	district	龙山区	Longshan District	42.9167	125.1833	gn:6587806
@@ -613,11 +613,11 @@
 220605	CN1PA.JY	CN-JL	CN1PA	district	江源区	Jiangyuan District	42.0564	126.5856	seat:12562791
 220621	CN1PA.FS	CN-JL	CN1PA	county	抚松县	Fusong County	42.3510	127.5969	gn:2037350
 220622	CN1PA.JA	CN-JL	CN1PA	county	靖宇县	Jingyu County	42.5233	126.8907	gn:2036461
-220623	CN1PA.ZB	CN-JL	CN1PA	autonomous county	长白朝鲜族自治县	Changbaichaoxianzu Autonomous County	41.4177	128.1962	seat:2038185
+220623	CN1PA.ZB	CN-JL	CN1PA	autonomous county	长白朝鲜族自治县	Changbai Autonomous County	41.4177	128.1962	seat:2038185	Changbaichaoxianzu
 220681	CN1PA.LJ	CN-JL	CN1PA	city	临江市	Linjiang City	41.8422	127.1323	gn:6587809
 220700	CN1PB	CN-JL		prefecture	松原市	Songyuan	45.1290	124.8277	gn:2035399
 220702	CN1PB.NJ	CN-JL	CN1PB	district	宁江区	Ningjiang District	45.2208	124.8244	gn:6587792
-220721	CN1PB.QG	CN-JL	CN1PB	autonomous county	前郭尔罗斯蒙古族自治县	Qianguoerluosimengguzu Autonomous County	45.1290	124.8277	seat:2035399
+220721	CN1PB.QG	CN-JL	CN1PB	autonomous county	前郭尔罗斯蒙古族自治县	Qianguoerluosi Autonomous County	45.1290	124.8277	seat:2035399	Qianguoerluosimengguzu
 220722	CN1PB.ZL	CN-JL	CN1PB	county	长岭县	Changling County	44.1788	123.9999	gn:2038157
 220723	CN1PB.QA	CN-JL	CN1PB	county	乾安县	Qianan County	44.9888	123.9634	gn:2035408
 220781	CN1PB.FY	CN-JL	CN1PB	city	扶余市	Fuyu City	44.9834	126.0339	seat:2035189
@@ -627,7 +627,7 @@
 220822	CN1PC.TY	CN-JL	CN1PC	county	通榆县	Tongyu County	44.8091	123.0811	seat:2036338
 220881	CN1PC.TN	CN-JL	CN1PC	city	洮南市	Taonan City	45.3332	122.7846	seat:2034497
 220882	CN1PC.DA	CN-JL	CN1PC	city	大安市	Daan City	45.5098	124.2915	seat:12480484
-222400	CN1PS	CN-JL		prefecture	延边朝鲜族自治州	Yanbianchaoxianzuzizhizhou	42.8882	129.5024	gn:2033467
+222400	CN1PS	CN-JL		prefecture	延边朝鲜族自治州	Yanbian Autonomous Prefecture	42.8882	129.5024	gn:2033467	Yanbianchaoxianzuzizhizhou
 222401	CN1PS.YJ	CN-JL	CN1PS	city	延吉市	Yanji City	43.0388	129.4718	gn:2033460
 222402	CN1PS.TM	CN-JL	CN1PS	city	图们市	Tumen City	43.0224	129.7656	gn:2034337
 222403	CN1PS.DH	CN-JL	CN1PS	city	敦化市	Dunhua City	43.3695	128.2286	seat:2037534
@@ -709,7 +709,7 @@
 230621	CN1S2.ZZ	CN-HL	CN1S2	county	肇州县	Zhaozhou County	45.8000	125.3000	gn:2033146
 230622	CN1S2.ZY	CN-HL	CN1S2	county	肇源县	Zhaoyuan County	45.6167	124.8833	gn:2033148
 230623	CN1S2.LD	CN-HL	CN1S2	county	林甸县	Lindian County	47.1500	124.8833	gn:2036083
-230624	CN1S2.DE	CN-HL	CN1S2	autonomous county	杜尔伯特蒙古族自治县	Duerbotemengguzu Autonomous County	46.8614	124.4420	seat:2034600
+230624	CN1S2.DE	CN-HL	CN1S2	autonomous county	杜尔伯特蒙古族自治县	Duerbote Autonomous County	46.8614	124.4420	seat:2034600	Duerbotemengguzu
 230700	CN1S3	CN-HL		prefecture	伊春市	Yichun	47.7268	128.8999	seat:8522845
 230717	CN1S3.YM	CN-HL	CN1S3	district	伊美区	Yimei District	47.7268	128.8999	seat:8522845
 230718	CN1S3.WC	CN-HL	CN1S3	district	乌翠区	Wucui District	47.7241	128.6740	seat:2038040
@@ -725,7 +725,7 @@
 230803	CN1S4.XY	CN-HL	CN1S4	district	向阳区	Xiangyang District	46.8055	130.3570	gn:8522898
 230804	CN1S4.QJ	CN-HL	CN1S4	district	前进区	Qianjin District	46.8000	130.3833	gn:6643260
 230805	CN1S4.DF	CN-HL	CN1S4	district	东风区	Dongfeng District	46.8500	130.5000	gn:6643255
-230811	CN1S4.JJ	CN-HL	CN1S4	district	郊区	Jiao District	46.8055	130.3570	seat:8522898
+230811	CN1S4.JJ	CN-HL	CN1S4	district	郊区	Jiao District	46.8104	130.3521	seat:12400419
 230822	CN1S4.HN	CN-HL	CN1S4	county	桦南县	Huanan County	46.3000	130.6167	gn:2036752
 230826	CN1S4.HC	CN-HL	CN1S4	county	桦川县	Huachuan County	46.9667	130.8833	gn:2036780
 230828	CN1S4.TY	CN-HL	CN1S4	county	汤原县	Tangyuan County	46.7276	129.8979	seat:2034514
@@ -766,7 +766,7 @@
 231281	CN1S8.AD	CN-HL	CN1S8	city	安达市	Anda City	46.5167	125.3500	gn:2038649
 231282	CN1S8.ZD	CN-HL	CN1S8	city	肇东市	Zhaodong City	46.0000	125.8333	gn:2033167
 231283	CN1S8.HL	CN-HL	CN1S8	city	海伦市	Hailun City	47.4333	126.8833	gn:2037067
-232700	CN1SN	CN-HL		prefecture	大兴安岭地区	Daxinganlingdi	50.4167	124.1167	seat:2036597
+232700	CN1SN	CN-HL		prefecture	大兴安岭地区	Daxing'anling Prefecture	50.4167	124.1167	seat:2036597	Daxinganlingdi
 232701	CN1SN.MH	CN-HL	CN1SN	city	漠河市	Mohe City	52.9090	122.6088	gn:2035728
 232721	CN1SN.HM	CN-HL	CN1SN	county	呼玛县	Huma County	51.7271	126.6511	seat:2036656
 232722	CN1SN.TA	CN-HL	CN1SN	county	塔河县	Tahe County	52.3338	124.7124	seat:12446699
@@ -994,7 +994,7 @@
 331124	CN2JZ.SY	CN-ZJ	CN2JZ	county	松阳县	Songyang County	28.4500	119.4890	gn:1793960
 331125	CN2JZ.YH	CN-ZJ	CN2JZ	county	云和县	Yunhe County	28.1100	119.5600	gn:1785715
 331126	CN2JZ.QY	CN-ZJ	CN2JZ	county	庆元县	Qingyuan County	27.6119	119.1628	gn:1797625
-331127	CN2JZ.JN	CN-ZJ	CN2JZ	autonomous county	景宁畲族自治县	Jingningshezu Autonomous County	27.8861	119.5988	gn:1805605
+331127	CN2JZ.JN	CN-ZJ	CN2JZ	autonomous county	景宁畲族自治县	Jingning Autonomous County	27.8861	119.5988	gn:1805605	Jingningshezu
 331181	CN2JZ.LQ	CN-ZJ	CN2JZ	city	龙泉市	Longquan City	28.0800	119.1200	gn:1802459
 340100	CN2MH	CN-AH		prefecture	合肥市	Hefei	31.8639	117.2808	gn:1808722
 340102	CN2MH.YH	CN-AH	CN2MH	district	瑶海区	Yaohai District	31.8421	117.3070	gn:6643480
@@ -1685,8 +1685,8 @@
 420525	CN38T.YA	CN-HB	CN38T	county	远安县	Yuanan County	31.1693	111.5655	gn:1786121
 420526	CN38T.XS	CN-HB	CN38T	county	兴山县	Xingshan County	31.3084	110.8040	gn:1788934
 420527	CN38T.ZG	CN-HB	CN38T	county	秭归县	Zigui County	30.8297	110.9778	seat:1801166
-420528	CN38T.ZY	CN-HB	CN38T	autonomous county	长阳土家族自治县	Zhangyangtujiazu Autonomous County	30.4800	111.2162	seat:7695330
-420529	CN38T.WF	CN-HB	CN38T	autonomous county	五峰土家族自治县	Wufengtujiazu Autonomous County	30.1500	111.0678	seat:7695167
+420528	CN38T.ZY	CN-HB	CN38T	autonomous county	长阳土家族自治县	Changyang Autonomous County	30.4800	111.2162	seat:7695330	Zhangyangtujiazu
+420529	CN38T.WF	CN-HB	CN38T	autonomous county	五峰土家族自治县	Wufeng Autonomous County	30.1500	111.0678	seat:7695167	Wufengtujiazu
 420581	CN38T.YD	CN-HB	CN38T	city	宜都市	Yidu City	30.2874	111.3803	gn:1786728
 420582	CN38T.DY	CN-HB	CN38T	city	当阳市	Dangyang City	30.8312	111.8334	gn:1813848
 420583	CN38T.ZJ	CN-HB	CN38T	city	枝江市	Zhijiang City	30.4627	111.7061	gn:1784523
@@ -1749,7 +1749,7 @@
 421303	CN391.CD	CN-HB	CN391	district	曾都区	Zengdu District	31.7517	113.3704	gn:6642301
 421321	CN391.SS	CN-HB	CN391	county	随县	Sui County	31.8576	113.2951	seat:1803267
 421381	CN391.GS	CN-HB	CN391	city	广水市	Guangshui City	31.6838	113.8390	gn:6642416
-422800	CN39G	CN-HB		prefecture	恩施土家族苗族自治州	Enshitujiazumiaozuzizhizhou	30.3000	109.4833	gn:1811720
+422800	CN39G	CN-HB		prefecture	恩施土家族苗族自治州	Enshi Autonomous Prefecture	30.3000	109.4833	gn:1811720	Enshitujiazumiaozuzizhizhou
 422801	CN39G.ES	CN-HB	CN39G	city	恩施市	Enshi City	30.3528	109.5085	gn:1811719
 422802	CN39G.LC	CN-HB	CN39G	city	利川市	Lichuan City	30.2445	108.8158	gn:1803779
 422822	CN39G.JS	CN-HB	CN39G	county	建始县	Jianshi County	30.6615	109.9368	gn:1806147
@@ -1811,7 +1811,7 @@
 430525	CN3BL.DK	CN-HN	CN3BL	county	洞口县	Dongkou County	27.1009	110.6185	gn:1812416
 430527	CN3BL.SN	CN-HN	CN3BL	county	绥宁县	Suining County	26.7094	110.1958	gn:1793897
 430528	CN3BL.XN	CN-HN	CN3BL	county	新宁县	Xinning County	26.5597	110.9281	gn:1788706
-430529	CN3BL.CB	CN-HN	CN3BL	autonomous county	城步苗族自治县	Chengbumiaozu Autonomous County	26.3317	110.3041	gn:1815304
+430529	CN3BL.CB	CN-HN	CN3BL	autonomous county	城步苗族自治县	Chengbu Autonomous County	26.3317	110.3041	gn:1815304	Chengbumiaozu
 430581	CN3BL.WG	CN-HN	CN3BL	city	武冈市	Wugang City	26.7587	110.7086	gn:1791269
 430582	CN3BL.SD	CN-HN	CN3BL	city	邵东市	Shaodong City	27.1239	111.8380	gn:1795879
 430600	CN3BM	CN-HN		prefecture	岳阳市	Yueyang	29.3678	113.1202	gn:13457912
@@ -1868,7 +1868,7 @@
 431126	CN3BR.NY	CN-HN	CN3BR	county	宁远县	Ningyuan County	25.6706	111.9897	gn:1799344
 431127	CN3BR.LA	CN-HN	CN3BR	county	蓝山县	Lanshan County	25.2809	112.1893	gn:1804460
 431128	CN3BR.XT	CN-HN	CN3BR	county	新田县	Xintian County	25.8914	112.1914	gn:1788592
-431129	CN3BR.JH	CN-HN	CN3BR	autonomous county	江华瑶族自治县	Jianghuayaozu Autonomous County	25.0236	111.7500	gn:1806373
+431129	CN3BR.JH	CN-HN	CN3BR	autonomous county	江华瑶族自治县	Jianghua Autonomous County	25.0236	111.7500	gn:1806373	Jianghuayaozu
 431181	CN3BR.QY	CN-HN	CN3BR	city	祁阳市	Qiyang City	26.3761	111.9458	gn:1797416
 431200	CN3BS	CN-HN		prefecture	怀化市	Huaihua	27.5634	110.0040	gn:1807689
 431202	CN3BS.HC	CN-HN	CN3BS	district	鹤城区	Hecheng District	27.5584	109.9633	gn:6642853
@@ -1877,11 +1877,11 @@
 431223	CN3BS.CX	CN-HN	CN3BS	county	辰溪县	Chenxi County	27.9521	110.2107	gn:1815070
 431224	CN3BS.XP	CN-HN	CN3BS	county	溆浦县	Xupu County	27.7905	110.6322	gn:1787860
 431225	CN3BS.HT	CN-HN	CN3BS	county	会同县	Huitong County	26.9253	109.7749	gn:1806796
-431226	CN3BS.MY	CN-HN	CN3BS	autonomous county	麻阳苗族自治县	Mayangmiaozu Autonomous County	27.7721	109.6922	gn:1800946
-431227	CN3BS.XH	CN-HN	CN3BS	autonomous county	新晃侗族自治县	Xinhuangdongzu Autonomous County	27.2347	109.1090	gn:1788861
-431228	CN3BS.ZJ	CN-HN	CN3BS	autonomous county	芷江侗族自治县	Zhijiangdongzu Autonomous County	27.3503	109.5905	gn:1784524
-431229	CN3BS.JZ	CN-HN	CN3BS	autonomous county	靖州苗族侗族自治县	Jingzhoumiaozudongzu Autonomous County	26.5570	109.5400	gn:1928653
-431230	CN3BS.TD	CN-HN	CN3BS	autonomous county	通道侗族自治县	Tongdaodongzu Autonomous County	26.2439	109.6875	gn:1792689
+431226	CN3BS.MY	CN-HN	CN3BS	autonomous county	麻阳苗族自治县	Mayang Autonomous County	27.7721	109.6922	gn:1800946	Mayangmiaozu
+431227	CN3BS.XH	CN-HN	CN3BS	autonomous county	新晃侗族自治县	Xinhuang Autonomous County	27.2347	109.1090	gn:1788861	Xinhuangdongzu
+431228	CN3BS.ZJ	CN-HN	CN3BS	autonomous county	芷江侗族自治县	Zhijiang Autonomous County	27.3503	109.5905	gn:1784524	Zhijiangdongzu
+431229	CN3BS.JZ	CN-HN	CN3BS	autonomous county	靖州苗族侗族自治县	Jingzhou Autonomous County	26.5570	109.5400	gn:1928653	Jingzhoumiaozudongzu
+431230	CN3BS.TD	CN-HN	CN3BS	autonomous county	通道侗族自治县	Tongdao Autonomous County	26.2439	109.6875	gn:1792689	Tongdaodongzu
 431281	CN3BS.HJ	CN-HN	CN3BS	city	洪江市	Hongjiang City	27.2078	109.8452	seat:10369625
 431300	CN3BT	CN-HN		prefecture	娄底市	Loudi	27.7344	111.9944	gn:1802238
 431302	CN3BT.LX	CN-HN	CN3BT	district	娄星区	Louxing District	27.7227	111.9977	gn:6642856
@@ -1889,7 +1889,7 @@
 431322	CN3BT.XH	CN-HN	CN3BT	county	新化县	Xinhua County	27.8390	111.2834	gn:1788859
 431381	CN3BT.LS	CN-HN	CN3BT	city	冷水江市	Lengshuijiang City	27.6687	111.4548	gn:1804168
 431382	CN3BT.LY	CN-HN	CN3BT	city	涟源市	Lianyuan City	27.6872	111.8055	gn:1803850
-433100	CN3CB	CN-HN		prefecture	湘西土家族苗族自治州	Xiangxitujiazumiaozuzizhizhou	28.3193	109.7335	gn:1805270
+433100	CN3CB	CN-HN		prefecture	湘西土家族苗族自治州	Xiangxi Autonomous Prefecture	28.3193	109.7335	gn:1805270	Xiangxitujiazumiaozuzizhizhou
 433101	CN3CB.JS	CN-HN	CN3CB	city	吉首市	Jishou City	28.3191	109.7704	gn:1805269
 433122	CN3CB.LX	CN-HN	CN3CB	county	泸溪县	Luxi County	28.1214	109.9821	gn:1801676
 433123	CN3CB.FH	CN-HN	CN3CB	county	凤凰县	Fenghuang County	28.0106	109.5321	gn:1811336
@@ -1917,7 +1917,7 @@
 440222	CN3EA.SX	CN-GD	CN3EA	county	始兴县	Shixing County	24.8426	114.1439	gn:1794911
 440224	CN3EA.RH	CN-GD	CN3EA	county	仁化县	Renhua County	25.1493	113.7959	gn:1797193
 440229	CN3EA.WY	CN-GD	CN3EA	county	翁源县	Wengyuan County	24.4115	114.0540	gn:1791497
-440232	CN3EA.RY	CN-GD	CN3EA	autonomous county	乳源瑶族自治县	Ruyuanyaozu Autonomous County	24.8785	113.1884	gn:1797012
+440232	CN3EA.RY	CN-GD	CN3EA	autonomous county	乳源瑶族自治县	Ruyuan Autonomous County	24.8785	113.1884	gn:1797012	Ruyuanyaozu
 440233	CN3EA.XF	CN-GD	CN3EA	county	新丰县	Xinfeng County	24.0577	114.1530	gn:1789070
 440281	CN3EA.LC	CN-GD	CN3EA	city	乐昌市	Lechang City	25.2832	113.2506	gn:1804254
 440282	CN3EA.NX	CN-GD	CN3EA	city	南雄市	Nanxiong City	25.1894	114.3772	gn:1799646
@@ -2019,8 +2019,8 @@
 441803	CN3EQ.QX	CN-GD	CN3EQ	district	清新区	Qingxin District	23.7351	113.0302	seat:8333999
 441821	CN3EQ.FG	CN-GD	CN3EQ	county	佛冈县	Fogang County	23.8939	113.5625	gn:1811107
 441823	CN3EQ.YS	CN-GD	CN3EQ	county	阳山县	Yangshan County	24.5124	112.6904	gn:1787334
-441825	CN3EQ.LS	CN-GD	CN3EQ	autonomous county	连山壮族瑶族自治县	Lianshanzhuangzuyaozu Autonomous County	24.4994	112.0631	gn:1803881
-441826	CN3EQ.LN	CN-GD	CN3EQ	autonomous county	连南瑶族自治县	Liannanyaozu Autonomous County	24.5780	112.2643	gn:1803892
+441825	CN3EQ.LS	CN-GD	CN3EQ	autonomous county	连山壮族瑶族自治县	Lianshan Autonomous County	24.4994	112.0631	gn:1803881	Lianshanzhuangzuyaozu
+441826	CN3EQ.LN	CN-GD	CN3EQ	autonomous county	连南瑶族自治县	Liannan Autonomous County	24.5780	112.2643	gn:1803892	Liannanyaozu
 441881	CN3EQ.YD	CN-GD	CN3EQ	city	英德市	Yingde City	24.1980	113.2725	gn:1786633
 441882	CN3EQ.LZ	CN-GD	CN3EQ	city	连州市	Lianzhou City	24.9432	112.4782	gn:1803854
 441900	CN3ER	CN-GD		prefecture	东莞市	Dongguan	23.0180	113.7487	gn:1812545
@@ -2063,8 +2063,8 @@
 450222	CN3H2.LC	CN-GX	CN3H2	county	柳城县	Liucheng County	24.6287	109.2235	gn:1803192
 450223	CN3H2.LZ	CN-GX	CN3H2	county	鹿寨县	Luzhai County	24.5737	109.8097	gn:1801648
 450224	CN3H2.RA	CN-GX	CN3H2	county	融安县	Rongan County	25.1333	109.5000	gn:1797124
-450225	CN3H2.RS	CN-GX	CN3H2	autonomous county	融水苗族自治县	Rongshuimiaozu Autonomous County	25.0664	109.2505	seat:1797094
-450226	CN3H2.SJ	CN-GX	CN3H2	autonomous county	三江侗族自治县	Sanjiangdongzu Autonomous County	25.7803	109.5051	gn:1796767
+450225	CN3H2.RS	CN-GX	CN3H2	autonomous county	融水苗族自治县	Rongshui Autonomous County	25.0664	109.2505	seat:1797094	Rongshuimiaozu
+450226	CN3H2.SJ	CN-GX	CN3H2	autonomous county	三江侗族自治县	Sanjiang Autonomous County	25.7803	109.5051	gn:1796767	Sanjiangdongzu
 450300	CN3H3	CN-GX		prefecture	桂林市	Guilin	25.2503	110.1968	seat:13450440
 450302	CN3H3.XF	CN-GX	CN3H3	district	秀峰区	Xiufeng District	25.2948	110.2749	gn:8021145
 450303	CN3H3.DC	CN-GX	CN3H3	district	叠彩区	Diecai District	25.3105	110.3074	gn:8021149
@@ -2078,10 +2078,10 @@
 450325	CN3H3.XA	CN-GX	CN3H3	county	兴安县	Xingan County	25.6140	110.6685	gn:1789066
 450326	CN3H3.YF	CN-GX	CN3H3	county	永福县	Yongfu County	25.0134	109.8905	gn:1786349
 450327	CN3H3.GY	CN-GX	CN3H3	county	灌阳县	Guanyang County	25.4532	111.0630	gn:1809718
-450328	CN3H3.LS	CN-GX	CN3H3	autonomous county	龙胜各族自治县	Longshenggezu Autonomous County	25.9019	109.9927	gn:1802429
+450328	CN3H3.LS	CN-GX	CN3H3	autonomous county	龙胜各族自治县	Longsheng Autonomous County	25.9019	109.9927	gn:1802429	Longshenggezu
 450329	CN3H3.ZY	CN-GX	CN3H3	county	资源县	Ziyuan County	26.0628	110.5841	gn:1783675
 450330	CN3H3.PL	CN-GX	CN3H3	county	平乐县	Pingle County	24.5886	110.7801	gn:1798765
-450332	CN3H3.GC	CN-GX	CN3H3	autonomous county	恭城瑶族自治县	Gongchengyaozu Autonomous County	24.9189	110.8687	gn:1810150
+450332	CN3H3.GC	CN-GX	CN3H3	autonomous county	恭城瑶族自治县	Gongcheng Autonomous County	24.9189	110.8687	gn:1810150	Gongchengyaozu
 450381	CN3H3.LP	CN-GX	CN3H3	city	荔浦市	Lipu City	24.5566	110.3263	gn:1803289
 450400	CN3H4	CN-GX		prefecture	梧州市	Wuzhou	23.4805	111.2885	gn:1790840
 450403	CN3H4.WX	CN-GX	CN3H4	district	万秀区	Wanxiu District	23.5090	111.3484	gn:8021152
@@ -2130,7 +2130,7 @@
 451028	CN3HA.LA	CN-GX	CN3HA	county	乐业县	Leye County	24.8263	106.5100	gn:1804135
 451029	CN3HA.TL	CN-GX	CN3HA	county	田林县	Tianlin County	24.2973	106.2248	seat:1804198
 451030	CN3HA.XL	CN-GX	CN3HA	county	西林县	Xilin County	24.5000	105.0500	gn:1789321
-451031	CN3HA.LL	CN-GX	CN3HA	autonomous county	隆林各族自治县	Longlingezu Autonomous County	24.6630	105.3043	gn:1802539
+451031	CN3HA.LL	CN-GX	CN3HA	autonomous county	隆林各族自治县	Longlin Autonomous County	24.6630	105.3043	gn:1802539	Longlingezu
 451081	CN3HA.JX	CN-GX	CN3HA	city	靖西市	Jingxi City	23.1470	106.3104	gn:1805561
 451082	CN3HA.PG	CN-GX	CN3HA	city	平果市	Pingguo City	23.5257	107.5772	gn:1798801
 451100	CN3HB	CN-GX		prefecture	贺州市	Hezhou	24.4036	111.5667	gn:7576887
@@ -2138,7 +2138,7 @@
 451103	CN3HB.PG	CN-GX	CN3HB	district	平桂区	Pinggui District	24.4559	111.4741	gn:12247819
 451121	CN3HB.ZP	CN-GX	CN3HB	county	昭平县	Zhaoping County	24.1736	110.8022	gn:12258935
 451122	CN3HB.ZS	CN-GX	CN3HB	county	钟山县	Zhongshan County	24.5042	111.2520	gn:1784312
-451123	CN3HB.FC	CN-GX	CN3HB	autonomous county	富川瑶族自治县	Fuchuanyaozu Autonomous County	24.8946	111.3163	gn:1811064
+451123	CN3HB.FC	CN-GX	CN3HB	autonomous county	富川瑶族自治县	Fuchuan Autonomous County	24.8946	111.3163	gn:1811064	Fuchuanyaozu
 451200	CN3HC	CN-GX		prefecture	河池市	Hechi	24.6928	108.0838	gn:12358476
 451202	CN3HC.JC	CN-GX	CN3HC	district	金城江区	Jinchengjiang District	24.6954	108.0402	gn:1808756
 451203	CN3HC.YZ	CN-GX	CN3HC	district	宜州区	Yizhou District	24.4896	108.6553	seat:9944659
@@ -2146,17 +2146,17 @@
 451222	CN3HC.TE	CN-GX	CN3HC	county	天峨县	Tiane County	25.0248	106.9915	gn:1792990
 451223	CN3HC.FS	CN-GX	CN3HC	county	凤山县	Fengshan County	24.5359	107.0108	gn:1811240
 451224	CN3HC.DL	CN-GX	CN3HC	county	东兰县	Donglan County	24.5077	107.4143	gn:1812411
-451225	CN3HC.LC	CN-GX	CN3HC	autonomous county	罗城仫佬族自治县	Luochengmulaozu Autonomous County	24.9000	108.8167	gn:1801981
-451226	CN3HC.HJ	CN-GX	CN3HC	autonomous county	环江毛南族自治县	Huanjiangmaonanzu Autonomous County	24.8340	108.2506	gn:1807091
-451227	CN3HC.BM	CN-GX	CN3HC	autonomous county	巴马瑶族自治县	Bamayaozu Autonomous County	24.1500	107.2500	gn:1817130
-451228	CN3HC.DA	CN-GX	CN3HC	autonomous county	都安瑶族自治县	Duanyaozu Autonomous County	23.9342	108.1011	seat:1817946
-451229	CN3HC.DH	CN-GX	CN3HC	autonomous county	大化瑶族自治县	Dahuayaozu Autonomous County	23.7377	107.9941	seat:1814282
+451225	CN3HC.LC	CN-GX	CN3HC	autonomous county	罗城仫佬族自治县	Luocheng Autonomous County	24.9000	108.8167	gn:1801981	Luochengmulaozu
+451226	CN3HC.HJ	CN-GX	CN3HC	autonomous county	环江毛南族自治县	Huanjiang Autonomous County	24.8340	108.2506	gn:1807091	Huanjiangmaonanzu
+451227	CN3HC.BM	CN-GX	CN3HC	autonomous county	巴马瑶族自治县	Bama Autonomous County	24.1500	107.2500	gn:1817130	Bamayaozu
+451228	CN3HC.DA	CN-GX	CN3HC	autonomous county	都安瑶族自治县	Duan Autonomous County	23.9342	108.1011	seat:1817946	Duanyaozu
+451229	CN3HC.DH	CN-GX	CN3HC	autonomous county	大化瑶族自治县	Dahua Autonomous County	23.7377	107.9941	seat:1814282	Dahuayaozu
 451300	CN3HD	CN-GX		prefecture	来宾市	Laibin	23.7474	109.2222	gn:1804609
 451302	CN3HD.XB	CN-GX	CN3HD	district	兴宾区	Xingbin District	23.7323	109.2300	seat:12290787
 451321	CN3HD.XC	CN-GX	CN3HD	county	忻城县	Xincheng County	24.0682	108.7849	gn:1789165
 451322	CN3HD.XZ	CN-GX	CN3HD	county	象州县	Xiangzhou County	24.0356	109.7808	gn:1790432
 451323	CN3HD.WX	CN-GX	CN3HD	county	武宣县	Wuxuan County	23.6080	109.6757	gn:1790895
-451324	CN3HD.JX	CN-GX	CN3HD	autonomous county	金秀瑶族自治县	Jinxiuyaozu Autonomous County	24.0906	110.1774	gn:1805322
+451324	CN3HD.JX	CN-GX	CN3HD	autonomous county	金秀瑶族自治县	Jinxiu Autonomous County	24.0906	110.1774	gn:1805322	Jinxiuyaozu
 451381	CN3HD.HS	CN-GX	CN3HD	city	合山市	Heshan City	23.7962	108.9383	gn:1808307
 451400	CN3HE	CN-GX		prefecture	崇左市	Chongzuo	22.3816	107.3683	gn:12159964
 451402	CN3HE.JZ	CN-GX	CN3HE	district	江州区	Jiangzhou District	22.4116	107.3421	seat:12159965
@@ -2189,12 +2189,12 @@
 469022	CN46.TC	CN-HI		county	屯昌县	Tunchang County	19.3419	110.0467	gn:1792374
 469023	CN46.CM	CN-HI		county	澄迈县	Chengmai County	19.6913	109.9938	gn:1815226
 469024	CN46.LG	CN-HI		county	临高县	Lingao County	19.8017	109.7128	gn:1803557
-469025	CN46.BS	CN-HI		autonomous county	白沙黎族自治县	Baishalizu Autonomous County	19.2306	109.4475	gn:1787808
-469026	CN46.CJ	CN-HI		autonomous county	昌江黎族自治县	Changjianglizu Autonomous County	19.1944	109.0427	gn:1815692
-469027	CN46.LD	CN-HI		autonomous county	乐东黎族自治县	Ledonglizu Autonomous County	18.6503	109.0492	gn:1804250
-469028	CN46.LS	CN-HI		autonomous county	陵水黎族自治县	Lingshuilizu Autonomous County	18.5683	109.9472	gn:1803461
-469029	CN46.BT	CN-HI		autonomous county	保亭黎族苗族自治县	Baotinglizumiaozu Autonomous County	18.5944	109.6483	gn:1816903
-469030	CN46.QZ	CN-HI		autonomous county	琼中黎族苗族自治县	Qiongzhonglizumiaozu Autonomous County	19.0328	109.8511	gn:1797536
+469025	CN46.BS	CN-HI		autonomous county	白沙黎族自治县	Baisha Autonomous County	19.2306	109.4475	gn:1787808	Baishalizu
+469026	CN46.CJ	CN-HI		autonomous county	昌江黎族自治县	Changjiang Autonomous County	19.1944	109.0427	gn:1815692	Changjianglizu
+469027	CN46.LD	CN-HI		autonomous county	乐东黎族自治县	Ledong Autonomous County	18.6503	109.0492	gn:1804250	Ledonglizu
+469028	CN46.LS	CN-HI		autonomous county	陵水黎族自治县	Lingshui Autonomous County	18.5683	109.9472	gn:1803461	Lingshuilizu
+469029	CN46.BT	CN-HI		autonomous county	保亭黎族苗族自治县	Baoting Autonomous County	18.5944	109.6483	gn:1816903	Baotinglizumiaozu
+469030	CN46.QZ	CN-HI		autonomous county	琼中黎族苗族自治县	Qiongzhong Autonomous County	19.0328	109.8511	gn:1797536	Qiongzhonglizumiaozu
 500000	CKG	CN-CQ		municipality	重庆市	Chongqing	29.5603	106.5577	legacy	Chungking
 500101	CKG.WZ	CN-CQ	CKG	district	万州区	Wanzhou District	30.8160	108.3741	seat:1791748
 500102	CKG.FL	CN-CQ	CKG	district	涪陵区	Fuling District	29.7432	107.2361	seat:8416558
@@ -2229,10 +2229,10 @@
 500236	CKG.FJ	CN-CQ	CKG	county	奉节县	Fengjie County	30.9542	109.3437	gn:1811310
 500237	CKG.WS	CN-CQ	CKG	county	巫山县	Wushan County	31.1171	109.8956	gn:1791004
 500238	CKG.WX	CN-CQ	CKG	county	巫溪县	Wuxi County	31.5059	109.3448	gn:1790901
-500240	CKG.SZ	CN-CQ	CKG	autonomous county	石柱土家族自治县	Shizhutujiazu Autonomous County	30.0937	108.2928	gn:1794844
-500241	CKG.XS	CN-CQ	CKG	autonomous county	秀山土家族苗族自治县	Xiushantujiazumiaozu Autonomous County	28.4948	109.0130	gn:1788260
-500242	CKG.YA	CN-CQ	CKG	autonomous county	酉阳土家族苗族自治县	Youyangtujiazumiaozu Autonomous County	28.9007	108.7951	gn:1786135
-500243	CKG.PS	CN-CQ	CKG	autonomous county	彭水苗族土家族自治县	Pengshuimiaozutujiazu Autonomous County	29.3550	108.2602	gn:1798914
+500240	CKG.SZ	CN-CQ	CKG	autonomous county	石柱土家族自治县	Shizhu Autonomous County	30.0937	108.2928	gn:1794844	Shizhutujiazu
+500241	CKG.XS	CN-CQ	CKG	autonomous county	秀山土家族苗族自治县	Xiushan Autonomous County	28.4948	109.0130	gn:1788260	Xiushantujiazumiaozu
+500242	CKG.YA	CN-CQ	CKG	autonomous county	酉阳土家族苗族自治县	Youyang Autonomous County	28.9007	108.7951	gn:1786135	Youyangtujiazumiaozu
+500243	CKG.PS	CN-CQ	CKG	autonomous county	彭水苗族土家族自治县	Pengshui Autonomous County	29.3550	108.2602	gn:1798914	Pengshuimiaozutujiazu
 510100	CTU	CN-SC		prefecture	成都市	Chengdu	30.6667	104.0667	legacy	Chengtu
 510104	CTU.JJ	CN-SC	CTU	district	锦江区	Jinjiang District	30.6583	104.0800	gn:6642922
 510105	CTU.QY	CN-SC	CTU	district	青羊区	Qingyang District	30.6600	104.0326	gn:6642920
@@ -2289,7 +2289,7 @@
 510722	CN3XV.ST	CN-SC	CN3XV	county	三台县	Santai County	31.1196	105.0225	gn:1796597
 510723	CN3XV.YT	CN-SC	CN3XV	county	盐亭县	Yanting County	31.2725	105.4592	gn:1787069
 510725	CN3XV.ZT	CN-SC	CN3XV	county	梓潼县	Zitong County	31.6578	105.1833	gn:1783697
-510726	CN3XV.BC	CN-SC	CN3XV	autonomous county	北川羌族自治县	Beichuanqiangzu Autonomous County	31.6096	104.4609	seat:6911595
+510726	CN3XV.BC	CN-SC	CN3XV	autonomous county	北川羌族自治县	Beichuan Autonomous County	31.6096	104.4609	seat:6911595	Beichuanqiangzu
 510727	CN3XV.PW	CN-SC	CN3XV	county	平武县	Pingwu County	32.4167	104.4938	gn:1798664
 510781	CN3XV.JY	CN-SC	CN3XV	city	江油市	Jiangyou City	31.8990	104.8621	gn:1806207
 510800	CN3XW	CN-SC		prefecture	广元市	Guangyuan	32.4420	105.8230	gn:1806466
@@ -2321,8 +2321,8 @@
 511124	CN3XZ.JY	CN-SC	CN3XZ	county	井研县	Jingyan County	29.6202	104.0520	gn:1805554
 511126	CN3XZ.JJ	CN-SC	CN3XZ	county	夹江县	Jiajiang County	29.7647	103.5948	gn:1806482
 511129	CN3XZ.MC	CN-SC	CN3XZ	county	沐川县	Muchuan County	29.0314	103.7640	gn:1800339
-511132	CN3XZ.EB	CN-SC	CN3XZ	autonomous county	峨边彝族自治县	Ebianyizu Autonomous County	29.0976	103.1582	gn:1811752
-511133	CN3XZ.MB	CN-SC	CN3XZ	autonomous county	马边彝族自治县	Mabianyizu Autonomous County	28.8180	103.4490	gn:1801606
+511132	CN3XZ.EB	CN-SC	CN3XZ	autonomous county	峨边彝族自治县	Ebian Autonomous County	29.0976	103.1582	gn:1811752	Ebianyizu
+511133	CN3XZ.MB	CN-SC	CN3XZ	autonomous county	马边彝族自治县	Mabian Autonomous County	28.8180	103.4490	gn:1801606	Mabianyizu
 511181	CN3XZ.EM	CN-SC	CN3XZ	city	峨眉山市	Emeishan City	29.5327	103.3876	gn:1811732
 511300	CN3Y1	CN-SC		prefecture	南充市	Nanchong	30.7951	106.0847	gn:1800146
 511302	CN3Y1.SQ	CN-SC	CN3Y1	district	顺庆区	Shunqing District	30.7902	106.0872	gn:1800143
@@ -2386,7 +2386,7 @@
 512002	CN3Y8.YJ	CN-SC	CN3Y8	district	雁江区	Yanjiang District	30.1211	104.6481	seat:1783683
 512021	CN3Y8.AY	CN-SC	CN3Y8	county	安岳县	Anyue County	29.9637	105.3654	gn:1817929
 512022	CN3Y8.LZ	CN-SC	CN3Y8	county	乐至县	Lezhi County	30.3082	105.0262	gn:1804128
-513200	CN3YK	CN-SC		prefecture	阿坝藏族羌族自治州	Abazangzuqiangzuzizhizhou	31.9006	102.2209	gn:1816868
+513200	CN3YK	CN-SC		prefecture	阿坝藏族羌族自治州	Aba Autonomous Prefecture	31.9006	102.2209	gn:1816868	Abazangzuqiangzuzizhizhou
 513201	CN3YK.ME	CN-SC	CN3YK	city	马尔康市	Maerkang City	31.9006	102.2209	seat:1816868
 513221	CN3YK.WC	CN-SC	CN3YK	county	汶川县	Wenchuan County	31.4927	103.5849	seat:1791566
 513222	CN3YK.LL	CN-SC	CN3YK	county	理县	Li County	31.5880	103.0210	gn:1802816
@@ -2400,7 +2400,7 @@
 513231	CN3YK.AB	CN-SC	CN3YK	county	阿坝县	Aba County	32.9199	101.9304	gn:1818176
 513232	CN3YK.RE	CN-SC	CN3YK	county	若尔盖县	Ruoergai County	33.7288	103.0213	gn:1783665
 513233	CN3YK.HY	CN-SC	CN3YK	county	红原县	Hongyuan County	32.7765	102.6526	gn:1807922
-513300	CN3YL	CN-SC		prefecture	甘孜藏族自治州	Ganzizangzuzizhizhou	30.0022	101.9569	gn:1802171
+513300	CN3YL	CN-SC		prefecture	甘孜藏族自治州	Garzê Autonomous Prefecture	30.0022	101.9569	gn:1802171	Ganzizangzuzizhizhou
 513301	CN3YL.KD	CN-SC	CN3YL	city	康定市	Kangding City	29.9983	101.9476	gn:1804839
 513322	CN3YL.LD	CN-SC	CN3YL	county	泸定县	Luding County	29.9140	102.2340	gn:1802142
 513323	CN3YL.DB	CN-SC	CN3YL	county	丹巴县	Danba County	30.8810	101.8887	gn:1813896
@@ -2419,10 +2419,10 @@
 513336	CN3YL.XC	CN-SC	CN3YL	county	乡城县	Xiangcheng County	28.9339	99.7999	seat:8608938
 513337	CN3YL.DC	CN-SC	CN3YL	county	稻城县	Daocheng County	28.9160	100.1470	gn:1813787
 513338	CN3YL.DR	CN-SC	CN3YL	county	得荣县	Derong County	28.6739	99.3405	gn:1281361
-513400	CN3YM	CN-SC		prefecture	凉山彝族自治州	Liangshanyizuzizhizhou	27.8964	102.2634	gn:1789647
+513400	CN3YM	CN-SC		prefecture	凉山彝族自治州	Liangshan Autonomous Prefecture	27.8964	102.2634	gn:1789647	Liangshanyizuzizhizhou
 513401	CN3YM.XC	CN-SC	CN3YM	city	西昌市	Xichang City	27.8964	102.2634	seat:1789647
 513402	CN3YM.HL	CN-SC	CN3YM	city	会理市	Huili City	26.5868	102.1268	gn:1806848
-513422	CN3YM.ML	CN-SC	CN3YM	autonomous county	木里藏族自治县	Mulizangzu Autonomous County	27.9308	101.2778	seat:1798116
+513422	CN3YM.ML	CN-SC	CN3YM	autonomous county	木里藏族自治县	Muli Autonomous County	27.9308	101.2778	seat:1798116	Mulizangzu
 513423	CN3YM.YY	CN-SC	CN3YM	county	盐源县	Yanyuan County	27.4270	101.5097	seat:1787164
 513424	CN3YM.DC	CN-SC	CN3YM	county	德昌县	Dechang County	27.3803	102.1045	gn:1813036
 513426	CN3YM.HA	CN-SC	CN3YM	county	会东县	Huidong County	26.5993	102.6013	gn:1806873
@@ -2460,8 +2460,8 @@
 520322	CN40J.TZ	CN-GZ	CN40J	county	桐梓县	Tongzi County	28.1368	106.8220	seat:1792516
 520323	CN40J.SY	CN-GZ	CN40J	county	绥阳县	Suiyang County	28.0951	107.2324	gn:1793881
 520324	CN40J.ZB	CN-GZ	CN40J	county	正安县	Zhengan County	28.4915	107.4235	gn:1784729
-520325	CN40J.DZ	CN-GZ	CN40J	autonomous county	道真仡佬族苗族自治县	Daozhengelaozumiaozu Autonomous County	28.9333	107.6196	gn:1813743
-520326	CN40J.WC	CN-GZ	CN40J	autonomous county	务川仡佬族苗族自治县	Wuchuangelaozumiaozu Autonomous County	28.6631	107.9130	gn:1791335
+520325	CN40J.DZ	CN-GZ	CN40J	autonomous county	道真仡佬族苗族自治县	Daozhen Autonomous County	28.9333	107.6196	gn:1813743	Daozhengelaozumiaozu
+520326	CN40J.WC	CN-GZ	CN40J	autonomous county	务川仡佬族苗族自治县	Wuchuan Autonomous County	28.6631	107.9130	gn:1791335	Wuchuangelaozumiaozu
 520327	CN40J.FG	CN-GZ	CN40J	county	凤冈县	Fenggang County	27.9328	107.7798	gn:1811375
 520328	CN40J.MT	CN-GZ	CN40J	county	湄潭县	Meitan County	27.7412	107.5119	gn:1800807
 520329	CN40J.YQ	CN-GZ	CN40J	county	余庆县	Yuqing County	27.2194	107.8908	seat:1817487
@@ -2472,30 +2472,30 @@
 520402	CN40K.XX	CN-GZ	CN40K	district	西秀区	Xixiu District	26.2500	105.9333	seat:1817968
 520403	CN40K.PB	CN-GZ	CN40K	district	平坝区	Pingba District	26.4192	106.2656	gn:1798857
 520422	CN40K.PA	CN-GZ	CN40K	county	普定县	Puding County	26.3779	105.7309	gn:1798525
-520423	CN40K.ZN	CN-GZ	CN40K	autonomous county	镇宁布依族苗族自治县	Zhenningbuyizumiaozu Autonomous County	25.9116	105.8184	gn:1784619
-520424	CN40K.GL	CN-GZ	CN40K	autonomous county	关岭布依族苗族自治县	Guanlingbuyizumiaozu Autonomous County	25.9500	105.6333	gn:1809822
-520425	CN40K.ZY	CN-GZ	CN40K	autonomous county	紫云苗族布依族自治县	Ziyunmiaozubuyizu Autonomous County	25.7565	106.0891	gn:1783673
+520423	CN40K.ZN	CN-GZ	CN40K	autonomous county	镇宁布依族苗族自治县	Zhenning Autonomous County	25.9116	105.8184	gn:1784619	Zhenningbuyizumiaozu
+520424	CN40K.GL	CN-GZ	CN40K	autonomous county	关岭布依族苗族自治县	Guanling Autonomous County	25.9500	105.6333	gn:1809822	Guanlingbuyizumiaozu
+520425	CN40K.ZY	CN-GZ	CN40K	autonomous county	紫云苗族布依族自治县	Ziyun Autonomous County	25.7565	106.0891	gn:1783673	Ziyunmiaozubuyizu
 520500	CN40L	CN-GZ		prefecture	毕节市	Bijie	27.3019	105.2863	gn:1816373
 520502	CN40L.QX	CN-GZ	CN40L	district	七星关区	Qixingguan District	27.3019	105.2863	seat:1816373
 520521	CN40L.DF	CN-GZ	CN40L	county	大方县	Dafang County	27.2851	105.6641	gn:1814441
 520523	CN40L.JS	CN-GZ	CN40L	county	金沙县	Jinsha County	27.4415	106.2506	gn:1805383
 520524	CN40L.ZJ	CN-GZ	CN40L	county	织金县	Zhijin County	26.7362	105.7892	gn:1784519
 520525	CN40L.NY	CN-GZ	CN40L	county	纳雍县	Nayong County	26.8566	105.2544	gn:1799500
-520526	CN40L.WN	CN-GZ	CN40L	autonomous county	威宁彝族回族苗族自治县	Weiningyizuhuizumiaozu Autonomous County	26.8582	104.3050	seat:10018642
+520526	CN40L.WN	CN-GZ	CN40L	autonomous county	威宁彝族回族苗族自治县	Weining Autonomous County	26.8582	104.3050	seat:10018642	Weiningyizuhuizumiaozu
 520527	CN40L.HA	CN-GZ	CN40L	county	赫章县	Hezhang County	27.1929	104.6304	gn:1808193
 520581	CN40L.QA	CN-GZ	CN40L	city	黔西市	Qianxi City	27.0881	106.1052	gn:1798223
 520600	CN40M	CN-GZ		prefecture	铜仁市	Tongren	27.7172	109.1853	gn:1792592
 520602	CN40M.BJ	CN-GZ	CN40M	district	碧江区	Bijiang District	27.8138	109.2590	seat:10034974
 520603	CN40M.WS	CN-GZ	CN40M	district	万山区	Wanshan District	27.6722	109.1500	seat:10034805
 520621	CN40M.JK	CN-GZ	CN40M	county	江口县	Jiangkou County	27.8034	108.7690	gn:1806306
-520622	CN40M.YP	CN-GZ	CN40M	autonomous county	玉屏侗族自治县	Yupingdongzu Autonomous County	27.3352	109.0125	gn:1785639
+520622	CN40M.YP	CN-GZ	CN40M	autonomous county	玉屏侗族自治县	Yuping Autonomous County	27.3352	109.0125	gn:1785639	Yupingdongzu
 520623	CN40M.SQ	CN-GZ	CN40M	county	石阡县	Shiqian County	27.4900	108.2055	gn:1795056
 520624	CN40M.SN	CN-GZ	CN40M	county	思南县	Sinan County	27.8937	108.1043	gn:1794188
-520625	CN40M.YJ	CN-GZ	CN40M	autonomous county	印江土家族苗族自治县	Yinjiangtujiazumiaozu Autonomous County	27.8878	108.4620	gn:1786524
+520625	CN40M.YJ	CN-GZ	CN40M	autonomous county	印江土家族苗族自治县	Yinjiang Autonomous County	27.8878	108.4620	gn:1786524	Yinjiangtujiazumiaozu
 520626	CN40M.DJ	CN-GZ	CN40M	county	德江县	Dejiang County	28.2718	108.0842	gn:1813025
-520627	CN40M.YH	CN-GZ	CN40M	autonomous county	沿河土家族自治县	Yanhetujiazu Autonomous County	28.5928	108.3501	gn:1787197
-520628	CN40M.ST	CN-GZ	CN40M	autonomous county	松桃苗族自治县	Songtaomiaozu Autonomous County	28.0653	109.0778	gn:1793975
-522300	CN413	CN-GZ		prefecture	黔西南布依族苗族自治州	Qianxinanbuyizumiaozuzizhizhou	25.0962	104.9064	seat:1807566
+520627	CN40M.YH	CN-GZ	CN40M	autonomous county	沿河土家族自治县	Yanhe Autonomous County	28.5928	108.3501	gn:1787197	Yanhetujiazu
+520628	CN40M.ST	CN-GZ	CN40M	autonomous county	松桃苗族自治县	Songtao Autonomous County	28.0653	109.0778	gn:1793975	Songtaomiaozu
+522300	CN413	CN-GZ		prefecture	黔西南布依族苗族自治州	Qianxinan Autonomous Prefecture	25.0962	104.9064	seat:1807566	Qianxinanbuyizumiaozuzizhizhou
 522301	CN413.XY	CN-GZ	CN413	city	兴义市	Xingyi City	25.0997	104.7954	gn:1788906
 522302	CN413.XR	CN-GZ	CN413	city	兴仁市	Xingren City	25.5050	105.1999	gn:1788939
 522323	CN413.PA	CN-GZ	CN413	county	普安县	Puan County	25.7994	104.9437	gn:1798536
@@ -2504,7 +2504,7 @@
 522326	CN413.WM	CN-GZ	CN413	county	望谟县	Wangmo County	25.2687	106.0841	gn:1791936
 522327	CN413.CA	CN-GZ	CN413	county	册亨县	Ceheng County	24.9643	105.7943	gn:1815920
 522328	CN413.AL	CN-GZ	CN413	county	安龙县	Anlong County	25.2114	105.3158	gn:1818017
-522600	CN416	CN-GZ		prefecture	黔东南苗族侗族自治州	Qiandongnanmiaozudongzuzizhizhou	26.5858	107.9797	gn:1804866
+522600	CN416	CN-GZ		prefecture	黔东南苗族侗族自治州	Qiandongnan Autonomous Prefecture	26.5858	107.9797	gn:1804866	Qiandongnanmiaozudongzuzizhizhou
 522601	CN416.KL	CN-GZ	CN416	city	凯里市	Kaili City	26.6468	107.9506	gn:1804865
 522622	CN416.HA	CN-GZ	CN416	county	黄平县	Huangping County	26.9536	107.8458	gn:1807306
 522623	CN416.SB	CN-GZ	CN416	county	施秉县	Shibing County	27.0865	108.1101	gn:1795478
@@ -2521,7 +2521,7 @@
 522634	CN416.LS	CN-GZ	CN416	county	雷山县	Leishan County	26.3444	108.1275	gn:1804215
 522635	CN416.MJ	CN-GZ	CN416	county	麻江县	Majiang County	26.4606	107.6437	gn:1801433
 522636	CN416.DZ	CN-GZ	CN416	county	丹寨县	Danzhai County	26.2442	107.8952	gn:1813798
-522700	CN417	CN-GZ		prefecture	黔南布依族苗族自治州	Qiannanbuyizumiaozuzizhizhou	26.2667	107.5167	seat:1811764
+522700	CN417	CN-GZ		prefecture	黔南布依族苗族自治州	Qiannan Autonomous Prefecture	26.2667	107.5167	seat:1811764	Qiannanbuyizumiaozuzizhizhou
 522701	CN417.DY	CN-GZ	CN417	city	都匀市	Duyun City	26.1901	107.4496	gn:1811763
 522702	CN417.FQ	CN-GZ	CN417	city	福泉市	Fuquan City	26.8050	107.4580	gn:1810938
 522722	CN417.LB	CN-GZ	CN417	county	荔波县	Libo County	25.4008	107.9015	gn:1803801
@@ -2533,21 +2533,21 @@
 522729	CN417.ZS	CN-GZ	CN417	county	长顺县	Changshun County	26.0106	106.4410	seat:10020623
 522730	CN417.LL	CN-GZ	CN417	county	龙里县	Longli County	26.5163	106.9546	gn:1802538
 522731	CN417.HS	CN-GZ	CN417	county	惠水县	Huishui County	26.0198	106.7404	gn:1806803
-522732	CN417.SD	CN-GZ	CN417	autonomous county	三都水族自治县	Sandushuizu Autonomous County	25.9045	107.9510	gn:1796904
+522732	CN417.SD	CN-GZ	CN417	autonomous county	三都水族自治县	Sandu Autonomous County	25.9045	107.9510	gn:1796904	Sandushuizu
 530100	CN439	CN-YN		prefecture	昆明市	Kunming	24.8771	102.8350	seat:6825133
 530102	CN439.WH	CN-YN	CN439	district	五华区	Wuhua District	25.0389	102.7183	seat:1804651
 530103	CN439.PL	CN-YN	CN439	district	盘龙区	Panlong District	25.1130	102.7560	gn:6643298
 530111	CN439.GD	CN-YN	CN439	district	官渡区	Guandu District	24.9496	102.7380	seat:11429422
-530112	CN439.XS	CN-YN	CN439	district	西山区	Xishan District	25.0389	102.7183	seat:1804651
+530112	CN439.XS	CN-YN	CN439	district	西山区	Xishan District	25.0149	102.7150	seat:10156326
 530113	CN439.DC	CN-YN	CN439	district	东川区	Dongchuan District	26.0734	103.1810	seat:10158871
 530114	CN439.CG	CN-YN	CN439	district	呈贡区	Chenggong District	24.8965	102.7965	gn:1815278
 530115	CN439.JN	CN-YN	CN439	district	晋宁区	Jinning District	24.6720	102.6509	gn:1805445
 530124	CN439.FM	CN-YN	CN439	county	富民县	Fumin County	25.2885	102.4851	gn:1810956
 530125	CN439.YL	CN-YN	CN439	county	宜良县	Yiliang County	24.9765	103.2016	gn:1786687
-530126	CN439.SL	CN-YN	CN439	autonomous county	石林彝族自治县	Shilinyizu Autonomous County	24.7477	103.3894	gn:1802011
+530126	CN439.SL	CN-YN	CN439	autonomous county	石林彝族自治县	Shilin Autonomous County	24.7477	103.3894	gn:1802011	Shilinyizu
 530127	CN439.SM	CN-YN	CN439	county	嵩明县	Songming County	25.3293	102.9479	gn:1794002
-530128	CN439.LQ	CN-YN	CN439	autonomous county	禄劝彝族苗族自治县	Luquanyizumiaozu Autonomous County	25.5647	102.4815	seat:9079888
-530129	CN439.XD	CN-YN	CN439	autonomous county	寻甸回族彝族自治县	Xundianhuizuyizu Autonomous County	25.6425	103.0686	gn:1787898
+530128	CN439.LQ	CN-YN	CN439	autonomous county	禄劝彝族苗族自治县	Luquan Autonomous County	25.5647	102.4815	seat:9079888	Luquanyizumiaozu
+530129	CN439.XD	CN-YN	CN439	autonomous county	寻甸回族彝族自治县	Xundian Autonomous County	25.6425	103.0686	gn:1787898	Xundianhuizuyizu
 530181	CN439.AN	CN-YN	CN439	city	安宁市	Anning City	24.8399	102.4102	gn:1818007
 530300	CN43B	CN-YN		prefecture	曲靖市	Qujing	25.5044	103.8050	seat:10157757
 530302	CN43B.QL	CN-YN	CN43B	district	麒麟区	Qilin District	25.5044	103.8050	seat:10157757
@@ -2565,9 +2565,9 @@
 530423	CN43C.TA	CN-YN	CN43C	county	通海县	Tonghai County	24.0935	102.6895	gn:1792662
 530424	CN43C.HN	CN-YN	CN43C	county	华宁县	Huaning County	24.2640	103.0181	gn:1807093
 530425	CN43C.YM	CN-YN	CN43C	county	易门县	Yimen County	24.6756	102.0984	gn:1786665
-530426	CN43C.ES	CN-YN	CN43C	autonomous county	峨山彝族自治县	Eshanyizu Autonomous County	24.2082	102.2114	gn:1811629
-530427	CN43C.XP	CN-YN	CN43C	autonomous county	新平彝族傣族自治县	Xinpingyizudaizu Autonomous County	24.0503	102.0002	seat:1809481
-530428	CN43C.YJ	CN-YN	CN43C	autonomous county	元江哈尼族彝族傣族自治县	Yuanjianghanizuyizudaizu Autonomous County	23.6029	102.0326	gn:1786081
+530426	CN43C.ES	CN-YN	CN43C	autonomous county	峨山彝族自治县	Eshan Autonomous County	24.2082	102.2114	gn:1811629	Eshanyizu
+530427	CN43C.XP	CN-YN	CN43C	autonomous county	新平彝族傣族自治县	Xinping Autonomous County	24.0503	102.0002	seat:1809481	Xinpingyizudaizu
+530428	CN43C.YJ	CN-YN	CN43C	autonomous county	元江哈尼族彝族傣族自治县	Yuanjiang Autonomous County	23.6029	102.0326	gn:1786081	Yuanjianghanizuyizudaizu
 530481	CN43C.CJ	CN-YN	CN43C	city	澄江市	Chengjiang City	24.6508	102.9351	gn:1815250
 530500	CN43D	CN-YN		prefecture	保山市	Baoshan	25.1163	99.1637	gn:1281673
 530502	CN43D.LY	CN-YN	CN43D	district	隆阳区	Longyang District	25.1630	99.1421	gn:6643310
@@ -2589,31 +2589,31 @@
 530681	CN43E.SF	CN-YN	CN43E	city	水富市	Shuifu City	28.5416	104.2562	gn:1794488
 530700	CN43F	CN-YN		prefecture	丽江市	Lijiang	26.8688	100.2207	gn:1813253
 530702	CN43F.GC	CN-YN	CN43F	district	古城区	Gucheng District	26.8688	100.2207	seat:1813253
-530721	CN43F.YL	CN-YN	CN43F	autonomous county	玉龙纳西族自治县	Yulongnaxizu Autonomous County	26.8263	100.2191	seat:1807259
+530721	CN43F.YL	CN-YN	CN43F	autonomous county	玉龙纳西族自治县	Yulong Autonomous County	26.8263	100.2191	seat:1807259	Yulongnaxizu
 530722	CN43F.YS	CN-YN	CN43F	county	永胜县	Yongsheng County	26.5986	100.6450	gn:1786264
 530723	CN43F.HA	CN-YN	CN43F	county	华坪县	Huaping County	26.6594	101.2789	gn:1807069
-530724	CN43F.NL	CN-YN	CN43F	autonomous county	宁蒗彝族自治县	Ninglangyizu Autonomous County	27.2931	100.8526	gn:1799369
+530724	CN43F.NL	CN-YN	CN43F	autonomous county	宁蒗彝族自治县	Ninglang Autonomous County	27.2931	100.8526	gn:1799369	Ninglangyizu
 530800	CN43G	CN-YN		prefecture	普洱市	Puer	22.8268	100.9808	gn:1794208
 530802	CN43G.SM	CN-YN	CN43G	district	思茅区	Simao District	22.7863	100.8928	gn:1794207
-530821	CN43G.NE	CN-YN	CN43G	autonomous county	宁洱哈尼族彝族自治县	Ningerhanizuyizu Autonomous County	23.0620	101.1407	gn:1798519
-530822	CN43G.MJ	CN-YN	CN43G	autonomous county	墨江哈尼族自治县	Mojianghanizu Autonomous County	23.3348	101.4825	gn:1800397
-530823	CN43G.JD	CN-YN	CN43G	autonomous county	景东彝族自治县	Jingdongyizu Autonomous County	24.4418	100.8448	gn:1805676
-530824	CN43G.JG	CN-YN	CN43G	autonomous county	景谷傣族彝族自治县	Jinggudaizuyizu Autonomous County	23.4293	100.5274	gn:1805660
-530825	CN43G.ZY	CN-YN	CN43G	autonomous county	镇沅彝族哈尼族拉祜族自治县	Zhenyuanyizuhanizulahuzu Autonomous County	24.0063	101.1200	seat:9932207
-530826	CN43G.JC	CN-YN	CN43G	autonomous county	江城哈尼族彝族自治县	Jiangchenghanizuyizu Autonomous County	22.6196	101.7782	gn:1806405
-530827	CN43G.ML	CN-YN	CN43G	autonomous county	孟连傣族拉祜族佤族自治县	Mengliandaizulahuzuwazu Autonomous County	22.2734	99.4879	gn:1280572
-530828	CN43G.LC	CN-YN	CN43G	autonomous county	澜沧拉祜族自治县	Lancanglahuzu Autonomous County	22.5690	99.9334	gn:1280771
-530829	CN43G.XM	CN-YN	CN43G	autonomous county	西盟佤族自治县	Ximengwazu Autonomous County	22.6972	99.5162	gn:1279707
+530821	CN43G.NE	CN-YN	CN43G	autonomous county	宁洱哈尼族彝族自治县	Ninger Autonomous County	23.0620	101.1407	gn:1798519	Ningerhanizuyizu
+530822	CN43G.MJ	CN-YN	CN43G	autonomous county	墨江哈尼族自治县	Mojiang Autonomous County	23.3348	101.4825	gn:1800397	Mojianghanizu
+530823	CN43G.JD	CN-YN	CN43G	autonomous county	景东彝族自治县	Jingdong Autonomous County	24.4418	100.8448	gn:1805676	Jingdongyizu
+530824	CN43G.JG	CN-YN	CN43G	autonomous county	景谷傣族彝族自治县	Jinggu Autonomous County	23.4293	100.5274	gn:1805660	Jinggudaizuyizu
+530825	CN43G.ZY	CN-YN	CN43G	autonomous county	镇沅彝族哈尼族拉祜族自治县	Zhenyuan Autonomous County	24.0063	101.1200	seat:9932207	Zhenyuanyizuhanizulahuzu
+530826	CN43G.JC	CN-YN	CN43G	autonomous county	江城哈尼族彝族自治县	Jiangcheng Autonomous County	22.6196	101.7782	gn:1806405	Jiangchenghanizuyizu
+530827	CN43G.ML	CN-YN	CN43G	autonomous county	孟连傣族拉祜族佤族自治县	Menglian Autonomous County	22.2734	99.4879	gn:1280572	Mengliandaizulahuzuwazu
+530828	CN43G.LC	CN-YN	CN43G	autonomous county	澜沧拉祜族自治县	Lancang Autonomous County	22.5690	99.9334	gn:1280771	Lancanglahuzu
+530829	CN43G.XM	CN-YN	CN43G	autonomous county	西盟佤族自治县	Ximeng Autonomous County	22.6972	99.5162	gn:1279707	Ximengwazu
 530900	CN43H	CN-YN		prefecture	临沧市	Lincang	23.8797	100.0945	gn:1803590
 530902	CN43H.LX	CN-YN	CN43H	district	临翔区	Linxiang District	23.8271	100.0974	gn:6643308
 530921	CN43H.FQ	CN-YN	CN43H	county	凤庆县	Fengqing County	24.5157	99.9053	gn:1281271
 530922	CN43H.YY	CN-YN	CN43H	county	云县	Yun County	24.3420	100.2743	gn:1785664
 530923	CN43H.YD	CN-YN	CN43H	county	永德县	Yongde County	24.0827	99.3978	gn:1279567
 530924	CN43H.ZK	CN-YN	CN43H	county	镇康县	Zhenkang County	23.8929	98.9924	gn:1279469
-530925	CN43H.SJ	CN-YN	CN43H	autonomous county	双江拉祜族佤族布朗族傣族自治县	Shuangjianglahuzuwazubulangzudaizu Autonomous County	23.4845	99.8405	gn:1279997
-530926	CN43H.GM	CN-YN	CN43H	autonomous county	耿马傣族佤族自治县	Gengmadaizuwazu Autonomous County	23.6412	99.4836	gn:1281202
-530927	CN43H.CY	CN-YN	CN43H	autonomous county	沧源佤族自治县	Cangyuanwazu Autonomous County	23.2269	99.3358	gn:1281580
-532300	CN43V	CN-YN		prefecture	楚雄彝族自治州	Chuxiongyizuzizhizhou	25.0364	101.5456	gn:1814760
+530925	CN43H.SJ	CN-YN	CN43H	autonomous county	双江拉祜族佤族布朗族傣族自治县	Shuangjiang Autonomous County	23.4845	99.8405	gn:1279997	Shuangjianglahuzuwazubulangzudaizu
+530926	CN43H.GM	CN-YN	CN43H	autonomous county	耿马傣族佤族自治县	Gengma Autonomous County	23.6412	99.4836	gn:1281202	Gengmadaizuwazu
+530927	CN43H.CY	CN-YN	CN43H	autonomous county	沧源佤族自治县	Cangyuan Autonomous County	23.2269	99.3358	gn:1281580	Cangyuanwazu
+532300	CN43V	CN-YN		prefecture	楚雄彝族自治州	Chuxiong Autonomous Prefecture	25.0364	101.5456	gn:1814760	Chuxiongyizuzizhizhou
 532301	CN43V.CX	CN-YN	CN43V	city	楚雄市	Chuxiong City	24.8719	101.3873	gn:1814759
 532302	CN43V.LF	CN-YN	CN43V	city	禄丰市	Lufeng City	25.1476	101.9766	gn:1802129
 532322	CN43V.SB	CN-YN	CN43V	county	双柏县	Shuangbai County	24.5332	101.6618	gn:1794767
@@ -2624,21 +2624,21 @@
 532327	CN43V.YR	CN-YN	CN43V	county	永仁县	Yongren County	26.1229	101.5813	gn:1786267
 532328	CN43V.YM	CN-YN	CN43V	county	元谋县	Yuanmou County	25.7178	101.8613	gn:1786062
 532329	CN43V.WD	CN-YN	CN43V	county	武定县	Wuding County	25.5015	102.4006	seat:1805745
-532500	CN43X	CN-YN		prefecture	红河哈尼族彝族自治州	Honghehanizuyizuzizhizhou	23.3678	103.3821	gn:13512502
+532500	CN43X	CN-YN		prefecture	红河哈尼族彝族自治州	Honghe Autonomous Prefecture	23.3678	103.3821	gn:13512502	Honghehanizuyizuzizhizhou
 532501	CN43X.GJ	CN-YN	CN43X	city	个旧市	Gejiu City	23.3317	103.1980	gn:1810239
 532502	CN43X.KY	CN-YN	CN43X	city	开远市	Kaiyuan City	23.6573	103.3685	gn:1804849
 532503	CN43X.MZ	CN-YN	CN43X	city	蒙自市	Mengzi City	23.2155	103.4925	gn:1800662
 532504	CN43X.ML	CN-YN	CN43X	city	弥勒市	Mile City	24.1865	103.4233	gn:1800535
-532523	CN43X.PB	CN-YN	CN43X	autonomous county	屏边苗族自治县	Pingbianmiaozu Autonomous County	23.0904	103.8072	gn:1798854
+532523	CN43X.PB	CN-YN	CN43X	autonomous county	屏边苗族自治县	Pingbian Autonomous County	23.0904	103.8072	gn:1798854	Pingbianmiaozu
 532524	CN43X.JS	CN-YN	CN43X	county	建水县	Jianshui County	23.6306	102.8839	gn:1806144
 532525	CN43X.SP	CN-YN	CN43X	county	石屏县	Shiping County	23.7339	102.4447	gn:1795072
 532527	CN43X.LX	CN-YN	CN43X	county	泸西县	Luxi County	24.5096	103.7489	gn:1801677
 532528	CN43X.YY	CN-YN	CN43X	county	元阳县	Yuanyang County	23.2322	102.8083	gn:1786015
 532529	CN43X.HH	CN-YN	CN43X	county	红河县	Honghe County	23.2347	102.3011	gn:1808127
-532530	CN43X.JP	CN-YN	CN43X	autonomous county	金平苗族瑶族傣族自治县	Jinpingmiaozuyaozudaizu Autonomous County	22.7578	103.1628	gn:1805429
+532530	CN43X.JP	CN-YN	CN43X	autonomous county	金平苗族瑶族傣族自治县	Jinping Autonomous County	22.7578	103.1628	gn:1805429	Jinpingmiaozuyaozudaizu
 532531	CN43X.LC	CN-YN	CN43X	county	绿春县	Lüchun County	22.8354	102.2855	gn:1802161
-532532	CN43X.HK	CN-YN	CN43X	autonomous county	河口瑶族自治县	Hekouyaozu Autonomous County	22.5308	103.9670	seat:10035852
-532600	CN43Y	CN-YN		prefecture	文山壮族苗族自治州	Wenshanzhuangzumiaozuzizhizhou	23.3631	104.2505	gn:8505006
+532532	CN43X.HK	CN-YN	CN43X	autonomous county	河口瑶族自治县	Hekou Autonomous County	22.5308	103.9670	seat:10035852	Hekouyaozu
+532600	CN43Y	CN-YN		prefecture	文山壮族苗族自治州	Wenshan Autonomous Prefecture	23.3631	104.2505	gn:8505006	Wenshanzhuangzumiaozuzizhizhou
 532601	CN43Y.WS	CN-YN	CN43Y	city	文山市	Wenshan City	23.4272	104.0964	gn:1791425
 532622	CN43Y.YS	CN-YN	CN43Y	county	砚山县	Yanshan County	23.6996	104.4934	gn:1787107
 532623	CN43Y.XC	CN-YN	CN43Y	county	西畴县	Xichou County	23.3148	104.6649	gn:1789628
@@ -2647,38 +2647,38 @@
 532626	CN43Y.QB	CN-YN	CN43Y	county	丘北县	Qiubei County	24.0713	104.1377	gn:1797478
 532627	CN43Y.GN	CN-YN	CN43Y	county	广南县	Guangnan County	24.0749	105.0767	gn:1809894
 532628	CN43Y.FN	CN-YN	CN43Y	county	富宁县	Funing County	23.7074	105.8491	gn:1810950
-532800	CN440	CN-YN		prefecture	西双版纳傣族自治州	Xishuangbannadaizuzizhizhou	21.9997	100.7954	seat:12562758
+532800	CN440	CN-YN		prefecture	西双版纳傣族自治州	Xishuangbanna Autonomous Prefecture	21.9997	100.7954	seat:12562758	Xishuangbannadaizuzizhizhou
 532801	CN440.JH	CN-YN	CN440	city	景洪市	Jinghong City	22.0601	100.9213	gn:1805645
 532822	CN440.MH	CN-YN	CN440	county	勐海县	Menghai County	21.9375	100.3542	gn:1800745
 532823	CN440.ML	CN-YN	CN440	county	勐腊县	Mengla County	21.4803	101.5658	seat:12566260
-532900	CN441	CN-YN		prefecture	大理白族自治州	Dalibaizuzizhizhou	25.5847	100.2123	gn:1814093
+532900	CN441	CN-YN		prefecture	大理白族自治州	Dali Autonomous Prefecture	25.5847	100.2123	gn:1814093	Dalibaizuzizhizhou
 532901	CN441.DL	CN-YN	CN441	city	大理市	Dali City	25.6995	100.1984	gn:1814039
-532922	CN441.YB	CN-YN	CN441	autonomous county	漾濞彝族自治县	Yangbiyizu Autonomous County	25.6689	99.9579	gn:1787683
+532922	CN441.YB	CN-YN	CN441	autonomous county	漾濞彝族自治县	Yangbi Autonomous County	25.6689	99.9579	gn:1787683	Yangbiyizu
 532923	CN441.XY	CN-YN	CN441	county	祥云县	Xiangyun County	25.4780	100.5530	gn:1790441
 532924	CN441.BC	CN-YN	CN441	county	宾川县	Binchuan County	25.8275	100.5755	gn:1816363
 532925	CN441.MD	CN-YN	CN441	county	弥渡县	Midu County	25.3416	100.4886	gn:1800543
-532926	CN441.NJ	CN-YN	CN441	autonomous county	南涧彝族自治县	Nanjianyizu Autonomous County	25.0440	100.5115	gn:1799978
-532927	CN441.WS	CN-YN	CN441	autonomous county	巍山彝族回族自治县	Weishanyizuhuizu Autonomous County	25.2285	100.3071	gn:1791612
+532926	CN441.NJ	CN-YN	CN441	autonomous county	南涧彝族自治县	Nanjian Autonomous County	25.0440	100.5115	gn:1799978	Nanjianyizu
+532927	CN441.WS	CN-YN	CN441	autonomous county	巍山彝族回族自治县	Weishan Autonomous County	25.2285	100.3071	gn:1791612	Weishanyizuhuizu
 532928	CN441.YP	CN-YN	CN441	county	永平县	Yongping County	25.4641	99.5258	gn:1279565
 532929	CN441.YL	CN-YN	CN441	county	云龙县	Yunlong County	25.8885	99.3692	gn:1279544
 532930	CN441.EY	CN-YN	CN441	county	洱源县	Eryuan County	26.1167	99.9500	gn:1281274
 532931	CN441.JC	CN-YN	CN441	county	剑川县	Jianchuan County	26.5391	99.9092	gn:1280966
 532932	CN441.HQ	CN-YN	CN441	county	鹤庆县	Heqing County	26.5601	100.1762	seat:1785719
-533100	CN443	CN-YN		prefecture	德宏傣族景颇族自治州	Dehongdaizujingpozuzizhizhou	24.4353	98.5837	seat:12358512
+533100	CN443	CN-YN		prefecture	德宏傣族景颇族自治州	Dehong Autonomous Prefecture	24.4353	98.5837	seat:12358512	Dehongdaizujingpozuzizhizhou
 533102	CN443.RL	CN-YN	CN443	city	瑞丽市	Ruili City	24.1063	97.7742	gn:1280123
 533103	CN443.MM	CN-YN	CN443	city	芒市	Mang City	24.4268	98.5679	gn:1280660
 533122	CN443.LH	CN-YN	CN443	county	梁河县	Lianghe County	24.7507	98.3031	gn:1280716
 533123	CN443.YJ	CN-YN	CN443	county	盈江县	Yingjiang County	24.8963	97.9458	gn:1279577
 533124	CN443.LC	CN-YN	CN443	county	陇川县	Longchuan County	24.3411	97.9458	gn:1280698
-533300	CN445	CN-YN		prefecture	怒江傈僳族自治州	Nujianglisuzuzizhizhou	25.8232	98.8585	gn:13512503
+533300	CN445	CN-YN		prefecture	怒江傈僳族自治州	Nujiang Autonomous Prefecture	25.8232	98.8585	gn:13512503	Nujianglisuzuzizhizhou
 533301	CN445.LS	CN-YN	CN445	city	泸水市	Lushui City	25.8505	98.8557	seat:1280703
 533323	CN445.FG	CN-YN	CN445	county	福贡县	Fugong County	26.9667	98.9000	gn:1281267
-533324	CN445.GS	CN-YN	CN445	autonomous county	贡山独龙族怒族自治县	Gongshandulongzunuzu Autonomous County	27.8417	98.6700	gn:1281167
-533325	CN445.LP	CN-YN	CN445	autonomous county	兰坪白族普米族自治县	Lanpingbaizupumizu Autonomous County	26.5954	99.3200	gn:1280761
-533400	CN446	CN-YN		prefecture	迪庆藏族自治州	Diqingzangzuzizhizhou	27.8251	99.7078	gn:7910932
+533324	CN445.GS	CN-YN	CN445	autonomous county	贡山独龙族怒族自治县	Gongshan Autonomous County	27.8417	98.6700	gn:1281167	Gongshandulongzunuzu
+533325	CN445.LP	CN-YN	CN445	autonomous county	兰坪白族普米族自治县	Lanping Autonomous County	26.5954	99.3200	gn:1280761	Lanpingbaizupumizu
+533400	CN446	CN-YN		prefecture	迪庆藏族自治州	Diqing Autonomous Prefecture	27.8251	99.7078	gn:7910932	Diqingzangzuzizhizhou
 533401	CN446.XG	CN-YN	CN446	city	香格里拉市	Xianggelila City	27.8251	99.7078	seat:7910932
 533422	CN446.DQ	CN-YN	CN446	county	德钦县	Deqin County	28.4039	99.0944	gn:1281366
-533423	CN446.WX	CN-YN	CN446	autonomous county	维西傈僳族自治县	Weixilisuzu Autonomous County	27.1816	99.3009	seat:10138959
+533423	CN446.WX	CN-YN	CN446	autonomous county	维西傈僳族自治县	Weixi Autonomous County	27.1816	99.3009	seat:10138959	Weixilisuzu
 540100	CN461	CN-XZ		prefecture	拉萨市	Lhasa	29.6500	91.1000	gn:1280737	Lasa
 540102	CN461.CG	CN-XZ	CN461	district	城关区	Chengguan District	29.6720	91.1047	gn:6643440
 540103	CN461.DL	CN-XZ	CN461	district	堆龙德庆区	Duilongdeqing District	29.6480	91.0010	seat:10273624
@@ -2752,7 +2752,7 @@
 540628	CN466.BQ	CN-XZ	CN466	county	巴青县	Baqing County	32.1392	94.0817	gn:1281669
 540629	CN466.NM	CN-XZ	CN466	county	尼玛县	Nima County	31.7985	87.2495	seat:9088464
 540630	CN466.SH	CN-XZ	CN466	county	双湖县	Shuanghu County	33.2000	88.8333	seat:1280285
-542500	CN46P	CN-XZ		prefecture	阿里地区	Alidi	32.5012	80.0976	gn:1280003
+542500	CN46P	CN-XZ		prefecture	阿里地区	Ngari Prefecture	32.5012	80.0976	gn:1280003	Alidi
 542521	CN46P.PL	CN-XZ	CN46P	county	普兰县	Pulan County	30.2956	81.1751	seat:1281593
 542522	CN46P.ZD	CN-XZ	CN46P	county	札达县	Zhada County	31.5072	79.6371	gn:1279526
 542523	CN46P.GE	CN-XZ	CN46P	county	噶尔县	Gaer County	32.5012	80.0976	seat:1280003
@@ -2903,15 +2903,15 @@
 620522	CN4SD.QA	CN-GS	CN4SD	county	秦安县	Qinan County	34.9406	105.7007	gn:1797961
 620523	CN4SD.GG	CN-GS	CN4SD	county	甘谷县	Gangu County	34.8032	105.2599	gn:1810722
 620524	CN4SD.WS	CN-GS	CN4SD	county	武山县	Wushan County	34.6369	104.8849	gn:1791003
-620525	CN4SD.ZJ	CN-GS	CN4SD	autonomous county	张家川回族自治县	Zhangjiachuanhuizu Autonomous County	34.9932	106.2704	gn:1785210
+620525	CN4SD.ZJ	CN-GS	CN4SD	autonomous county	张家川回族自治县	Zhangjiachuan Autonomous County	34.9932	106.2704	gn:1785210	Zhangjiachuanhuizu
 620600	CN4SE	CN-GS		prefecture	武威市	Wuwei	37.9267	102.6320	gn:1803936
 620602	CN4SE.LZ	CN-GS	CN4SE	district	凉州区	Liangzhou District	37.9269	102.6343	seat:8595788
 620621	CN4SE.MQ	CN-GS	CN4SE	county	民勤县	Minqin County	38.7536	103.1689	gn:1800460
 620622	CN4SE.GL	CN-GS	CN4SE	county	古浪县	Gulang County	37.4666	102.8943	seat:1809422
-620623	CN4SE.TZ	CN-GS	CN4SE	autonomous county	天祝藏族自治县	Tianzhuzangzu Autonomous County	36.9765	103.1352	seat:1806966
+620623	CN4SE.TZ	CN-GS	CN4SE	autonomous county	天祝藏族自治县	Tianzhu Autonomous County	36.9765	103.1352	seat:1806966	Tianzhuzangzu
 620700	CN4SF	CN-GS		prefecture	张掖市	Zhangye	38.9342	100.4517	gn:1785036
 620702	CN4SF.GZ	CN-GS	CN4SF	district	甘州区	Ganzhou District	38.9532	100.4807	gn:1785034
-620721	CN4SF.SN	CN-GS	CN4SF	autonomous county	肃南裕固族自治县	Sunanyuguzu Autonomous County	38.8351	99.5987	seat:1281029
+620721	CN4SF.SN	CN-GS	CN4SF	autonomous county	肃南裕固族自治县	Sunan Autonomous County	38.8351	99.5987	seat:1281029	Sunanyuguzu
 620722	CN4SF.MY	CN-GS	CN4SF	county	民乐县	Minle County	38.4053	100.7622	gn:1800464
 620723	CN4SF.LZ	CN-GS	CN4SF	county	临泽县	Linze County	39.3473	100.1880	gn:1803308
 620724	CN4SF.GT	CN-GS	CN4SF	county	高台县	Gaotai County	39.5530	99.7077	gn:1281236
@@ -2928,8 +2928,8 @@
 620902	CN4SH.SZ	CN-GS	CN4SH	district	肃州区	Suzhou District	39.7432	98.5174	seat:1279945
 620921	CN4SH.JT	CN-GS	CN4SH	county	金塔县	Jinta County	39.9921	98.9022	seat:8543028
 620922	CN4SH.GZ	CN-GS	CN4SH	county	瓜州县	Guazhou County	40.6960	95.9162	gn:1529644
-620923	CN4SH.SB	CN-GS	CN4SH	autonomous county	肃北蒙古族自治县	Subeimengguzu Autonomous County	39.5034	94.8879	seat:10485039
-620924	CN4SH.AK	CN-GS	CN4SH	autonomous county	阿克塞哈萨克族自治县	Akesaihasakezu Autonomous County	39.6319	94.3369	seat:8550586
+620923	CN4SH.SB	CN-GS	CN4SH	autonomous county	肃北蒙古族自治县	Subei Autonomous County	39.5034	94.8879	seat:10485039	Subeimengguzu
+620924	CN4SH.AK	CN-GS	CN4SH	autonomous county	阿克塞哈萨克族自治县	Akesai Autonomous County	39.6319	94.3369	seat:8550586	Akesaihasakezu
 620981	CN4SH.YM	CN-GS	CN4SH	city	玉门市	Yumen City	40.2884	97.0316	seat:8507482
 620982	CN4SH.DH	CN-GS	CN4SH	city	敦煌市	Dunhuang City	40.1380	94.6623	seat:8543030
 621000	CN4SI	CN-GS		prefecture	庆阳市	Qingyang	35.7098	107.6445	gn:12359313
@@ -2959,16 +2959,16 @@
 621226	CN4SK.LL	CN-GS	CN4SK	county	礼县	Li County	34.1009	104.9770	gn:1802815
 621227	CN4SK.HH	CN-GS	CN4SK	county	徽县	Hui County	33.8652	106.0218	gn:1806791
 621228	CN4SK.LD	CN-GS	CN4SK	county	两当县	Liangdang County	33.7988	106.3955	gn:1804080
-622900	CN4T1	CN-GS		prefecture	临夏回族自治州	Linxiahuizuzizhizhou	35.6660	103.2408	gn:1803330
+622900	CN4T1	CN-GS		prefecture	临夏回族自治州	Linxia Autonomous Prefecture	35.6660	103.2408	gn:1803330	Linxiahuizuzizhizhou
 622901	CN4T1.LX	CN-GS	CN4T1	city	临夏市	Linxia City	35.5823	103.2055	gn:1803322
 622921	CN4T1.LA	CN-GS	CN4T1	county	临夏县	Linxia County	35.4959	102.9208	gn:1803321
 622922	CN4T1.KL	CN-GS	CN4T1	county	康乐县	Kangle County	35.2307	103.5921	gn:1804824
 622923	CN4T1.YJ	CN-GS	CN4T1	county	永靖县	Yongjing County	35.9970	103.2496	gn:1786323
 622924	CN4T1.GH	CN-GS	CN4T1	county	广河县	Guanghe County	35.4724	103.6104	gn:1809919
 622925	CN4T1.HA	CN-GS	CN4T1	county	和政县	Hezheng County	35.3391	103.2880	gn:1808190
-622926	CN4T1.DX	CN-GS	CN4T1	autonomous county	东乡族自治县	Dongxiangzu Autonomous County	35.6928	103.4427	gn:1812151
-622927	CN4T1.JS	CN-GS	CN4T1	autonomous county	积石山保安族东乡族撒拉族自治县	Jishishanbaoanzudongxiangzusalazu Autonomous County	35.6786	102.8839	gn:1805272
-623000	CN4T2	CN-GS		prefecture	甘南藏族自治州	Gannanzangzuzizhizhou	34.9856	102.9094	seat:1808181
+622926	CN4T1.DX	CN-GS	CN4T1	autonomous county	东乡族自治县	Dongxiang Autonomous County	35.6928	103.4427	gn:1812151
+622927	CN4T1.JS	CN-GS	CN4T1	autonomous county	积石山保安族东乡族撒拉族自治县	Jishishan Autonomous County	35.6786	102.8839	gn:1805272	Jishishanbaoanzudongxiangzusalazu
+623000	CN4T2	CN-GS		prefecture	甘南藏族自治州	Gannan Autonomous Prefecture	34.9856	102.9094	seat:1808181	Gannanzangzuzizhizhou
 623001	CN4T2.HA	CN-GS	CN4T2	city	合作市	Hezuo City	34.9703	103.0081	gn:6642882
 623021	CN4T2.LT	CN-GS	CN4T2	county	临潭县	Lintan County	34.6889	103.3524	seat:1783557
 623022	CN4T2.ZN	CN-GS	CN4T2	county	卓尼县	Zhuoni County	34.5286	103.2659	gn:1804995
@@ -2983,46 +2983,46 @@
 630104	CN4V1.CX	CN-QH	CN4V1	district	城西区	Chengxi District	36.6270	101.7510	gn:6643151
 630105	CN4V1.CB	CN-QH	CN4V1	district	城北区	Chengbei District	36.6520	101.7650	gn:6643150
 630106	CN4V1.HA	CN-QH	CN4V1	district	湟中区	Huangzhong District	36.4842	101.5633	seat:1801734
-630121	CN4V1.DT	CN-QH	CN4V1	autonomous county	大通回族土族自治县	Datonghuizutuzu Autonomous County	36.9350	101.6736	seat:1798131
+630121	CN4V1.DT	CN-QH	CN4V1	autonomous county	大通回族土族自治县	Datong Autonomous County	36.9350	101.6736	seat:1798131	Datonghuizutuzu
 630123	CN4V1.HY	CN-QH	CN4V1	county	湟源县	Huangyuan County	36.6181	101.1768	gn:1807127
 630200	CN4V2	CN-QH		prefecture	海东市	Haidong	36.4800	102.4164	seat:1799471
 630202	CN4V2.LD	CN-QH	CN4V2	district	乐都区	Ledu District	36.4976	102.4281	gn:1804249
 630203	CN4V2.PA	CN-QH	CN4V2	district	平安区	Pingan District	36.4000	101.9975	gn:1798864
-630222	CN4V2.MH	CN-QH	CN4V2	autonomous county	民和回族土族自治县	Minhehuizutuzu Autonomous County	36.1562	102.7531	gn:1800477
-630223	CN4V2.HA	CN-QH	CN4V2	autonomous county	互助土族自治县	Huzhutuzu Autonomous County	36.8004	102.1374	gn:1806531
-630224	CN4V2.HL	CN-QH	CN4V2	autonomous county	化隆回族自治县	Hualonghuizu Autonomous County	36.0436	102.2194	gn:1807615
-630225	CN4V2.XH	CN-QH	CN4V2	autonomous county	循化撒拉族自治县	Xunhuasalazu Autonomous County	35.7011	102.4404	gn:1787896
-632200	CN4VM	CN-QH		prefecture	海北藏族自治州	Haibeizangzuzizhizhou	36.9546	100.8995	gn:13512504
-632221	CN4VM.MY	CN-QH	CN4VM	autonomous county	门源回族自治县	Menyuanhuizu Autonomous County	37.4187	101.7636	gn:1800654
+630222	CN4V2.MH	CN-QH	CN4V2	autonomous county	民和回族土族自治县	Minhe Autonomous County	36.1562	102.7531	gn:1800477	Minhehuizutuzu
+630223	CN4V2.HA	CN-QH	CN4V2	autonomous county	互助土族自治县	Huzhu Autonomous County	36.8004	102.1374	gn:1806531	Huzhutuzu
+630224	CN4V2.HL	CN-QH	CN4V2	autonomous county	化隆回族自治县	Hualong Autonomous County	36.0436	102.2194	gn:1807615	Hualonghuizu
+630225	CN4V2.XH	CN-QH	CN4V2	autonomous county	循化撒拉族自治县	Xunhua Autonomous County	35.7011	102.4404	gn:1787896	Xunhuasalazu
+632200	CN4VM	CN-QH		prefecture	海北藏族自治州	Haibei Autonomous Prefecture	36.9546	100.8995	gn:13512504	Haibeizangzuzizhizhou
+632221	CN4VM.MY	CN-QH	CN4VM	autonomous county	门源回族自治县	Menyuan Autonomous County	37.4187	101.7636	gn:1800654	Menyuanhuizu
 632222	CN4VM.QL	CN-QH	CN4VM	county	祁连县	Qilian County	38.1806	100.2403	seat:1817862
 632223	CN4VM.HY	CN-QH	CN4VM	county	海晏县	Haiyan County	36.8908	100.9997	seat:1796743
 632224	CN4VM.GC	CN-QH	CN4VM	county	刚察县	Gangcha County	37.3260	100.1344	seat:1796356
-632300	CN4VN	CN-QH		prefecture	黄南藏族自治州	Huangnanzangzuzizhizhou	35.5148	102.0160	gn:1797091
+632300	CN4VN	CN-QH		prefecture	黄南藏族自治州	Huangnan Autonomous Prefecture	35.5148	102.0160	gn:1797091	Huangnanzangzuzizhizhou
 632301	CN4VN.TR	CN-QH	CN4VN	city	同仁市	Tongren City	35.4103	102.0812	gn:1792589
 632322	CN4VN.JZ	CN-QH	CN4VN	county	尖扎县	Jianzha County	35.8855	101.8571	gn:1806525
 632323	CN4VN.ZK	CN-QH	CN4VN	county	泽库县	Zeku County	35.1228	101.4747	gn:1785440
-632324	CN4VN.HN	CN-QH	CN4VN	autonomous county	河南蒙古族自治县	Henanmengguzu Autonomous County	34.5135	101.5457	gn:1808521
-632500	CN4VP	CN-QH		prefecture	海南藏族自治州	Hainanzangzuzizhizhou	36.2814	100.6131	gn:1798403
+632324	CN4VN.HN	CN-QH	CN4VN	autonomous county	河南蒙古族自治县	Henan Autonomous County	34.5135	101.5457	gn:1808521	Henanmengguzu
+632500	CN4VP	CN-QH		prefecture	海南藏族自治州	Hainan Autonomous Prefecture	36.2814	100.6131	gn:1798403	Hainanzangzuzizhizhou
 632521	CN4VP.GH	CN-QH	CN4VP	county	共和县	Gonghe County	36.2814	100.6131	seat:1798403
 632522	CN4VP.TD	CN-QH	CN4VP	county	同德县	Tongde County	35.0589	100.5286	gn:1792688
 632523	CN4VP.GD	CN-QH	CN4VP	county	贵德县	Guide County	35.9886	101.4714	gn:1809527
 632524	CN4VP.XH	CN-QH	CN4VP	county	兴海县	Xinghai County	35.5139	99.7636	gn:1789027
 632525	CN4VP.GN	CN-QH	CN4VP	county	贵南县	Guinan County	35.7017	100.9727	gn:1809487
-632600	CN4VQ	CN-QH		prefecture	果洛藏族自治州	Guoluozangzuzizhizhou	34.4744	100.2450	gn:7931312
+632600	CN4VQ	CN-QH		prefecture	果洛藏族自治州	Golog Autonomous Prefecture	34.4744	100.2450	gn:7931312	Guoluozangzuzizhizhou
 632621	CN4VQ.MQ	CN-QH	CN4VQ	county	玛沁县	Maqin County	34.4744	100.2450	seat:7931312
 632622	CN4VQ.BM	CN-QH	CN4VQ	county	班玛县	Banma County	32.8935	100.5418	gn:1817513
 632623	CN4VQ.GD	CN-QH	CN4VQ	county	甘德县	Gande County	33.9686	99.9010	seat:1280355
 632624	CN4VQ.DR	CN-QH	CN4VQ	county	达日县	Dari County	33.7516	99.6482	seat:8450452
 632625	CN4VQ.JZ	CN-QH	CN4VQ	county	久治县	Jiuzhi County	33.4333	101.4333	seat:1814807
 632626	CN4VQ.MD	CN-QH	CN4VQ	county	玛多县	Maduo County	34.7680	98.3042	gn:1280650
-632700	CN4VR	CN-QH		prefecture	玉树藏族自治州	Yushuzangzuzizhizhou	33.0012	97.0089	gn:1281105
+632700	CN4VR	CN-QH		prefecture	玉树藏族自治州	Yushu Autonomous Prefecture	33.0012	97.0089	gn:1281105	Yushuzangzuzizhizhou
 632701	CN4VR.YS	CN-QH	CN4VR	city	玉树市	Yushu City	33.0052	97.0933	gn:1279541
 632722	CN4VR.ZD	CN-QH	CN4VR	county	杂多县	Zaduo County	32.8949	95.2956	seat:6545404
 632723	CN4VR.CD	CN-QH	CN4VR	county	称多县	Chengduo County	33.3697	97.1061	seat:6545405
 632724	CN4VR.ZB	CN-QH	CN4VR	county	治多县	Zhiduo County	33.8520	95.6077	seat:1281133
 632725	CN4VR.NQ	CN-QH	CN4VR	county	囊谦县	Nangqian County	32.2055	96.4781	seat:1279763
 632726	CN4VR.QM	CN-QH	CN4VR	county	曲麻莱县	Qumalai County	34.1286	95.7973	seat:6545406
-632800	CN4VS	CN-QH		prefecture	海西蒙古族藏族自治州	Haiximengguzuzangzuzizhizhou	37.3760	97.3746	seat:1281378
+632800	CN4VS	CN-QH		prefecture	海西蒙古族藏族自治州	Haixi Autonomous Prefecture	37.3760	97.3746	seat:1281378	Haiximengguzuzangzuzizhizhou
 632801	CN4VS.GE	CN-QH	CN4VS	city	格尔木市	Geermu City	36.4067	94.9006	seat:1281184
 632802	CN4VS.DL	CN-QH	CN4VS	city	德令哈市	Delingha City	37.3760	97.3746	seat:1281378
 632803	CN4VS.MY	CN-QH	CN4VS	city	茫崖市	Mangya City	38.2649	90.8480	gn:8074301
@@ -3076,32 +3076,32 @@
 650422	CN50O.TK	CN-XJ	CN50O	county	托克逊县	Tuokexun County	42.7916	88.6544	seat:1529126
 650500	CN50P	CN-XJ		prefecture	哈密市	Hami	42.8235	93.5163	seat:13158433
 650502	CN50P.YZ	CN-XJ	CN50P	district	伊州区	Yizhou District	42.8235	93.5163	gn:13158433
-650521	CN50P.BL	CN-XJ	CN50P	autonomous county	巴里坤哈萨克自治县	Balikunhasake Autonomous County	43.5988	93.0086	seat:1529614
+650521	CN50P.BL	CN-XJ	CN50P	autonomous county	巴里坤哈萨克自治县	Balikun Autonomous County	43.5988	93.0086	seat:1529614	Balikunhasake
 650522	CN50P.YW	CN-XJ	CN50P	county	伊吾县	Yiwu County	43.2497	94.6880	seat:12725745
-652300	CN517	CN-XJ		prefecture	昌吉回族自治州	Changjihuizuzizhizhou	44.0078	87.3046	gn:1529569
+652300	CN517	CN-XJ		prefecture	昌吉回族自治州	Changji Autonomous Prefecture	44.0078	87.3046	gn:1529569	Changjihuizuzizhizhou
 652301	CN517.CJ	CN-XJ	CN517	city	昌吉市	Changji City	44.0505	87.2088	gn:1529567
 652302	CN517.FK	CN-XJ	CN517	city	阜康市	Fukang City	44.1557	87.9830	seat:1529506
 652323	CN517.HT	CN-XJ	CN517	county	呼图壁县	Hutubi County	44.1931	86.7475	gn:1529436
 652324	CN517.MN	CN-XJ	CN517	county	玛纳斯县	Manasi County	44.3601	86.2786	gn:1529320
 652325	CN517.QT	CN-XJ	CN517	county	奇台县	Qitai County	44.0213	89.5854	seat:12625069
 652327	CN517.JM	CN-XJ	CN517	county	吉木萨尔县	Jimusaer County	43.9975	89.1898	seat:1529419
-652328	CN517.ML	CN-XJ	CN517	autonomous county	木垒哈萨克自治县	Muleihasake Autonomous County	43.8301	90.2798	seat:13293446
-652700	CN51B	CN-XJ		prefecture	博尔塔拉蒙古自治州	Boertalamengguzizhizhou	44.9026	82.0763	seat:13312464
+652328	CN517.ML	CN-XJ	CN517	autonomous county	木垒哈萨克自治县	Mulei Autonomous County	43.8301	90.2798	seat:13293446	Muleihasake
+652700	CN51B	CN-XJ		prefecture	博尔塔拉蒙古自治州	Bortala Autonomous Prefecture	44.9026	82.0763	seat:13312464	Boertalamengguzizhizhou
 652701	CN51B.BL	CN-XJ	CN51B	city	博乐市	Bole City	44.8984	81.9822	gn:1529586
 652702	CN51B.AL	CN-XJ	CN51B	city	阿拉山口市	Alashankou City	45.0545	82.8254	gn:11606030
 652722	CN51B.JH	CN-XJ	CN51B	county	精河县	Jinghe County	44.5325	82.9860	gn:1529416
 652723	CN51B.WQ	CN-XJ	CN51B	county	温泉县	Wenquan County	44.9853	80.9167	gn:1529089
-652800	CN51C	CN-XJ		prefecture	巴音郭楞蒙古自治州	Bayinguolengmengguzizhizhou	41.7606	86.1523	gn:1529376
+652800	CN51C	CN-XJ		prefecture	巴音郭楞蒙古自治州	Bayingolin Autonomous Prefecture	41.7606	86.1523	gn:1529376	Bayinguolengmengguzizhizhou
 652801	CN51C.KE	CN-XJ	CN51C	city	库尔勒市	Kuerlei City	41.7606	86.1523	seat:1529376
 652822	CN51C.LT	CN-XJ	CN51C	county	轮台县	Luntai County	41.7795	84.2705	seat:1529333
 652823	CN51C.YL	CN-XJ	CN51C	county	尉犁县	Yuli County	41.3370	86.2566	seat:1529001
 652824	CN51C.RQ	CN-XJ	CN51C	county	若羌县	Ruoqiang County	39.0197	88.1663	seat:1280122
 652825	CN51C.QM	CN-XJ	CN51C	county	且末县	Qiemo County	38.1339	85.5299	seat:1280249
-652826	CN51C.YQ	CN-XJ	CN51C	autonomous county	焉耆回族自治县	Yanqihuizu Autonomous County	42.0632	86.5718	seat:1529031
+652826	CN51C.YQ	CN-XJ	CN51C	autonomous county	焉耆回族自治县	Yanqi Autonomous County	42.0632	86.5718	seat:1529031	Yanqihuizu
 652827	CN51C.HJ	CN-XJ	CN51C	county	和静县	Hejing County	42.3107	86.3910	gn:1529475
 652828	CN51C.HS	CN-XJ	CN51C	county	和硕县	Heshuo County	42.2586	86.8573	gn:1529451
 652829	CN51C.BH	CN-XJ	CN51C	county	博湖县	Bohu County	41.8526	86.8821	gn:1529588
-652900	CN51D	CN-XJ		prefecture	阿克苏地区	Akesudi	41.1842	80.2792	gn:1529660
+652900	CN51D	CN-XJ		prefecture	阿克苏地区	Aksu Prefecture	41.1842	80.2792	gn:1529660	Akesudi
 652901	CN51D.AK	CN-XJ	CN51D	city	阿克苏市	Akesu City	41.1842	80.2792	seat:1529660
 652902	CN51D.KC	CN-XJ	CN51D	city	库车市	Kuche City	41.7150	82.9325	seat:1529363
 652922	CN51D.WS	CN-XJ	CN51D	county	温宿县	Wensu County	41.2755	80.2361	seat:1529088
@@ -3111,12 +3111,12 @@
 652927	CN51D.WA	CN-XJ	CN51D	county	乌什县	Wushen County	41.2484	79.2642	gn:1529082
 652928	CN51D.AW	CN-XJ	CN51D	county	阿瓦提县	Awati County	40.6409	80.3915	seat:1529634
 652929	CN51D.KP	CN-XJ	CN51D	county	柯坪县	Keping County	40.4726	78.9441	gn:1529407
-653000	CN51E	CN-XJ		prefecture	克孜勒苏柯尔克孜自治州	Kezileisukeerkezizizhizhou	39.7084	76.1797	gn:1281743
+653000	CN51E	CN-XJ		prefecture	克孜勒苏柯尔克孜自治州	Kizilsu Autonomous Prefecture	39.7084	76.1797	gn:1281743	Kezileisukeerkezizizhizhou
 653001	CN51E.AT	CN-XJ	CN51E	city	阿图什市	Atushen City	39.7084	76.1797	seat:1281743
 653022	CN51E.AK	CN-XJ	CN51E	county	阿克陶县	Aketao County	39.1419	75.9411	seat:12453863
 653023	CN51E.AH	CN-XJ	CN51E	county	阿合奇县	Aheqi County	40.9385	78.4519	seat:12191625
 653024	CN51E.WQ	CN-XJ	CN51E	county	乌恰县	Wuqia County	39.7184	75.2560	seat:1279783
-653100	CN51F	CN-XJ		prefecture	喀什地区	Kashidi	39.4672	75.9868	gn:1280849
+653100	CN51F	CN-XJ		prefecture	喀什地区	Kashgar Prefecture	39.4672	75.9868	gn:1280849	Kashi
 653101	CN51F.KS	CN-XJ	CN51F	city	喀什市	Kashgar City	39.4934	75.9993	gn:1280847	Kashi
 653121	CN51F.SF	CN-XJ	CN51F	county	疏附县	Shufu County	39.4236	75.7347	gn:1279994
 653122	CN51F.SL	CN-XJ	CN51F	county	疏勒县	Shule County	39.4014	76.0534	seat:1279987
@@ -3128,8 +3128,8 @@
 653128	CN51F.YP	CN-XJ	CN51F	county	岳普湖县	Yuepuhu County	39.1404	76.8995	gn:1279563
 653129	CN51F.GS	CN-XJ	CN51F	county	伽师县	Gashi County	39.4938	76.7414	seat:1280959
 653130	CN51F.BC	CN-XJ	CN51F	county	巴楚县	Bachu County	39.7850	78.5425	seat:13457413
-653131	CN51F.TS	CN-XJ	CN51F	autonomous county	塔什库尔干塔吉克自治县	Tashenkuergantajike Autonomous County	37.7776	75.2248	seat:1279901
-653200	CN51G	CN-XJ		prefecture	和田地区	Hetiandi	37.1093	79.9343	seat:1281019
+653131	CN51F.TS	CN-XJ	CN51F	autonomous county	塔什库尔干塔吉克自治县	Tashenkuergan Autonomous County	37.7776	75.2248	seat:1279901	Tashenkuergantajike
+653200	CN51G	CN-XJ		prefecture	和田地区	Hotan Prefecture	37.1093	79.9343	seat:1281019	Hetiandi
 653201	CN51G.HT	CN-XJ	CN51G	city	和田市	Hetian City	37.1566	79.9184	gn:1281017
 653221	CN51G.HA	CN-XJ	CN51G	county	和田县	Hetian County	37.1249	79.8280	seat:12475793
 653222	CN51G.MY	CN-XJ	CN51G	county	墨玉县	Moyu County	37.2725	79.7344	seat:1280541
@@ -3140,27 +3140,27 @@
 653227	CN51G.MF	CN-XJ	CN51G	county	民丰县	Minfeng County	37.0654	82.6804	seat:1280555
 653228	CN51G.HK	CN-XJ	CN51G	county	和康县	Hekang County	36.3478	78.0343	gn:1279771
 653229	CN51G.HB	CN-XJ	CN51G	county	和安县	Hean County	35.9801	79.1906	gn:1281441
-654000	CN51O	CN-XJ		prefecture	伊犁哈萨克自治州	Yilihasakezizhizhou	43.9151	81.3215	gn:1529435
+654000	CN51O	CN-XJ		prefecture	伊犁哈萨克自治州	Ili Autonomous Prefecture	43.9151	81.3215	gn:1529435	Yilihasakezizhizhou
 654002	CN51O.YN	CN-XJ	CN51O	city	伊宁市	Yining City	43.9175	81.3224	gn:1529012
 654003	CN51O.KT	CN-XJ	CN51O	city	奎屯市	Kuitun City	44.5513	85.0136	gn:1529353
 654004	CN51O.HE	CN-XJ	CN51O	city	霍尔果斯市	Huoerguosi City	44.2028	80.4164	seat:1529377
 654021	CN51O.YA	CN-XJ	CN51O	county	伊宁县	Yining County	43.9826	81.7478	gn:1529011
-654022	CN51O.CB	CN-XJ	CN51O	autonomous county	察布查尔锡伯自治县	Chabuchaerxibo Autonomous County	43.6292	81.1249	gn:1529278
+654022	CN51O.CB	CN-XJ	CN51O	autonomous county	察布查尔锡伯自治县	Chabuchaer Autonomous County	43.6292	81.1249	gn:1529278	Chabuchaerxibo
 654023	CN51O.HC	CN-XJ	CN51O	county	霍城县	Huocheng County	44.0515	80.8747	seat:1529184
 654024	CN51O.GL	CN-XJ	CN51O	county	巩留县	Gongliu County	43.4799	82.2247	seat:1529498
 654025	CN51O.XY	CN-XJ	CN51O	county	新源县	Xinyuan County	43.3711	83.5105	gn:1529045
 654026	CN51O.ZS	CN-XJ	CN51O	county	昭苏县	Zhaosu County	43.1529	81.1178	seat:1528992
 654027	CN51O.TK	CN-XJ	CN51O	county	特克斯县	Tekesi County	43.2167	81.8397	seat:1529147
 654028	CN51O.NL	CN-XJ	CN51O	county	尼勒克县	Nileike County	43.7889	82.4960	seat:1529290
-654200	CN51Q	CN-XJ		prefecture	塔城地区	Tachengdi	46.7454	82.9585	gn:1529167
+654200	CN51Q	CN-XJ		prefecture	塔城地区	Tacheng Prefecture	46.7454	82.9585	gn:1529167	Tachengdi
 654201	CN51Q.TC	CN-XJ	CN51Q	city	塔城市	Tacheng City	46.7767	83.1850	gn:1529165
 654202	CN51Q.WS	CN-XJ	CN51Q	city	乌苏市	Wusu City	44.4310	84.6762	seat:1529099
 654203	CN51Q.SW	CN-XJ	CN51Q	city	沙湾市	Shawan City	44.4193	85.5352	gn:1529209
 654221	CN51Q.EM	CN-XJ	CN51Q	county	额敏县	Emin County	46.5258	83.6342	seat:1529522
 654224	CN51Q.TL	CN-XJ	CN51Q	county	托里县	Tuoli County	45.9327	83.6041	seat:1529124
 654225	CN51Q.YM	CN-XJ	CN51Q	county	裕民县	Yumin County	46.2049	82.9852	seat:13293447
-654226	CN51Q.HB	CN-XJ	CN51Q	autonomous county	和布克赛尔蒙古自治县	Hebukesaiermenggu Autonomous County	46.7951	85.7266	seat:1529473
-654300	CN51R	CN-XJ		prefecture	阿勒泰地区	Aleitaidi	47.8505	88.1329	seat:1529651
+654226	CN51Q.HB	CN-XJ	CN51Q	autonomous county	和布克赛尔蒙古自治县	Hebukesaier Autonomous County	46.7951	85.7266	seat:1529473	Hebukesaiermenggu
+654300	CN51R	CN-XJ		prefecture	阿勒泰地区	Altay Prefecture	47.8505	88.1329	seat:1529651	Aleitaidi
 654301	CN51R.AL	CN-XJ	CN51R	city	阿勒泰市	Aleitai City	47.9679	87.9401	gn:1529649
 654321	CN51R.BE	CN-XJ	CN51R	county	布尔津县	Buerjin County	47.7028	86.8637	seat:1529574
 654322	CN51R.FY	CN-XJ	CN51R	county	富蕴县	Fuyun County	46.9922	89.5252	gn:1529503

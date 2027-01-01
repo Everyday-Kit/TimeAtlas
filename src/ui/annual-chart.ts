@@ -5,7 +5,7 @@ import type { Location } from "../domain/astronomy";
 import { seasons } from "../domain/paths";
 import { local, MIN } from "../domain/engine";
 import { yearData } from "../services/annual-data";
-import { cities } from "../data/cities";
+import { cities as core } from "../data/cities";
 import { chartInput } from "./chart-input";
 import type { Ports } from "./ports";
 import { svg, t, zh } from "./dom";
@@ -22,7 +22,7 @@ export function annualChart(
   site: Location,
   day: string,
   city: string,
-  ports: Pick<Ports, "clockLabel" | "selectTime" | "lockedShare">,
+  ports: Pick<Ports, "clockLabel" | "selectTime" | "lockedShare" | "byId" | "state">,
   openDay: (at: number) => void,
   signal: AbortSignal,
 ) {
@@ -99,6 +99,12 @@ export function annualChart(
     cancel: () => void;
   };
   const tracks: Track[] = [];
+  // Include selected localities without building a 4,324-option dropdown.
+  const cities=[...core];
+  for(const id of [ports.state.home,...ports.state.others]){
+    const c=ports.byId.get(id);
+    if(c?.type==="city"&&!cities.includes(c))cities.push(c);
+  }
   function options() {
     const items = [{ label: t("+ Compare City", "+ 对比城市"), value: "" }];
     for (const c of cities)

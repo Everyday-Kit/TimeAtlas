@@ -16,6 +16,7 @@ type DevicePoint = AtlasAstro.Location & { id: string };
 export type SkyDialogPorts = Pick<
   Ports,
   | "state"
+  | "byId"
   | "instant"
   | "lockedShare"
   | "sharedView"
@@ -39,6 +40,7 @@ export function mountSkyDialog(
   signal: AbortSignal,
   {
     state,
+    byId,
     instant,
     lockedShare,
     sharedView,
@@ -132,7 +134,7 @@ export function mountSkyDialog(
                 site,
                 day,
                 name(c),
-                { clockLabel, lockedShare, selectTime },
+                { clockLabel, lockedShare, selectTime, byId, state },
                 (at) => {
                   preview = at;
                   tab = 0;

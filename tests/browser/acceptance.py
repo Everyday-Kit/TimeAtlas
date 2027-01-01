@@ -9,7 +9,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  ctx=h.context(b,False,6);p=h.page(ctx)
  h.fail='africa.json'
  h.load(p,h.url)
- click('#add');assert p.locator('.city-option').count()>=110
+ click('#add');assert p.locator('#city-results .city-option').count()==50 and p.locator('.city-pages').count()==1
  click('#city-close')
  expect("document.querySelector('#atlas-offline-status').dataset.state==='incomplete'")
  assert p.evaluate('!!navigator.serviceWorker.controller')
@@ -19,7 +19,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  assert p.evaluate('document.querySelectorAll("[data-art=ready]").length===6')
  ctx.set_offline(True);h.logs.clear()
  p.close();p=h.page(ctx);h.load(p,h.url)
- p.evaluate("""()=>{document.querySelector('#add').click();for(const b of document.querySelectorAll('.city-option[aria-pressed=false]'))b.click();document.querySelector('#city-save').click()}""")
+ h.select_core(p)
  expect('document.querySelectorAll("[data-art=ready]").length===112')
  assert p.evaluate('document.querySelectorAll(".atlas-card .atlas-sky").length')==112
  print('112 offline cities',h.stats(h.logs))

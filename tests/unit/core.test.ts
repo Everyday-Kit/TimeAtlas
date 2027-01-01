@@ -142,7 +142,7 @@ test("v1 text shares use stable unique codes for every catalog clock", () => {
   const base = {home:"guangzhou", others:["new-york","london","sydney","tokyo","hong-kong"], dst:true, format:24 as const};
   assert.equal(encodeShare(base), "1.CAN-NYC-LON-SYD-TYO-HKG");
   const time = {...base, instant:Date.UTC(2026,11,30,8), duration:30};
-  assert.equal(encodeShare(time), "1.CAN-NYC-LON-SYD-TYO-HKG.huidc.u");
+  assert.equal(encodeShare(time), "1.CAN-NYC-LON-SYD-TYO-HKG~huidc~u");
   assert.deepEqual(decodeShare(encodeShare(time), has), Q.validateShare(time, has));
   for (const format of [12,24] as const) for (const dst of [true,false]) {
     for (const instant of [undefined, Date.UTC(1900,0,1), Date.UTC(2100,11,31)]) {
@@ -150,6 +150,6 @@ test("v1 text shares use stable unique codes for every catalog clock", () => {
       assert.deepEqual(decodeShare(encodeShare(value), has), Q.validateShare(value, has));
     }
   }
-  for (const invalid of ["2.CAN", "1.CAN-CAN", "1.BADCODE", "1.CAN.1z!", "1.CAN..u", "1.CAN...4", "1.LOC", "1.UM0000", "1.UP0860", "1.CAN.1.0", "1.CAN.1.u..YQ", "1.CAN.1.u...!"])
+  for (const invalid of ["1.CAN~1z!", "1.CAN~~u", "1.CAN~~~4", "1.CAN~1~0", "1.CAN~1~u~~YQ", "1.CAN~1~u~~~!", "2.CAN", "1.CAN-CAN", "1.BADCODE", "1.CAN.1z!", "1.CAN..u", "1.CAN...4", "1.LOC", "1.UM0000", "1.UP0860", "1.CAN.1.0", "1.CAN.1.u..YQ", "1.CAN.1.u...!"])
     assert.throws(() => decodeShare(invalid, has), invalid);
 });

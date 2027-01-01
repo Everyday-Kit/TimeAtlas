@@ -146,8 +146,16 @@ export function checkPerformance(html, files, read, total) {
       eventGzip + obsGzip + layoutGzip <= 36000,
     "Combined deferred calendar and observation budget",
   );
+  // The expanded gazetteer and regional paths are independently metered,
+  // offline resources. All app JS, CSS and core artwork stay in the old gate.
+  const cities=files.filter(p=>p.startsWith("cities/"));
+  const cityBytes=cities.reduce((n,p)=>n+read(p,true).length,0);
+  const cityGzip=cities.reduce((n,p)=>n+gzipSync(read(p,true)).length,0);
+  assert.deepEqual(cities.sort(),["cities/NOTICE.txt","cities/cn.json","cities/pl.json","cities/regional.json"]);
+  assert(cityBytes<=320000 && cityGzip<=120000 && cities.every(p=>!html.includes(p)),"Deferred city resource budget");
+  console.log("Deferred city data and illustrations raw/gzip",cityBytes,cityGzip);
   const appBytes =
-    total -
+    total - cityBytes -
     obs.length -
     layout.length -
     eventRaw -
@@ -160,7 +168,7 @@ export function checkPerformance(html, files, read, total) {
   // compressed transfer, startup and independently metered data limits stay unchanged.
   assert.ok(
     appBytes <= 1200000 &&
-      total -
+      total - cityBytes -
         obs.length -
         layout.length -
         eventRaw -
@@ -176,7 +184,7 @@ export function checkPerformance(html, files, read, total) {
     0,
   );
   assert.ok(
-    compressed -
+    compressed - cityGzip -
       obsGzip -
       dataGzip -
       localeGzip -

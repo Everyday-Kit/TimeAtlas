@@ -66,6 +66,7 @@ def run(browser, url, count):
                 if(grid.querySelector('.atlas-city-note').textContent !== 'Note '+i) throw Error('profile')
                 click('add')
                 await opened('city-dialog')
+                const search=document.querySelector('#city-search'); search.value='Almaty'; search.dispatchEvent(new Event('input'));
                 const option = [...document.querySelectorAll('#city-results .city-option')]
                     .find(b => b.textContent.includes('Almaty'))
                 option.click()

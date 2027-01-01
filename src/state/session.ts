@@ -17,6 +17,7 @@ import {
   type Config,
   type Metadata,
 } from "../domain/types";
+import { attachCatalogue } from "../data/catalogue";
 import { cities as catalog } from "../data/cities";
 export interface Locked extends Required<Metadata> {
   instant: number;
@@ -68,6 +69,7 @@ export function createSession(storageStatus: (failed: boolean) => void) {
       : homeDefault;
   }
 
+  const ensureCities=attachCatalogue(cities,byId);
   const defaults: Config & { live: boolean; instant: number } = {
     typography: "modern",
     showWork: false,
@@ -241,6 +243,7 @@ export function createSession(storageStatus: (failed: boolean) => void) {
       storageStatus,
     }),
     cities,
+    ensureCities,
     byId,
     clock,
     home: () => clock(state.home),

@@ -154,6 +154,8 @@ function fixedMinutes(id: string): number | null {
   return n >= -720 && n <= 840 && n % 15 === 0 && !(m[1] === "m" && n === 0) ? n : null;
 }
 export function shareCode(id: string): string {
+  const expanded=/^loc-(?:cn|pl)-([A-Z0-9]+)(?:-([A-Z0-9]{2}))?$/.exec(id);
+  if(expanded)return expanded[1]!+(expanded[2]?"."+expanded[2]:"");
   const code = byId.get(id);
   if (code) return code;
   const n = fixedMinutes(id);
@@ -162,6 +164,10 @@ export function shareCode(id: string): string {
   return (n < 0 ? "UM" : "UP") + String(Math.floor(v / 60)).padStart(2, "0") + String(v % 60).padStart(2, "0");
 }
 export function clockId(code: string): string {
+  if(!/^[a-zA-Z0-9.]+$/.test(code))throw Error("Invalid share code");
+  code=code.toUpperCase();
+  if(/^(?:CN[A-Z0-9]{3}|(?:[A-Z]{3}|CN[A-Z0-9]{2,3}|PL[0-9]{2})\.[A-Z0-9]{2})$/.test(code))
+    return "loc-"+(code.startsWith("PL")?"pl":"cn")+"-"+code.replace(".","-");
   const id = byCode.get(code);
   if (id) return id;
   const m = /^U([PM])(\d{2})(\d{2})$/.exec(code);

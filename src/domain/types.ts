@@ -29,6 +29,10 @@ interface Label extends Zone {
   alias?: string;
   path?: string;
   bundle?: string;
+  artId?: string;
+  iso?: string;
+  kind?: string;
+  parent?: string;
   lat?: Degrees;
   lon?: Degrees;
   normal?: string;

@@ -483,6 +483,7 @@ with sync_playwright() as pw:
    check(note()==='Team A' && contacts()==='Alice', 'Profile was not updated')
    check(home.querySelector('.atlas-work-status').dataset.status==='off', 'Work status is stale')
    function choose(city) {
+     const search=document.querySelector('#city-search');search.value=city;search.dispatchEvent(new Event('input'))
      const option = [...document.querySelectorAll('#city-results .city-option')].find(b=>b.textContent.includes(city))
      check(option, 'Unavailable city '+city)
      option.click()

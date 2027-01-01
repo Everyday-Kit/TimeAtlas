@@ -1,3 +1,4 @@
+import { artwork, artFor } from "./city-art.mjs";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
@@ -39,6 +40,7 @@ for (const key of ["cn", "pl"]) {
   const roots = new Map(
     data.filter((row) => !row[1].includes(".")).map((row) => [row[1], row[2]]),
   );
+  const pointKeys = new Set();
   const kinds = [...new Set(data.map((r) => r[4]))];
   const rows = data.map(
     ([id, code, iso, parent, kind, zh, en, lat, lon, src, alias = "", adm]) => {
@@ -57,12 +59,12 @@ for (const key of ["cn", "pl"]) {
       if (src === "legacy") assert(reserved.has(code));
       else {
         assert(!reserved.has(code));
-        // Digits-only child pairs are reserved to avoid ambiguous v1 minute values.
+        // Namespaces and subdivision IDs have independent lifetimes.
         assert.match(
           code,
           cn
-            ? /^(?:CN[A-Z0-9]{3}|(?:[A-Z]{3}|CN[A-Z0-9]{2,3})\.[A-Z][A-Z0-9])$/
-            : /^PL\d{2}\.[A-Z][A-Z0-9]$/,
+            ? /^(?:CN[A-Z0-9]{3}|(?:[A-Z]{3}|CN[A-Z0-9]{2,3})\.[A-Z0-9]{2})$/
+            : /^PL\d{2}\.[A-Z0-9]{2}$/,
         );
       }
       if (!cn) assert(!parent && adm.slice(0, 2) === iso.slice(3));
@@ -72,6 +74,12 @@ for (const key of ["cn", "pl"]) {
           : +lat >= 49 && +lat <= 55 && +lon >= 14 && +lon <= 24.2,
         code,
       );
+      // A prefecture can legitimately share its seat with a county.
+      if (!["prefecture", "municipality"].includes(kind)) {
+        const point = lat + "," + lon;
+        assert(!pointKeys.has(point), "Duplicate locality point " + id);
+        pointKeys.add(point);
+      }
       const row = [
         code,
         area,
@@ -87,7 +95,16 @@ for (const key of ["cn", "pl"]) {
       return row;
     },
   );
-  const pack = { areas, kinds, rows };
+  const art = Object.fromEntries(areas.map(([iso]) => [iso, artFor(iso, "")]));
+  for (const row of rows) {
+    const [id, subject] = artFor(areas[row[1]][0], row[5]);
+    assert(id);
+    if (id.startsWith("town-")) art[row[0]] = [id, subject];
+  }
+  const pack = { areas, kinds, rows, art };
   writeFileSync("public/cities/" + key + ".json", JSON.stringify(pack));
   console.log(country, rows.length, "records,", areas.length, "regions");
 }
+for (const item of Object.values(artwork))
+  assert.match(item.path, /^[MmLlHhVvZzQqAa0-9 .-]+$/);
+writeFileSync("public/cities/regional.json", JSON.stringify(artwork));

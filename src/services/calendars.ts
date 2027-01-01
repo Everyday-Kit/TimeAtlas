@@ -1,3 +1,4 @@
+import {calendarSource} from "../data/catalogue";
 import { expandCalendar } from "./calendar-wire.mjs";
 import type { Dataset } from "../domain/calendar";
 const requests = new Map<string, Promise<unknown>>(),
@@ -28,7 +29,7 @@ export async function loadCalendars(ids: string[]) {
   ).catch(() => null);
   await Promise.all(
     needed.map(async (id) => {
-      const area = index?.[id];
+      const area = index?.[calendarSource.get(id)??id];
       try {
         const value = Array.isArray(area)
           ? sharedArea(

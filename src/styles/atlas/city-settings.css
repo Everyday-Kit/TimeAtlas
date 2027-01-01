@@ -203,3 +203,11 @@
   margin-right: 0.1em;
   opacity: 0.75;
 }
+.city-pages {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+#city-results .city-option > small { flex: none; }

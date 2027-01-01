@@ -81,7 +81,7 @@ def measure(b,mobile,n):
  logs.clear();r['warm']=load(p,u);p.wait_for_timeout(350);r['warmNet']=stats(logs)
  p.close();fail='TimeAtlas' if mobile else '';ctx.set_offline(not mobile);logs.clear();p=page(ctx)
  r['offline']=load(p,u)
- p.evaluate("""()=>{document.querySelector('#add').click();[...document.querySelectorAll('.city-option')].find(b=>b.textContent.includes('Almaty')).click();window.t=performance.now();document.querySelector('#city-save').click()}""")
+ p.evaluate("""()=>{document.querySelector('#add').click();const s=document.querySelector('#city-search');s.value='Almaty';s.dispatchEvent(new Event('input'));[...document.querySelectorAll('.city-option')].find(b=>b.textContent.includes('Almaty')).click();window.t=performance.now();document.querySelector('#city-save').click()}""")
  poll(p,"""()=>{const c=document.querySelector('[data-city-id=almaty]');return c&&c.dataset.art==='ready'}""")
  r['add']=round(p.evaluate('new Promise(resolve=>requestAnimationFrame(()=>resolve(performance.now()-t)))'))
  r['offNet']=stats(logs)
@@ -93,3 +93,23 @@ if __name__=='__main__':
    for n in [6,32]:
     for _ in range(int(sys.argv[2])):measure(b,m,n)
    b.close()
+
+def select_core(p):
+ # Exercise the actual picker across pages without selecting thousands of additions.
+ p.click("#add")
+ h.poll(p,"document.querySelector('.city-pages')?.textContent.includes('/ 87')")
+ p.evaluate("""()=>{
+  let seen=new Set()
+  while(true){
+   for(const b of document.querySelectorAll('#city-results [data-code]')){
+    if(b.dataset.code.length!==3)continue
+    seen.add(b.dataset.code)
+    if(b.getAttribute('aria-pressed')==='false')b.click()
+   }
+   const next=document.querySelector('.city-pages button:last-child')
+   if(!next||next.disabled||seen.size===112)break
+   next.click()
+  }
+  if(seen.size!==112)throw Error('Missing core clocks '+seen.size)
+  document.querySelector('#city-save').click()
+ }""")

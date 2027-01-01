@@ -34,6 +34,7 @@ export function mount(signal: AbortSignal) {
     state,
     actions,
     cities,
+    ensureCities,
     byId,
     clock,
     home,
@@ -60,8 +61,8 @@ export function mount(signal: AbortSignal) {
   document.body.classList.toggle("atlas-locked-share", !!lockedShare);
   if (shareParam !== null && !sharedView) {
     $("shared-notice").querySelector(".en")!.textContent =
-      "Invalid shared link.";
-    $("shared-notice").querySelector(".zh")!.textContent = "无效的分享链接。";
+      "Invalid or unsupported shared link. Check the city codes or request a new link.";
+    $("shared-notice").querySelector(".zh")!.textContent = "分享链接无效或不受支持，请核对城市编码或重新分享。";
   }
   $("shared-exit").onclick = () => {
     const url = new URL(location.href);
@@ -126,6 +127,7 @@ export function mount(signal: AbortSignal) {
     clock,
     home,
     cities,
+    ensureCities,
     byId,
     key,
     homeDefault,
@@ -197,7 +199,7 @@ export function mount(signal: AbortSignal) {
     const session = openDialog("duration-dialog");
     try {
       if (!calculator) {
-        const [mod] = await Promise.all([import("./calculator"), toolStyle(calculatorCSS)]);
+        const [mod] = await Promise.all([import("./calculator"), toolStyle(calculatorCSS), ensureCities()]);
         if (session.aborted) return;
         calculator = mod.calculator({ byId, home, instant, clockLabel, chooseClock, openDate, openDialog });
       }
@@ -284,6 +286,7 @@ export function mount(signal: AbortSignal) {
     disposeSky,
     localizeSky,
   } = mountSky(signal, {
+    byId,
     moving: () => playing() || dragging(),
     scheduler,
     state,
@@ -343,7 +346,7 @@ export function mount(signal: AbortSignal) {
     addCity: sharedView
       ? undefined
       : (id) => {
-          if (id === state.home || state.others.includes(id)) return;
+          if (id === state.home || state.others.includes(id) || state.others.length >= 500) return;
           actions.setCities([...state.others, id]);
           renderCards();
           update();
@@ -531,6 +534,7 @@ export function mount(signal: AbortSignal) {
   mountBackup(signal, {
     state,
     byId,
+    ensureCities,
     sharedView,
     openDialog,
     finishMotion,

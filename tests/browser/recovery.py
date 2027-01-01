@@ -24,7 +24,7 @@ with sync_playwright() as pw:
   p.close();h.fail='/';p=h.page(ctx)
   h.logs.clear();res=p.goto(h.url);print("response",res.status,res.from_service_worker,p.title(),p.evaluate("navigator.serviceWorker.controller?.state"));assert res.ok
   h.poll(p,"!!window.Astronomy && document.querySelectorAll('[data-art=ready]').length===6")
-  p.evaluate("""()=>{document.querySelector('#add').click();for(const b of document.querySelectorAll('.city-option[aria-pressed=false]'))b.click();document.querySelector('#city-save').click()}""")
+  h.select_core(p)
   h.poll(p,'document.querySelectorAll("[data-art=ready]").length===112')
   assert p.evaluate('document.querySelectorAll(".atlas-card .atlas-outline-buildings").length')==112
   print('all offline',mobile,h.stats(h.logs))

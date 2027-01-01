@@ -4,7 +4,8 @@ import { shareCode, clockId } from "../data/share-codes";
 
 const MIN = 60000;
 const MAX_LENGTH = 16000;
-// v1: 1.CITY-CITY[.minute36[.duration36[.flags[.zone[.title[.description]]]]]]
+// v1: 1.CITY-CITY[~minute36[~duration36[~flags[~zone[~title[~description]]]]]]
+// A dot belongs to the city code. ~ cannot occur in Base64URL or Base36.
 // Empty interior slots are significant. Trailing empty fields are omitted.
 // Flags: bit 0 = 12-hour clock; bit 1 = DST disabled. Text fields use UTF-8 Base64URL.
 function number36(value: string, signed = false): number {
@@ -29,21 +30,21 @@ function decodeText(value: string): string {
 export function encodeShare(value: Share): string {
   const flags = (value.format === 12 ? 1 : 0) | (value.dst ? 0 : 2);
   const fields = [
-    "1", [value.home, ...value.others].map(shareCode).join("-"),
+    "1."+[value.home, ...value.others].map(shareCode).join("-"),
     value.instant === undefined ? "" : Math.floor(value.instant / MIN).toString(36),
     value.duration === undefined ? "" : value.duration.toString(36),
     flags ? String(flags) : "",
     encodeText(value.localZone), encodeText(value.title), encodeText(value.description),
   ];
   while (fields.at(-1) === "") fields.pop();
-  const result = fields.join(".");
+  const result = fields.join("~");
   if (result.length > MAX_LENGTH) throw Error("Share too large");
   return result;
 }
 export function decodeShare(value: string, hasCity: (id: string) => boolean) {
   if (value.length > MAX_LENGTH) throw Error("Share too large");
-  const [version, cities, minute = "", duration = "", flags = "", zone = "", title = "", description = "", ...rest] = value.split(".");
-  if (version !== "1" || !cities || rest.length) throw Error("Invalid share version or structure");
+  const [cities, minute = "", duration = "", flags = "", zone = "", title = "", description = "", ...rest] = value.slice(2).split("~");
+  if (!value.startsWith("1.") || !cities || rest.length) throw Error("Invalid share version or structure");
   const codes = cities.split("-");
   if (codes.length > 501) throw Error("Too many clocks");
   const [home, ...others] = codes.map(clockId);

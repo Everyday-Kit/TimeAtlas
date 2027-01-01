@@ -188,12 +188,12 @@ export function zoneLayer(
       const id = canonical(area);
       representatives.set(
         area,
-        cities.filter((c) => c.zone === area || canonical(c.zone) === id),
+        [...new Set([...cities,...[state.home,...state.others].map(ports.clock)])].filter((c):c is typeof cities[number]=>c.type==="city"&&(c.zone === area || canonical(c.zone) === id)),
       );
     }
     for (const c of representatives.get(area)!) {
       const canAdd =
-        ports.addCity && ![state.home, ...state.others].includes(c.id);
+        ports.addCity && state.others.length < 500 && ![state.home, ...state.others].includes(c.id);
       const button = document.createElement("button");
       button.className = "atlas-btn";
       button.textContent = (canAdd ? "+ " : "") + name(c);

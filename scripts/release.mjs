@@ -24,6 +24,12 @@ for (const file of files.filter((p) => /^art\/.*\.json$/.test(p))) {
   }
   write(file, JSON.stringify(bundle));
 }
+// The worker verifies hashes. Also reject a newer body returned to an
+// uncontrolled stale tab by a server that ignores the version query.
+for (const key of ["cn", "pl"]) {
+  const path="cities/"+key+".json";
+  write(path,JSON.stringify({...JSON.parse(read(path)),version}));
+}
 const suffix = "?v=" + version;
 const manifest = JSON.parse(read("manifest.webmanifest"));
 for (const icon of manifest.icons) icon.src += suffix;

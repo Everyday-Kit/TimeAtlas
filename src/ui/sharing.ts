@@ -73,7 +73,7 @@ export function mountSharing({
         url.searchParams.set("atlas", JSON.stringify(payload));
       } else url.searchParams.set("s", encodeShare(payload));
     }
-    return url.href;
+    return url.href.replaceAll("%7E","~");
   }
   function syncShareOptions() {
     const config = Q.shareOptions(kind(), sharedDuration, shareFixedDuration);

@@ -10,6 +10,7 @@ export function mountBackup(
   {
     state,
     byId,
+    ensureCities,
     sharedView,
     openDialog,
     finishMotion,
@@ -19,7 +20,7 @@ export function mountBackup(
     refreshHomeLocation,
   }: Pick<
     Ports,
-    "state" | "byId" | "sharedView" | "openDialog" | "finishMotion"
+    "state" | "ensureCities" | "byId" | "sharedView" | "openDialog" | "finishMotion"
   > &
     Commands<"restore"> & {
       clearLocation: () => void;
@@ -69,7 +70,9 @@ export function mountBackup(
     backupStatus.textContent = "";
     try {
       if (file.size > 8 * 1024 * 1024) throw new Error("size");
-      const raw = JSON.parse(await file.text()),
+      const text=await file.text();
+      if(text.includes("loc-"))await ensureCities();
+      const raw = JSON.parse(text),
         has = (id: string) => byId.has(id);
       if (signal.aborted || parent?.aborted) return;
       if (raw?.app !== "TimeAtlas" || ![2, 3].includes(raw.schemaVersion))

@@ -128,7 +128,7 @@ export function createCardGrid(
     a.dataset.clockType = c.type || "city";
     a.innerHTML = CARD_MARKUP;
     a.append(sky(c));
-    if (c.bundle && bundles.get(c.bundle)?.[id]) a.dataset.art = "ready";
+    if (c.bundle && bundles.get(c.bundle)?.[c.artId??id]) a.dataset.art = "ready";
     const q = (s: string) => a.querySelector<HTMLElement>(s)!;
     q("h2").textContent = name(c);
     if (pinned) {
