@@ -19,7 +19,7 @@ const cn = unpack("cn", data("cn")),
 const byId = new Map(all.map((c) => [c.id, c])),
   has = (id: string) => byId.has(id);
 const get = (code: string) => byId.get(clockId(code))!;
-const url = "1.CAN.TH-SHA.PD-KRK-PL12.WI~hunxc~1o";
+const url = "1.CAN.TH-SHA.PD-KRK-PL12.WI:thunxc:d1o";
 test("complete registry, parent and art coverage, calendar exceptions", () => {
   assert.deepEqual([cn.length, pl.length, byId.size], [3176, 1036, 4324]);
   const art = data("regional"),
@@ -65,7 +65,7 @@ test("complete registry, parent and art coverage, calendar exceptions", () => {
     sunElevation(get("CAN"), { lat: 0, lon: 25 }),
   );
 });
-test("dotted shares use unambiguous fields, exact discovery and safe QR fallback", () => {
+test("dotted shares use tagged fields, exact discovery and safe QR fallback", () => {
   const s = decodeShare(url, has);
   assert.equal(encodeShare(s), url);
   assert.equal(s.instant, Date.UTC(2027, 0, 4, 8));
@@ -95,10 +95,10 @@ test("dotted shares use unambiguous fields, exact discovery and safe QR fallback
     "CAN..TH",
     "CAN.TH-CAN.th",
     "CAN.ZZ",
-    "CAN.TH~x~z~9",
+    "CAN.TH:tx:dz:f9",
     "PL-12.WI",
     "CAN.TH--CAN",
-    "CAN.TH~hunxc~1o~~~!",
+    "CAN.TH:thunxc:d1o:n!",
   ])
     assert.throws(() => decodeShare("1." + bad, has));
   const long =

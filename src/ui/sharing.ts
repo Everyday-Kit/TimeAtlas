@@ -71,9 +71,13 @@ export function mountSharing({
       if (lockedShare && lockedShare.instant % M !== 0) {
         payload.instant = lockedShare.instant;
         url.searchParams.set("atlas", JSON.stringify(payload));
-      } else url.searchParams.set("s", encodeShare(payload));
+      } else {
+        // The codec emits only URL-safe characters plus literal colons in the query.
+        // URLSearchParams.set would percent-encode the delimiters and obscure the protocol.
+        url.search = "?s=" + encodeShare(payload);
+      }
     }
-    return url.href.replaceAll("%7E", "~");
+    return url.href;
   }
   function syncShareOptions() {
     const config = Q.shareOptions(kind(), sharedDuration, shareFixedDuration);

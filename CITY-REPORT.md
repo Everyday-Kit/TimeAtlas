@@ -1,12 +1,12 @@
 # TimeAtlas city expansion
 
-Release **270102-359** · [Four-clock meeting](https://everyday-kit.github.io/TimeAtlas/?s=1.CAN.TH-SHA.PD-KRK-PL12.WI~hunxc~1o) · [Full validation](https://github.com/Everyday-Kit/TimeAtlas/actions/runs/53190557581)
+Release **270102-359** · [Four-clock meeting](https://everyday-kit.github.io/TimeAtlas/?s=1.CAN.TH-SHA.PD-KRK-PL12.WI:thunxc:d1o) · [Full validation](https://github.com/Everyday-Kit/TimeAtlas/actions/runs/53190557581)
 
 ## Scope and decisions
 
 The catalogue grew from 112 to **4,324** selectable places. The two inventories account for 4,220 distinct source rows, including eight existing clocks. The net addition is 3,176 Chinese and 1,036 Polish locations. Another 25 regional clocks, 105 fixed offsets and the browser fallback remain separate.
 
-The owner authorized a separate offline allowance and a pre-launch change to existing links. The original codes remain convenient for core clocks. Timed links that used dots as field separators must be recreated. The new parser uses `-` between clocks, `.` inside a clock token and `~` before each optional field. The version is still v1. [Code specification](docs/city-code-spec.md) · [Ranking](docs/city-search-ranking.md) · [Source dates, credits and refresh](docs/city-data-model.md)
+The owner authorized a separate offline allowance and a pre-launch change to existing links. The original codes remain convenient for core clocks. Timed links that used dots as field separators must be recreated. The city release originally used `-` between clocks, `.` inside a clock token and positional `~` fields. The subsequent pre-launch codec uses tagged `:` fields instead; example links below use that new grammar. The validation figures in this report describe the original city release. The version is still v1. [Code specification](docs/city-code-spec.md) · [Ranking](docs/city-search-ranking.md) · [Source dates, credits and refresh](docs/city-data-model.md)
 
 ## Reconciliation
 
@@ -135,7 +135,7 @@ The 112 core illustrations remain intact. The 63 requested assignments comprise 
 
 ## Sharing and offline behavior
 
-- [Live cities](https://everyday-kit.github.io/TimeAtlas/?s=1.CAN.TH-SHA.PD-KRK-PL12.WI) and [fixed meeting](https://everyday-kit.github.io/TimeAtlas/?s=1.CAN.TH-SHA.PD-KRK-PL12.WI~hunxc~1o) keep Home first. The latter is 08:00–09:00 UTC on 4 Jan 2027. Tianhe and Pudong show 16:00–17:00. Kraków and Wieliczka show 09:00–10:00. The July fixture moves Poland to 10:00–11:00. At 20:00 UTC in January the Chinese civil date is one day ahead.
+- [Live cities](https://everyday-kit.github.io/TimeAtlas/?s=1.CAN.TH-SHA.PD-KRK-PL12.WI) and [fixed meeting](https://everyday-kit.github.io/TimeAtlas/?s=1.CAN.TH-SHA.PD-KRK-PL12.WI:thunxc:d1o) keep Home first. The latter is 08:00–09:00 UTC on 4 Jan 2027. Tianhe and Pudong show 16:00–17:00. Kraków and Wieliczka show 09:00–10:00. The July fixture moves Poland to 10:00–11:00. At 20:00 UTC in January the Chinese civil date is one day ahead.
 - The mixed link survives reshare and a scan of the actual exported PNG. QR output for expanded locations keeps the readable URL. Core fragment encoding remains available. The tests include a 501-clock round trip, excess QR capacity, invalid separators, unknown IDs, duplicates, lower case and cross-date instants.
 - The picker displays at most 50 city buttons per page. No permission is requested for timezone ranking. Data resolves before restoring a linked or saved locality. A missing required resource prevents destructive session writes. A partial picker can still use a healthy country. The next opening retries. Offline guarantees start only after complete preparation.
 - Settings backups remain schema 3. Itineraries remain v1. Public URLs do not carry private profile notes, schedules or device coordinates. Each locality uses its own position and a separately resolved public calendar. Personal calendars retain their own IDs.

@@ -2,7 +2,7 @@
 import bench as h
 from playwright.sync_api import sync_playwright, expect
 
-meeting = "?s=1.CAN.TH-SHA.PD-KRK-PL12.WI~hunxc~1o"
+meeting = "?s=1.CAN.TH-SHA.PD-KRK-PL12.WI:thunxc:d1o"
 with sync_playwright() as pw:
     for webkit in (False, True):
         b = h.launch(pw, webkit)
@@ -61,7 +61,7 @@ with sync_playwright() as pw:
             assert png.value.path().read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
             # Long county, prefecture and Polish names must not cross the time,
             # even when an AM/PM label occupies the first column.
-            p.goto(h.url+"?s=1.CN440-CN43H.SJ-PL26.OI~~~1")
+            p.goto(h.url+"?s=1.CN440-CN43H.SJ-PL26.OI:f1")
             expect(p.locator(".atlas-card")).to_have_count(3)
             for language in ("en", "zh"):
                 if language == "zh":

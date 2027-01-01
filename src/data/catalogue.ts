@@ -149,7 +149,7 @@ export function requiredCatalogue() {
   const params = new URLSearchParams(location.search),
     data = saved + (params.get("atlas") ?? "");
   const codes = (params.get("s") ?? "")
-    .split("~")[0]!
+    .split(":")[0]!
     .slice(2)
     .toUpperCase()
     .split("-");
