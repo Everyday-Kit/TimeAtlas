@@ -3,7 +3,7 @@ import { validateShare } from "./meeting";
 import { shareCode, clockId } from "../data/share-codes";
 
 const MIN = 60000;
-const MAX_LENGTH = 16000;
+import { parseShareEnvelope, SHARE_PREFIX, SHARE_FIELD_SEPARATOR, SHARE_CLOCK_SEPARATOR, MAX_SHARE_LENGTH } from "./share-envelope";
 // v1: 1.CITY-CITY[:tminute36][:dduration36][:fflags][:zzone][:ntitle][:cdescription]
 // A dot belongs to the city code. A colon cannot occur in Base64URL or Base36.
 // Each optional field is tagged; omit empty fields, and reject duplicates or unknown tags.
@@ -30,7 +30,7 @@ function decodeText(value: string): string {
 export function encodeShare(value: Share): string {
   const flags = (value.format === 12 ? 1 : 0) | (value.dst ? 0 : 2);
   const fields = [
-    "1."+[value.home, ...value.others].map(shareCode).join("-"),
+    SHARE_PREFIX+[value.home, ...value.others].map(shareCode).join(SHARE_CLOCK_SEPARATOR),
     value.instant === undefined ? "" : "t" + Math.floor(value.instant / MIN).toString(36),
     value.duration === undefined ? "" : "d" + value.duration.toString(36),
     flags ? "f" + flags.toString(36) : "",
@@ -38,14 +38,15 @@ export function encodeShare(value: Share): string {
     value.title ? "n" + encodeText(value.title) : "",
     value.description ? "c" + encodeText(value.description) : "",
   ];
-  const result = fields.filter(Boolean).join(":");
-  if (result.length > MAX_LENGTH) throw Error("Share too large");
+  const result = fields.filter(Boolean).join(SHARE_FIELD_SEPARATOR);
+  if (result.length > MAX_SHARE_LENGTH) throw Error("Share too large");
   return result;
 }
 export function decodeShare(value: string, hasCity: (id: string) => boolean) {
-  if (value.length > MAX_LENGTH) throw Error("Share too large");
-  const [cities, ...fields] = value.slice(2).split(":");
-  if (!value.startsWith("1.") || !cities || fields.length > 6) throw Error("Invalid share version or structure");
+  if (value.length > MAX_SHARE_LENGTH) throw Error("Share too large");
+  const envelope = parseShareEnvelope(value);
+  if (!envelope) throw Error("Invalid share version or structure");
+  const { codes, fields } = envelope;
   const tagged = new Map<string, string>();
   for (const field of fields) {
     const tag = field.charAt(0), data = field.slice(1);
@@ -55,8 +56,6 @@ export function decodeShare(value: string, hasCity: (id: string) => boolean) {
   }
   const minute = tagged.get("t"), duration = tagged.get("d"), flags = tagged.get("f"),
     zone = tagged.get("z"), title = tagged.get("n"), description = tagged.get("c");
-  const codes = cities.split("-");
-  if (codes.length > 501) throw Error("Too many clocks");
   const [home, ...others] = codes.map(clockId);
   const f = flags ? number36(flags) : 0;
   if (f > 3) throw Error("Unknown share flags");

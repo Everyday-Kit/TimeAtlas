@@ -1,6 +1,7 @@
 import { cities } from "./cities";
 import { shareCode } from "./share-codes";
 import type { City, Clock } from "../domain/types";
+import { parseShareEnvelope } from "../domain/share-envelope";
 type Country = "cn" | "pl";
 type Row = [
   string,
@@ -148,11 +149,8 @@ export function requiredCatalogue() {
   } catch {}
   const params = new URLSearchParams(location.search),
     data = saved + (params.get("atlas") ?? "");
-  const codes = (params.get("s") ?? "")
-    .split(":")[0]!
-    .slice(2)
-    .toUpperCase()
-    .split("-");
+  // Invalid envelopes must not interrupt startup; session validation reports them.
+  const codes = parseShareEnvelope(params.get("s") ?? "")?.codes ?? [];
   const needed: Promise<City[]>[] = [];
   if (/"loc-cn-/.test(data) || codes.some((c) => /^CN|^[A-Z]{3}\./.test(c)))
     needed.push(load("cn"));
