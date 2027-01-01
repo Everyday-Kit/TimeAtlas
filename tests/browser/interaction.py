@@ -525,18 +525,19 @@ with sync_playwright() as pw:
   for field in ('.duration-city-trigger', '[id^=duration-point-]'):
    expect(p.locator(field).first).to_have_css('font-size','14px')
    expect(p.locator(field).first).to_have_css('font-weight','400')
-  category=p.locator('.duration-category-trigger').first
+  category=p.locator('.duration-category').first
   expect(category.locator('svg')).to_have_count(2)
-  category.click()
-  options=p.locator('.duration-category-options button')
-  expect(options).to_have_count(7)
-  expect(options.locator('svg')).to_have_count(7)
+  category.locator('.drop-toggle').click()
+  options=p.locator('.drop-panel [role=option]')
+  expect(options).to_have_count(6)
+  expect(options.locator('svg')).to_have_count(6)
   assert options.evaluate_all("""buttons=>buttons.every(b=>{
     const s=b.querySelector('svg'),r=s.getBoundingClientRect(),a=b.getBoundingClientRect();
     return s.getAttribute('stroke-width')==='1.9' && Math.abs(r.width-17)<1
       && Math.abs(r.height-17)<1 && Math.abs((a.top+a.bottom-r.top-r.bottom)/2)<1;
   })""")
-  p.locator('.duration-panel > button').click()
+  p.keyboard.press('Escape')
+  expect(p.locator('.drop-panel')).to_have_count(0)
   p.keyboard.press('Escape')
   expect(p.locator('#duration-dialog')).to_be_hidden()
   click('daylight-toggle')

@@ -47,17 +47,74 @@ with sync_playwright() as pw:
     assert initial["width"] >= min(320, page.viewport_size["width"]-28)-1
     expect(page.locator(".duration-tabs")).to_have_class("astro-tabs duration-tabs")
     expect(page.locator(".duration-city-trigger svg")).to_have_count(2)
-    click(".duration-category-trigger")
-    options = page.locator(".duration-category-options button")
-    expect(options).to_have_count(7)
-    expect(options.locator("svg")).to_have_count(7)
-    expect(options.first).to_have_attribute("aria-pressed", "true")
-    action("Flight")
-    expect(page.locator(".duration-category-trigger")).to_have_text("Flight")
-    expect(page.locator(".duration-category-trigger svg")).to_have_count(2)
-    action("Edit Elapsed Time")
-    action("+2h")
-    action("Apply")
+    def saved_drafts():
+        return page.evaluate("JSON.parse(localStorage.getItem('time-atlas-duration-v1'))")
+
+    def endpoint():
+        state = saved_drafts()
+        return state["drafts"][state["mode"]]["blocks"][0][1]
+
+    field = page.locator(".duration-category input").first
+    arrow = page.locator(".duration-category .drop-toggle").first
+    name = page.locator(".duration-name").first
+    h_input = page.locator(".inline-duration input[data-part=hour]").first
+    m_input = page.locator(".inline-duration input[data-part=minute]").first
+    page.evaluate("""()=>{
+      window.writes=0;
+      const original=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(k,v){
+        if(k==='time-atlas-duration-v1')writes++;
+        original.call(this,k,v)
+      };
+    }""")
+    field.click()
+    assert field.evaluate("e=>e.selectionEnd===e.value.length && e.selectionStart===0")
+    field.fill("Not committed")
+    arrow.click()
+    options = page.locator(".drop-panel [role=option]")
+    expect(options).to_have_count(6)
+    expect(options.locator("svg")).to_have_count(6)
+    expect(options.first).to_have_attribute("aria-selected", "true")
+    assert page.evaluate("writes")==0
+    options.nth(1).click()
+    assert page.evaluate("writes")==1 and endpoint()["kind"]=="flight"
+    expect(field).to_have_value("Flight")
+    field.fill("Private")
+    field.press("Escape")
+    expect(field).to_have_value("Flight")
+    field.fill("Private")
+    field.press("Enter")
+    assert endpoint()["kind"]=="custom" and endpoint()["custom"]=="Private"
+    arrow.click()
+    expect(page.locator(".drop-panel [aria-selected=true]")).to_have_count(0)
+    page.keyboard.press("Escape")
+    field.fill(" 航班 ")
+    field.press("Enter")
+    assert endpoint()["kind"]=="flight" and endpoint()["custom"]==""
+    field.fill("  ")
+    name.click()
+    assert endpoint()["kind"]=="general"
+    field.fill("fLiGhT")
+    field.press("Enter")
+    expect(field).to_have_value("Flight")
+    name.fill("a"*170)
+    name.press("Enter")
+    assert len(saved_drafts()["drafts"][0]["blocks"][0][0]["name"])==160
+    name.fill("undo")
+    name.press("Escape")
+    expect(name).to_have_value("a"*160)
+    name.fill("")
+    h_input.click()
+    h_input.fill("01")
+    h_input.press("Tab")
+    m_input.press("Enter")
+    assert "plus" not in endpoint()
+    h_input.fill("3")
+    m_input.click()
+    assert "plus" not in endpoint()
+    m_input.press("Enter")
+    assert endpoint()["plus"]==180
+    expect(page.locator(".duration-panel")).to_have_count(0)
     expect(page.locator(".duration-total")).to_contain_text("3h00m")
     action("Independent Intervals")
     action("Add Interval")
@@ -114,9 +171,6 @@ with sync_playwright() as pw:
     expect(page.locator(".duration-block")).to_have_count(2)
     action("Continuous Timeline")
     expect(page.locator(".duration-total")).to_contain_text("3h00m")
-    def saved_drafts():
-        return page.evaluate("JSON.parse(localStorage.getItem('time-atlas-duration-v1'))")
-
     action("Independent Intervals")
     before = saved_drafts()
     action("Reset")

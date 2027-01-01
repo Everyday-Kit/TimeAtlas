@@ -51,7 +51,7 @@
 }
 .inline-duration label input {
   flex: none;
-  width: 2ch;
+  width: 2.25ch;
   min-height: 0;
   min-width: 0;
   padding: 0;

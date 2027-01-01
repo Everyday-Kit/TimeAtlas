@@ -19,3 +19,7 @@ Reused the existing listbox and placement. Machine selection stays on the button
 Standalone lazy control with configurable cap, two real label hit regions, no clock-editor edits. Types, numeric unit and Chromium/WebKit control checks passed (three alignments, compact/full, keyboard, selection, conditional commit, escape, max, unknown, disabled). Integrated isolated tests into regression.sh. Next P3.
 
 User amendment supersedes the P3 same-name exception. Match English and Chinese preset names after trimming and case folding. Normalize custom collisions on import and draft restore too. No historical exception. Keep the independent v1 unit format.
+
+## P3 complete
+
+Both modes now patch result rows without replacing focused controls. Name and category share single-line commit handling. Six localized presets, bilingual typed matching, v1 import/restore normalization and aggregation use stable kinds. Keep v1 per user. Leave the existing civil-date domain (1900–2100) intact and report out-of-range endpoints separately from valid minute inputs. Corrected a consumed second Escape and 3px WebKit digit clipping. Types/build, six focused unit checks, offline duration, dual-engine interaction and new mobile matrix (synthetic composition, touch, maximum, DST, negative/zero, 320–1280, both themes/locales) passed. Next P4.

@@ -81,11 +81,14 @@ export function inlineDuration(
   const h = unit(true),
     m = unit(false);
   function resize() {
+    // WebKit rounds ch and glyph advances differently at seven digits.
     h.style.width =
+      0.5 +
       Math.min(
         Math.max(1, h.value.length),
         String(Math.floor(Math.max(value ?? 0, maxMinutes) / 60)).length,
-      ) + "ch";
+      ) +
+      "ch";
   }
   function setMinutes(n?: number) {
     if (n !== undefined && (!Number.isSafeInteger(n) || n < 0))

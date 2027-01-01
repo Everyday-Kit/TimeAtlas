@@ -59,6 +59,7 @@ export function restore(catalog: D.Catalog) {
           )
             return;
           if (p.fold !== undefined && !Number.isInteger(p.fold)) return;
+          if (p.kind === "custom") D.setCategory(p, p.custom);
           seen.add(p.id);
           if (seen.size > D.maxPoints) return;
         }

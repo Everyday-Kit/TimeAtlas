@@ -21,6 +21,21 @@ export const labels: Record<Kind, [string, string]> = {
   rest: ["Rest", "休息"],
   custom: ["Custom", "自定义"],
 };
+export const presets = types.filter((k) => k !== "custom");
+
+/** A preset has one identity across languages, typing, import and restore.
+ * Normalize only for matching. Preserve the spelling of genuine custom labels.
+ */
+export function setCategory(p: Point, text: string) {
+  const key = text.trim().toLowerCase();
+  p.kind = key
+    ? (presets.find((k) =>
+        labels[k].some((label) => label.toLowerCase() === key),
+      ) ?? "custom")
+    : "general";
+  p.custom = p.kind === "custom" ? text : "";
+}
+
 export type Point = {
   id: number;
   city: string;

@@ -1,7 +1,8 @@
 import { closeDialog, createDialog, dialogSignal } from "./dialogs";
 import { saveDrafts, restore } from "../state/duration";
 import { parse, serialize, limit } from "../domain/itinerary";
-import { download } from "./elements";
+import { dropdown } from "./dropdown";
+import { inlineDuration } from "./inline-duration";
 import * as D from "../domain/duration";
 import * as C from "../domain/civil";
 import * as E from "../domain/engine";
@@ -9,21 +10,28 @@ import { elapsedText } from "../domain/elapsed";
 import type { Ports } from "./ports";
 import type { mountPicker } from "./city-picker";
 import type { mountDatePicker } from "./date-picker";
-import { el, button } from "./elements";
+import { el, button, download } from "./elements";
 import { $, svg, t, zh } from "./dom";
 
-type Input = Pick<Ports, "byId" | "home" | "instant" | "clockLabel" | "openDialog"> &
+type Input = Pick<
+  Ports,
+  "byId" | "home" | "instant" | "clockLabel" | "openDialog"
+> &
   Pick<ReturnType<typeof mountPicker>, "chooseClock"> &
   Pick<ReturnType<typeof mountDatePicker>, "openDate">;
 // One consistent, dependency-free outline set for both calculator modes.
 const iconPaths = {
   general: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 6.5V12l3.5 2",
-  flight: "M21 12l-7-3V4q-2-3-4 0v5l-7 3v3l7-1.5V18l-2.5 2v1l4.5-1 4.5 1v-1L14 18v-4.5l7 1.5Z",
+  flight:
+    "M21 12l-7-3V4q-2-3-4 0v5l-7 3v3l7-1.5V18l-2.5 2v1l4.5-1 4.5 1v-1L14 18v-4.5l7 1.5Z",
   layover: "M3 7h18l-4-4m4 4-4 4M21 17H3l4-4m-4 4 4 4",
-  transport: "M8 3h8a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM5 7h14M5 13h14M8 19l-2 3m10-3 2 3M9 16h.1M15 16h.1",
-  waiting: "M5 3h14M5 21h14M7 3v3q0 3 5 6 5-3 5-6V3M7 21v-3q0-3 5-6 5 3 5 6v3M9 18h6",
+  transport:
+    "M8 3h8a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM5 7h14M5 13h14M8 19l-2 3m10-3 2 3M9 16h.1M15 16h.1",
+  waiting:
+    "M5 3h14M5 21h14M7 3v3q0 3 5 6 5-3 5-6V3M7 21v-3q0-3 5-6 5 3 5 6v3M9 18h6",
   rest: "M20.8 15.2A9.2 9.2 0 1 1 8.8 3.2a9.2 9.2 0 0 0 12 12Z",
-  custom: "M14.5 5.5l4 4M4 20l1.5-5.5L16 4q1.5-1.5 3 0l1 1q1.5 1.5 0 3L9.5 18.5Z",
+  custom:
+    "M14.5 5.5l4 4M4 20l1.5-5.5L16 4q1.5-1.5 3 0l1 1q1.5 1.5 0 3L9.5 18.5Z",
   chevron: "m5 9 7 7 7-7",
   up: "m6 14 6-6 6 6",
   down: "m6 10 6 6 6-6",
@@ -44,19 +52,45 @@ function durationIcon(kind: keyof typeof iconPaths) {
   icon.append(svg("path", { d: iconPaths[kind] }));
   return icon;
 }
-function iconButton(
-  title: string,
-  run: () => void,
-  kind?: D.Kind,
-  dropdown = false,
+// Compare against what a single-line input actually displayed. An untouched
+// label may have contained escaped line breaks in an imported v1 file.
+function editLabel(
+  input: HTMLInputElement,
+  root: HTMLElement,
+  save: (value: string) => void,
 ) {
-  const b = button("", run, title);
-  b.classList.add("duration-icon-button");
-  if (kind) b.append(durationIcon(kind));
-  b.append(el("span", title, "duration-button-label"));
-  if (dropdown) b.append(durationIcon("chevron"));
-  return b;
+  input.maxLength = 160;
+  input.autocomplete = "off";
+  input.enterKeyHint = "done";
+  let original = input.value,
+    composing = false;
+  const sync = () => {
+    original = input.value;
+  };
+  input.addEventListener("compositionstart", () => (composing = true));
+  input.addEventListener("compositionend", () => (composing = false));
+  root.addEventListener("keydown", (e) => {
+    if (composing || e.isComposing || e.keyCode === 229 || e.defaultPrevented)
+      return;
+    if (e.key === "Escape") {
+      if (e.target !== input && original === input.value) return;
+      input.value = original;
+    } else if (e.key !== "Enter" || e.target !== input) return;
+    e.preventDefault();
+    e.stopPropagation();
+    (e.target as HTMLElement).blur();
+  });
+  root.addEventListener("focusout", (e) => {
+    if (root.contains(e.relatedTarget as Node | null)) return;
+    composing = false;
+    if (root.isConnected && original !== input.value) {
+      save(input.value);
+      sync();
+    }
+  });
+  return sync;
 }
+
 export function calculator({
   byId,
   home,
@@ -68,6 +102,30 @@ export function calculator({
 }: Input) {
   const body = $("duration-body"),
     tools = $("duration-tools");
+  // Mobile keyboards can resize the visual viewport without resizing the
+  // dialog. Scroll just its body and release the listener with the session.
+  body.addEventListener("focusin", ({ target }) => {
+    if (!(target instanceof HTMLInputElement)) return;
+    const signal = dialogSignal($("duration-dialog"));
+    const viewport = window.visualViewport;
+    if (!signal || !viewport) return;
+    const reveal = () => {
+      if (signal.aborted || document.activeElement !== target) return;
+      const rect = target.getBoundingClientRect(),
+        box = body.getBoundingClientRect();
+      const top = Math.max(box.top, viewport.offsetTop);
+      const bottom = Math.min(box.bottom, viewport.offsetTop + viewport.height);
+      if (rect.bottom > bottom) body.scrollTop += rect.bottom - bottom;
+      else if (rect.top < top) body.scrollTop += rect.top - top;
+    };
+    requestAnimationFrame(reveal);
+    viewport.addEventListener("resize", reveal, { signal });
+    target.addEventListener(
+      "blur",
+      () => viewport.removeEventListener("resize", reveal),
+      { once: true, signal },
+    );
+  });
   const fresh = () => [
     D.initial(home(), instant()),
     D.initial(home(), instant(), true),
@@ -81,10 +139,14 @@ export function calculator({
   const row = () => el("div", "", "duration-actions");
   const clock = (p: D.Point) => byId.get(p.city)!;
   const label = (p: D.Point) => (zh() ? clock(p).zh : clock(p).en);
-  const commit = () => {
-    render();
+  const persist = () => {
+    tools.querySelector("small")?.remove();
     if (!saveDrafts(mode, drafts))
       tools.append(el("small", t("Storage unavailable", "无法本地保存")));
+  };
+  const commit = () => {
+    render();
+    persist();
   };
   function confirmReset() {
     // Capture the mode at confirmation time; reset only that persisted draft.
@@ -92,7 +154,9 @@ export function calculator({
     if (!dialogSignal($("duration-dialog"))) return;
     const targetMode = mode,
       independent = current().independent;
-    const cancel = button(t("Cancel", "取消"), () => closeDialog(shell.element));
+    const cancel = button(t("Cancel", "取消"), () =>
+      closeDialog(shell.element),
+    );
     const reset = button(t("Reset", "重置"), () => {
       closeDialog(shell.element);
       drafts[targetMode] = D.initial(home(), instant(), independent);
@@ -123,8 +187,12 @@ export function calculator({
       ),
     );
     document.body.append(shell.element);
-    const session = openDialog(shell, () => tools.querySelector("#duration-reset"));
-    session.addEventListener("abort", () => shell.element.remove(), { once: true });
+    const session = openDialog(shell, () =>
+      tools.querySelector("#duration-reset"),
+    );
+    session.addEventListener("abort", () => shell.element.remove(), {
+      once: true,
+    });
   }
   function transfer(importing: boolean) {
     const session = dialogSignal($("duration-dialog"));
@@ -180,11 +248,13 @@ export function calculator({
       try {
         if (f.size > limit) throw Error();
         const buffer = await f.arrayBuffer();
-        if (session.aborted || !box.isConnected || input.files?.[0] !== f) return;
+        if (session.aborted || !box.isConnected || input.files?.[0] !== f)
+          return;
         text.value = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
         status.textContent = "";
       } catch {
-        if (session.aborted || !box.isConnected || input.files?.[0] !== f) return;
+        if (session.aborted || !box.isConnected || input.files?.[0] !== f)
+          return;
         status.textContent = t(
           "Use UTF-8 text up to 512 KiB",
           "请使用不超过 512 KiB 的 UTF-8 文本",
@@ -223,137 +293,53 @@ export function calculator({
       cancel,
     );
   }
-  function panel(title: string, anchor?: HTMLElement) {
+  function panel(title: string) {
     const box = el("section", "", "duration-panel");
     box.append(el("strong", title));
     body.querySelector(".duration-panel")?.remove();
-    if (anchor) anchor.after(box);
-    else body.prepend(box);
+    body.prepend(box);
     requestAnimationFrame(() => box.scrollIntoView({ block: "nearest" }));
     return box;
   }
-  function actions(
-    box: HTMLElement,
-    apply: () => void,
-    title = t("Apply", "应用"),
-  ) {
-    const bar = row(),
-      ok = button(title, apply);
-    ok.classList.add("primary");
-    bar.append(
-      button(t("Cancel", "取消"), () => box.remove()),
-      ok,
+  function categoryField(line: HTMLElement, p: D.Point, update: () => void) {
+    const combo = el("div", "", "duration-category"),
+      input = el("input"),
+      arrow = el("button");
+    input.setAttribute("aria-label", t("Category", "分类"));
+    arrow.setAttribute("aria-label", t("Choose Category", "选择分类"));
+    combo.append(input, arrow);
+    const write = dropdown(
+      arrow,
+      D.presets.map((kind) => ({
+        value: kind,
+        label: D.labels[kind][+zh()]!,
+        icon: () => durationIcon(kind),
+      })),
+      p.kind,
+      { input, width: "fit" },
     );
-    box.append(bar);
-    return ok;
-  }
-  function textEdit(
-    anchor: HTMLElement,
-    title: string,
-    value: string,
-    save: (v: string) => void,
-    required = false,
-  ) {
-    const box = panel(title, anchor),
-      input = el("textarea");
-    input.rows = 2;
-    input.maxLength = 160;
-    input.value = value;
-    input.setAttribute("aria-label", title);
-    box.append(input);
-    const ok = actions(box, () => {
-      save(input.value);
-      commit();
-    });
-    ok.disabled = required && !value.trim();
-    input.oninput = () => (ok.disabled = required && !input.value.trim());
-  }
-  function kindEdit(anchor: HTMLElement, p: D.Point) {
-    const box = panel(t("Category", "分类"), anchor),
-      bar = row();
-    bar.classList.add("duration-category-options");
-    box.append(bar);
-    for (const k of D.types) {
-      const title = D.labels[k][+zh()]!;
-      const option = iconButton(title, () => {
-          if (k === "custom")
-            textEdit(
-              anchor,
-              title,
-              p.custom,
-              (v) => {
-                p.kind = k;
-                p.custom = v;
-              },
-              true,
-            );
-          else {
-            p.kind = k;
-            p.custom = "";
-            commit();
-          }
-        }, k);
-      option.setAttribute("aria-pressed", String(p.kind === k));
-      bar.append(option);
-    }
-    box.append(button(t("Cancel", "取消"), () => box.remove()));
-  }
-  function relative(anchor: HTMLElement, r: D.Result) {
-    const box = panel(
-        t("Elapsed from Previous Point", "从上一时间点起算"),
-        anchor,
-      ),
-      bar = row(),
-      quick = row(),
-      p = r.p;
-    const fields = [t("Hours", "小时"), t("Minutes", "分钟")].map(
-      (title, i) => {
-        const l = el("label", title),
-          input = el("input");
-        input.type = "number";
-        input.min = "0";
-        input.step = "1";
-        input.max = String(i ? 59 : D.maxMinutes / 60);
-        input.inputMode = "numeric";
-        input.required = true;
-        l.append(input);
-        bar.append(l);
-        return input;
-      },
-    );
-    const [h, m] = fields as [HTMLInputElement, HTMLInputElement];
-    const read = () => Number(h.value) * 60 + Number(m.value);
-    const set = (n: number) => {
-      h.value = String(Math.floor(n / 60));
-      m.value = String(n % 60);
-    };
-    set(p.plus ?? r.elapsed ?? 0);
-    for (const n of [15, 30, 60, 120, 0])
-      quick.append(
-        button(
-          n
-            ? n < 60
-              ? "+" + n + t("m", "分")
-              : "+" + n / 60 + t("h", "时")
-            : t("Clear", "清零"),
-          () => {
-            set(n ? read() + n : 0);
-            validate();
-          },
-        ),
+    function show() {
+      line.dataset.kind = p.kind;
+      write(
+        p.kind,
+        D.category(p, zh()),
+        p.kind === "custom" ? () => durationIcon("custom") : undefined,
       );
-    box.append(bar, quick);
-    const ok = actions(box, () => {
-      p.plus = read();
-      delete p.fold;
-      commit();
-    });
-    function validate() {
-      ok.disabled =
-        !h.validity.valid || !m.validity.valid || read() > D.maxMinutes;
     }
-    box.oninput = validate;
-    validate();
+    show();
+    const sync = editLabel(input, combo, (text) => {
+      D.setCategory(p, text);
+      show();
+      update();
+    });
+    arrow.onchange = () => {
+      p.kind = arrow.value as D.Kind;
+      p.custom = "";
+      line.dataset.kind = p.kind;
+      sync();
+      update();
+    };
+    return combo;
   }
   function editTime(r: D.Result) {
     const p = r.p,
@@ -374,7 +360,10 @@ export function calculator({
   function editCity(r: D.Result) {
     const p = r.p;
     chooseClock({
-      trigger: () => document.getElementById("point-" + p.id)?.querySelector<HTMLElement>(".duration-city-trigger") ?? null,
+      trigger: () =>
+        document
+          .getElementById("point-" + p.id)
+          ?.querySelector<HTMLElement>(".duration-city-trigger") ?? null,
       original: p.city,
       draft: { id: p.city, mode: null, point: null },
       calculator: (c) => "UTC" + E.offsetLabel(D.offset(c, r.at ?? instant())),
@@ -389,9 +378,19 @@ export function calculator({
   }
   function render() {
     const d = current(),
-      ind = d.independent,
-      result = D.calculate(d, byId),
-      s = result.summary;
+      ind = d.independent;
+    let result = D.calculate(d, byId);
+    const refreshRows: (() => void)[] = [];
+    const exportButton = button(t("Export", "导出"), () => transfer(false));
+    // A blur often occurs between pointerdown and click on another control.
+    // Keep that target (and the open combo) mounted while recalculating.
+    function update() {
+      result = D.calculate(d, byId);
+      body.querySelector(".duration-panel")?.remove();
+      showTotal();
+      for (const refresh of refreshRows) refresh();
+      persist();
+    }
     const list = d.blocks.flat(),
       id = Math.max(...list.map((p) => p.id)) + 1,
       full = list.length >= D.maxPoints;
@@ -407,31 +406,36 @@ export function calculator({
       tabs.append(b);
     });
     const total = el("div", "", "duration-total");
-    total.append(
-      el("small", ind ? t("Total", "累计时长") : t("Total", "总耗时")),
-      el("strong", duration(s?.sum)),
-    );
-    if (s) {
-      const groups = row();
-      for (const g of s.totals)
-        groups.append(
-          el("span", D.category(g.p, zh()) + " · " + duration(g.minutes)),
-        );
-      total.append(groups);
-      if (ind)
-        total.append(
-          el(
-            "small",
-            t("Overall Span ", "完整跨度 ") +
-              duration(s.span) +
-              t(" · Idle ", " · 空闲 ") +
-              duration(s.idle) +
-              (s.overlap
-                ? t(" · Overlaps counted twice", " · 重叠时段重复计入")
-                : ""),
-          ),
-        );
+    function showTotal() {
+      const s = result.summary;
+      exportButton.disabled = !s;
+      total.replaceChildren(
+        el("small", ind ? t("Total", "累计时长") : t("Total", "总耗时")),
+        el("strong", duration(s?.sum)),
+      );
+      if (s) {
+        const groups = row();
+        for (const g of s.totals)
+          groups.append(
+            el("span", D.category(g.p, zh()) + " · " + duration(g.minutes)),
+          );
+        total.append(groups);
+        if (ind)
+          total.append(
+            el(
+              "small",
+              t("Overall Span ", "完整跨度 ") +
+                duration(s.span) +
+                t(" · Idle ", " · 空闲 ") +
+                duration(s.idle) +
+                (s.overlap
+                  ? t(" · Overlaps counted twice", " · 重叠时段重复计入")
+                  : ""),
+            ),
+          );
+      }
     }
+    showTotal();
     body.replaceChildren(
       tabs,
       el(
@@ -491,8 +495,14 @@ export function calculator({
       }
       const actions = [
         [button("", () => move(-1), t("Move Up", "上移"), i === 0), "up"],
-        [button("", () => move(1), t("Move Down", "下移"), i === n - 1), "down"],
-        [button("", () => move(0), t("Remove", "移除"), n <= (ind ? 1 : 2)), "remove"],
+        [
+          button("", () => move(1), t("Move Down", "下移"), i === n - 1),
+          "down",
+        ],
+        [
+          button("", () => move(0), t("Remove", "移除"), n <= (ind ? 1 : 2)),
+          "remove",
+        ],
       ] as const;
       for (const [control, kind] of actions) {
         control.setAttribute("aria-label", control.title);
@@ -523,29 +533,33 @@ export function calculator({
         group.append(head);
       }
       for (const [i, r] of block.entries()) {
-        const { p, at } = r,
+        const { p } = r,
           c = clock(p);
+        const latest = () => result.rows[j]![i]!;
         if (i) {
           const line = row();
           line.classList.add("duration-link");
-          line.dataset.kind = p.kind;
-          const category = iconButton(
-            D.category(p, zh()),
-            () => kindEdit(line, p),
-            p.kind,
-            true,
-          );
-          category.classList.add("duration-category-trigger");
-          line.append(
-            category,
-            button(
-              (p.plus !== undefined ? "+" : "") + duration(r.elapsed),
-              () => relative(line, r),
-              t("Edit Elapsed Time", "编辑相对时长"),
-            ),
-          );
+          const editor = inlineDuration("right", {
+            compact: true,
+            maxMinutes: D.maxMinutes,
+            change(minutes) {
+              p.plus = minutes;
+              delete p.fold;
+              update();
+            },
+          });
+          function refreshDuration() {
+            const minutes = p.plus ?? latest().elapsed;
+            if (editor.minutes() !== minutes) editor.setMinutes(minutes);
+            editor.setRelative(p.plus !== undefined);
+          }
+          refreshDuration();
+          refreshRows.push(refreshDuration);
+          const endpoint = row();
+          endpoint.append(editor.root);
+          line.append(categoryField(line, p, update), endpoint);
           if (!ind)
-            line.append(
+            endpoint.append(
               button(
                 "＋",
                 () => insert(i),
@@ -559,46 +573,51 @@ export function calculator({
         card.id = "point-" + p.id;
         const head = row(),
           data = row();
+        const name = el("input", "", "duration-name");
+        name.placeholder = t("Add Label", "添加名称");
+        name.setAttribute("aria-label", t("Point Label", "时间点名称"));
+        name.value = p.name;
+        editLabel(name, name, (value) => {
+          p.name = value;
+          body.querySelector(".duration-panel")?.remove();
+          persist();
+        });
         head.append(
           el(
             "b",
             ind ? (i ? t("End", "结束") : t("Start", "开始")) : String(i + 1),
           ),
-          button(p.name || t("Add Label", "添加名称"), () =>
-            textEdit(
-              head,
-              t("Point Label", "时间点名称"),
-              p.name,
-              (v) => (p.name = v),
-            ),
-          ),
+          name,
         );
         if (!ind) head.append(controls(i));
-        const wall = at === undefined ? p.time : D.timeAt(c, at),
-          local = E.parseInput(wall);
-        const city = iconButton(label(p), () => editCity(r), undefined, true);
-        city.classList.add("duration-city-trigger");
-        data.append(
-          city,
-          button(
+        const city = button("", () => editCity(latest()), label(p));
+        city.classList.add("duration-icon-button", "duration-city-trigger");
+        city.append(
+          el("span", label(p), "duration-button-label"),
+          durationIcon("chevron"),
+        );
+        const time = button("", () => editTime(latest())),
+          zone = el("small"),
+          error = el("div", "", "error");
+        time.id = "duration-point-" + p.id;
+        function refreshPoint() {
+          const { at, error: fault } = latest();
+          const wall = at === undefined ? p.time : D.timeAt(c, at),
+            local = E.parseInput(wall);
+          time.textContent = time.title =
             (p.plus !== undefined ? "↳ " : "") +
-              (local ? wall.slice(0, 10) + " · " + clockLabel(local) : "—"),
-            () => editTime(r),
-          ),
-        );
-        data.lastElementChild!.id = "duration-point-" + p.id;
-        card.append(
-          head,
-          data,
-          el(
-            "small",
+            (local ? wall.slice(0, 10) + " · " + clockLabel(local) : "—");
+          time.setAttribute("aria-label", time.title);
+          zone.textContent =
             (c.type === "fixed" ? t("Fixed", "固定偏移") : c.zone) +
-              (at === undefined
-                ? ""
-                : " · UTC" + E.offsetLabel(D.offset(c, at))),
-          ),
-        );
-        if (r.error) card.append(el("div", faults[r.error], "error"));
+            (at === undefined ? "" : " · UTC" + E.offsetLabel(D.offset(c, at)));
+          error.hidden = !fault;
+          error.textContent = fault ? faults[fault] : "";
+        }
+        refreshPoint();
+        refreshRows.push(refreshPoint);
+        data.append(city, time);
+        card.append(head, data, zone, error);
         group.append(card);
       }
       body.append(group);
@@ -614,8 +633,8 @@ export function calculator({
       el(
         "p",
         t(
-          "Tap a time for an absolute anchor or a duration to link it. Changing city keeps local time for anchors and elapsed time for links.",
-          "点时间设为绝对时间，点时长设为相对时间。更换城市时，绝对时间保留当地钟点，相对时间保留时长。",
+          "Set a time for an absolute anchor or change a duration to link it. Changing city keeps local time for anchors and elapsed time for links.",
+          "设置时间可固定时刻，修改时长可关联上一时间点。更换城市时，绝对时间保留当地钟点，相对时间保留时长。",
         ),
         "hint",
       ),
@@ -638,7 +657,7 @@ export function calculator({
     tools.replaceChildren(reset);
     tools.append(
       button(t("Import", "导入"), () => transfer(true)),
-      button(t("Export", "导出"), () => transfer(false), undefined, !s),
+      exportButton,
     );
   }
   return render;

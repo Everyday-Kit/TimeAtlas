@@ -2,7 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { cities } from "../../src/data/cities";
 import { fixed } from "../../src/data/zones";
-import { initial, calculate, point } from "../../src/domain/duration";
+import {
+  initial,
+  calculate,
+  point,
+  setCategory,
+} from "../../src/domain/duration";
 import { parse, serialize, limit } from "../../src/domain/itinerary";
 import { restore, saveDrafts } from "../../src/state/duration";
 const clocks = new Map([...cities, ...fixed].map((c) => [c.id, c]));
@@ -79,4 +84,35 @@ test("both drafts survive storage and failed import", () => {
   assert.deepEqual(restore(clocks), { mode: 1, drafts });
   data = "{}";
   assert.equal(restore(clocks), undefined);
+});
+
+test("typed and imported preset names share one v1 category across languages", () => {
+  for (const cn of [true, false])
+    for (const ind of [true, false]) {
+      const d = initial(clocks.get("guangzhou")!, Date.UTC(2027, 0, 2), ind);
+      const end = d.blocks[0]![1]!;
+      for (const text of [" Flight ", "航班", "fLiGhT"]) {
+        setCategory(end, text);
+        assert.deepEqual([end.kind, end.custom], ["flight", ""]);
+      }
+      setCategory(end, "  ");
+      assert.equal(end.kind, "general");
+      setCategory(end, "Flight A");
+      assert.equal(end.custom, "Flight A");
+      end.custom = " FLIGHT ";
+      if (!ind)
+        d.blocks[0]!.push({
+          ...end,
+          id: 2,
+          kind: "flight",
+          custom: "",
+          plus: 60,
+        });
+      const result = parse(serialize(d, clocks, cn), clocks);
+      assert.equal(result.draft.blocks[0]![1]!.kind, "flight");
+      assert.equal(calculate(result.draft, clocks).summary!.totals.length, 1);
+      assert.match(result.preview, /\(v1\)/);
+      assert.doesNotMatch(result.preview, /Custom|自定义/);
+      assert.equal(parse(result.preview, clocks).changed, false);
+    }
 });

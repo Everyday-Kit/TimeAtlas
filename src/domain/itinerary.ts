@@ -260,6 +260,11 @@ export function parse(text: string, catalog: D.Catalog, localChinese = false) {
     n++;
   }
   if (n !== lines.length) fail("Unexpected extra line", "多余的行");
+  // Validate the submitted summary in its original grouping first. Merging
+  // same-name categories earlier would change the expected v1 line count.
+  for (const block of d.blocks)
+    for (const p of block)
+      if (p.kind === "custom") D.setCategory(p, p.custom);
   const preview = serialize(d, catalog, cn);
   return { draft: d, count, preview, changed: preview !== clean };
 }
