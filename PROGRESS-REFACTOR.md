@@ -27,3 +27,9 @@ One downloadBlob lifecycle (60s, cleanup even on throw), explicit display values
 
 ## F6 · P2-08, P3-02/05/06
 Only index.html plus four lazy templates ship; searched generated non-CSS assets, dynamic schedule codes, event layout, site entry and public files. Removed obsolete tool/portfolio rules, event-rating-note and schedule-tick. Preserved both solar card classes. Kept real gesture vs DOM click tests separate. Updated owner docs. Added optional bounded suite concurrency, default serial. Injected failures still returned nonzero through storage. 192 intermediate views captured; F7 full validation next.
+
+## F7 · release validation
+All 37 local regression jobs passed, 112 units, 768 dialog combinations and 192 independent snapshots. Checked exports, protected surfaces, cache migration and paired measurements. Verified remote tree and 270101-339 release hashes. Main advanced from 74bedd7 to 5e93c14 with explicit full validation. Resume by checking Actions 53114131203, comparing deployed bytes and completing the report and ledger before docs-only cleanup. No device claims.
+
+### F7 evidence
+Release worktree built using npm run build. Reran storage.py . ../before/dist on 270101-339, verified a single cache and 420 offline options. Both engines retained private data only in backup after changing notes, contact details, schedules and custom calendars. Alternated startup and feature benchmarks, reversed playback order and recorded the variance. The same CSS scan finds 21 duplicated property keys, 174 token candidates, 2 protected class names, 36 high-specificity branches and 35 important declarations. The independent original report and all candidate decisions are archived. Remaining step is online validation, then finalize REFACTOR-REPORT.md and retire this file.
