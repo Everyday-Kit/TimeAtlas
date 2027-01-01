@@ -15,7 +15,7 @@ type Input = Pick<Ports, "byId" | "home" | "instant" | "clockLabel"> &
   Pick<ReturnType<typeof mountPicker>, "chooseClock"> &
   Pick<ReturnType<typeof mountDatePicker>, "openDate">;
 // One consistent, dependency-free outline set for both calculator modes.
-const iconPaths: Record<D.Kind | "chevron", string> = {
+const iconPaths = {
   general: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 6.5V12l3.5 2",
   flight: "M21 12l-7-3V4q-2-3-4 0v5l-7 3v3l7-1.5V18l-2.5 2v1l4.5-1 4.5 1v-1L14 18v-4.5l7 1.5Z",
   layover: "M3 7h18l-4-4m4 4-4 4M21 17H3l4-4m-4 4 4 4",
@@ -27,7 +27,7 @@ const iconPaths: Record<D.Kind | "chevron", string> = {
   up: "m6 14 6-6 6 6",
   down: "m6 10 6 6 6-6",
   remove: "m6 6 12 12M18 6 6 18",
-};
+} satisfies Record<D.Kind | "chevron" | "up" | "down" | "remove", string>;
 function durationIcon(kind: keyof typeof iconPaths) {
   const icon = svg("svg", {
     viewBox: "0 0 24 24",
