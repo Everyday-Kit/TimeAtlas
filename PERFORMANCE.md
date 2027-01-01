@@ -207,3 +207,61 @@ Chromium 158, six clocks, six alternating cold trials per build with 55 ms laten
 In tests/browser/observation.py at 320 px after offline readiness, a single full Moon click to rendered results took 119 ms in Chromium 158 and 189 ms in WebKit 26.5. Reopening the cached event took 11 ms and 6 ms respectively. These include module loading and scheduling, measured with a fixed date and mocked permissions. They do not measure physical phone performance or GPS acquisition. The storage test upgraded a real 270101-282 cache to 270101-288 with 78 resources and one surviving application cache. The offline distribution test compares cached response bodies with the manifest and opens an eclipse, observation and education in a new tab without network.
 
 [Release validation](https://github.com/Everyday-Kit/TimeAtlas/actions/runs/53066976194) passed. The published worker, directory entry and all 78 versioned response digests matched the local production build. A separate Chromium run against Pages verified all actual cached bodies and first offline use including the visibility and About panels, solar map, annual chart, zone picker, locked link, QR fragment and PNG export. Browser automation used the environment proxy with its CA in a temporary profile and a longer readiness wait. No changes to application network policy were needed.
+
+## Solar map interaction and event graphics (270101-300)
+
+Compare [260c312](https://github.com/Everyday-Kit/TimeAtlas/commit/260c312) with [06e66f5](https://github.com/Everyday-Kit/TimeAtlas/commit/06e66f5). Measurements use headless Chromium 158.0.8127.0 on Linux. WebKit 26.5 also ran offline chart, location and lifecycle checks. Viewports emulate devices. Physical phone GPU, touch latency, thermal throttling and OS memory pressure remain unmeasured.
+
+### Reproducing the gesture test
+
+Build each checkout with full history. Run the new `PATH_TRACE=1 python tests/browser/path_bench.py /path/to/checkout` against each production build sequentially. Each starts offline after precaching, in Asia/Shanghai at 390×844 DPR 3 with touch enabled and 1280×844 DPR 1. The four solar event IDs end in 28543337 (total), 28798245 (annular), 28032737 (hybrid) and 29054087 (partial). At nominal 1×, 2×, 4× and 8×, use 36 animation ticks with a six-pixel pan, reversal, opposite wheel deltas on ticks 10 and 12 (zero-based), then two-pointer zoom and cancellation. Include the preparatory keyboard zoom in job totals. Cold time starts at worker creation and ends at the last observed first-view paint before input. First reply includes worker startup. Settle time starts at the last input and ends at the final full-density paint. A revision counts a distinct displayed view, including the starting one. RAF intervals measure scheduling, independent of canvas updates. A separate pixel test compares PNG data on the first tick and after reset during refinement.
+
+| Metric | 270101-293 | 270101-300 |
+|---|---:|---:|
+| Median cold / first reply (ms) | 304.9 / 151.0 | 156.0 / 148.5 |
+| Distinct views per 36 ticks (median) | 1.0 | 36.0 |
+| Mobile RAF p50 / p95 (ms) and intervals over 25 ms | 16.7 / 16.7 · 0/560 | 16.7 / 16.8 · 3/560 |
+| Desktop RAF p50 / p95 (ms) and intervals over 25 ms | 16.7 / 16.7 · 1/560 | 16.7 / 16.7 · 3/560 |
+| All RAF p50 / p95 (ms) and intervals over 25 ms | 16.7 / 16.7 · 1/1120 | 16.7 / 16.7 · 6/1120 |
+| 1× median settle / full viewport reply (ms) | 350.2 / 118 | 196.8 / 105.0 |
+| 2× median settle / full viewport reply (ms) | 208.7 / 55.5 | 137.3 / 50.0 |
+| 4× median settle / full viewport reply (ms) | 179.0 / 23.5 | 112.8 / 23.0 |
+| 8× median settle / full viewport reply (ms) | 156.2 / 5 | 93.6 / 2.5 |
+| Median / worst settle (ms) | 193.8 / 537.2 | 127.5 / 281.5 |
+| Submitted / unused jobs | 612 / 524 | 449 / 0 |
+| Full viewport jobs | 612 | 56 |
+| Observer calls | 6,015,210 | 1,091,363 |
+| Peak accounted raster bytes (mobile / desktop) | 3,594,816 / 1,317,904 | 8,303,744 / 3,225,632 |
+
+The median final wait fell by 34%. Worker startup changed little. Most of the visible improvement comes from painting during input and avoiding obsolete full jobs. A valid preview cell counts as used when admitted to the cache. The new 449 submissions include 393 small cells. The baseline had no call counter, so replay its recorded requests unchanged with a counter around Bessel observer in the synchronous worker. The new worker counts calls directly in returned results. These 32 runs discarded no jobs on the new build, with 82% fewer calls. Cancellation still matters during slow requests. The baseline memory number includes the display and one transferred buffer, a lower bound. The new estimate also includes previews, staging and cached cells.
+
+At a nominal 60 Hz, summing max(0, round(interval × 60 / 1000) − 1) gives one missed display interval before and nine after. Old RAF timers continued while map content was frozen. This estimate cannot measure actual presentation on the GPU. Under competing regression workloads, p95 rose to 33.3 ms overall and 50 ms for mobile on the new build. One initial 140 ms quiet-period run settled in 222 ms median vs 204 ms before. The 90 ms setting retained 36 distinct revisions and the full pixel budget. The sequential comparison above avoids those competing browser suites. Timing is host dependent.
+
+### Work and memory bounds
+
+In five 960×480 centered runs for 08-Apr-2024 at 1× in Node, median coverage work took 163.92 ms for 82,171 observer calls. Axis generation took 2.43 ms. Cache the model and the 1,601 projected axis samples (if present) for the map worker lifetime. Reproject coast, axis and observer separately every frame. Leave the input surface stationary. The worker yields after about 8 ms, checking every 256 calls. Cancellation invalidates the old batch. A valid tile can outlive its requesting viewport within the same event. A stale full viewport cannot paint.
+
+The preview draws the immutable world and latest raster plus cached geographic cells, never the destination itself. Missing coverage is neutral. Nearest-neighbor blits share rounded edges. The grid has n cells per axis, with n = 2^clamp(round(log2(backing width × zoom / 256)), 1, 5). DPR and fractional zoom influence the bucket. Canonical x wraps, y stops at the poles. Keys include GSFC dataset version, event date, grid version, n, x and y. Request only visible cells finer than the complete world, nearest first. Each 128×64 RGBA cell occupies 32,768 bytes. One cell can be in flight. The solar LRU holds 1 MiB below 600 CSS px at open and 2 MiB otherwise. The independent Conditions layer retains only the selected instant, event, model and criteria version in a separate 4 MiB LRU. Close or replacement terminates the worker and drops the cache. No persistent tiles or position data are added.
+
+The solar map budgets four RGBA buffers for destination, world, recent exact frame and transfer, plus two cell staging buffers and the LRU. At 1.5 million pixels this is at most 26,162,688 bytes of planned raster storage, or 11,762,688 at the 600,000-pixel low-memory cap with the larger LRU. Actual browser allocations also include JS, coast paths, driver surfaces and delayed reclamation. These estimates are not heap measurements.
+
+Full frames retain the adaptive viewport classifier. The 16 renders in [eclipse-grid.test.ts](tests/unit/eclipse-grid.test.ts) match the baseline byte for byte including date-line, polar and narrow central views. For every 17th pixel across those 321×161 rasters, 9 of 48,656 classifications differ from direct center-point evaluation in both versions (one annular event probe and eight partial event probes). At 1× each pixel spans about 1.12° longitude and 1.12° latitude, decreasing with zoom. Use the direct solver for local visibility. Reference maxima were 2.876 km for the axis, 0.218 km for inner limits and 6.853 km for partial limits, rounded up. The 5/10 km gates apply to the model within the verified 2023–2028 catalog, independently of screen resolution. See [ASTRONOMY.md](ASTRONOMY.md) for chart, stage and planet validation.
+
+### Launch and offline cost
+
+| Metric | 270101-293 | 270101-300 |
+|---|---:|---:|
+| Entry JS raw / gzip bytes | 187,660 / 71,337 | 187,674 / 71,346 |
+| Initial requests | 5 | 5 |
+| Initial raw / gzip bytes | 425,626 / 217,728 | 425,640 / 217,737 |
+| Median clock paint (ms) | 456.5 | 467 |
+| Median offline ready (ms) | 2,788.5 | 2,973.5 |
+| Offline resources | 78 | 82 |
+| Full inventory raw / gzip bytes | 1,880,701 / 934,329 | 1,893,864 / 945,601 |
+
+Six alternating fresh contexts per build in [startup.py](tests/browser/startup.py), six clocks, 55 ms plus gzip bytes / 420,000 seconds per request. Paint uses two frames after clock text. Launch times overlap (430–491 vs 422–543 ms). Offline readiness increased by 185 ms in this run. The first request set stays constant. New modules load on demand and enter the verified background cache. Compressed sizes can vary slightly with release metadata. No budget or dependency changes. To stay within the existing core limit, release packaging removes unused sky and terrain fields and redundant SVG separators, saving 16,417 raw bytes. The source artwork stays intact. Production verification compares all retained path tokens and star fields.
+
+
+### Release checks
+
+All 107 unit tests passed. The full regression suite ran in stages across the code releases, including both browser engines for updates, solar, observation and chart flows. The old daylight assertion also failed on unmodified 260c312. Controls with distinct 28 and 34 px tokens share a center, so the regression now compares centers within the same tolerance. The real 293 → 299 cache migration, quota recovery, offline first opening, permission revocation and locked-share cases passed. After tuning, type, unit, production and targeted map checks passed again. [Pages run 53074572448](https://github.com/Everyday-Kit/TimeAtlas/actions/runs/53074572448) passed. The published 300 worker, directory entry and 82 resource hashes matched the production build.

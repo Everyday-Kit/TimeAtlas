@@ -1,6 +1,7 @@
 """Run against a built release. Measure visible revision changes separately from RAF."""
 
 import json
+import os
 import bench as h
 from picker_helpers import pick_option
 from playwright.sync_api import sync_playwright
@@ -35,6 +36,7 @@ gesture = """async (canvas, level) => {
  return {level,frames:new Set(seen).size,p50:intervals[17],p95:intervals[33],
    slow:intervals.filter(v=>v>25).length,settle:Math.max(0,finished-stop),
    submitted:jobs.length,discarded:jobs.filter(j=>!j.used).length,
+   intervals,requests:jobs.map(j=>j.d),
    worker:jobs.map(j=>j.ms),calls:jobs.reduce((n,j)=>n+(j.calls||0),0),
    bytes:+data.bytes||canvas.width*canvas.height*8}
 }"""
@@ -66,7 +68,7 @@ with sync_playwright() as pw:
                 j.calls=d.calls
                 requestAnimationFrame(()=>j.used=!!d.tile||document.querySelector('.event-map canvas')?.dataset.drawn==d.revision && !d.cancelled)
               })}}
-            postMessage(d,...rest){if(this.path&&!d.cancel){this.job={start:performance.now()};jobs.push(this.job)}
+            postMessage(d,...rest){if(this.path&&!d.cancel){this.job={d,start:performance.now()};jobs.push(this.job)}
               super.postMessage(d,...rest)}
           }
         }""")
@@ -102,6 +104,11 @@ with sync_playwright() as pw:
                 ),
             )
             for level in (1, 2, 4, 8):
-                print(json.dumps(canvas.evaluate(gesture, level)), flush=True)
+                result = canvas.evaluate(gesture, level)
+                # Raw synthetic viewports support deterministic replay on the
+                # old worker, which had no per-job observer call counter.
+                if not os.getenv("PATH_TRACE"):
+                    del result["requests"], result["intervals"]
+                print(json.dumps(result), flush=True)
         ctx.close()
     b.close()
