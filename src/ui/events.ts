@@ -12,6 +12,10 @@ import { upcoming, supermoon, type EventRow } from "../domain/events";
 import { eventRange, type EventRange } from "../domain/event-range";
 import { eventIcon } from "./event-icon";
 import { openEventEducation } from "./event-education";
+import { cachedObservation, observation } from "../services/observation";
+import { ratingMatches, ratingPriority, recommendation } from "../domain/calendar-rating";
+import type { Assessment } from "../domain/observation-rating";
+import { calendarRating } from "./observation-rating";
 
 type Panel = Pick<
   Ports,
@@ -69,7 +73,17 @@ export function openEvents(
     tabs = el("div", "", "astro-tabs"),
     note = el("p", "", "event-reference"),
     list = el("div");
-  body.replaceChildren(tabs, controls, note, list);
+  const ratingFilter = el("div", "", "atlas-duration-options event-rating-filter"),
+    ratingNote = el("p", "", "event-reference event-rating-note"),
+    ratingStatus = el("p", "", "event-reference event-rating-status");
+  ratingFilter.setAttribute("role", "group");
+  ratingFilter.setAttribute("aria-label", t("Minimum Observing Rating", "最低观测星级"));
+  ratingStatus.setAttribute("role", "status");
+  ratingNote.textContent = t(
+    "Ratings use city coordinates and geometric conditions only. Open details for precise location.",
+    "星级按城市坐标及天文几何条件估算；精确定位请打开详情。",
+  );
+  body.replaceChildren(tabs, controls, note, ratingFilter, ratingNote, ratingStatus, list);
   const field = (id: string, label: string) => {
     const b = el("button");
     b.id = "events-" + id;
@@ -125,6 +139,87 @@ export function openEvents(
     rows: EventRow[] | undefined,
     cancel = () => {},
     clean = () => {};
+  const preferenceKey = "timeatlas-event-minimum-rating";
+  let minimum = 0;
+  try {
+    const saved = Number(localStorage.getItem(preferenceKey));
+    if (Number.isInteger(saved) && saved >= 0 && saved <= 5) minimum = saved;
+  } catch { /* Storage may be unavailable in private browsing. */ }
+  const ratings = new Map<string, Assessment | Error>();
+  type Entry = { row: EventRow; element: HTMLElement; score: HTMLElement; month: HTMLElement };
+  const entries: Entry[] = [];
+  const empty = el("p", t("No matching events in this range.", "此时间范围内没有匹配的天象。"));
+  let activeRating: { id: string; stop: () => void } | undefined;
+  let ratingTimer = 0;
+  const site = () => city.type === "city" ? { lat: city.lat, lon: city.lon } : undefined;
+  for (let i = 0; i <= 5; i++) {
+    const label = el("label"), input = el("input"), span = el("span",
+      i === 0 ? t("All", "全部") : i + "★" + (i === 5 ? "" : "+"));
+    input.type = "radio";
+    input.name = "events-rating";
+    input.value = String(i);
+    input.checked = i === minimum;
+    input.setAttribute("aria-label", i === 0 ? t("All Ratings", "全部星级") :
+      t("At Least " + i + " Stars", "至少 " + i + " 星"));
+    input.onchange = () => {
+      minimum = i;
+      try { localStorage.setItem(preferenceKey, String(i)); } catch { /* Optional preference. */ }
+      applyRatings();
+    };
+    label.append(input, span);
+    ratingFilter.append(label);
+  }
+  function stopRatings(keep?: string) {
+    clearTimeout(ratingTimer);
+    if (activeRating && activeRating.id !== keep) {
+      activeRating.stop();
+      activeRating = undefined;
+    }
+  }
+  function applyRatings() {
+    if (view !== 0) return;
+    const visibleMonths = new Set<HTMLElement>();
+    let count = 0, pending = 0;
+    for (const entry of entries) {
+      const value = ratings.get(entry.row.id);
+      const show = ratingMatches(value, minimum);
+      entry.element.hidden = !show;
+      if (show) { count++; visibleMonths.add(entry.month); }
+      if (value === undefined) pending++;
+    }
+    for (const entry of entries) entry.month.hidden = !visibleMonths.has(entry.month);
+    empty.hidden = count !== 0;
+    ratingStatus.textContent = pending ? t("Calculating observing ratings…", "正在计算观测评分…") : "";
+  }
+  function scheduleRatings() {
+    clearTimeout(ratingTimer);
+    if (signal.aborted || view !== 0 || activeRating) return;
+    ratingTimer = window.setTimeout(runRating, 0);
+  }
+  function runRating() {
+    if (signal.aborted || view !== 0 || activeRating) return;
+    const bounds = body.getBoundingClientRect();
+    const visible = (entry: Entry) => {
+      const rect = entry.element.getBoundingClientRect();
+      return rect.height > 0 && rect.bottom > bounds.top && rect.top < bounds.bottom;
+    };
+    const next = entries.filter(entry => !ratings.has(entry.row.id))
+      .sort((a,b) => ratingPriority(a.row) - ratingPriority(b.row) ||
+        Number(visible(b)) - Number(visible(a)) || a.row.peak - b.row.peak)[0];
+    if (!next) return;
+    const task = { id: next.row.id, stop: () => {} };
+    activeRating = task;
+    task.stop = observation(next.row, site(), city, false, result => {
+      if (activeRating !== task || signal.aborted) return;
+      activeRating = undefined;
+      const value = result instanceof Error ? result : recommendation(result);
+      ratings.set(task.id, value);
+      const entry = entries.find(entry => entry.row.id === task.id);
+      if (entry) calendarRating(entry.score, value);
+      applyRatings();
+      scheduleRatings();
+    });
+  }
   const buttons = [t("Calendar", "天象日历"), t("Visibility", "可见性")].map(
     (label, i) => {
       const b = el("button", label);
@@ -194,6 +289,10 @@ export function openEvents(
   function render() {
     clean();
     clean = () => {};
+    stopRatings(view === 1 ? selected : undefined);
+    entries.length = 0;
+    ratingFilter.hidden = ratingNote.hidden = ratingStatus.hidden = view !== 0;
+    ratingStatus.textContent = "";
     body.scrollTop = 0;
     buttons.forEach((b, i) =>
       b.setAttribute("aria-pressed", String(view === i)),
@@ -231,7 +330,7 @@ export function openEvents(
       details(e);
       return;
     }
-    let group = "";
+    let group = "", monthHeading: HTMLElement;
     for (const e of matches) {
       const wall = local(e.peak, city, true);
       const month = zh() ? wall.month + "月" : monthName(wall.month);
@@ -242,7 +341,8 @@ export function openEvents(
             : month + " " + wall.year
           : month;
       if (group !== key) {
-        list.append(el("h3", key));
+        monthHeading = el("h3", key);
+        list.append(monthHeading);
         group = key;
       }
       const entry = el("div", "", "event-entry");
@@ -252,7 +352,11 @@ export function openEvents(
       b.dataset.eventId = e.id;
       const heading = el("strong", "", "event-name");
       heading.append(eventIcon(e), el("span", title(e)));
-      b.append(heading, el("time", when(e)));
+      const score = el("span", "", "event-rating");
+      const cached = cachedObservation(e, site(), city);
+      if (cached) ratings.set(e.id, recommendation(cached));
+      calendarRating(score, ratings.get(e.id));
+      b.append(heading, el("time", when(e)), score);
       const visibility = () => {
         selected = e.id;
         view = 1;
@@ -270,23 +374,19 @@ export function openEvents(
       about.classList.add("event-about");
       entry.append(b, about);
       list.append(entry);
+      entries.push({ row: e, element: entry, score, month: monthHeading! });
     }
-    if (!matches.length)
-      list.append(
-        el(
-          "p",
-          t(
-            "No matching events in this range.",
-            "此时间范围内没有匹配的天象。",
-          ),
-        ),
-      );
+    list.append(empty);
+    applyRatings();
+    scheduleRatings();
   }
   let generation = 0;
   function load() {
     const current = ++generation;
     cancel();
     clean();
+    stopRatings();
+    ratings.clear();
     rows = undefined;
     city = clock(place.value);
     const mode = range.value as EventRange;
@@ -313,8 +413,6 @@ export function openEvents(
         : "");
     showDialogStatus(list, "calculating");
     render();
-    const site =
-      city.type === "city" ? { lat: city.lat, lon: city.lon } : undefined;
     const subscriptions: (() => void)[] = [];
     cancel = () => subscriptions.forEach((stop) => stop());
     const collected = new Map<string, EventRow>();
@@ -327,7 +425,8 @@ export function openEvents(
     }
     for (const y of window.years) {
       if (failed) break;
-      const stop = events({ year: y, site }, (data) => {
+      // Annual rows are global; local eclipse contacts belong to the rating/detail job.
+      const stop = events({ year: y }, (data) => {
         if (signal.aborted || current !== generation || failed) return;
         if (data instanceof Error) {
           failed = true;
@@ -357,6 +456,7 @@ export function openEvents(
     () => {
       cancel();
       clean();
+      stopRatings();
     },
     { once: true },
   );

@@ -5,7 +5,7 @@ import vm from "node:vm";
 import { event } from "../../src/domain/events-model";
 import { plan, spans } from "../../src/domain/observation-window";
 import { sample } from "../../src/domain/observation-sky";
-import { atSite, observation, slices } from "../../src/services/observation";
+import { atSite, cachedObservation, observation, slices } from "../../src/services/observation";
 import { local, effective } from "../../src/domain/engine";
 import { typical } from "../../src/ui/events-planets";
 import refs from "../fixtures/reference.json";
@@ -146,6 +146,7 @@ test("cancellation drops pending work and cached city plans are site-specific", 
       new Promise((resolve) => observation(e, site, zone, false, resolve));
     const a = await run(city);
     assert.equal(await run(city), a);
+    assert.equal(cachedObservation(e, city, zone), a);
     assert.notEqual(await run({ ...city, lon: 111 }), a);
     assert.equal(calls, 0);
   } finally {

@@ -87,25 +87,49 @@ export function rating(a: Assessment) {
       t("Excellent", "极佳"),
     ][a.stars];
     const score = el("span", "", "obs-line");
-    const stars = svg("svg", {
-      width: 93,
-      height: 18,
-      viewBox: "0 0 100 20",
-      "aria-hidden": true,
-    });
-    for (let i = 0; i < 5; i++)
-      stars.append(
-        svg("path", {
-          d: "M10 2l2.4 5 5.6.8-4 4 1 5.6-5-2.7-5 2.7 1-5.6-4-4 5.6-.8Z",
-          transform: "translate(" + 20 * i + " 0)",
-          fill: i < a.stars ? "currentColor" : "none",
-          stroke: "currentColor",
-          class: i < a.stars ? "obs-gold" : "obs-empty",
-        }),
-      );
+    const stars = starIcons(a.stars);
     score.append(stars, a.stars + "/5 · " + label);
     row.append(score);
   }
   row.append(el("div", a.reasons.map((key) => t(...messages[key])).join(" ")));
   return row;
+}
+
+export function starIcons(count: number) {
+  const stars = svg("svg", {
+    width: 93,
+    height: 18,
+    viewBox: "0 0 100 20",
+    "aria-hidden": true,
+  });
+  for (let i = 0; i < 5; i++)
+    stars.append(
+      svg("path", {
+        d: "M10 2l2.4 5 5.6.8-4 4 1 5.6-5-2.7-5 2.7 1-5.6-4-4 5.6-.8Z",
+        transform: "translate(" + 20 * i + " 0)",
+        fill: i < count ? "currentColor" : "none",
+        stroke: "currentColor",
+        class: i < count ? "obs-gold" : "obs-empty",
+      }),
+    );
+  return stars;
+}
+
+export function calendarRating(root: HTMLElement, value: Assessment | Error | undefined) {
+  let label: string;
+  if (!value) label = t("Calculating…", "计算中…");
+  else if (value instanceof Error) label = t("Rating Unavailable", "评分失败");
+  else if (value.stars === undefined)
+    label = value.status === "na" ? t("Not Applicable", "不适用") : t("Unable to Assess", "无法评估");
+  else label = value.status === "hidden"
+    ? t("Not Visible", "无法观测")
+    : value.stars + "/5";
+  root.dataset.status = !value ? "pending" : value instanceof Error ? "failed" : value.status;
+  root.dataset.stars = value && !(value instanceof Error) && value.stars !== undefined ? String(value.stars) : "";
+  root.replaceChildren();
+  if (value && !(value instanceof Error) && value.stars !== undefined)
+    root.append(starIcons(value.stars));
+  else root.append(el("span", "—", "event-rating-placeholder"));
+  root.append(el("span", label));
+  root.setAttribute("aria-label", t("Observing Rating", "观测推荐指数") + " · " + label);
 }

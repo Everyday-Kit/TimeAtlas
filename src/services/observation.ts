@@ -40,7 +40,15 @@ export function slices<T>(
   return () => clearTimeout(timer);
 }
 
-const cityPlans = requests<Plan>(12);
+// Bounded city-only cache: a full year of ratings can be reused by details.
+const cityPlans = requests<Plan>(128);
+function cityKey(e: EventRow, site: Site | undefined, zone: Zone) {
+  return [revision, "obs2", e.id, e.peak, site?.lat, site?.lon,
+    zone.zone, zone.fixedOffset, zone.standard].join("/");
+}
+export function cachedObservation(e: EventRow, site: Site | undefined, zone: Zone) {
+  return cityPlans.peek(cityKey(e, site, zone));
+}
 export function observation(
   e: EventRow,
   site: Site | undefined,
@@ -49,21 +57,13 @@ export function observation(
   receive: (result: Plan | Error) => void,
 ) {
   function* job() {
-    const row = yield* atSite(e, device ? site : undefined);
+    // Global calendar rows defer local contacts until a rating or detail is requested.
+    const row = yield* atSite(e, device || !e.local || e.local.status === "unsupported" ? site : undefined);
     return yield* plan(row, site, zone);
   }
   // Sharing a long-lived city LRU with exact device fixes would outlive consent.
   if (device) return slices(job(), receive);
-  const key = [
-    revision,
-    "obs1",
-    e.id,
-    e.peak,
-    site?.lat,
-    site?.lon,
-    zone.zone,
-    zone.fixedOffset,
-  ].join("/");
+  const key = cityKey(e, site, zone);
   return cityPlans(
     key,
     (id, emit) => slices(job(), (data) => emit(id, data, true)),

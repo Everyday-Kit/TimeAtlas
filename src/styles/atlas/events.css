@@ -386,3 +386,21 @@
   flex-basis: 29%;
   overflow-wrap: normal;
 }
+
+/* Reuse the shared six-option radio geometry and rating palette. */
+.event-rating-filter[hidden],
+.event-rating-note[hidden],
+.event-rating-status[hidden],
+.event-entry[hidden],
+#events-body h3[hidden] { display: none; }
+.event-rating-status:empty { display: none; }
+.event-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.event-rating svg { flex: none; }
+.event-rating-placeholder { display: inline-block; min-width: 93px; }

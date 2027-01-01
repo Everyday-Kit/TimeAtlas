@@ -10,7 +10,7 @@ export function requests<T>(limit: number) {
   const active = new Map<string, Job>(),
     ready = new Map<string, T>();
   let serial = 0;
-  return (
+  const subscribe = (
     key: string,
     start: (
       id: number,
@@ -63,4 +63,6 @@ export function requests<T>(limit: number) {
       }
     };
   };
+  // Read all ready values before scheduling new work.
+  return Object.assign(subscribe, { peek: (key: string) => ready.get(key) });
 }

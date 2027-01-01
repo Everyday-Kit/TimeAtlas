@@ -32,6 +32,21 @@ with sync_playwright() as pw:
         scope = p.locator("#events-range")
         rows.first.wait_for(timeout=30000)
         assert dialog.locator(".astro-tabs button").count() == 2
+        ratings = dialog.locator(".event-rating-filter")
+        assert ratings.locator("input").count() == 6
+        assert ratings.locator("input:checked").input_value() == "0"
+        assert ratings.locator("label").evaluate_all("""els=>els.every(e=>{
+            const box=e.getBoundingClientRect(), s=getComputedStyle(e.querySelector('span'));
+            return box.height===34 && box.width>=24 && s.fontSize==='13px' && s.fontWeight==='600';
+        })""")
+        assert rows.count() == dialog.locator(".event-rating").count()
+        pick_option(p.locator("#events-filter"), "phase")
+        p.wait_for_function("""()=>[...document.querySelectorAll('.event-rating')].some(e=>e.dataset.stars)""", timeout=30000)
+        ratings.locator("label").nth(5).click()
+        assert dialog.locator(".event-entry:visible .event-rating").evaluate_all("""els=>els.every(e=>
+            e.dataset.status==='pending'||Number(e.dataset.stars)>=5)""")
+        ratings.locator("label").first.click()
+        pick_option(p.locator("#events-filter"), "all")
         assert scope.evaluate("e=>e.value") == "next3"
         assert year.is_disabled()
         assert year.evaluate("e=>e.value") == "2027"
