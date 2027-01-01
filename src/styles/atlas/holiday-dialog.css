@@ -1,9 +1,8 @@
 #profile-dialog {
   height: min(700px, 85dvh, calc(100dvh - 28px));
 }
-#profile-dialog .atlas-dialog-body {
+#profile-dialog > .atlas-dialog-body {
   flex: 1;
-  padding-block: 10px;
 }
 #profile-dialog [hidden] {
   display: none !important;
@@ -16,7 +15,7 @@
   align-items: center;
 }
 #profile-dialog .calendar-tabs {
-  margin: 10px 14px 4px;
+  margin: var(--dialog-body-inset) var(--dialog-body-inset) 4px;
   align-items: stretch;
   flex-wrap: nowrap;
 }

@@ -31,9 +31,10 @@ with sync_playwright() as pw:
    for side in ('left','right','top','bottom'):
     expect(footer).to_have_css('padding-'+side,'8px')
    body=dialog.locator('.atlas-dialog-body')
-   body_inset=body.evaluate("e=>getComputedStyle(e).paddingLeft")
-   expect(header).to_have_css('padding-left',body_inset)
-   assert abs(header.locator('h2').bounding_box()['x']-body.bounding_box()['x']-float(body_inset.removesuffix('px')))<1
+   for side in ('left','right','top','bottom'):
+    expect(body).to_have_css('padding-'+side,'14px')
+   expect(header).to_have_css('padding-left','14px')
+   assert abs(header.locator('h2').bounding_box()['x']-body.bounding_box()['x']-14)<1
    expect(header).to_have_css('column-gap','8px')
    expect(header.locator('h2')).to_have_css('font-size','18px')
    close=header.locator('.atlas-dialog-x').bounding_box()
@@ -43,6 +44,9 @@ with sync_playwright() as pw:
    assert footer.bounding_box()['height']>=51
    for button in footer.locator('.atlas-btn:visible').all():
     expect(button).to_have_css('font-size','13px')
+    expect(button).to_have_css('font-weight','600')
+    for side in ('top','right','bottom','left'):
+     expect(button).to_have_css('padding-'+side,'4px')
     assert button.bounding_box()['height']>=34
    assert dialog.evaluate('d=>d.scrollWidth<=d.clientWidth+1')
   # Automatic geolocation may read an already granted permission, never prompt.
@@ -274,6 +278,7 @@ with sync_playwright() as pw:
   expect(p.locator('#share-url')).to_have_css('line-height','17.5px')
   assert p.locator('#share-url').bounding_box()['height']>=34
   expect(p.locator('#share-dialog .atlas-dialog-header h2')).to_have_css('font-size','18px')
+  verify_dialog_chrome('#share-dialog')
   def verify_qr_download():
    actions=p.locator('#share-dialog .atlas-share-actions .atlas-btn:visible')
    widths=[b.bounding_box()['width'] for b in actions.all()]
@@ -340,8 +345,8 @@ with sync_playwright() as pw:
     verify_dialog_chrome('#settings-dialog')
     expect(p.locator('#dock-date')).to_have_css('font-weight','400')
     assert p.locator('.atlas-ruler-date').evaluate_all("labels=>labels.every(e=>getComputedStyle(e).fontWeight===getComputedStyle(e.parentElement).fontWeight)")
-    for side in ('left','right'):
-     expect(p.locator('#settings-dialog .atlas-dialog-body')).to_have_css('padding-'+side,'16px' if width<=360 else '22px')
+    for side in ('left','right','top','bottom'):
+     expect(p.locator('#settings-dialog .atlas-dialog-body')).to_have_css('padding-'+side,'14px')
     for legend in p.locator('.atlas-clock-settings-pair legend').all():
      expect(legend).to_have_css('font-size','14px')
     for option in p.locator('.atlas-clock-settings-pair .atlas-duration-options label > span').all():

@@ -24,7 +24,6 @@
 /* Keep the footer inside the dialog even when the list fills a mobile viewport. */
 #city-dialog {
   box-sizing: border-box;
-  padding: 22px;
   max-height: calc(100vh - 36px);
   max-height: calc(100dvh - 36px);
   overflow: hidden;
@@ -45,22 +44,9 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-#city-dialog .dialog-actions {
-  margin: 0;
-  padding: 20px 0 0;
-}
 @media (max-height: 480px) {
-  #city-dialog {
-    padding: 14px;
-  }
-  #city-dialog h2 {
-    margin-bottom: 6px;
-  }
   #city-dialog .field {
     margin: 6px 0;
-  }
-  #city-dialog .dialog-actions {
-    padding-top: 12px;
   }
 }
 

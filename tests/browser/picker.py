@@ -92,6 +92,9 @@ with sync_playwright() as pw:
         assert len({(b["width"], b["height"], b["y"]) for b in boxes}) == 1
         assert boxes[-1]["height"] == 34
         header = dialog.locator(".atlas-dialog-header")
+        for side in ("left", "right", "top", "bottom"):
+            expect(body).to_have_css("padding-" + side, "14px")
+        expect(header).to_have_css("padding-left", "14px")
         expect(header.locator("h2")).to_have_css("font-size", "18px")
         expect(header.locator("h2")).to_have_css("font-weight", "600")
         assert header.bounding_box()["height"] >= 45

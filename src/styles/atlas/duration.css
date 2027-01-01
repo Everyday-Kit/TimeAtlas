@@ -1,19 +1,14 @@
 #duration-body {
-  padding: 14px clamp(12px, 3vw, 22px);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
   font-size: 14px;
 }
-#duration-tools {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* Preserve a full-width storage warning without widening the footer. */
+#duration-dialog > #duration-tools {
   flex-wrap: wrap;
 }
-#duration-tools {
-  padding: 10px 15px;
-  border-top: 1px solid var(--line);
-  justify-content: flex-end;
+#duration-tools > small {
+  flex-basis: 100%;
 }
 #duration-tools > :first-child {
   margin-right: auto;

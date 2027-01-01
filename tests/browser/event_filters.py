@@ -32,6 +32,10 @@ with sync_playwright() as pw:
         scope = p.locator("#events-range")
         rows.first.wait_for(timeout=30000)
         assert dialog.locator(".astro-tabs button").count() == 2
+        assert dialog.locator("#events-body").evaluate("""e=>{
+            const s=getComputedStyle(e);
+            return ['Top','Right','Bottom','Left'].every(side=>s['padding'+side]==='14px');
+        }""")
         ratings = dialog.locator(".event-rating-filter")
         assert ratings.locator("input").count() == 6
         assert ratings.locator("input:checked").input_value() == "0"

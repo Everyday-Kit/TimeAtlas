@@ -173,7 +173,6 @@
   }
 }
 #event-education-dialog .atlas-dialog-body {
-  padding-top: 12px;
   font-size: 14px;
   line-height: 1.55;
 }
@@ -211,8 +210,6 @@
   align-items: center;
   gap: 6px;
   overflow-wrap: anywhere;
-  width: auto;
-  min-width: 0;
   white-space: normal;
 }
 .event-education-safety {

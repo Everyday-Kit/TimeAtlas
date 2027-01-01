@@ -51,9 +51,6 @@
   margin-top: 2px;
 }
 @media (max-width: 360px) {
-  .atlas-dialog {
-    padding: 16px;
-  }
   .atlas-time-pair {
     gap: 8px;
   }

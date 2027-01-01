@@ -2,7 +2,7 @@
 .atlas-dialog,
 #city-dialog,
 #date-dialog {
-  --dialog-inline-inset: 22px;
+  --dialog-inline-inset: var(--dialog-body-inset);
   padding: 0;
   overflow: hidden;
   min-width: min(320px, calc(100% - 28px));
@@ -56,7 +56,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  padding: 0 var(--dialog-inline-inset) 22px;
+  padding: var(--dialog-body-inset);
 }
 #city-dialog .atlas-dialog-body {
   display: flex;
@@ -69,20 +69,6 @@
   flex: 0 1 auto;
 }
 
-@media (max-width: 360px) {
-  .atlas-dialog,
-  #city-dialog {
-    --dialog-inline-inset: 16px;
-  }
-  .atlas-dialog-body {
-    padding-bottom: 16px;
-  }
-}
-@media (max-height: 480px) {
-  .atlas-dialog-body {
-    padding-bottom: 14px;
-  }
-}
 
 #shared-meeting-title,
 #shared-meeting-description {
@@ -122,8 +108,7 @@
   white-space: nowrap;
 }
 @media (max-width: 380px) {
-  .atlas-dialog .dialog-actions .atlas-btn,
-  .atlas-dialog .atlas-fixed-footer .atlas-btn {
+  .atlas-dialog .dialog-actions:not(.atlas-fixed-footer) .atlas-btn {
     min-width: 76px;
     padding-inline: var(--control-padding-wide);
   }
@@ -152,25 +137,21 @@
 .atlas-dialog-body:has(> .atlas-dialog-status) {
   display: grid;
   flex: 1 1 auto;
-  padding: 0;
 }
-#date-dialog {
-  --dialog-inline-inset: 14px;
+/* Date picker geometry is the shared default. Short labels are equal-width;
+   longer translations may grow rather than clipping or shrinking type. */
+.atlas-dialog > .atlas-fixed-footer .atlas-btn {
+  width: var(--dialog-footer-button-width);
+  min-width: max-content;
+  padding: 4px;
+  font-weight: var(--button-font-weight);
+  white-space: normal;
 }
-#date-dialog > .atlas-fixed-footer {
+.atlas-dialog > .atlas-fixed-footer.atlas-footer-split {
   justify-content: space-between;
 }
-#date-dialog .picker-actions {
+.atlas-footer-group {
   display: flex;
   gap: var(--dialog-chrome-spacing);
-}
-#date-dialog .atlas-fixed-footer .atlas-btn {
-  min-width: 0;
-  min-height: var(--button-height-footer);
-  width: clamp(64px, 20vw, 80px);
-  padding: 4px;
-  font-size: var(--button-font-size);
-}
-#date-dialog .picker-actions {
   margin-inline-start: auto;
 }

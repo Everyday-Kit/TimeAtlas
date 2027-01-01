@@ -1,6 +1,3 @@
-#date-body {
-  padding: 14px var(--dialog-inline-inset);
-}
 .atlas-picker {
   min-width: 0;
   font-variant-numeric: tabular-nums;

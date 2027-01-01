@@ -31,6 +31,8 @@
   --dialog-title-font-size: 18px;
   --dialog-title-font-weight: 600;
   --dialog-chrome-spacing: 8px;
+  --dialog-body-inset: 14px;
+  --dialog-footer-button-width: clamp(64px, 20vw, 80px);
   --control-disabled-opacity: 0.5;
   --card-border-background-weight: 82%;
   --button-fill-primary: #163c60;

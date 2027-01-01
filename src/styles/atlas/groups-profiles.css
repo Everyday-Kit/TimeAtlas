@@ -180,9 +180,6 @@ textarea,
   justify-content: space-between;
   gap: 8px;
 }
-#profile-dialog > .atlas-fixed-footer {
-  justify-content: space-between;
-}
 .atlas-profile-clock {
   margin: 16px 0;
   overflow-wrap: anywhere;
@@ -191,11 +188,6 @@ textarea,
   display: block;
   color: var(--muted);
   margin-top: 4px;
-}
-#profile-dialog .atlas-fixed-footer > div {
-  display: flex;
-  gap: var(--dialog-chrome-spacing);
-  margin-left: auto;
 }
 #profile-delete,
 #remove-confirm {
@@ -206,10 +198,4 @@ textarea,
 #remove-message {
   margin-top: 16px;
   overflow-wrap: anywhere;
-}
-@media (max-width: 380px) {
-  #profile-dialog .atlas-fixed-footer .atlas-btn {
-    min-width: 0;
-    padding-inline: 10px;
-  }
 }
