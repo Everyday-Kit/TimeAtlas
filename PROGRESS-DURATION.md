@@ -13,3 +13,9 @@ Resume from the last committed stage on main (base a58e493). Run scripts/regress
 ## P1 complete
 
 Reused the existing listbox and placement. Machine selection stays on the button. A label wraps editable text and fresh decorative icons. Arrow pointer focus stays within the combo. Types, placement unit, Chromium 158 and WebKit 26.5 isolated editable/pure, disabled, selection, dismissal and icon checks passed. Calculator IME, nested and offline checks follow in P3. Next P2.
+
+## P2 complete
+
+Standalone lazy control with configurable cap, two real label hit regions, no clock-editor edits. Types, numeric unit and Chromium/WebKit control checks passed (three alignments, compact/full, keyboard, selection, conditional commit, escape, max, unknown, disabled). Integrated isolated tests into regression.sh. Next P3.
+
+User amendment supersedes the P3 same-name exception. Match English and Chinese preset names after trimming and case folding. Normalize custom collisions on import and draft restore too. No historical exception. Keep the independent v1 unit format.

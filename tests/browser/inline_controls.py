@@ -2,21 +2,25 @@
 import subprocess
 import bench as h
 
-bundle = subprocess.check_output(["node", "--input-type=module", "-e", """
+def bundle(entry, name):
+    return subprocess.check_output(["node", "--input-type=module", "-e", """
 import {build} from 'vite';
 const result=await build({configFile:false,logLevel:'silent',build:{
- write:false,lib:{entry:'src/ui/dropdown.ts',name:'controls',formats:['iife']}}});
+ write:false,lib:{entry:process.argv[1],name:process.argv[2],formats:['iife']}}});
 process.stdout.write(result[0].output[0].code);
-"""], cwd=h.base, text=True)
+""", entry, name], cwd=h.base, text=True)
+
+dropdown = bundle("src/ui/dropdown.ts", "controls")
+duration = bundle("src/ui/inline-duration.ts", "elapsed")
 
 with h.sync_playwright() as pw:
     for webkit in (False, True):
         browser = h.launch(pw, webkit)
         p = h.page(h.context(browser, webkit, 6))
-        p.set_content('<meta name="viewport" content="width=device-width, initial-scale=1"><dialog class="atlas-dialog"><div style="width:200px"><input aria-label="Kind"><button></button></div><button id="pure"></button></dialog>')
-        for sheet in ["base", "dropdown"]:
+        p.set_content('<style>:root{--line:grey}</style><meta name="viewport" content="width=device-width, initial-scale=1"><dialog class="atlas-dialog"><div style="width:200px"><input aria-label="Kind"><button></button></div><button id="pure"></button></dialog>')
+        for sheet in ["base", "dropdown", "inline-duration"]:
             p.add_style_tag(path=h.base / f"src/styles/atlas/{sheet}.css")
-        p.add_script_tag(content=bundle)
+        p.add_script_tag(content=dropdown)
         p.evaluate("""()=>{
           document.querySelector('dialog').showModal();
           const icon=()=>document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -51,4 +55,64 @@ with h.sync_playwright() as pw:
         p.keyboard.press("Enter")
         assert p.eval_on_selector("#pure","e=>e.value==='a'")
         print(browser.version, "shared dropdown passed")
+
+        p.add_script_tag(content=duration)
+        p.evaluate("""()=>{
+          window.calls=[];
+          for(const align of ['left','center','right']){
+            for(const compact of [false,true]){
+              const api=elapsed.inlineDuration(align,{compact,maxMinutes:120000000,
+                change:n=>calls.push(n)});
+              api.setMinutes(7230);
+              document.querySelector('dialog').append(api.root);
+              if(!compact)window.editor=api;
+            }
+          }
+        }""")
+        for align in ("left","center","right"):
+            roots = p.locator(f'[data-duration-align="{align}"]')
+            assert roots.first.bounding_box()["width"] > roots.last.bounding_box()["width"]
+            for root in (roots.first,roots.last):
+                assert root.evaluate("""e=>e.clientHeight===32 && e.textContent==='HM' &&
+                  [...e.querySelectorAll('label')].every(l=>l.offsetWidth>=24) &&
+                  [...e.querySelectorAll('input')].every(i=>i.inputMode==='numeric' &&
+                    getComputedStyle(i).fontSize==='14px' && getComputedStyle(i).borderWidth==='0px')""")
+                for index in (0,1):
+                    part = root.locator("label").nth(index)
+                    part.locator("span").last.click()
+                    assert part.evaluate("e=>e.contains(document.activeElement) && document.activeElement.selectionStart===0 && document.activeElement.selectionEnd===document.activeElement.value.length")
+            for edge in (0,1):
+                x = 4 if not edge else roots.first.bounding_box()["width"]-4
+                roots.first.click(position={"x": x, "y": 12})
+                assert roots.first.locator("input").nth(edge).evaluate("e=>e===document.activeElement")
+        hours = p.locator('[data-duration-align=right] input').first
+        minutes = p.locator('[data-duration-align=right] input').nth(1)
+        hours.fill("0004")
+        hours.press("Tab")
+        assert hours.input_value()=="0004" and p.evaluate("calls")==[]
+        minutes.fill("77")
+        minutes.press("Enter")
+        assert p.evaluate("calls")==[299] and hours.input_value()=="4"
+        hours.fill("")
+        hours.press("Escape")
+        assert hours.input_value()=="4" and p.evaluate("calls")==[299]
+        hours.fill("2000000")
+        minutes.click()
+        assert p.evaluate("calls")==[299]
+        minutes.fill("01")
+        minutes.press("Tab")
+        assert p.evaluate("calls")==[299,120000000] and minutes.input_value()=="00"
+        hours.fill("abc")
+        hours.press("Enter")
+        assert p.evaluate("calls")==[299,120000000,0]
+        p.evaluate("editor.setMinutes()")
+        hours.focus()
+        hours.blur()
+        assert p.evaluate("editor.minutes()===undefined")
+        hours.fill("0")
+        hours.press("Enter")
+        assert p.evaluate("calls")==[299,120000000,0,0]
+        p.evaluate("editor.setDisabled(true)")
+        assert hours.is_disabled() and minutes.is_disabled()
+        print(browser.version, "inline duration passed")
         browser.close()
