@@ -28,3 +28,7 @@ All 16 shells now use the manager. Picker, interaction, UI and astronomy filters
 ## P4 geometry and lifecycle acceptance
 
 The first sweep exposed a short calculator body leaving its fixed footer above the bottom edge. Let tool bodies grow. Both engines then passed all 384 language, theme and viewport cases per engine, including three levels, parent removal, Escape, drag, draft, focus and restored scrolling. A replaced-trigger test exposed a stale restoration microtask. Scope it to the last open and connected trigger. Both API tests passed. WebKit uses an unavailable test origin after caching because its network-offline switch failed navigation before dispatch. Re-run all suites on the corrected tree, measure startup and audit release.
+
+### P4 follow-up
+
+A repeated WebKit run lost the holiday editor scroll offset on one close. A narrower reproduction alone kept the offset, so do not assume a specific browser cause. Snapshot the owning body at child entry and restore it after native focus. Force drift in the three-level test and keep exact equality. Check the final build with both engines.

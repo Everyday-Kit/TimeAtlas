@@ -157,10 +157,19 @@ def exercise(browser, mobile):
         expect(p.locator("#holiday-name")).to_have_value("keep draft")
         assert p.locator("html.atlas-modal-open").count()
         scroll = p.locator("#holiday-edit-dialog .atlas-dialog-body")
-        offset = scroll.evaluate("e=>{e.scrollTop=18;return e.scrollTop}")
-        click("#holiday-start")
+        # Take the measurement and open atomically. Force scroll drift while
+        # inert so a passing test requires actual restoration on both engines.
+        offset = scroll.evaluate("""e=>{
+          e.scrollTop=18;
+          const offset=e.scrollTop;
+          e.querySelector('#holiday-start').click();
+          e.scrollTop=0;
+          return offset;
+        }""")
+        assert offset == 18
         escape("date")
-        assert scroll.evaluate("e=>e.scrollTop") == offset
+        restored = scroll.evaluate("e=>e.scrollTop")
+        assert restored == offset, (offset, restored)
         escape("holiday-edit")
         expect(p.locator("#holiday-add")).to_be_focused()
         click("#holiday-add")

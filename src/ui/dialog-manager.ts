@@ -4,6 +4,7 @@ type Trigger = () => HTMLElement | null;
 type Session = {
   shell: AtlasDialog;
   restore: Trigger;
+  parentScroll: number;
   controller: AbortController;
   close: () => void;
 };
@@ -91,6 +92,10 @@ export function createDialogManager(lifetime: AbortSignal) {
         target.focus({ preventScroll: true });
       if (owner && (!target || document.activeElement !== target))
         owner.shell.heading.focus({ preventScroll: true });
+      // Native focus restoration may scroll an inert parent before our own
+      // preventScroll focus runs. Keep the viewport at the point of entry.
+      if (owner && owner.shell.body.scrollTop !== session.parentScroll)
+        owner.shell.body.scrollTop = session.parentScroll;
       return target;
     };
     const target = restore();
@@ -129,6 +134,7 @@ export function createDialogManager(lifetime: AbortSignal) {
     const session: Session = {
       shell,
       controller,
+      parentScroll: top()?.shell.body.scrollTop ?? 0,
       restore:
         returnTo ?? (() => (trigger instanceof HTMLElement ? trigger : null)),
       close: () => finish(session),
