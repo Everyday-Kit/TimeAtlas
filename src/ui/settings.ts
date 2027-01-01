@@ -123,9 +123,10 @@ export function mountSettings(
     section.addEventListener(
       "toggle",
       () => {
-        if (!section.open || !$("settings-dialog").open) return;
+        const session = dialogSignal($("settings-dialog"));
+        if (!section.open || !session) return;
         requestAnimationFrame(() => {
-          if (!section.open || !$("settings-dialog").open) return;
+          if (!section.open || session.aborted) return;
           const body =
               $("settings-dialog").querySelector(".atlas-dialog-body")!,
             b = body.getBoundingClientRect(),
@@ -212,7 +213,7 @@ export function mountSettings(
     for (const b of resetInputs()) b.checked = false;
     $("reset-groups-choice").disabled = state.groups.length < 2;
     syncReset();
-    openDialog("reset-dialog");
+    openDialog("reset-dialog", () => $("reset-cities"));
   };
   const resetInputs = () =>
     Array.from(

@@ -333,6 +333,7 @@ export function calculator({
   function editCity(r: D.Result) {
     const p = r.p;
     chooseClock({
+      trigger: () => document.getElementById("point-" + p.id)?.querySelector<HTMLElement>(".duration-city-trigger") ?? null,
       original: p.city,
       draft: { id: p.city, mode: null, point: null },
       calculator: (c) => "UTC" + E.offsetLabel(D.offset(c, r.at ?? instant())),

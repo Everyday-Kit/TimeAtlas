@@ -2,7 +2,6 @@
   --event-heading: var(--button-fill-primary);
 }
 #events-body {
-  flex: 1;
   font-variant-numeric: tabular-nums;
   font-size: 14px;
   overflow-wrap: anywhere;

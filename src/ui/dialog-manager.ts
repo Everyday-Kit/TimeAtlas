@@ -22,6 +22,7 @@ export function closeDialog(dialog: HTMLDialogElement) {
 export function createDialogManager(lifetime: AbortSignal) {
   const stack: Session[] = [];
   const top = () => stack.at(-1);
+  let generation = 0;
   let unlock: (() => void) | undefined;
   function lock() {
     const body = document.body.style;
@@ -80,12 +81,32 @@ export function createDialogManager(lifetime: AbortSignal) {
       unlock = undefined;
     }
     if (lifetime.aborted) return;
-    const parent = top()?.shell;
-    const target = session.restore();
-    if (target?.isConnected && (!parent || parent.element.contains(target)))
-      target.focus({ preventScroll: true });
-    if (parent && (!target || document.activeElement !== target))
-      parent.heading.focus({ preventScroll: true });
+    const owner = top();
+    const restore = () => {
+      const target = session.restore();
+      if (
+        target?.isConnected &&
+        (!owner || owner.shell.element.contains(target))
+      )
+        target.focus({ preventScroll: true });
+      if (owner && (!target || document.activeElement !== target))
+        owner.shell.heading.focus({ preventScroll: true });
+      return target;
+    };
+    const target = restore();
+    const closedAt = generation;
+    // A commit can replace its own trigger (for example, a duration row).
+    // Resolve again only if that node disappeared and focus has not moved on.
+    if (target?.isConnected && owner)
+      queueMicrotask(() => {
+        if (
+          generation === closedAt &&
+          owner === top() &&
+          !target.isConnected &&
+          document.activeElement === document.body
+        )
+          restore();
+      });
   }
   lifetime.addEventListener("abort", () => stack[0]?.close(), { once: true });
   window.addEventListener(
@@ -113,6 +134,7 @@ export function createDialogManager(lifetime: AbortSignal) {
       close: () => finish(session),
     };
     unlock ??= lock();
+    generation++;
     stack.push(session);
     active.set(element, session);
     const current = () => top() === session;

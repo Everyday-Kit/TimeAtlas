@@ -357,17 +357,15 @@ export function holidays(
       draw();
     }),
   );
-  const add = button(t("+ Add", "+ 添加"), () => edit());
+  const add = button(t("+ Add", "+ 添加"), () => edit(add));
   add.id = "holiday-add";
   for (const control of [...filters, add]) control.classList.remove("atlas-btn");
   tools.setAttribute("role", "group");
   tools.setAttribute("aria-label", t("Holiday Filters and Actions", "节假日筛选与操作"));
   add.setAttribute("aria-haspopup", "dialog");
   tools.append(...filters, add);
-  function edit(e?: Exception) {
+  function edit(trigger: HTMLButtonElement, e?: Exception) {
     if (editor.childElementCount) return;
-    const trigger = document.activeElement instanceof HTMLElement
-      ? document.activeElement : add;
     const fields = el("div", "", "holiday-edit-fields");
     const nameLabel = el("label", t("Name", "名称"), "field");
     const name = el("input");
@@ -464,7 +462,7 @@ export function holidays(
     fields.append(error);
     shell.body.append(fields);
     editor.append(shell.element);
-    const session = openDialog(shell, () => trigger.isConnected && trigger !== document.body ? trigger : add);
+    const session = openDialog(shell, () => trigger.isConnected ? trigger : add);
     session.addEventListener("abort", () => {
       start.picker.dispose();
       end.picker.dispose();
@@ -529,8 +527,9 @@ export function holidays(
       }
       if (custom) {
         const actions = el("div", "", "holiday-tools");
+        const editButton = button(t("Edit", "编辑"), () => edit(editButton, custom));
         actions.append(
-          button(t("Edit", "编辑"), () => edit(custom)),
+          editButton,
           button(t("Delete", "删除"), () => {
             if (!confirm(t("Delete this entire entry?", "删除此条完整记录？")))
               return;

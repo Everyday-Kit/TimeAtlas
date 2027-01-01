@@ -1,8 +1,22 @@
 import { $, type DialogId } from "./dom";
-import { createDialog, type AtlasDialog } from "./atlas-dialog";
+import {
+  createDialog,
+  type AtlasDialog,
+  type DialogPreset,
+} from "./atlas-dialog";
 import { createDialogManager } from "./dialog-manager";
 export { closeIcon, showDialogStatus, createDialog } from "./atlas-dialog";
 export { closeDialog, dialogSignal } from "./dialog-manager";
+
+// Only exceptions live here. New templates inherit the date picker's defaults.
+const presets: Partial<Record<DialogId, DialogPreset>> = {
+  "location-review-dialog": { dismiss: "explicit" },
+  "remove-dialog": { dismiss: "escape", closeButton: false },
+  "reset-dialog": { dismiss: "escape" },
+  "backup-dialog": { dismiss: "escape" },
+  "events-dialog": { size: "tool" },
+  "duration-dialog": { size: "tool" },
+};
 
 export function mountDialogs(signal: AbortSignal) {
   const manager = createDialogManager(signal);
@@ -14,17 +28,7 @@ export function mountDialogs(signal: AbortSignal) {
         {
           id,
           title: element.querySelector<HTMLHeadingElement>(":scope > h2")!,
-          closeButton: id !== "remove-dialog",
-          dismiss:
-            id === "location-review-dialog"
-              ? "explicit"
-              : ["remove-dialog", "reset-dialog", "backup-dialog"].includes(id)
-                ? "escape"
-                : "outside",
-          size:
-            id === "events-dialog" || id === "duration-dialog"
-              ? "tool"
-              : "normal",
+          ...presets[id as DialogId],
         },
         element,
       );

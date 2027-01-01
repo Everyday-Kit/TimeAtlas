@@ -97,7 +97,7 @@ export function mountBackup(
         validated.groups.length +
         t(" · Active: ", " · 当前：") +
         validated.groups.find((g) => g.id === validated.activeGroup)!.name;
-      openDialog("backup-dialog").addEventListener("abort", () => { pendingBackup = null; }, { once: true });
+      openDialog("backup-dialog", () => $("backup-import")).addEventListener("abort", () => { pendingBackup = null; }, { once: true });
     } catch {
       if (signal.aborted || parent?.aborted) return;
       backupStatus.textContent = t(

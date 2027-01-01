@@ -51,6 +51,13 @@ with sync_playwright() as pw:
             check(reopened!==s && s.aborted,'same-task reopen');
             api.closeDialog(b.element);
           }
+          const old = document.createElement('button'), fresh = document.createElement('button');
+          a.body.append(old);
+          manager.open(b,()=>old.isConnected?old:fresh);
+          api.closeDialog(b.element);
+          old.replaceWith(fresh);
+          await Promise.resolve();
+          check(document.activeElement===fresh,'commit replaced trigger');
           const order=[];
           for(let i=0;i<6;i++) manager.open(make('c'+i)).addEventListener('abort',()=>order.push(i));
           api.closeDialog(a.element);

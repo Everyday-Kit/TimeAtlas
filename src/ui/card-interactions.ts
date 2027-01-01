@@ -147,11 +147,11 @@ export function mountCardInteractions(
         (el) => el instanceof HTMLElement && el.dataset.cityId === id,
       );
       if (!(card instanceof HTMLElement)) return;
-      const profile = document.querySelector<HTMLDialogElement>("#profile-dialog");
       if (profile) closeDialog(profile);
       removeCityCard(id, card);
     };
-    openDialog("remove-dialog");
+    const profile = document.querySelector<HTMLDialogElement>("#profile-dialog");
+    openDialog("remove-dialog", profile?.open ? () => $("profile-delete") : undefined);
   }
   function removeCityCard(id: string, card: HTMLElement) {
     if (

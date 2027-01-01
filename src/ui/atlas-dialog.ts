@@ -32,14 +32,17 @@ export function showDialogStatus(
   return status;
 }
 
-type Options = {
-  id: string;
-  title: string | HTMLHeadingElement;
+export type DialogPreset = {
   size?: "normal" | "wide" | "tool";
-  header?: boolean;
   closeButton?: boolean;
   /** Explicit dialogs route cancel to the feature, never to implicit dismissal. */
   dismiss?: "outside" | "escape" | "explicit";
+};
+
+type Options = DialogPreset & {
+  id: string;
+  title: string | HTMLHeadingElement;
+  header?: boolean;
   left?: HTMLElement[];
   right?: HTMLElement[];
 };
@@ -86,8 +89,9 @@ export function createDialog(options: Options, element = el("dialog")) {
     element.prepend(header);
   }
   function localize() {
-    if (close)
-      close.setAttribute("aria-label", (close.title = t("Close", "关闭")));
+    if (!close) return;
+    close.title = t("Close", "关闭");
+    close.setAttribute("aria-label", close.title);
   }
   localize();
   let footer = element.querySelector<HTMLElement>(":scope > [data-footer]");

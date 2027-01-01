@@ -12,6 +12,7 @@ export type ClockDraft = {
   point: DevicePoint | null;
 };
 type Replacement = {
+  trigger: () => HTMLElement | null;
   calculator?: (c: Clock) => string;
   original: string;
   draft: ClockDraft;
@@ -474,7 +475,7 @@ export function mountPicker(
     $("city-search").value = "";
     $("city-results").scrollTop = 0;
     renderCities();
-    openDialog("city-dialog").addEventListener("abort", () => {
+    openDialog("city-dialog", change?.trigger).addEventListener("abort", () => {
       replacement = undefined;
       draftCities = [];
       homeRequest++;

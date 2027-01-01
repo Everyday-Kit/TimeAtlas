@@ -314,6 +314,7 @@ export function mountProfiles({
     };
     $("profile-change").onclick = () =>
       chooseClock({
+        trigger: () => $("profile-change"),
         original,
         draft,
         accept(next) {
@@ -322,7 +323,6 @@ export function mountProfiles({
           if (switched) reset();
           changed = true;
           showClock(draft);
-          $("profile-change").focus({ preventScroll: true });
         },
       });
     let pos = state.others.indexOf(original);

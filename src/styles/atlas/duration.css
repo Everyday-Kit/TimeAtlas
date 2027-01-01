@@ -4,9 +4,6 @@
   font-size: 14px;
 }
 /* Preserve a full-width storage warning without widening the footer. */
-#duration-dialog > #duration-tools {
-  flex-wrap: wrap;
-}
 #duration-tools > small {
   flex-basis: 100%;
 }

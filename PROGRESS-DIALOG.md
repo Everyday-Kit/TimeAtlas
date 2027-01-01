@@ -24,3 +24,7 @@ Migrated date first, then the remaining static/lazy HTML to slots. Removed per-b
 ## P3b session ownership
 
 All 16 shells now use the manager. Picker, interaction, UI and astronomy filters passed after dynamic adoption. Converted queued feature cleanup to session abort, scoped the meeting timer, protected async import/location/file/export updates, removed legacy footer CSS and retained shared caches. Final type check and build passed. Next run each full suite separately, add bilingual geometry and cascade tests, compare startup and deferred sizes, verify deployed hashes and offline use before removing checklists.
+
+## P4 geometry and lifecycle acceptance
+
+The first sweep exposed a short calculator body leaving its fixed footer above the bottom edge. Let tool bodies grow. Both engines then passed all 384 language, theme and viewport cases per engine, including three levels, parent removal, Escape, drag, draft, focus and restored scrolling. A replaced-trigger test exposed a stale restoration microtask. Scope it to the last open and connected trigger. Both API tests passed. WebKit uses an unavailable test origin after caching because its network-offline switch failed navigation before dispatch. Re-run all suites on the corrected tree, measure startup and audit release.
