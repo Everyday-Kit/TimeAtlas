@@ -42,6 +42,7 @@ with sync_playwright() as pw:
   p.reload()
   h.ready(p)
   dock_time(p, "2032-12-30T23:56")
+  assert p.inner_text("#atlas-time-offset").endswith(" From Now")
   p.evaluate("""()=>{
    document.getElementById('lang').click()
   }""")

@@ -43,7 +43,7 @@ The shared Date and DateTime picker displays the same localized year in its trig
 
 ## Time ruler
 
-The dock date trigger uses regular field weight (400); midnight date labels inherit the ruler tick weight (450). Preserve date formatting, midnight accent color and interaction geometry.
+The dock date trigger uses shared button weight (600); midnight date labels inherit the ruler tick weight (450). The status label reserves a centered 4.5em slot in both languages for Live / Fixed / Playing (实时 / 固定 / 播放中), scaling with its existing compact font size without moving neighboring controls on status changes. The English relative-time suffix is From Now. Preserve date formatting, midnight accent color and interaction geometry.
 
 ## Implementation and verification
 

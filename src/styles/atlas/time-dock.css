@@ -195,7 +195,7 @@
 }
 #dock-date {
   font-variant-numeric: tabular-nums;
-  font-weight: var(--field-font-weight);
+  font-weight: var(--button-font-weight);
 }
 .atlas-dock-head #dock-date {
   max-width: none;
@@ -204,7 +204,11 @@
   text-overflow: clip;
 }
 .atlas-dock-head .atlas-live {
-  flex: 0 0 auto;
+  /* Reserve the same slot for Live, Fixed and Playing in both locales.
+     Scale with the existing narrow-screen font size, not the current text. */
+  inline-size: 4.5em;
+  flex: 0 0 4.5em;
+  text-align: center;
   white-space: nowrap;
   overflow: visible;
   text-overflow: clip;

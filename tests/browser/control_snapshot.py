@@ -47,6 +47,25 @@ with sync_playwright() as pw:
                         data = p.evaluate(sample, view)
                         print(json.dumps([b.version, lang, view, width, theme, data]))
                         assert data["overflow"] == 0
+                        if view == "home":
+                            labels = ["● Live", "Fixed", "Playing"] if lang == "en" else ["● 实时", "固定", "播放中"]
+                            assert p.evaluate("""labels=>{
+                                const status=document.querySelector('#live-label');
+                                const original=status.textContent;
+                                const controls=[...document.querySelectorAll('.atlas-dock-head > :not([hidden])')];
+                                const geometry=()=>JSON.stringify(controls.map(e=>{
+                                    const {x,y,width,height}=e.getBoundingClientRect();
+                                    return [x,y,width,height];
+                                }));
+                                try {
+                                    status.textContent=labels[0];
+                                    const baseline=geometry();
+                                    return labels.every(label=>{
+                                        status.textContent=label;
+                                        return geometry()===baseline && status.scrollWidth<=status.clientWidth+1;
+                                    });
+                                } finally { status.textContent=original; }
+                            }""", labels), (lang,width,theme)
                 if trigger:
                     p.keyboard.press("Escape")
                     p.wait_for_selector("dialog[open]", state="detached")
