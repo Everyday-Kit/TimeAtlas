@@ -1,5 +1,12 @@
 # TimeAtlas performance and release gates
 
+## City catalogue release 270102-359
+
+[Full measurements and methodology](CITY-REPORT.md#performance-and-offline-inventory). Five normal startup files total 419,716 raw and 217,530 gzip bytes, down 1,351 and 490 bytes. The JS entry alone is 190,093 / 72,562. Its gate is now 191,761 / 72,940. The two country tables, shared artwork and notice have their own 320,000 / 120,000 allowance. The QR codec is ordinary deferred code. Neither it nor the share dialog or expanded tables load on a normal first screen. Saved or shared expanded clocks require the relevant country tables for safe restoration.
+
+The 88 offline responses total 2,208,005 raw and 1,054,512 gzip bytes. Across 12 launches per build per profile, median desktop paint changed by +10.5 ms and mobile by −16.5 ms, within observed timing variation. Offline readiness increased by 148–195 ms. On the 390 px profile the initial picker layout took 35.4 ms, the cached expanded catalogue was ready after 131.3 ms and warm input through two frames measured 30.2 ms p95. The full cold index is a separate cost from the first page.
+
+
 ## Project refactoring (1 January 2027, 270101-339)
 
 See the [release report](REFACTOR-REPORT.md) and [paired samples](docs/refactor-measurements.json) for the 74bedd7 to 5e93c14 comparison. Initial CSS fell from 83,106 to 73,344 bytes. Entry JS moved from 191,024 / 72,589 to 190,890 / 72,632 bytes raw / gzip. The offline manifest still contains 83 items, now 1,893,514 bytes in total. All original budgets apply. Observation has only 175 bytes of raw headroom.
