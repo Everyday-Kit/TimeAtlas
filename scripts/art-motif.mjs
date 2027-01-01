@@ -4,6 +4,10 @@
 // space, cutting openings into the perimeter rather than subtracting holes
 // that could inadvertently erase another motif behind them.
 export function compose(...parts) {
+  for (const { path, maskPath, lineOnly } of parts) {
+    if (!path?.startsWith("M") || (!lineOnly && !maskPath?.trim()))
+      throw Error("Expected an absolute motif with a mask or explicit lineOnly");
+  }
   const layer = (key) => parts.map((part) => part[key] ?? "").join("");
   return {
     path: layer("path"),

@@ -6,7 +6,10 @@ const ridge = {
   maskPath:
     "M22 86l38-32 18 14 43-36 28 27 20-8 29 21 44-38 24 25 17-12 55 39Z",
 };
-const river = { path: "M48 91h57m18 0h112m28 0h42M104 96h45m33 0h84" };
+const river = {
+  lineOnly: true,
+  path: "M48 91h57m18 0h112m28 0h42M104 96h45m33 0h84",
+};
 const pine = (x) => ({
   path: "M" + x + " 86v-8h-12l9-14h-6l9-15 9 15h-6l9 14h-12",
   maskPath: "M" + x + " 78h-12l9-14h-6l9-15 9 15h-6l9 14Z",
@@ -221,6 +224,7 @@ const regional = {
   "PL-08": [
     "Vineyards",
     compose(hall, {
+      lineOnly: true,
       path: "M30 86l72-24M58 86l44-15M330 86l-72-24M302 86l-44-15",
     }),
   ],
@@ -271,7 +275,11 @@ export const aliases = {
   "PL-30": "Poznań",
   "PL-32": "Szczecin",
 };
-const ground = { path: "M8 86H352", detailPath: "M32 90h21m251 0h22" };
+const ground = {
+  lineOnly: true,
+  path: "M8 86H352",
+  detailPath: "M32 90h21m251 0h22",
+};
 export const artwork = {};
 export function artFor(iso, en) {
   const town = iso.startsWith("PL-") && towns[en];

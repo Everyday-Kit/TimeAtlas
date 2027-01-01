@@ -2,6 +2,8 @@ import { artwork, artFor } from "./city-art.mjs";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
+import { checkArtwork } from "./check-art.mjs";
+const packs = [];
 const read = (name) => readFileSync("data/cities/" + name, "utf8");
 const regions = JSON.parse(read("regions.json"));
 const old = [
@@ -102,9 +104,9 @@ for (const key of ["cn", "pl"]) {
     if (id.startsWith("town-")) art[row[0]] = [id, subject];
   }
   const pack = { areas, kinds, rows, art };
+  packs.push(pack);
   writeFileSync("public/cities/" + key + ".json", JSON.stringify(pack));
   console.log(country, rows.length, "records,", areas.length, "regions");
 }
-for (const item of Object.values(artwork))
-  assert.match(item.path, /^[MmLlHhVvZzQqAa0-9 .-]+$/);
+checkArtwork(artwork, packs, reserved);
 writeFileSync("public/cities/regional.json", JSON.stringify(artwork));

@@ -59,7 +59,7 @@ submit() {
   count=$((count + 1))
 }
 run annual-data node --import tsx scripts/check-annual.mjs
-for suite in dialog_api dialogs dialog_requests interaction cities picker ui acceptance recovery update solar daylight map_viewport card_interactions card_bench playback distribution migration order charts annual zones offline_tools calendars tab_order coverage inline_controls duration duration_mobile events event_filters observation event_views; do
+for suite in dialog_api dialogs dialog_requests interaction cities artwork picker ui acceptance recovery update solar daylight map_viewport card_interactions card_bench playback distribution migration order charts annual zones offline_tools calendars tab_order coverage inline_controls duration duration_mobile events event_filters observation event_views; do
   submit "$suite" python -u "tests/browser/$suite.py" .
 done
 submit observation-webkit env WEBKIT=1 python -u tests/browser/observation.py .

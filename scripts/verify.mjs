@@ -116,6 +116,7 @@ for (const [city, area] of Object.entries(sourceIndex)) {
   const data = JSON.parse(read("holidays/" + file + ".json"));
   assert.equal((Array.isArray(route) ? data[area] : data).area, area);
 }
+assert.equal(read("cities/regional.json"), readFileSync("public/cities/regional.json", "utf8"), "Regional artwork must match validated generator output");
 const entry = read(files.find((f) => /^assets\/index-.*\.js$/.test(f)));
 for (const path of files.filter(
   (p) => p.endsWith(".css") && !html.includes(p),
