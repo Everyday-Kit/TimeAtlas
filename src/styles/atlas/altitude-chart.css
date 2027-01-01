@@ -308,7 +308,7 @@
   border-radius: 2px;
 }
 #sky-dialog #sky-date {
-  margin: 4px 0 8px;
+  margin: 0 0 8px;
 }
 
 .annual-legend .atlas-btn { min-height: var(--button-height-small); padding: 3px var(--control-padding-small); font-size: var(--button-font-size-small); }

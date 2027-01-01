@@ -23,6 +23,10 @@ Build application modals with [AtlasDialog and DialogManager](dialog-component.m
 
 Use shared `.atlas-dialog-header`, 18px/600 title, line-height 1.25, 8px top/right/bottom padding, body-aligned left inset, 28px square close button with 16px icon. Minimum single-line height 45px including separator; never set a fixed header height. Keep fixed header/footer and independent body scrolling. Use the shared `--dialog-chrome-spacing` (8px) for the top, right, bottom and action gap. The title starts at the body's `--dialog-inline-inset`, derived from `--dialog-body-inset` (14px). All modal bodies use 14px on every side at every viewport width, including while loading. Preserve the close button's equal top/right/bottom inset.
 
+### Content edges
+
+The shared 14px body inset is the only outer content spacing. The first and last visible direct content boxes have zero outer block-start/end margins respectively; hidden alternatives and empty paragraph/status placeholders do not establish a content edge. Transparent nested stacks and active tab panels must also avoid duplicate edge padding or margins. Prefer `gap` for spacing between siblings; retain intentional padding inside bordered components and space between distinct controls (for example, year navigation and its results). Centered loading states and deliberately flexible empty space are not additional content margins. Browser tests measure the first content box relative to the body and check the edge margins, including known nested wrappers.
+
 ## Fixed dialog footer
 
 Use shared `.atlas-fixed-footer` on direct dialog children: 8px uniform padding, 8px action gap, opaque background and a 1px top separator. A single row of 34px buttons yields a 51px footer; allow growth when content needs it. Use the shared `--dialog-footer-button-width` (clamp(64px, 20vw, 80px)) and 4px padding; long labels may grow to fit. Use `.atlas-footer-split` and `.atlas-footer-group` for left auxiliary and right primary actions. Final dialog actions live outside the scrolling body; genuine body-local actions and dialogs without a footer retain their semantics.

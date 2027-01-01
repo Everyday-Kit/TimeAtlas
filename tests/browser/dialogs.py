@@ -24,6 +24,46 @@ GEOMETRY = """d => {
     if(close)check(rect(close).height===28 && rect(close).width===28 && close.ariaLabel===(document.documentElement.lang==='zh-CN'?'关闭':'Close'),'close');
     check(css(body).padding==='14px' && rect(body).height>0 && fits(body),'body '+body.clientWidth+'/'+body.scrollWidth);
     check(fits(d) && fits(header),'overflow');
+    // Measure actual visible content, not merely the shell's declared padding.
+    // Ignore centered loading placeholders and empty/hidden nodes.
+    const originalScroll = body.scrollTop;
+    body.scrollTop = 0;
+    const visible = e => rect(e).height > 0 && rect(e).width > 0 &&
+      css(e).visibility !== 'hidden' && css(e).position !== 'absolute';
+    const content = [...body.children].filter(visible);
+    const first = content[0], last = content[content.length-1];
+    const atStart = (e, label) => {
+      if(e && visible(e))check(Math.abs(rect(e).top-rect(body).top-14)<1.5,
+        label+' top '+(rect(e).top-rect(body).top));
+    };
+    if(first && !first.matches('.atlas-dialog-status')) {
+      atStart(first,'first content');
+      check(parseFloat(css(first).marginBlockStart)===0,'first margin');
+      if(last)check(parseFloat(css(last).marginBlockEnd)===0,'last margin');
+      if(d.id==='settings-dialog'){
+        for(const field of body.querySelectorAll('.atlas-clock-settings-pair > fieldset')){
+          check(parseFloat(css(field).marginBlockStart)===0,'paired field start');
+          atStart(field,'paired field');
+        }
+      }
+      if(d.id==='city-dialog'){
+        const field=body.querySelector('#city-manual > .field');
+        if(field && visible(field)){
+          check(parseFloat(css(field).marginBlockStart)===0,'city search margin');
+          if(first.id==='city-manual')atStart(field,'city search');
+        }
+      }
+      if(d.id==='profile-dialog'){
+        atStart(body.querySelector('#details-panel:not([hidden]) > .atlas-profile-clock'),'profile clock');
+        atStart(body.querySelector('#year-panel:not([hidden]) > .city-year'),'year navigation');
+      }
+      if(d.id==='holiday-edit-dialog'){
+        const fields=body.querySelector('.holiday-edit-fields');
+        check(css(fields).paddingBlockStart==='0px' && css(fields).paddingBlockEnd==='0px','editor wrapper inset');
+        atStart(fields.firstElementChild,'editor first field');
+      }
+    }
+    body.scrollTop = originalScroll;
     if(footer && rect(footer).height){
       check(css(footer).padding==='8px' && css(footer).gap==='8px' && fits(footer),'footer');
       check(Math.abs(rect(d).bottom-1-rect(footer).bottom)<2,'bottom');
@@ -136,7 +176,10 @@ def exercise(browser, mobile):
         escape("remove")
         expect(p.locator("#profile-delete")).to_be_focused()
         expect(p.locator("#profile-note")).to_have_value("keep draft")
+        click("#changes-tab")
+        assert not p.locator("#profile-dialog").evaluate(GEOMETRY)
         click("#holidays-tab")
+        assert not p.locator("#profile-dialog").evaluate(GEOMETRY)
         check("holiday-edit", "#holiday-add")
         p.set_viewport_size(dict(width=320, height=360))
         p.fill("#holiday-name", "keep draft")

@@ -46,6 +46,8 @@
 
 ## Dialogs and layout stability
 
+- The shared 14px dialog body padding is the sole outer content inset. Do not add block-start/end margins or duplicate padding to the first/last visible content, including transparent wrappers, nested fields and active tab panels. Use `gap` for sibling spacing in new flex/grid stacks; retain intentional inner padding of bordered cards and spacing between controls. Test the actual first content position and edge margins in browser regressions, not just the container padding.
+
 - Use the shared [AtlasDialog and DialogManager](docs/dialog-component.md) for all application modals. Supply business content and actions only. Route opens and closes through the manager and tie transient resources to the returned session signal.
 - Give all application dialogs a viewport-safe minimum width of 320px (shrink only to fit the viewport). Keep lazy dialog geometry in the initial stylesheet, and use the shared centered, localized loading/calculating status for visible asynchronous content; never show an empty title-only modal. Preserve card shadow and opacity while dragging.
 - Keep modal headings and final action areas stable; scroll the body independently, prevent background scrolling, preserve keyboard focus and return focus appropriately on close. Do not auto-focus native input/picker controls on modal open. On view transitions reset or preserve the scroll position according to the user action; returning from annual daylight to daily details starts at the top.

@@ -181,7 +181,7 @@ textarea,
   gap: 8px;
 }
 .atlas-profile-clock {
-  margin: 16px 0;
+  margin: 0 0 16px;
   overflow-wrap: anywhere;
 }
 #profile-source {
@@ -196,6 +196,5 @@ textarea,
   color: white;
 }
 #remove-message {
-  margin-top: 16px;
   overflow-wrap: anywhere;
 }

@@ -58,6 +58,15 @@
   overscroll-behavior: contain;
   padding: var(--dialog-body-inset);
 }
+/* The shell owns the outer inset; feature margins only separate siblings.
+   Ignore hidden alternatives and empty text/status containers at the edges.
+   Transparent nested layout wrappers must follow the same contract locally. */
+.atlas-dialog > .atlas-dialog-body > :nth-child(1 of :not([hidden], p:empty, div:empty)) {
+  margin-block-start: 0;
+}
+.atlas-dialog > .atlas-dialog-body > :nth-last-child(1 of :not([hidden], p:empty, div:empty)) {
+  margin-block-end: 0;
+}
 #city-dialog .atlas-dialog-body {
   display: flex;
   flex-direction: column;
