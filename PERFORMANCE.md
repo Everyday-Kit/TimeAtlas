@@ -1,5 +1,29 @@
 # TimeAtlas performance and release gates
 
+## AtlasDialog and DialogManager (1 January 2027)
+
+Compared main d7940ec (270101-318) with the migrated code (270101-325). Bytes below use the production verifier and independent gzip compression per resource. No budget, preload, remote data or service worker policy changed.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Startup JS, raw / gzip | 187,712 / 71,344 | 191,024 / 72,588 |
+| Deferred JS, raw / gzip (34 files) | 342,901 / 154,358 | 341,162 / 154,082 |
+| Offline inventory, raw / gzip (83 files) | 1,905,632 / 949,525 | 1,903,762 / 950,068 |
+
+The 210,000 / 82,000 entry limits and the application, geometry and feature gates all passed. Native shell setup stays in the initial bundle. Four templates, chart code, educational content, data and workers remain lazy. Rebuilding a documentation commit stamps a new version, which can slightly change gzip sizes.
+
+Measured on Chromium 158 using tests/browser/startup.py with six clocks and six alternating fresh-context launches per build. Median first clock paint moved from 599.5 to 623.5 ms. Median offline readiness moved from 3,946 to 3,942 ms. The first candidate trace fetched 428,696 raw / 219,145 gzip bytes over five requests by paint, versus 428,519 / 218,230 for the five-request baseline trace. A slower baseline launch included an extra request by paint (448,250 / 224,323 total). Clock paint ranged from 481 to 1,334 ms before and 590 to 704 ms after. These shared-runner samples cannot establish a speed change.
+
+Offline feature_bench.py measured the first Sun & Moon activation at 111.9 ms before and 99.3 ms after. The median of four warm activations moved from 39.45 to 50.3 ms. A follow-up isolated the dialog from annual charts and map interactions. Two offline contexts alternated order across 30 paired warm opens, forcing layout of the Sky Path tab before closing. Median / p95 was 23.6 / 34.9 ms before and 21.65 / 28.4 ms after, so this larger check did not reproduce the slowdown. In two batches of 100 synchronous settings opens (click through first layout) the baseline medians were 14.05 and 15.8 ms, versus 15.45 and 16.65 ms after migration. No hardware performance claim follows from these small, variable samples.
+
+On Chromium 158, after 10 warm-up settings visits, CDP reported 1,764 DOM nodes and 208 JS listeners after garbage collection. Counts were identical after another 100 and 200 open/close cycles. The baseline held at 1,769 nodes and 249 listeners. This bounds the observed growth for that path only. The API suite separately exercises native close, rapid reopen, removal, six nested children, replaced triggers and teardown.
+
+The offline dialog matrix exercises 16 real hosts in English and Chinese, light and dark, at 320, 360, 390, 430, 768 and 1280 CSS px in Chromium and WebKit. It includes a 390px-high viewport and a 320 × 360 nested editor. Chromium uses offline mode. WebKit uses the existing test server's unavailable-origin simulation because Playwright's WebKit offline mode can fail before navigation reaches the worker. Neither measures actual iOS keyboard zoom or Android soft-keyboard resizing.
+
+All 109 unit tests and 32 browser invocations in the regression runner passed across independent runs and focused reruns. Two concurrent WebKit event-view runs hit a local 430-second wrapper limit. The unchanged suite passed separately without that outer limit. The three-level WebKit test initially exposed scroll drift. It now forces drift while the parent is inert and checks the exact restored offset. The corrected matrix passed in both engines.
+
+[Pages run 53103647057](https://github.com/Everyday-Kit/TimeAtlas/actions/runs/53103647057) deployed 270101-325. The worker and all 83 published SHA-256 hashes matched the build. A fresh browser verified real cached bodies, then reopened offline for astronomy, charts, zones, fixed links, QR fragments, image export and reload. Local storage tests also upgraded a real 270101-318 cache and repaired a simulated quota failure.
+
 ## 2027-01-01: offline application budget
 
 The user approved 100,000 additional raw bytes for application growth after the compact-control redesign. The failed 270101-305 build measured 1,100,989 application bytes against the 1,100,000-byte limit (989 bytes over). The new raw application ceiling is 1,200,000 bytes; the corresponding application-plus-geography ceiling is 1,530,000 bytes (previously 1,430,000). This is a budget change, not a claim of measured performance improvement. The 840,000-byte independently adjusted gzip ceiling, startup JS ceilings (210,000 raw / 82,000 gzip), and all independent data and deferred-feature limits remain unchanged. Offline completeness and release integrity checks remain mandatory.

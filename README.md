@@ -68,6 +68,8 @@ The first usable clocks precede the local ephemeris and selected artwork. [PWA c
 
 The [session](src/state/session.ts) exposes a deeply read-only state type to the UI. [State actions](src/state/actions.ts) own changes to preferences, clock lists, groups, profiles and backup restoration. Each controller declares the commands it uses. Interactive time previews still avoid storage writes. Shared views have no persistence writer. A failed restore keeps the previous in-memory configuration.
 
+[AtlasDialog and DialogManager](docs/dialog-component.md) own native modal layout, focus, scroll locking and per-open cancellation for static, deferred and dynamically created dialogs.
+
 [Card interactions](src/ui/card-interactions.ts), [date selection](src/ui/date-picker.ts) and [clock display](src/ui/time-display.ts) are wired in application.ts. The [sky renderer](src/ui/sky.ts), [Sun & Moon dialog](src/ui/sky-dialog.ts) and [altitude chart](src/ui/altitude-chart.ts) own separate rendering and input lifetimes. [atlas.css](src/styles/atlas.css) declares module order to preserve the cascade. Vite emits one application stylesheet.
 
 See [performance measurements](PERFORMANCE.md) and the [archived rewrite plan](https://github.com/Everyday-Kit/TimeAtlas/blob/13851863545845d22545c2a332acd19f829a12bc/TimeAtlas-rewrite-todo.md). The [coastline converter](scripts/coastline.py) is only needed to regenerate the checked-in outlines.
