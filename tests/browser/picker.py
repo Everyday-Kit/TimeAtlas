@@ -42,6 +42,7 @@ with sync_playwright() as pw:
                 const style=getComputedStyle(period);
                 if(Math.abs(text.left+text.width/2-p.left-p.width/2)>1 ||
                     style.paddingLeft!==style.paddingRight ||
+                    style.paddingLeft!==(mode==='12-full-center'?'6px':'8px') ||
                     style.borderTopWidth!=='0px') return false;
                 const edgeMode=mode==='12-time-center'||mode==='12-full-center'||mode==='12-space-between'||
                     (zh?mode==='12-left':mode==='12-right');
@@ -115,7 +116,7 @@ with sync_playwright() as pw:
                 const digits=[...e.lastElementChild.querySelectorAll('input')];
                 const period=e.lastElementChild.querySelector('.picker-period');
                 return digits.every(n=>n.getBoundingClientRect().width>=27) &&
-                    (!period || getComputedStyle(period).paddingLeft==='9px') &&
+                    (!period || getComputedStyle(period).paddingLeft==='8px') &&
                     Math.abs(t.width-expected)<1 && Math.abs(t.right-r.right)<1 &&
                     Math.abs(t.left-l.right-8)<1 &&
                     Math.abs(l.top+l.height/2-t.top-t.height/2)<1;

@@ -123,7 +123,8 @@
   --inline-time-track: minmax(var(--inline-time-digit), 1fr);
   --inline-time-blank: minmax(0, 1fr);
   --inline-time-colon: 6px;
-  --inline-time-period-padding: 18px;
+  /* Match the dropdown caption inset; digit track spacing is independent. */
+  --inline-time-period-padding: 8px;
   display: grid;
   grid-template-columns: var(--inline-time-track) var(--inline-time-colon) var(--inline-time-track);
   text-align: center;
@@ -225,7 +226,6 @@
 .inline-time[data-size="compact"] {
   --inline-time-track: var(--inline-time-digit);
   --inline-time-blank: 0px;
-  --inline-time-period-padding: 9px;
   width: max-content;
   flex: none;
 }
