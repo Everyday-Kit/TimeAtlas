@@ -9,3 +9,6 @@ regression.sh mock failure returned 1 and still ran storage, mock build failure 
 
 ## F1 · P1-01/02/03 (after ab0d770)
 192 baseline views, both engines: 16 × 18px, 32 × 14px. schedule.css retains only the narrow 10px lower margin. base, holiday-dialog and picker use a shared theme error color. dialogs/application fence deferred root success and failure, settings resolves its trigger explicitly. Added empty-name alert checks. npm run check/build passed, 191103/72625 B. Chromium full dialogs and picker passed. WebKit matrix and deferred-request run in ../f1.*; recheck before release. No budget edits.
+
+## F2 · CSS ownership (after local d255c46)
+City results moved to city-settings in final cascade order, city grid belongs to sorting. Reused button and disabled tokens. Split year navigation (clock-labels/daylight) from deferred calculator rows (duration); independent assets now have explicit owners. Kept card overrides at their original cascade positions. Build and budgets passed, entry 191103/72622 B. F1 late CSS failure exposed WebKit lost Settings focus, no dialog or status leak; investigate before F7.

@@ -123,14 +123,17 @@
 }
 #city-dialog .city-results {
   max-height: 40dvh;
+  min-height: 0;
+  flex: 0 1 auto;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 #city-dialog #home-locate {
   box-sizing: border-box;
   min-height: var(--button-height-normal);
-  padding: 4px 10px;
-  font-size: 13px;
+  padding: 4px var(--control-padding-wide);
+  font-size: var(--button-font-size);
   line-height: 1.2;
 }
 #city-dialog #home-browser-cities {

@@ -72,12 +72,6 @@
   flex-direction: column;
   overflow: hidden;
 }
-#city-dialog .city-results {
-  max-height: none;
-  min-height: 0;
-  flex: 0 1 auto;
-}
-
 
 #shared-meeting-title,
 #shared-meeting-description {

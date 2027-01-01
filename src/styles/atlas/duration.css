@@ -1,3 +1,9 @@
+.duration-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap-normal);
+  flex-wrap: wrap;
+}
 #duration-body {
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;

@@ -17,9 +17,7 @@
   gap: 8px;
   margin-top: 8px;
 }
-.atlas-settings-buttons .atlas-btn {
-  font-size: 13px;
-}
+
 .atlas-update-notice {
   display: flex;
   align-items: center;
@@ -36,8 +34,8 @@
   display: none !important;
 }
 .atlas-update-notice .atlas-btn {
-  font-size: 12px;
-  padding: 4px 10px;
+  font-size: var(--button-font-size-small);
+  padding: 4px var(--control-padding-wide);
 }
 
 /* Avoid accidental selection during long presses and swipes. Keep the app name

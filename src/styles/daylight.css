@@ -156,6 +156,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
+}
+.forecast-strip i {
   border-left: 1px solid var(--line);
 }
 .forecast-strip:after {
@@ -222,5 +224,15 @@
 .clock-note summary { font-size: 11px; color: var(--muted); cursor: pointer; padding: 5px 0; }
 .clock-region { white-space: normal; }
 
-.duration-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.duration-actions .atlas-btn{min-height:var(--button-height-normal);padding:4px 9px;max-width:100%;white-space:normal;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.clock-year-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap-normal);
+  flex-wrap: wrap;
+}
+.clock-year-actions .atlas-btn {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}

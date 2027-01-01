@@ -264,6 +264,8 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
+}
+.annual-key-items {
   gap: 4px 12px;
 }
 .annual-key-items > span,

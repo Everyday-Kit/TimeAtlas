@@ -80,7 +80,7 @@ export function dataNote(prefix = "") {
   return details;
 }
 export function yearNav(year: number, set: (y: number) => void) {
-  const nav = el("div", "", "duration-actions");
+  const nav = el("div", "", "clock-year-actions");
   nav.append(
     button(
       "‹",

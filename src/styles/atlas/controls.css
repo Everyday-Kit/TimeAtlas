@@ -25,10 +25,7 @@
 #city-dialog .field {
   flex: 0 0 auto;
 }
-#city-dialog .city-results {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
+
 @media (max-height: 480px) {
   #city-dialog .field {
     margin: 6px 0;

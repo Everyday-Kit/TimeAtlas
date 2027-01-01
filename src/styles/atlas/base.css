@@ -428,9 +428,7 @@ html {
 }
 .atlas-dialog .city-option {
   text-align: left;
-  display: flex;
   justify-content: space-between;
-  align-items: center;
   gap: 8px;
   white-space: normal;
 }
@@ -439,7 +437,7 @@ html {
   font-weight: 400;
 }
 .atlas-dialog button:disabled {
-  opacity: 0.5;
+  opacity: var(--control-disabled-opacity);
   cursor: not-allowed;
 }
 .atlas-dialog .city-option span {
