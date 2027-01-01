@@ -141,8 +141,10 @@ export function checkPerformance(html, files, read, total) {
     data.length -
     localeBytes -
     holidayBytes;
+  // User-approved 100 kB raw application growth allowance; geography,
+  // compressed transfer, startup and independently metered data limits stay unchanged.
   assert.ok(
-    appBytes <= 1100000 &&
+    appBytes <= 1200000 &&
       total -
         obs.length -
         eventRaw -
@@ -150,7 +152,7 @@ export function checkPerformance(html, files, read, total) {
         data.length -
         localeBytes -
         holidayBytes <=
-        1430000,
+        1530000,
     `Offline package grew to ${total} bytes (application: ${appBytes}, geography: ${geometry.length}, civil rules: ${data.length})`,
   );
   const compressed = files.reduce(

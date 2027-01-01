@@ -1,5 +1,9 @@
 # TimeAtlas performance and release gates
 
+## 2027-01-01: offline application budget
+
+The user approved 100,000 additional raw bytes for application growth after the compact-control redesign. The failed 270101-305 build measured 1,100,989 application bytes against the 1,100,000-byte limit (989 bytes over). The new raw application ceiling is 1,200,000 bytes; the corresponding application-plus-geography ceiling is 1,530,000 bytes (previously 1,430,000). This is a budget change, not a claim of measured performance improvement. The 840,000-byte independently adjusted gzip ceiling, startup JS ceilings (210,000 raw / 82,000 gzip), and all independent data and deferred-feature limits remain unchanged. Offline completeness and release integrity checks remain mandatory.
+
 ## Holiday calendars and deferred tools
 
 Production measurements on Chromium 158, six default clocks in Asia/Shanghai. Three fresh contexts per variant with tests/browser/bench.py, 55 ms plus gzip bytes / 420,000 seconds per request. Cold and warm use the second animation frame after clock text. The network column sums encoded HTTP bodies completed by then, including fonts, excluding headers. Long tasks are observed from navigation through offline readiness. Numbers describe these builds, with small gzip variations expected after release metadata changes.
