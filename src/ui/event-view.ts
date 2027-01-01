@@ -1,3 +1,5 @@
+import { figure } from "./event-figures";
+import { earth } from "./event-earth";
 import { el, button } from "./elements";
 import { svg, t, $ } from "./dom";
 import { body } from "./events-planets";
@@ -172,7 +174,31 @@ export function explore(
       range.setAttribute("aria-valuetext", stamp(at));
       draw(at);
     }
-    const views = [t("Altitude", "高度"), t("Sky Path", "天空轨迹")];
+    const diagram = figure(e, site, data);
+    const views =
+      data.basis === "global"
+        ? []
+        : [t("Altitude", "高度"), t("Sky Path", "天空轨迹")];
+    if (diagram) views.push(diagram.title);
+    if (e.type === "season") views.push(t("Daylight", "昼夜"));
+    if (e.type === "solar")
+      tabs.before(
+        el(
+          "strong",
+          t(
+            "Keep solar protection on throughout. Never rely on app timing to remove it.",
+            "全程佩戴日食观测镜，切勿根据应用计时摘下防护。",
+          ),
+          "event-education-safety",
+        ),
+      );
+    if (e.subtype === "newMoon")
+      tabs.before(
+        el(
+          "p",
+          t("New Moon is not a naked-eye target.", "新月不适合肉眼观测。"),
+        ),
+      );
     function show(index: number) {
       dispose();
       box.replaceChildren();
@@ -182,6 +208,16 @@ export function explore(
       );
       const controller = new AbortController();
       dispose = () => controller.abort();
+      if (e.type === "season") {
+        draw = earth(box, caption, site, controller.signal);
+        render();
+        return;
+      }
+      if (diagram && views[index] === diagram.title) {
+        draw = diagram.mount(box, caption);
+        render();
+        return;
+      }
       const sky = index === 1;
       const plot = svg("svg", {
         viewBox: sky ? "0 0 300 300" : "0 0 320 190",

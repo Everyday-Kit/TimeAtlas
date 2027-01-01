@@ -33,7 +33,7 @@ test("cursor matches the observation solver and Swiss Ephemeris Moshier, sea lev
   );
   assert.equal(data.at(data.start - 1), null);
   assert.equal(build(e, null), null);
-  assert.equal(build(event("phase", "newMoon", e.peak)), null);
+  assert.equal(build(event("phase", "newMoon", e.peak)).at(e.peak), null);
 });
 test("cursor keeps both civil 01:30 values, polar darkness, and azimuth wrap", () => {
   const ny = { zone: "America/New_York" },

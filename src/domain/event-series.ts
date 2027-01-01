@@ -7,7 +7,7 @@ import { clampTime } from "../services/time-controller";
 // UTC milliseconds and geometric topocentric degrees. Null is a gap, never
 // a zero. Keep the device site in the owning dialog closure, out of caches.
 export type Series = {
-  basis: "device" | "city";
+  basis: "device" | "city" | "global";
   source: string;
   precision: Plan["event"]["precision"];
   start: UTCMillis;
@@ -22,7 +22,18 @@ export function* series(
   device: boolean,
 ): Generator<void, Series | null> {
   const e = plan.event;
-  if (!site || e.type === "season" || e.subtype === "newMoon") return null;
+  if (e.type === "season" || e.subtype === "newMoon")
+    return {
+      basis: "global",
+      source: e.source,
+      precision: e.precision,
+      start: e.peak - 720 * MIN,
+      end: e.peak + 720 * MIN,
+      points: [],
+      above: [],
+      at: () => null,
+    };
+  if (!site) return null;
   const above = e.local ? spans(e) : [];
   const contacts = [...(e.contacts ?? []), ...(e.local?.contacts ?? [])].map(
     (c) => c.at,

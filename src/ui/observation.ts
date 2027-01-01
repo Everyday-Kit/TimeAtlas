@@ -450,7 +450,11 @@ export function observe(
               ),
           ),
         );
-      if (site && instant.sample) {
+      if (
+        (site && instant.sample) ||
+        e.type === "season" ||
+        e.subtype === "newMoon"
+      ) {
         const toggle = button(t("Explore Charts", "探索图表"), open),
           panel = el("section", "", "event-view");
         toggle.setAttribute("aria-expanded", "false");

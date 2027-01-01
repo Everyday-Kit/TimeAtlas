@@ -15,13 +15,22 @@ const grazing: Record<string, number[]> = {
   "2096-06-06": [21.2, 0, 0, 0.0047],
   "2097-10-21": [323.1, 195.2, 15.2, 1.0097],
 };
-export function magnitude(at: Date, penumbra: boolean) {
+export function shadowCone(at: Date) {
   const s = Astronomy.GeoVector("Sun", at, true),
     m = Astronomy.GeoMoon(at);
   const u =
     -(m.x * s.x + m.y * s.y + m.z * s.z) / (s.x * s.x + s.y * s.y + s.z * s.z);
   const miss = au * Math.hypot(m.x + u * s.x, m.y + u * s.y, m.z + u * s.z);
-  const shadow = 6459 * (1 + u) + (penumbra ? 1 : -1) * 695700 * u;
+  return {
+    miss,
+    penumbra: 6459 * (1 + u) + 695700 * u,
+    umbra: 6459 * (1 + u) - 695700 * u,
+  };
+}
+export function magnitude(at: Date, penumbra: boolean) {
+  const cone = shadowCone(at),
+    miss = cone.miss,
+    shadow = penumbra ? cone.penumbra : cone.umbra;
   return (shadow + 1737.4 - miss) / 3474.8;
 }
 export function horizon(

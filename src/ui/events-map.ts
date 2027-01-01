@@ -5,7 +5,7 @@ import type { EventRow } from "../domain/events";
 import type { Site } from "../domain/types";
 import { mapInput, mapToolsMarkup } from "./map-input";
 import { mapSize } from "./map-size";
-import { mapPaths } from "./map-paths";
+import { coastlines, paintCoast, marker } from "./map-paths";
 import { t } from "./dom";
 import { dropdown } from "./dropdown";
 import { el } from "./elements";
@@ -19,14 +19,8 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
   root.append(map);
   showDialogStatus(map);
   async function mount() {
-    const response = await fetch(
-      "./coast.bin?v=" + import.meta.env.VITE_VERSION,
-      { signal },
-    );
-    if (!response.ok) throw Error();
-    const coast = new Uint8Array(await response.arrayBuffer());
+    const visible = await coastlines(signal);
     if (signal.aborted) return;
-    const { visible } = mapPaths(coast);
     const start = e.start!,
       end = e.end!,
       n = Math.ceil((end - start) / 120000);
@@ -367,15 +361,7 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
     }
     function overlay(line: [number, number, boolean][]) {
       const { pixelsX: w, pixelsY: h, zoom } = view;
-      view.paint(ctx, (bounds) => {
-        ctx.lineWidth = 1 / (w * zoom);
-        ctx.strokeStyle = "#ffffffbc";
-        ctx.fillStyle = "#1425382b";
-        for (const { path } of visible(bounds)) {
-          ctx.fill(path, "evenodd");
-          ctx.stroke(path);
-        }
-      });
+      paintCoast(ctx, view, visible);
       if (line.length) {
         ctx.lineWidth = 1.2 * view.ratio;
         for (const shift of [-w * zoom, 0, w * zoom]) {
@@ -394,16 +380,7 @@ export function eclipseMap(root: HTMLElement, e: EventRow, site?: Site) {
         }
       }
       if (!canvas.dataset.preview) canvas.dataset.drawn = String(view.revision);
-      if (site) {
-        const { x, y } = view.locate(site);
-        ctx.beginPath();
-        ctx.arc(x * w, y * h, 5 * view.ratio, 0, Math.PI * 2);
-        ctx.fillStyle = "#1749b2";
-        ctx.fill();
-        ctx.lineWidth = 2 * view.ratio;
-        ctx.strokeStyle = "white";
-        ctx.stroke();
-      }
+      if (site) marker(ctx, view, site);
     }
   }
   mount().catch(() => {

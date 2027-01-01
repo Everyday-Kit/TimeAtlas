@@ -48,8 +48,17 @@ with sync_playwright() as pw:
             play.click()
             assert int(chart.get_attribute('aria-valuenow'))>int(old)+60000
             assert p.eval_on_selector('#events-body','e=>e.scrollWidth<=e.clientWidth+1')
+            if kind in ('lunar','supermoon','elongation'):
+                view.locator('.astro-tabs button').nth(2).click()
+                view.locator('svg[role=img] circle').first.wait_for()
+                assert view.locator('.view-output').inner_text()
             toggle.click()
             assert not chart.count()
+        pick_option(p.locator('#events-filter'),'season')
+        toggle.click()
+        view.locator('canvas[data-drawn]').wait_for()
+        view.locator('.map-tools button').first.click()
+        assert p.eval_on_selector('#events-body','e=>e.scrollWidth<=e.clientWidth+1')
         p.keyboard.press("Escape")
         p.wait_for_timeout(100)
         assert not p.workers and not errors,errors

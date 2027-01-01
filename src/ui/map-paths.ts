@@ -30,3 +30,47 @@ export function mapPaths(bytes: Uint8Array) {
   }
   return { names, hit, visible };
 }
+
+import type { Site } from "../domain/types";
+export async function coastlines(signal: AbortSignal) {
+  const response = await fetch(
+    "./coast.bin?v=" + import.meta.env.VITE_VERSION,
+    { signal },
+  );
+  if (!response.ok) throw Error();
+  const coast = new Uint8Array(await response.arrayBuffer());
+  return mapPaths(coast).visible;
+}
+export function paintCoast(
+  ctx: CanvasRenderingContext2D,
+  view: Viewport,
+  visible: ReturnType<typeof mapPaths>["visible"],
+) {
+  const { pixelsX: w, zoom } = view;
+  view.paint(ctx, (bounds) => {
+    ctx.lineWidth = 1 / (w * zoom);
+    ctx.strokeStyle = "#ffffffbc";
+    ctx.fillStyle = "#1425382b";
+    for (const { path } of visible(bounds)) {
+      ctx.fill(path, "evenodd");
+      ctx.stroke(path);
+    }
+  });
+}
+export function marker(
+  ctx: CanvasRenderingContext2D,
+  view: Viewport,
+  site: Site,
+  color = "#1749b2",
+) {
+  const { pixelsX: w, pixelsY: h } = view;
+
+  const { x, y } = view.locate(site);
+  ctx.beginPath();
+  ctx.arc(x * w, y * h, 5 * view.ratio, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = 2 * view.ratio;
+  ctx.strokeStyle = "white";
+  ctx.stroke();
+}

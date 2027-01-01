@@ -10,6 +10,20 @@ const files = readdirSync(dir, { recursive: true })
   .sort();
 const read = (p) => readFileSync(dir + p, "utf8"),
   write = (p, s) => writeFileSync(dir + p, s);
+// Keep archival art unchanged. Cards and exports now compute the moving
+// sky independently and only consume stars plus the outline and mask.
+for (const file of files.filter((p) => /^art\/.*\.json$/.test(p))) {
+  const bundle = JSON.parse(read(file));
+  for (const art of Object.values(bundle)) {
+    delete art.terrain;
+    art.sky = { stars: art.sky.stars };
+    for (const key of ["path", "detailPath", "maskPath"]) {
+      // A command letter or sign already separates SVG path tokens.
+      if (art[key]) art[key] = art[key].replace(/ +(?=[a-zA-Z-])/g, "");
+    }
+  }
+  write(file, JSON.stringify(bundle));
+}
 const suffix = "?v=" + version;
 const manifest = JSON.parse(read("manifest.webmanifest"));
 for (const icon of manifest.icons) icon.src += suffix;
