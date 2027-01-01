@@ -1,4 +1,3 @@
-import type { Site } from "./types";
 import { event, type EventRow } from "./events-model";
 const day = 86400000;
 export function* planets(rows: EventRow[], from: number, until: number) {
@@ -66,16 +65,3 @@ export const showers = {
   PER: [8, 13, 7, 17, 8, 24, 48, 58],
   GEM: [12, 14, 12, 4, 12, 20, 112, 33],
 } as const;
-export function skyContext(site: Site, ms: number) {
-  const time = new Date(ms),
-    o = new Astronomy.Observer(site.lat, site.lon, 0);
-  const altitude = (body: string) => {
-    const eq = Astronomy.Equator(body, time, o, true, true);
-    return Astronomy.Horizon(time, o, eq.ra, eq.dec).altitude;
-  };
-  return {
-    altitude,
-    radiant: (ra: number, dec: number) =>
-      Astronomy.Horizon(time, o, ra / 15, dec).altitude,
-  };
-}

@@ -16,6 +16,7 @@ export function eclipseDetails(
   e: EventRow,
   stamp: (ms: number) => string,
   site?: Site,
+  mapRoot=root,
 ) {
   const v = e.local!;
   const status = {
@@ -41,12 +42,6 @@ export function eclipseDetails(
   const year = new Date(e.peak).getUTCFullYear();
   const path = e.type === "solar" && year >= 2023 && year <= 2028;
   if (e.type === "solar") {
-    p(
-      t(
-        "Always use a certified solar viewer (ISO 12312-2). Never look through unfiltered optics or use this estimate to remove protection.",
-        "全程使用符合 ISO 12312-2 的日食观测镜。严禁通过未装专用滤镜的光学设备观日，切勿依此预测摘下防护。",
-      ),
-    );
     if (v.status === "uncertain")
       p(
         t(
@@ -113,7 +108,7 @@ export function eclipseDetails(
     ),
   );
   const panel = el("div");
-  root.append(panel);
+  mapRoot.append(panel);
   const controller = new AbortController();
   let dispose: (() => void) | undefined;
   if (e.type === "lunar") {

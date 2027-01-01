@@ -1,4 +1,4 @@
-import { showers, skyContext } from "../domain/events-planets";
+import { showers } from "../domain/events-planets";
 import { fromWall } from "../domain/engine";
 import { event, type EventRow } from "../domain/events";
 import type { Clock } from "../domain/types";
@@ -57,8 +57,7 @@ export function typical(year: number, city: Clock) {
 export function context(
   root: HTMLElement,
   e: EventRow,
-  city: Clock,
-  stamp: (ms: number) => string,
+
 ) {
   const p = (s: string) => root.append(el("p", s));
   if (e.type === "meteor") {
@@ -91,54 +90,4 @@ export function context(
     if (e.angle)
       p(t("Angular Separation", "角距") + " ≈ " + e.angle.toFixed(2) + "°");
   }
-  if (city.type !== "city") {
-    p(
-      t(
-        "No geographic coordinates for local estimates.",
-        "缺少地理坐标，无法估计当地观测条件。",
-      ),
-    );
-    return;
-  }
-  const { altitude, radiant } = skyContext(city, e.peak);
-  const sun = altitude("Sun"),
-    degrees = (v: number) => Math.round(v) + "°";
-  const twilight =
-    sun >= 0
-      ? t("Daylight", "白昼")
-      : sun >= -6
-        ? t("Civil Twilight", "民用晨昏")
-        : sun >= -12
-          ? t("Nautical Twilight", "航海晨昏")
-          : sun >= -18
-            ? t("Astronomical Twilight", "天文晨昏")
-            : t("Dark Sky", "天文夜");
-  if (e.type === "meteor") {
-    const [, , , , , , ra, dec] = showers[e.subtype as Shower];
-    p(t("Observing Sample · ", "观测样本 · ") + stamp(e.peak));
-    p(
-      t("Radiant Altitude", "辐射点高度") +
-        " " +
-        degrees(radiant(ra, dec)) +
-        " · " +
-        t("Moon", "月亮") +
-        " " +
-        degrees(altitude("Moon")) +
-        " · " +
-        t("Illuminated", "照明比例") +
-        " " +
-        Math.round(
-          100 * Astronomy.Illumination("Moon", new Date(e.peak)).phase_fraction,
-        ) +
-        "%",
-    );
-  } else
-    p(
-      e.subtype
-        .split("-")
-        .map((b) => body(b) + " " + degrees(altitude(b)))
-        .join(" · "),
-    );
-  p(t("Solar Altitude", "太阳高度") + " " + degrees(sun) + " · " + twilight);
-  p(t("Geometric estimates at sea level.", "按海平面几何高度估算。"));
 }

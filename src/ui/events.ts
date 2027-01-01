@@ -1,6 +1,6 @@
-import { typical, planetTitle, context } from "./events-planets";
-import { eclipseDetails, solarName } from "./events-eclipse";
-import { $, t, zh } from "./dom";
+import { typical, planetTitle } from "./events-planets";
+import { solarName } from "./events-eclipse";
+import { t, zh } from "./dom";
 import { el, button } from "./elements";
 import { showDialogStatus } from "./dialogs";
 import { dropdown } from "./dropdown";
@@ -155,92 +155,23 @@ export function openEvents(
       : stamp(e.peak, utc);
   }
   function details(e: EventRow) {
-    const heading = el("h3", title(e));
-    heading.tabIndex = -1;
-    const diff = Math.round((e.peak - reference) / 60000);
-    if (e.type === "meteor") list.append(heading, el("p", when(e)));
-    else
-      list.append(
-        heading,
-        el(
-          "p",
-          (e.local ? t("Global Maximum · ", "全球食甚 · ") : "") + when(e),
-        ),
-        el("p", when(e, true), "event-reference"),
-        el(
-          "p",
-          t("From reference", "相对参考时刻") +
-            " " +
-            (diff >= 0 ? "+" : "−") +
-            (e.precision === "hour"
-              ? "≈ " + Math.round(Math.abs(diff) / 60) + t("h", "时")
-              : Math.floor(Math.abs(diff) / 60) +
-                t("h", "时") +
-                String(Math.abs(diff) % 60).padStart(2, "0") +
-                t("m", "分")),
-        ),
-      );
-    if (e.type === "lunar" || e.type === "solar")
-      clean = eclipseDetails(
-        list,
-        e,
-        stamp,
-        city.type === "city" ? city : undefined,
-      );
-    else if (planetTitle(e)) context(list, e, city, stamp);
-    else
-      list.append(
-        el(
-          "p",
-          t(
-            "Global instant. Local visibility does not apply.",
-            "全球同一时刻，无需判断当地可见性。",
-          ),
-        ),
-      );
-    if (e.type === "phase")
-      list.append(
-        el(
-          "p",
-          t(
-            "Instant of the geocentric phase, independent of the Moon’s current illumination.",
-            "地心月相达到指定角度的时刻，与当前月面照明比例不同。",
-          ),
-        ),
-      );
-    if (e.distance)
-      list.append(
-        el(
-          "p",
-          Math.round(e.distance) +
-            " km · " +
-            t(
-              "We use a round cutoff near perigee, full Moon at or within 360,000 km center to center. This convention is unofficial and does not guarantee a visible size difference.",
-              "以接近近地点的整数距离为界，满月时地月中心距离不超过 360,000 公里称为超级月亮。此定义并非官方标准，肉眼未必看出大小差异。",
-            ),
-        ),
-      );
-    list.append(el("p", e.source + " · " + e.coverage, "event-reference"));
-    if (e.local?.peak !== undefined && !p.lockedShare) {
-      list.append(
-        button(t("Use Local Maximum", "使用当地食甚"), () => {
-          p.selectTime(e.local!.peak!);
-          $("events-dialog").close();
-        }),
-      );
+    const heading=el("h3", "", "observation-heading");
+    heading.tabIndex=-1;
+    const about=button(t("About","了解"),()=>openEventEducation(e,title(e),about,signal,()=>heading.focus({preventScroll:true})));
+    heading.append(eventIcon(e),el("span",title(e)),about);
+    const panel=el("div","","observation");
+    list.append(heading,panel);
+    const controller=new AbortController();
+    clean=()=>controller.abort();
+    function start(){
+      showDialogStatus(panel);
+      import("./observation").then(({observe})=>{
+        if(!controller.signal.aborted)observe(panel,e,city,p,reference,stamp,when,controller.signal);
+      }).catch(()=>{
+        if(!controller.signal.aborted)panel.replaceChildren(button(t("Loading Failed · Retry","加载失败 · 重试"),start));
+      });
     }
-    if (!p.lockedShare && e.type !== "meteor")
-      list.append(
-        button(
-          e.type === "solar"
-            ? t("Use Global Maximum", "使用全球食甚")
-            : t("Use Time", "使用此时间"),
-          () => {
-            p.selectTime(e.peak);
-            $("events-dialog").close();
-          },
-        ),
-      );
+    start();
   }
   function render() {
     clean();

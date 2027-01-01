@@ -1,0 +1,312 @@
+import { $, t, svg } from "./dom";
+import { el, button } from "./elements";
+import { eyeIcon } from "./event-icon";
+import { eclipseDetails } from "./events-eclipse";
+import { context, planetTitle } from "./events-planets";
+import { locate, type Fix } from "../services/observation-location";
+import { atSite, slices } from "../services/observation";
+import { sample, type Sample } from "../domain/observation-sky";
+import { showDialogStatus } from "./dialogs";
+import type { EventRow } from "../domain/events-model";
+import type { Clock } from "../domain/types";
+import type { Ports } from "./ports";
+
+const paths = {
+  time: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2",
+  altitude: "M3 19h18M5 16 17 4M10 4h7v7",
+  azimuth: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M16 8l-2 6-6 2 2-6z",
+  sky: "M3 18h18M7 15a5 5 0 0 1 10 0M12 4v3M3 8l2 2M21 8l-2 2",
+  location:
+    "M19 10Q19 15 12 22Q5 15 5 10a7 7 0 1 1 14 0M14 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+};
+function icon(key: keyof typeof paths) {
+  const node = eyeIcon();
+  node.replaceChildren(svg("path", { d: paths[key] }));
+  return node;
+}
+function line(key: keyof typeof paths, label: string, value: string) {
+  const row = el("div", "", "obs-line");
+  row.append(icon(key), el("strong", label), el("span", value));
+  return row;
+}
+function degrees(v: number) {
+  return v.toFixed(1) + "°";
+}
+function direction({
+  altitude,
+  azimuth,
+}: Pick<Sample, "altitude" | "azimuth">) {
+  if (Math.abs(altitude) > 89.99) return "—";
+  return (
+    degrees(azimuth) +
+    " " +
+    t("N NE E SE S SW W NW", "北 东北 东 东南 南 西南 西 西北").split(" ")[
+      Math.round(azimuth / 45) % 8
+    ]
+  );
+}
+function quantities(root: HTMLElement, s: Sample, e: EventRow) {
+  const name =
+    e.type === "meteor"
+      ? t("Radiant · ", "辐射点 · ")
+      : s.second
+        ? t("Venus · ", "金星 · ")
+        : "";
+  root.append(
+    line("altitude", name + t("Altitude", "高度"), degrees(s.altitude)),
+    line("azimuth", t("Azimuth", "方位角"), direction(s)),
+  );
+  if (s.second)
+    root.append(
+      line(
+        "azimuth",
+        t("Jupiter · Altitude / Azimuth", "木星 · 高度 / 方位角"),
+        degrees(s.second.altitude) + " / " + direction(s.second),
+      ),
+    );
+  if (e.type !== "solar")
+    root.append(line("sky", t("Solar Altitude", "太阳高度"), degrees(s.sun)));
+  if (s.moon !== undefined)
+    root.append(
+      line(
+        "sky",
+        t("Moon · Altitude / Illumination", "月亮 · 高度 / 照明比例"),
+        degrees(s.moon) + " / " + Math.round(100 * s.light!) + "%",
+      ),
+    );
+}
+
+export function observe(
+  root: HTMLElement,
+  row: EventRow,
+  city: Clock,
+  p: Pick<Ports, "name" | "selectTime" | "lockedShare">,
+  reference: number,
+  stamp: (at: number) => string,
+  when: (e: EventRow, utc?: boolean) => string,
+  signal: AbortSignal,
+) {
+  const basis = el("div"),
+    result = el("div"),
+    location = el("div", "", "obs-location"),
+    feedback = el("div", "", "event-reference");
+  feedback.setAttribute("role", "status");
+  const notice = el(
+    "strong",
+    t(
+      "Allow Precise Location for More Accurate Local Observing Estimates.",
+      "要获得你实际所在地更准确的观测结果，请授权精确地理定位。",
+    ),
+  );
+  const find = button(t("Locate", "定位"), request);
+  find.prepend(icon("location"));
+  const use = button(t("Use Current Location", "使用当前位置"), () => {
+    if (fix && Date.now() < fix.expires) {
+      device = true;
+      refresh();
+      reset.focus();
+    }
+  });
+  const reset = button(t("Use Selected Clock", "使用所选时钟"), () => {
+    clear();
+    refresh();
+    find.focus();
+  });
+  function controls() {
+    location.replaceChildren();
+    if (!device) location.append(notice);
+    location.append(feedback, device ? reset : find);
+    if (fix && !device) location.append(use);
+  }
+  let fix: Fix | undefined,
+    device = false,
+    stop = () => {},
+    dispose = () => {},
+    cancel = () => {};
+  function clear() {
+    stop();
+    fix = undefined;
+    device = false;
+    feedback.textContent = "";
+    find.disabled = false;
+  }
+  function request() {
+    clear();
+    controls();
+    find.disabled = true;
+    feedback.textContent = t("Locating…", "正在定位…");
+    stop = locate((value) => {
+      find.disabled = false;
+      if (typeof value === "string") {
+        const fallback = device;
+        clear();
+        feedback.textContent = {
+          unavailable: t(
+            "Location unavailable. A fresh fix may need device services.",
+            "定位不可用，获取新位置可能需要系统定位服务。",
+          ),
+          stale: t("Location expired.", "定位已过期。"),
+          timeout: t("Location timed out.", "定位超时。"),
+          insecure: t(
+            "Location requires a secure connection.",
+            "定位需要安全连接。",
+          ),
+          denied: t("Location denied.", "定位权限被拒绝。"),
+          revoked: t(
+            "Location permission changed. Position discarded.",
+            "定位权限已变更，已清除位置。",
+          ),
+        }[value];
+        if (fallback) refresh();
+        else controls();
+      } else {
+        fix = value;
+        feedback.textContent =
+          t("Device radius ≈ ", "设备定位半径约 ") +
+          Math.ceil(value.accuracy) +
+          " m" +
+          (value.accuracy > 100 ? t(" · Approximate", " · 粗略定位") : "");
+        controls();
+      }
+    });
+  }
+  root.replaceChildren(basis, location, result);
+  if (row.type === "solar")
+    root.prepend(
+      el(
+        "strong",
+        t(
+          "Use ISO 12312-2 solar viewers throughout. Never use ordinary sunglasses or unfiltered optics. Never remove protection based on app timing.",
+          "全程使用符合 ISO 12312-2 的日食观测镜。普通太阳镜无效，严禁使用未装专用太阳滤镜的光学设备，切勿依据应用计时摘下防护。",
+        ),
+        "event-education-safety",
+      ),
+    );
+  const catalog =
+    city.type === "city" ? { lat: city.lat, lon: city.lon } : undefined;
+  function refresh() {
+    cancel();
+    dispose();
+    controls();
+    const site = device ? fix : catalog;
+    basis.replaceChildren(
+      line(
+        "location",
+        device
+          ? t("Device Estimate", "设备位置估算")
+          : catalog
+            ? t("City Estimate", "城市坐标估算")
+            : t("No Map Position", "时钟无地理坐标"),
+        t("Display Clock · ", "显示时钟 · ") +
+          p.name(city) +
+          " · " +
+          (city.fixedOffset === undefined ? city.zone : stamp(row.peak)),
+      ),
+    );
+    showDialogStatus(result, "calculating");
+    cancel = slices(atSite(row, device ? site : undefined), (e) => {
+      if (e instanceof Error) {
+        result.replaceChildren(
+          button(t("Calculation Failed · Retry", "计算失败 · 重试"), refresh),
+        );
+        return;
+      }
+      const summary = el("div", "", "obs-summary"),
+        actions = el("div", "", "atlas-actions"),
+        list = el("details"),
+        map = el("div");
+      list.append(el("summary", t("Calculation and Sources", "计算与来源")));
+      result.replaceChildren(summary, actions, list, map);
+      summary.append(
+        line(
+          "time",
+          e.type === "meteor"
+            ? t("Typical Date", "典型日期")
+            : e.local
+              ? t("Global Maximum", "全球食甚")
+              : t("Event Time", "天象时刻"),
+          when(e),
+        ),
+      );
+      if (site && e.type !== "season")
+        quantities(summary, sample(e, site, e.peak), e);
+      function action(text: string, at: number) {
+        if (p.lockedShare) return;
+        const b = button(text, () => {
+          p.selectTime(at);
+          $("events-dialog").close();
+        });
+        b.prepend(icon("time"));
+        b.classList.add("obs-use");
+        actions.append(b);
+      }
+      if (e.local?.peak !== undefined)
+        action(t("Use Local Maximum", "使用当地食甚"), e.local.peak);
+      if (e.type !== "meteor")
+        action(
+          e.local
+            ? t("Use Global Maximum", "使用全球食甚")
+            : t("Use Event Time", "使用天象时间"),
+          e.peak,
+        );
+      const diff = Math.round((e.peak - reference) / 60000);
+      if (e.type === "meteor") list.append(el("p", when(e)));
+      else
+        list.append(
+          el(
+            "p",
+            (e.local ? t("Global Maximum · ", "全球食甚 · ") : "") + when(e),
+          ),
+          el("p", when(e, true), "event-reference"),
+          el(
+            "p",
+            t("From reference", "相对参考时刻") +
+              " " +
+              (diff >= 0 ? "+" : "−") +
+              (e.precision === "hour"
+                ? "≈ " + Math.round(Math.abs(diff) / 60) + t("h", "时")
+                : Math.floor(Math.abs(diff) / 60) +
+                  t("h", "时") +
+                  String(Math.abs(diff) % 60).padStart(2, "0") +
+                  t("m", "分")),
+          ),
+        );
+      if (e.type === "lunar" || e.type === "solar")
+        dispose = eclipseDetails(list, e, stamp, site, map);
+      else if (planetTitle(e)) context(list, e);
+      if (e.type === "phase")
+        list.append(
+          el(
+            "p",
+            t(
+              "Instant of the geocentric phase, independent of the Moon’s current illumination.",
+              "地心月相达到指定角度的时刻，与当前月面照明比例不同。",
+            ),
+          ),
+        );
+      if (e.distance)
+        list.append(
+          el(
+            "p",
+            Math.round(e.distance) +
+              " km · " +
+              t(
+                "We use a round cutoff near perigee, full Moon at or within 360,000 km center to center. This convention is unofficial and does not guarantee a visible size difference.",
+                "以接近近地点的整数距离为界，满月时地月中心距离不超过 360,000 公里称为超级月亮。此定义并非官方标准，肉眼未必看出大小差异。",
+              ),
+          ),
+        );
+      list.append(el("p", e.source + " · " + e.coverage, "event-reference"));
+    });
+  }
+  signal.addEventListener(
+    "abort",
+    () => {
+      clear();
+      cancel();
+      dispose();
+    },
+    { once: true },
+  );
+  refresh();
+}
