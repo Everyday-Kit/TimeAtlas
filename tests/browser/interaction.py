@@ -245,6 +245,9 @@ with sync_playwright() as pw:
   assert not guide.evaluate('e=>e.open')
   click('share')
   assert p.input_value('#share-url')==url
+  expect(p.locator('#share-url')).to_have_css('font-size','14px')
+  assert p.locator('#share-url').bounding_box()['height']>=34
+  expect(p.locator('#share-dialog .atlas-dialog-header h2')).to_have_css('font-size','18px')
   def verify_qr_download():
    actions=p.locator('#share-dialog .atlas-share-actions .atlas-btn:visible')
    widths=[b.bounding_box()['width'] for b in actions.all()]
@@ -260,7 +263,7 @@ with sync_playwright() as pw:
    assert (int.from_bytes(data[16:20],'big'),int.from_bytes(data[20:24],'big'))==(1024,1024)
   verify_qr_download()
   assert not p.locator('#share-png-layout').is_visible()
-  assert p.locator('#share-close').bounding_box()['height']==40
+  assert p.locator('#share-close').bounding_box()['height']==34
   p.locator('#share-kind input[value=group]').check()
   assert p.input_value('#share-url').startswith(url+'?s=1.')
   verify_qr_download()
@@ -300,7 +303,7 @@ with sync_playwright() as pw:
   click('share-close')
   click('settings')
   assert p.evaluate("document.activeElement.tagName==='H2' && document.documentElement.classList.contains('atlas-modal-open')")
-  assert p.locator('#settings-close').bounding_box()['height']==40
+  assert p.locator('#settings-close').bounding_box()['height']==34
   for language in ('en','zh-CN'):
    if p.evaluate('document.documentElement.lang') != language:click('lang')
    for width in (320,390,430,1280):

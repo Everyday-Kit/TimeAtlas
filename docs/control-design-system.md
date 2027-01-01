@@ -1,0 +1,24 @@
+# Control Design System
+
+This specification covers dialogs, ordinary form fields, functional panels, and independent toolbars. City-card visuals and their click/swipe targets are deliberately excluded.
+
+## Geometry and typography (CSS px)
+
+| Role | Minimum height | Font size / weight | Radius | Icon |
+|---|---:|---|---:|---:|
+| Compact button | 28 | 12 / 600 | 8 | 16 |
+| Normal button | 34 | 13 / 600 | 8 | 17 |
+| Main toolbar | 40 | 13 / 600 | 10 | 20 |
+| Dialog footer | 34 | 13 / 600 | 8 | 17 |
+| Ordinary field / dropdown / time / date | 34 | 14 / 400 | 8 | 17 |
+| Compact dropdown | 28 | 13 / 500 | 8 | 16 |
+
+Use the semantic CSS tokens in `src/styles/atlas/base.css`. Field line-height is 1.25, field horizontal inset 8px. Normal buttons use 8px horizontal padding, compact buttons 6px and footer buttons 10px; equal-width date-picker footer buttons retain their existing geometry. Buttons and fields on one row should align; allow wrapping/growth for long translations. Icon-only ordinary actions use square targets. Preserve responsive toolbar sizes 34 and 28, and any necessary space-constrained exceptions. Dropdown option selection may use stronger weight. Multi-line fields grow with content; sliders, calendar day grids, card surfaces, map pins and content links have their own interaction geometry.
+
+## Dialog heading
+
+Use shared `.atlas-dialog-header`, 18px/600 title, line-height 1.25, 8px vertical padding, 28px square close button with 16px icon. Minimum single-line height 45px including separator; never set a fixed header height. Keep fixed header/footer and independent body scrolling. Align with body horizontal inset; narrow/feature-specific content spacing may differ.
+
+## Implementation and verification
+
+Do not introduce a new control size solely for one screen. Use shared SVG paths, semantic size tokens, accessible labels, and focus/disabled states. Preserve the inline-time hit area contract in [Inline Time Editor Models](inline-time-editor-models.md). Use browser-computed styles to verify paired fields, dialog footer/header, square buttons, and content overflow at 320, 360, 390, 430, 768 and 1280px in both languages. Check dark/light themes, keyboard and first offline use. 14px native text input is the chosen visual standard; test iOS Safari focus zoom explicitly, because disabling pinch zoom does not guarantee focus zoom is disabled. Do not claim device validation without executing it.

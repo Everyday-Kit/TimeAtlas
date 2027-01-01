@@ -1,5 +1,5 @@
 #date-body {
-  padding: 14px;
+  padding: 14px var(--dialog-inline-inset);
 }
 .atlas-picker {
   min-width: 0;
@@ -16,7 +16,7 @@
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
   padding: 2px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--line);
@@ -35,7 +35,7 @@
   width: 100%;
   grid-template-columns: 1fr auto;
   gap: 4px;
-  padding-inline: 8px;
+  padding-inline: var(--field-inline-inset);
   font-size: var(--field-font-size);
   font-weight: var(--field-font-weight);
   line-height: var(--field-line-height);
@@ -105,7 +105,7 @@
   font-weight: 700;
 }
 .atlas-picker button:disabled {
-  opacity: 0.45;
+  opacity: var(--control-disabled-opacity);
   cursor: default;
 }
 @media (hover: hover) {
@@ -135,7 +135,7 @@
   box-sizing: border-box;
   min-height: var(--button-height-normal);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   background: var(--paper);
   font-size: var(--field-font-size);
   font-weight: var(--field-font-weight);

@@ -21,7 +21,7 @@
   appearance: none;
   display: block;
   width: 100%;
-  height: 34px;
+  height: var(--button-height-normal);
   padding: 0;
   margin: 5px 0 0;
   background: transparent;
@@ -108,7 +108,7 @@
 }
 .atlas-meeting-quick {
   display: grid;
-  grid-template-columns: repeat(8, minmax(32px, 1fr));
+  grid-template-columns: repeat(8, minmax(36px, 1fr));
   gap: 3px;
   margin: 6px 0 2px;
   overflow-x: auto;
@@ -120,11 +120,11 @@
   min-width: 0;
   height: var(--button-height-small);
   min-height: var(--button-height-small);
-  font-size: 10px;
+  font-size: var(--button-font-size-small);
   letter-spacing: -0.025em;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  border-radius: 7px;
+  border-radius: var(--control-radius);
 }
 /* Keep every meeting row at a stable height while the slider moves. */
 .atlas-meeting-graph-head {

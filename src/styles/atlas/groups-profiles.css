@@ -77,12 +77,13 @@ textarea,
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--control-radius);
 }
 .atlas-group-bar .atlas-btn {
   min-height: var(--button-height-small);
-  font-size: 12px;
-  padding: 2px 10px;
+  font-size: var(--field-compact-font-size);
+  font-weight: var(--field-compact-font-weight);
+  padding: 2px var(--control-padding-normal);
 }
 .atlas-group-label {
   flex: none;

@@ -159,9 +159,9 @@
   inset-inline-end: 0;
   top: 10px;
   min-height: var(--button-height-small);
-  padding: 3px 8px;
+  padding: 3px var(--control-padding-small);
   color: var(--event-heading);
-  font-size: 12px;
+  font-size: var(--button-font-size-small);
 }
 #event-education-dialog {
   width: min(520px, calc(100% - 20px));
@@ -243,7 +243,7 @@
 .observation-heading .atlas-btn,
 .observation .atlas-btn {
   white-space: normal;
-  font-size: 13px;
+  font-size: var(--button-font-size);
   max-width: 100%;
 }
 .observation {

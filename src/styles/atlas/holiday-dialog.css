@@ -68,8 +68,9 @@
   padding: 2px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  font-size: 11px;
-  font-weight: 600;
+  box-sizing: border-box;
+  font-size: var(--button-font-size-small);
+  font-weight: var(--button-font-weight);
 }
 #profile-dialog .atlas-weekdays input:checked + span {
   background: var(--button-fill-primary);
@@ -122,6 +123,8 @@
 }
 .city-year button:not(.atlas-drop) {
   font: inherit;
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
   min-height: var(--button-height-normal);
   padding: 4px 8px;
 }
@@ -171,7 +174,8 @@
 .holiday-tools .atlas-btn,
 .holiday-row .atlas-btn {
   min-height: var(--button-height-small);
-  padding: 3px 5px;
+  font-size: var(--button-font-size-small);
+  padding: 3px var(--control-padding-small);
 }
 .holiday-row .holiday-jump,
 .holiday-info .next-holiday {

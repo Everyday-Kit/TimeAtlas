@@ -85,13 +85,10 @@
     gap: 4px;
   }
   .atlas-dock-head #dock-date {
-    font-size: 10px;
+    font-size: var(--button-font-size-small);
     max-width: 42%;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .atlas-dock-head #dock-toggle {
-    width: 28px;
   }
 }
 @media (max-width: 360px) {
@@ -152,7 +149,7 @@
     gap: 4px;
   }
   .atlas-dock-head #dock-date {
-    font-size: 11px;
+    font-size: var(--button-font-size-small);
     padding-inline: 5px;
   }
   .atlas-dock-collapsed #dock-date {

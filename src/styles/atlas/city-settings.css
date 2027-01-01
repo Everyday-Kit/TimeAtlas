@@ -16,8 +16,8 @@
   height: auto;
   padding: 2px;
   box-sizing: border-box;
-  font-size: 12px;
-  line-height: 1.2;
+  font-size: var(--button-font-size-small);
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 @media (max-width: 360px) {
@@ -78,7 +78,7 @@
   flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 12px 20px;
+  padding: 12px var(--dialog-inline-inset);
   gap: 10px;
 }
 #city-dialog #home-source {
@@ -125,7 +125,7 @@
   #profile-dialog .atlas-fixed-footer,
   #settings-dialog .atlas-fixed-footer,
   #city-dialog .atlas-fixed-footer {
-    padding-inline: 14px;
+    padding-inline: var(--dialog-inline-inset);
   }
 }
 

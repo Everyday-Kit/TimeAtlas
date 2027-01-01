@@ -25,10 +25,6 @@
   .atlas-actions {
     width: 100%;
   }
-  .atlas-actions .atlas-button-icon {
-    width: 20px;
-    height: 20px;
-  }
   .atlas-actions .atlas-btn > span {
     position: absolute;
     width: 1px;
@@ -41,6 +37,7 @@
 /* Pack equal square buttons from the left; unused width stays empty. */
 .atlas-actions {
   --toolbar-size: var(--button-height-toolbar);
+  --toolbar-icon-size: var(--control-icon-toolbar);
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
@@ -52,16 +49,23 @@
   min-height: var(--toolbar-size);
   min-width: 0;
   padding: 0;
+  border-radius: var(--toolbar-radius);
+}
+.atlas-actions .atlas-button-icon {
+  width: var(--toolbar-icon-size);
+  height: var(--toolbar-icon-size);
 }
 @media (max-width: 460px) {
   .atlas-actions {
     --toolbar-size: var(--button-height-normal);
+    --toolbar-icon-size: var(--control-icon-normal);
     gap: 5px;
   }
 }
 @media (max-width: 365px) {
   .atlas-actions {
     --toolbar-size: var(--button-height-small);
+    --toolbar-icon-size: var(--control-icon-small);
     gap: 4px;
   }
 }

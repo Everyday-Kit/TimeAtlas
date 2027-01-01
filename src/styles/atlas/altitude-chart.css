@@ -222,7 +222,7 @@
   box-sizing: border-box;
   min-height: var(--button-height-normal);
   padding: 4px 10px;
-  font-size: 13px;
+  font-size: var(--button-font-size);
 }
 
 /* Keep the chart in flow; calculation status overlays its fixed plot area. */
@@ -312,4 +312,4 @@
   margin: 4px 0 8px;
 }
 
-.annual-legend .atlas-btn { min-height: var(--button-height-small); padding: 3px 7px; font-size: 12px; }
+.annual-legend .atlas-btn { min-height: var(--button-height-small); padding: 3px var(--control-padding-small); font-size: var(--button-font-size-small); }

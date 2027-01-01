@@ -91,6 +91,12 @@ with sync_playwright() as pw:
         assert len(boxes) == 3
         assert len({(b["width"], b["height"], b["y"]) for b in boxes}) == 1
         assert boxes[-1]["height"] == 34
+        header = dialog.locator(".atlas-dialog-header")
+        expect(header.locator("h2")).to_have_css("font-size", "18px")
+        expect(header.locator("h2")).to_have_css("font-weight", "600")
+        assert header.bounding_box()["height"] >= 45
+        close_box = header.locator(".atlas-dialog-x").bounding_box()
+        assert close_box["width"] == close_box["height"] == 28
         assert dialog.locator(".picker-actions").evaluate("""e => {
             const r=e.getBoundingClientRect(), f=e.parentElement.getBoundingClientRect();
             const style=getComputedStyle(e.parentElement);
@@ -273,8 +279,8 @@ with sync_playwright() as pw:
                 const digits=[...e.querySelectorAll(".inline-time input,.inline-time strong")];
                 const values=[...e.querySelectorAll(".atlas-time-pair .drop-caption")];
                 const ref=getComputedStyle(digits[0]);
-                const same=n=>{const s=getComputedStyle(n);return s.fontSize==="16px" &&
-                    s.fontWeight==="400" && s.lineHeight==="20px" && s.fontFamily===ref.fontFamily &&
+                const same=n=>{const s=getComputedStyle(n);return s.fontSize==="14px" &&
+                    s.fontWeight==="400" && s.lineHeight==="17.5px" && s.fontFamily===ref.fontFamily &&
                     s.fontVariantNumeric==="tabular-nums";};
                 return values.length===2 && [...digits,...values].every(same) &&
                     [...e.querySelectorAll(".inline-time,.atlas-time-pair .atlas-drop")].every(n=>n.getBoundingClientRect().height===34);

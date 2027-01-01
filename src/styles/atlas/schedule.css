@@ -41,7 +41,7 @@
   accent-color: var(--brand);
 }
 .inline-time:has(input:disabled) {
-  opacity: 0.55;
+  opacity: var(--control-disabled-opacity);
 }
 .schedule-options [role="status"] {
   display: flex;

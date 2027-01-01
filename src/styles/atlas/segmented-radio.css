@@ -55,7 +55,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: calc(var(--button-height-normal) - 2px);
+  min-height: calc(var(--button-height-normal) - 2px);
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }

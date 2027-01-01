@@ -54,7 +54,7 @@
 #daylight .map-bar .astro-tabs button {
   min-height: var(--button-height-small);
   padding: 2px 1px;
-  font-size: 12px;
+  font-size: var(--button-font-size-small);
 }
 /* Shared map toolbar must be styled even before the world-map chunk is loaded. */
 .map-tools {
@@ -71,7 +71,7 @@
   background: var(--soft);
   color: inherit;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--control-radius);
   cursor: pointer;
   width: var(--button-height-normal);
   height: var(--button-height-normal);
@@ -88,13 +88,13 @@
 }
 .map-tools button svg {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: var(--control-icon-normal);
+  height: var(--control-icon-normal);
   pointer-events: none;
 }
 @media (max-width: 365px) {
   #daylight .map-bar .astro-tabs button {
-    font-size: 10px;
+    font-size: var(--button-font-size-small);
     min-height: var(--button-height-small);
   }
   .map-tools {
@@ -103,6 +103,10 @@
   .map-tools button {
     width: var(--button-height-small);
     height: var(--button-height-small);
+  }
+  .map-tools button svg {
+    width: var(--control-icon-small);
+    height: var(--control-icon-small);
   }
 }
 .offset-key.clock-key {

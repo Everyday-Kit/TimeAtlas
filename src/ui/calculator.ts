@@ -24,6 +24,9 @@ const iconPaths: Record<D.Kind | "chevron", string> = {
   rest: "M20.8 15.2A9.2 9.2 0 1 1 8.8 3.2a9.2 9.2 0 0 0 12 12Z",
   custom: "M14.5 5.5l4 4M4 20l1.5-5.5L16 4q1.5-1.5 3 0l1 1q1.5 1.5 0 3L9.5 18.5Z",
   chevron: "m5 9 7 7 7-7",
+  up: "m6 14 6-6 6 6",
+  down: "m6 10 6 6 6-6",
+  remove: "m6 6 12 12M18 6 6 18",
 };
 function durationIcon(kind: keyof typeof iconPaths) {
   const icon = svg("svg", {
@@ -438,11 +441,16 @@ export function calculator({
         }
         commit();
       }
-      bar.append(
-        button("↑", () => move(-1), t("Move Up", "上移"), i === 0),
-        button("↓", () => move(1), t("Move Down", "下移"), i === n - 1),
-        button("×", () => move(0), t("Remove", "移除"), n <= (ind ? 1 : 2)),
-      );
+      const actions = [
+        [button("", () => move(-1), t("Move Up", "上移"), i === 0), "up"],
+        [button("", () => move(1), t("Move Down", "下移"), i === n - 1), "down"],
+        [button("", () => move(0), t("Remove", "移除"), n <= (ind ? 1 : 2)), "remove"],
+      ] as const;
+      for (const [control, kind] of actions) {
+        control.setAttribute("aria-label", control.title);
+        control.append(durationIcon(kind));
+        bar.append(control);
+      }
       return bar;
     }
     const faults: Record<D.Fault, string> = {

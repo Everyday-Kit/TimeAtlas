@@ -2,6 +2,7 @@
 .atlas-dialog,
 #city-dialog,
 #date-dialog {
+  --dialog-inline-inset: 22px;
   padding: 0;
   overflow: hidden;
   min-width: min(320px, calc(100% - 28px));
@@ -17,8 +18,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px 12px;
+  box-sizing: border-box;
+  min-height: calc(var(--button-height-small) + 2 * var(--dialog-header-padding-block) + 1px);
+  gap: 8px;
+  padding: var(--dialog-header-padding-block) var(--dialog-inline-inset);
   border-bottom: 1px solid var(--line);
   background: var(--paper);
 }
@@ -26,17 +29,24 @@
 #city-dialog .atlas-dialog-header h2 {
   margin: 0;
   min-width: 0;
-  font-size: 22px;
+  font-size: var(--dialog-title-font-size);
+  font-weight: var(--dialog-title-font-weight);
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .atlas-dialog-x {
   display: grid;
   place-items: center;
-  width: var(--button-height-normal);
-  height: var(--button-height-normal);
-  flex: 0 0 var(--button-height-normal);
+  width: var(--button-height-small);
+  height: var(--button-height-small);
+  min-height: var(--button-height-small);
+  flex: 0 0 var(--button-height-small);
   padding: 0;
-  border-radius: 9px;
+  border-radius: var(--control-radius);
+}
+.atlas-dialog-x svg {
+  width: var(--control-icon-small);
+  height: var(--control-icon-small);
 }
 .atlas-dialog-body {
   box-sizing: border-box;
@@ -45,7 +55,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  padding: 0 22px 22px;
+  padding: 0 var(--dialog-inline-inset) 22px;
 }
 #city-dialog .atlas-dialog-body {
   display: flex;
@@ -59,20 +69,15 @@
 }
 
 @media (max-width: 360px) {
-  .atlas-dialog-header {
-    padding: 12px 14px 10px;
+  .atlas-dialog,
+  #city-dialog {
+    --dialog-inline-inset: 16px;
   }
   .atlas-dialog-body {
-    padding: 0 16px 16px;
+    padding-bottom: 16px;
   }
 }
 @media (max-height: 480px) {
-  .atlas-dialog-header {
-    padding: 9px 14px;
-  }
-  .atlas-dialog .atlas-dialog-header h2 {
-    font-size: 19px;
-  }
   .atlas-dialog-body {
     padding-bottom: 14px;
   }
@@ -99,15 +104,15 @@
   min-height: var(--button-height-footer);
   min-width: 88px;
   flex: 0 1 auto;
-  padding: 6px 14px;
-  font-size: 14px;
+  padding: 4px var(--control-padding-wide);
+  font-size: var(--button-font-size);
   white-space: nowrap;
 }
 @media (max-width: 380px) {
   .atlas-dialog .dialog-actions .atlas-btn,
   .atlas-dialog .atlas-fixed-footer .atlas-btn {
     min-width: 76px;
-    padding-inline: 12px;
+    padding-inline: var(--control-padding-wide);
   }
 }
 
@@ -136,6 +141,9 @@
   flex: 1 1 auto;
   padding: 0;
 }
+#date-dialog {
+  --dialog-inline-inset: 14px;
+}
 #date-dialog > .atlas-fixed-footer {
   flex: 0 0 auto;
   margin: 0;
@@ -149,10 +157,10 @@
 }
 #date-dialog .atlas-fixed-footer .atlas-btn {
   min-width: 0;
-  min-height: var(--button-height-normal);
+  min-height: var(--button-height-footer);
   width: clamp(64px, 20vw, 80px);
   padding: 4px;
-  font-size: 13px;
+  font-size: var(--button-font-size);
 }
 #date-dialog .picker-actions {
   margin-inline-start: auto;

@@ -41,7 +41,7 @@
     gap: 4px;
   }
   .atlas-ruler-controls button {
-    font-size: 11px;
+    font-size: var(--button-font-size-small);
   }
 }
 

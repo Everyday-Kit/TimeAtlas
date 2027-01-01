@@ -3,7 +3,6 @@
 .atlas-dock-head #collapsed-play-time { display: grid; place-items: center; padding: 0; width: var(--atlas-dock-control-height); flex: none; }
 .atlas-dock-collapsed .atlas-dock-head { flex-wrap: nowrap; }
 .atlas-dock-collapsed .atlas-dock-head #dock-date { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 390px) { .atlas-dock-head #collapsed-play-time { width: 32px; } }
 
 /* A compact, optional installation guide above the footer. */
 .atlas-install-guide[hidden], #atlas-install-native[hidden] { display: none !important; }

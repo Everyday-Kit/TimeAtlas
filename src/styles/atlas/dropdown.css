@@ -8,7 +8,7 @@
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   min-width: 0;
   min-height: var(--button-height-normal);
   max-width: 100%;
@@ -26,7 +26,7 @@ button.atlas-drop,
   cursor: pointer;
 }
 .atlas-drop:is(:disabled, [aria-disabled="true"]) {
-  opacity: 0.5;
+  opacity: var(--control-disabled-opacity);
   cursor: default;
 }
 .atlas-drop:focus-visible,

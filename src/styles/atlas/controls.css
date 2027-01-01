@@ -3,11 +3,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--control-gap-normal);
 }
 .atlas-button-icon {
-  width: 17px;
-  height: 17px;
+  width: var(--control-icon-normal);
+  height: var(--control-icon-normal);
   flex: none;
   display: block;
 }
@@ -75,10 +75,10 @@
   box-sizing: border-box;
   height: var(--atlas-dock-control-height);
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-  border-radius: 10px;
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  line-height: 1.25;
+  border-radius: var(--control-radius);
 }
 #step {
   font-size: var(--field-compact-font-size);
@@ -91,15 +91,15 @@
 }
 @media (max-width: 700px) {
   #step {
-    font-size: 12px;
+    font-size: var(--button-font-size-small);
     width: 90px;
     --drop-end: 24px;
   }
 }
 @media (max-width: 390px) {
   #step {
-    font-size: 11px;
-    width: 79px;
+    font-size: var(--button-font-size-small);
+    width: 90px;
   }
 }
 .atlas-dock-head .atlas-btn {
@@ -110,7 +110,7 @@
     gap: 8px;
   }
   .atlas-dock-head .atlas-btn {
-    font-size: 12px;
+    font-size: var(--button-font-size-small);
     padding: 0 7px;
   }
 }
@@ -135,7 +135,7 @@
     gap: 4px;
   }
   .atlas-dock-head .atlas-btn {
-    font-size: 11px;
+    font-size: var(--button-font-size-small);
     padding-inline: 5px;
   }
   .atlas-dock-head .atlas-live {
@@ -161,10 +161,6 @@
 }
 @media (max-width: 920px),
   (max-width: 950px) and (max-height: 500px) and (pointer: coarse) {
-  .atlas-actions .atlas-button-icon {
-    width: 20px;
-    height: 20px;
-  }
   .atlas-actions .atlas-btn > span {
     position: absolute;
     width: 1px;

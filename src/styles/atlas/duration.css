@@ -54,13 +54,13 @@
 .duration-chevron {
   display: block;
   flex: none;
-  width: 17px;
-  height: 17px;
+  width: var(--control-icon-normal);
+  height: var(--control-icon-normal);
   pointer-events: none;
 }
 .duration-chevron {
-  width: 15px;
-  height: 15px;
+  width: var(--control-icon-small);
+  height: var(--control-icon-small);
 }
 #duration-body .duration-category-options [aria-pressed="true"] {
   background: var(--button-fill-primary);
@@ -169,8 +169,11 @@
   background: var(--paper);
   color: inherit;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 9px;
+  border-radius: var(--control-radius);
+  padding: 6px var(--field-inline-inset);
+}
+.duration-panel input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], .inline-time input)) {
+  min-height: var(--button-height-normal);
 }
 .duration-panel textarea {
   resize: vertical;
@@ -182,6 +185,7 @@
 }
 #duration-body .duration-reorder .atlas-btn {
   font: 500 18px system-ui;
+  width: var(--button-height-small);
   min-width: var(--button-height-small);
   min-height: var(--button-height-small);
   line-height: 1;

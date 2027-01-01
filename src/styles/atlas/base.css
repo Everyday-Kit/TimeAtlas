@@ -1,7 +1,7 @@
 /* Directional elevation shared by the toolbar and city cards. */
 :root {
   /* Form values share typography; dense toolbar controls opt into compact sizes. */
-  --field-font-size: 16px;
+  --field-font-size: 14px;
   --field-font-weight: 400;
   --field-line-height: 1.25;
   --field-label-font-size: 14px;
@@ -14,7 +14,24 @@
   --button-height-small: 28px;
   --button-height-normal: 34px;
   --button-height-toolbar: 40px;
-  --button-height-footer: 40px;
+  --button-height-footer: var(--button-height-normal);
+  --button-font-size: 13px;
+  --button-font-size-small: 12px;
+  --button-font-weight: 600;
+  --control-radius: 8px;
+  --toolbar-radius: 10px;
+  --control-icon-small: 16px;
+  --control-icon-normal: 17px;
+  --control-icon-toolbar: 20px;
+  --control-gap-small: 4px;
+  --control-gap-normal: 6px;
+  --control-padding-small: 6px;
+  --control-padding-normal: 8px;
+  --control-padding-wide: 10px;
+  --dialog-title-font-size: 18px;
+  --dialog-title-font-weight: 600;
+  --dialog-header-padding-block: 8px;
+  --control-disabled-opacity: 0.5;
   --card-border-background-weight: 82%;
   --button-fill-primary: #163c60;
   --button-fill-primary-hover: #1b476f;
@@ -83,6 +100,13 @@ html {
   color: var(--ink);
   font-weight: 600;
   white-space: nowrap;
+}
+/* Keep all city-card click surfaces on their original geometry. */
+.atlas-btn:where(:not(.atlas-card *)) {
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  border-radius: var(--control-radius);
+  padding-inline: var(--control-padding-normal);
 }
 .atlas-btn.primary,
 .atlas-group-tab[aria-pressed="true"],
@@ -360,16 +384,26 @@ html {
   font-size: var(--field-font-size);
   font-weight: var(--field-font-weight);
   line-height: var(--field-line-height);
-  padding: 10px;
+  padding: 6px var(--field-inline-inset);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   box-sizing: border-box;
   min-width: 0;
   width: 100%;
   max-width: 100%;
 }
+.atlas-dialog input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], .inline-time input)) {
+  min-height: var(--button-height-normal);
+}
 .atlas-dialog input[type="checkbox"] {
   width: auto;
+}
+.atlas-dialog input[type="checkbox"]:where(:not(.atlas-weekdays input)) {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  flex: none;
+  accent-color: var(--brand);
 }
 .atlas-dialog .check {
   display: flex;
