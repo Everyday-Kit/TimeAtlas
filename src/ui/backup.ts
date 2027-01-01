@@ -1,3 +1,4 @@
+import { downloadBlob } from "./elements";
 import { closeDialog, dialogSignal } from "./dialogs";
 import type { Ports, Commands } from "./ports";
 import { $, t } from "./dom";
@@ -37,19 +38,12 @@ export function mountBackup(
         groups: state.groups,
         activeGroup: state.activeGroup,
       };
-      const url = URL.createObjectURL(
+      downloadBlob(
         new Blob([JSON.stringify(data, null, 2) + "\n"], {
           type: "application/json",
         }),
+        "TimeAtlas-settings-" + new Date().toISOString().slice(0, 10) + ".json",
       );
-      const a = document.createElement("a");
-      a.href = url;
-      a.download =
-        "TimeAtlas-settings-" + new Date().toISOString().slice(0, 10) + ".json";
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
       backupStatus.textContent = t(
         "Settings export requested.",
         "已发起设置文件导出。",

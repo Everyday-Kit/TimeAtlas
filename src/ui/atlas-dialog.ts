@@ -1,15 +1,8 @@
-import { svg, t } from "./dom";
+import { controlIcon, svg, t } from "./dom";
 import { el } from "./elements";
 
 export function closeIcon() {
-  const icon = svg("svg", {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    "stroke-width": 1.8,
-    "stroke-linecap": "round",
-    "aria-hidden": true,
-  });
+  const icon = controlIcon();
   icon.append(svg("path", { d: "m6 6 12 12M18 6 6 18" }));
   return icon;
 }

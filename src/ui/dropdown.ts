@@ -1,5 +1,5 @@
 import { dialogSignal } from "./dialog-manager";
-import { svg } from "./dom";
+import { controlIcon, svg } from "./dom";
 import { el } from "./elements";
 import { placement, type PanelSize } from "./dropdown-placement";
 
@@ -13,17 +13,7 @@ type Settings = PanelSize & { input?: HTMLInputElement; divider?: boolean };
 let dismiss: (() => void) | undefined;
 
 function chevron() {
-  const icon = svg("svg", {
-    viewBox: "0 0 24 24",
-    width: 18,
-    height: 18,
-    fill: "none",
-    stroke: "currentColor",
-    "stroke-width": 1.8,
-    "stroke-linecap": "round",
-    "stroke-linejoin": "round",
-    "aria-hidden": true,
-  });
+  const icon = controlIcon({ width: 18, height: 18, "stroke-linejoin": "round" });
   icon.append(svg("path", { d: "m6 9 6 6 6-6" }));
   const end = el("span", "", "drop-end");
   end.append(icon);

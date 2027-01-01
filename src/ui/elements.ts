@@ -22,12 +22,24 @@ export function button(
   b.disabled = disabled;
   return b;
 }
-export function download(name: string, text: string, type: string) {
+/** Call only after the owning session has authorized the download.
+ * WebKit may consume the URL after click returns. Release it independently
+ * of dialog dismissal, including cancellation and synchronous click failures.
+ */
+export function downloadBlob(blob: Blob, name: string) {
   const link = el("a");
-  link.href = URL.createObjectURL(
-    new Blob([text], { type: type + ";charset=utf-8" }),
-  );
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  const url = URL.createObjectURL(blob);
+  try {
+    link.href = url;
+    link.download = name;
+    document.body.append(link);
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
+}
+
+export function download(name: string, text: string, type: string) {
+  downloadBlob(new Blob([text], { type: type + ";charset=utf-8" }), name);
 }

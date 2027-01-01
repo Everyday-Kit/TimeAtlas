@@ -25,7 +25,6 @@ export interface ShareImage {
   addSolarRows: (slot: HTMLElement, c: Clock) => void;
   diskIcon: () => SVGElement;
 }
-const pad = (n: number) => String(n).padStart(2, "0");
 const period = (p: Wall) => p.hour < 6 || p.hour >= 19 ? "night" : p.hour < 8 ? "dawn" : p.hour >= 17 ? "dusk" : "day";
 const font = (ctx: CanvasRenderingContext2D, size: number, weight = 500) => {
   ctx.font = weight + " " + size + "px " + getComputedStyle(document.body).fontFamily;
@@ -142,13 +141,13 @@ function background(ctx: CanvasRenderingContext2D, el: HTMLElement, base: DOMRec
   ctx.fill();
 }
 export async function exportSharePng(data: ShareImage, signal: AbortSignal) {
-  const { clocks, instant, duration, dst, chinese } = data;
+  const { clocks, instant, duration, dst, chinese, format } = data;
   const t = (en: string, zh: string) => chinese ? zh : en;
   if (!clocks.length) throw Error("No clocks");
   const qr = data.qr, module = Math.max(1, Math.floor(124 / (qr.size + 8)));
   const qrSize = (qr.size + 8) * module;
-  const time = (p: Wall) => pad(data.format === 12 ? p.hour % 12 || 12 : p.hour) + ":" + pad(p.minute);
-  const ampm = (p: Wall) => data.format === 12 ? (p.hour < 12 ? t("AM", "上午") : t("PM", "下午")) : "";
+  const time = (p: Wall) => P.clockDigits(p, format);
+  const ampm = (p: Wall) => format === 12 ? P.clockPeriod(p.hour, chinese) : "";
   const label = (p: Wall) => P.clockLabel(time(p), ampm(p), chinese);
   const date = (p: Wall) => P.dateText(p, chinese, false);
   await data.prepareAstronomy();
@@ -174,7 +173,7 @@ export async function exportSharePng(data: ShareImage, signal: AbortSignal) {
       const q = (selector: string) => a.querySelector<HTMLElement>(selector)!;
       const tm = q(".atlas-time span"), ap = q(".atlas-time small");
       tm.textContent = time(p); ap.textContent = ampm(p);
-      if (chinese && data.format === 12) tm.before(ap);
+      if (chinese && format === 12) tm.before(ap);
       q("h2").textContent = chinese ? c.zh : c.en;
       q(".atlas-date-text").textContent = date(p);
       const abbr = Z.abbreviation(c, instant, dst);

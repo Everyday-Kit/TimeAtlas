@@ -1,3 +1,4 @@
+import { downloadBlob } from "./elements";
 import type { qrcodegen } from "../vendor/qrcodegen";
 
 type Code = ReturnType<typeof qrcodegen.QrCode.encodeText>;
@@ -20,10 +21,7 @@ export async function downloadPng(canvas: HTMLCanvasElement, name: string, signa
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(b => b ? resolve(b) : reject(Error("PNG encoding failed")), "image/png"));
   if (signal.aborted) return;
-  const url = URL.createObjectURL(blob), link = document.createElement("a");
-  link.href = url; link.download = name;
-  document.body.append(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  downloadBlob(blob, name);
 }
 
 export async function exportQrPng(qr: Code, signal: AbortSignal) {

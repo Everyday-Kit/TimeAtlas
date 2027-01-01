@@ -1,3 +1,4 @@
+import { downloadBlob } from "./elements";
 import { dialogSignal } from "./dialogs";
 import * as E from "../domain/engine";
 import * as Q from "../domain/meeting";
@@ -163,16 +164,10 @@ export function mountSharing({
           Date.now() + "-" + Math.random()) + "@timeatlas",
       now: Date.now(),
     });
-    const url = URL.createObjectURL(
-        new Blob([data], { type: "text/calendar;charset=utf-8" }),
-      ),
-      a = document.createElement("a");
-    a.href = url;
-    a.download = "TimeAtlas-meeting.ics";
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    downloadBlob(
+      new Blob([data], { type: "text/calendar;charset=utf-8" }),
+      "TimeAtlas-meeting.ics",
+    );
   }
   async function copyOrShow(value: string, status: HTMLElement) {
     const session = dialogSignal($("share-dialog"));

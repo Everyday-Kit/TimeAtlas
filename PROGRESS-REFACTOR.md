@@ -21,3 +21,6 @@ Both engines completed F1 dialogs (768 combinations), plus all 12 request scenar
 
 ## F4 · P2-01/02/03/05/06/07
 Consolidated field sizing, paired columns, radio counts, holiday spacing, toolbar, dock (including install-and-dock collapsed behavior), meeting graphic and drag layers. Kept calendar/date/grid exceptions and the SVG non-scaling stroke. CSS rescan 101 → 30 duplicate keys. Build and Chromium interaction passed. Matrix caught hidden share actions losing computed centering. Restored alignment on hidden actions with explicit display:none instead of weakening the assertion. Recheck full matrix and independent snapshots.
+
+## F5 · P2-09/10, P3-01/03/04
+One downloadBlob lifecycle (60s, cleanup even on throw), explicit display values in preferences for live UI and PNG. Local range check shared by the three city-picker paths only. Close/dropdown strokes share a same-entry helper. No Worker changes: 175 B observation raw headroom and distinct cancellation. Three new unit tests pass. npm run check/build passed, entry 190890/72632 B. Follow with real browser export, location and offline tests.

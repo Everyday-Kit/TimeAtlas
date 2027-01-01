@@ -1,3 +1,4 @@
+import { validCoordinates } from "../domain/map-coordinates";
 import { closeDialog } from "./dialogs";
 import * as E from "../domain/engine";
 import * as Q from "../domain/meeting";
@@ -126,10 +127,7 @@ export function mountPicker(
     try {
       const a = JSON.parse(localStorage.getItem(locationAnchorKey()) || "null");
       return a?.id === state.home &&
-        Number.isFinite(a.lat) &&
-        Number.isFinite(a.lon) &&
-        Math.abs(a.lat) <= 90 &&
-        Math.abs(a.lon) <= 180
+        validCoordinates(a.lat, a.lon)
         ? a
         : null;
     } catch {
@@ -211,13 +209,7 @@ export function mountPicker(
         if (!current() || permission.state !== "granted") return;
         const lat = coords.latitude,
           lon = coords.longitude;
-        if (
-          !Number.isFinite(lat) ||
-          !Number.isFinite(lon) ||
-          Math.abs(lat) > 90 ||
-          Math.abs(lon) > 180
-        )
-          return;
+        if (!validCoordinates(lat, lon)) return;
         const localPoint = { id, lat, lon, zone: home().zone };
         const c = home();
         if (c.type !== "city") return;
@@ -415,13 +407,7 @@ export function mountPicker(
           return;
         const lat = coords.latitude,
           lon = coords.longitude;
-        if (
-          !Number.isFinite(lat) ||
-          !Number.isFinite(lon) ||
-          Math.abs(lat) > 90 ||
-          Math.abs(lon) > 180
-        )
-          return fail();
+        if (!validCoordinates(lat, lon)) return fail();
         if (!nearbyHomeCities(lat, lon).length) return fail();
         homeDraftId = null;
         homeDraftPoint = { lat, lon, id: "", zone: "" };

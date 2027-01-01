@@ -1,22 +1,14 @@
 import type { Ports } from "./ports";
 import * as E from "../domain/engine";
 import type { Wall } from "../domain/types";
-import { t, zh } from "./dom";
+import { zh } from "./dom";
 import * as P from "../domain/preferences";
 type ClockTime = Pick<Wall, "hour" | "minute">;
 export function createTimeFormats(state: Ports["state"]) {
   const locale = () => (zh() ? "zh-CN" : "en-US");
-  const pad = (n: number) => String(n).padStart(2, "0");
-  function clockText(p: ClockTime) {
-    return (
-      pad(state.format === 12 ? p.hour % 12 || 12 : p.hour) +
-      ":" +
-      pad(p.minute)
-    );
-  }
-  function meridiem(p: ClockTime) {
-    return p.hour < 12 ? t("AM", "上午") : t("PM", "下午");
-  }
+  const pad = P.padClock;
+  const clockText = (p: ClockTime) => P.clockDigits(p, state.format);
+  const meridiem = (p: ClockTime) => P.clockPeriod(p.hour, zh());
   function clockLabel(p: ClockTime) {
     return P.clockLabel(
       clockText(p),

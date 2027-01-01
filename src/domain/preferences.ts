@@ -1,4 +1,4 @@
-import type { CalendarDate } from "./types";
+import type { CalendarDate, Wall } from "./types";
 /* TimeAtlas portable preferences and locale-independent calendar labels. */
 
 const months = [
@@ -55,6 +55,15 @@ function compactDateText(p: CalendarDate, currentYear: number, zh = false) {
         " " +
         monthName(p.month) +
         (sameYear ? "" : " '" + String(p.year).slice(-2));
+}
+// Pass display preferences by value. PNG export can outlive the UI settings
+// that initiated it. These functions never interpret a label as a civil time.
+export const padClock = (n: number) => String(n).padStart(2, "0");
+export function clockDigits(p: Pick<Wall, "hour" | "minute">, format: 12 | 24) {
+  return padClock(format === 12 ? p.hour % 12 || 12 : p.hour) + ":" + padClock(p.minute);
+}
+export function clockPeriod(hour: number, chinese: boolean) {
+  return hour < 12 ? (chinese ? "上午" : "AM") : (chinese ? "下午" : "PM");
 }
 function clockLabel(time: string, period: string, zh = false) {
   return !period ? time : zh ? period + " " + time : time + " " + period;

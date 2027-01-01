@@ -253,6 +253,18 @@ export function svg<K extends keyof SVGElementTagNameMap>(
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
   return el;
 }
+/** Decorative strokes only. The enclosing control supplies its accessible name. */
+export function controlIcon(attrs: Record<string, unknown> = {}) {
+  return svg("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": 1.8,
+    "stroke-linecap": "round",
+    "aria-hidden": true,
+    ...attrs,
+  });
+}
 export const zh = () => document.documentElement.lang === "zh-CN",
   t = (a: string, b: string) => (zh() ? b : a);
 export function setText(el: Element | null, value: string) {

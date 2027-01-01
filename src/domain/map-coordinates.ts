@@ -14,3 +14,9 @@ export type MapCell = {
   zoom: number;
   priority: number;
 };
+
+/** Numeric degrees only. Consent, precision and expiry belong to the caller. */
+export function validCoordinates(lat: number, lon: number) {
+  return Number.isFinite(lat) && Math.abs(lat) <= 90 &&
+    Number.isFinite(lon) && Math.abs(lon) <= 180;
+}
