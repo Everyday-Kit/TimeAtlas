@@ -1,3 +1,4 @@
+import { eyeIcon } from "./event-icon";
 import { el, button } from "./elements";
 import { svg, t, zh } from "./dom";
 import { showDialogStatus } from "./dialogs";
@@ -60,6 +61,7 @@ export function openEventEducation(
     go = true;
     dialog.close();
   });
+  next.prepend(eyeIcon());
   next.classList.add("primary");
   footer.append(back, next);
   dialog.append(header, content, footer);

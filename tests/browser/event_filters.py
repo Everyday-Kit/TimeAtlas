@@ -53,6 +53,12 @@ with sync_playwright() as pw:
         education = p.locator("#event-education-dialog")
         education.wait_for()
         education.locator("svg[role=img]").wait_for()
+        assert education.locator(".atlas-fixed-footer").evaluate("""footer=>{
+            const [a,b]=[...footer.children].map(e=>e.getBoundingClientRect())
+            const box=footer.getBoundingClientRect()
+            return b.left-a.right>=9 && a.left-box.left<16 && box.right-b.right<16 &&
+                a.height===40 && b.height===40 && footer.querySelectorAll(".primary svg").length===1
+        }""")
         assert education.locator("svg[role=img]").count() == 1
         assert education.locator(".atlas-dialog-body h3").count() == 4
         p.keyboard.press("Escape")

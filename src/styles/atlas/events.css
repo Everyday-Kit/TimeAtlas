@@ -208,13 +208,21 @@
   font-size: 12px;
   text-align: center;
 }
-#event-education-dialog .atlas-fixed-footer {
+#event-education-dialog.atlas-dialog > .atlas-fixed-footer {
+  display: flex;
+  gap: 10px;
+  flex: none;
   margin: 0;
   padding: 10px 14px;
   border-top: 1px solid var(--line);
   justify-content: space-between;
 }
 #event-education-dialog .atlas-fixed-footer .atlas-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+  width: auto;
   min-width: 0;
   white-space: normal;
 }

@@ -1,7 +1,7 @@
 import { svg } from "./dom";
 import { supermoon, type EventRow } from "../domain/events";
 
-export function eventIcon(e: EventRow) {
+function frame() {
   const icon = svg("svg", {
     viewBox: "0 0 24 24", width: 17, height: 17, fill: "none",
     stroke: "currentColor", "stroke-width": 1.8,
@@ -9,6 +9,15 @@ export function eventIcon(e: EventRow) {
     "aria-hidden": true, focusable: false,
   });
   icon.classList.add("event-icon");
+  return icon;
+}
+export function eyeIcon() {
+  const icon = frame();
+  icon.append(svg("path", { d: "M2 12Q12-4 22 12Q12 28 2 12Z" }), svg("circle", {cx:12,cy:12,r:3}));
+  return icon;
+}
+export function eventIcon(e: EventRow) {
+  const icon = frame();
   const path = (d: string, fill = "none") => icon.append(svg("path", { d, fill }));
   const circle = (cx: number, cy: number, r: number, fill = "none") =>
     icon.append(svg("circle", { cx, cy, r, fill }));
