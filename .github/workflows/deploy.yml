@@ -20,7 +20,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
     with:
-      full_validation: ${{ inputs.full_validation == true }}
+      full_validation: ${{ inputs.full_validation == true || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[full-validation] ')) }}
   publish:
     needs: verify
     runs-on: ubuntu-latest
@@ -52,7 +52,7 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deploy
   audit:
-    if: ${{ inputs.full_validation == true }}
+    if: ${{ inputs.full_validation == true || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[full-validation] ')) }}
     needs: publish
     runs-on: ubuntu-latest
     timeout-minutes: 12
