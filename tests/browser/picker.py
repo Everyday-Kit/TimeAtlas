@@ -253,7 +253,7 @@ with sync_playwright() as pw:
             expect(contact).to_contain_text("07:00")
         # Stress two-digit positions even in the short default group.
         count.evaluate("e => e.textContent = '22/22'")
-        for width in (320, 360, 390, 430, 1280):
+        for width in (320, 360, 390, 430, 768, 1280):
             page.set_viewport_size({"width": width, "height": 780})
             assert order.evaluate("""e => {
                 const title=e.querySelector('h3'), count=e.querySelector('.atlas-position-count');

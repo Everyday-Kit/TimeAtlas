@@ -77,7 +77,6 @@
 #share-url {
   resize: none;
   overflow-wrap: anywhere;
-  line-height: 1.45;
 }
 
 /* Phase 1: compact app header, date relations and a collapsible time dock. */

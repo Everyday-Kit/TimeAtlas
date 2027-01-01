@@ -43,10 +43,7 @@
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 24px;
-  width: var(--button-height-normal);
-  height: var(--button-height-normal);
-  line-height: 1;
+  cursor: pointer;
 }
 .day-world {
   position: relative;
@@ -184,14 +181,6 @@
 }
 #daylight .day-info .map-city {
   width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  font: inherit;
-  font-weight: 650;
-  background: var(--paper);
-  color: var(--ink);
 }
 .day-more {
   margin-left: auto;
@@ -314,10 +303,10 @@
   margin: 0;
 }
 .map-bar .astro-tabs button {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 4px 6px;
-  white-space: nowrap;
+  /* Let “Time Zones” wrap at its space before either neighbour gets clipped. */
+  flex: 1 1 auto;
+  min-width: min-content;
+  white-space: normal;
 }
 .day-world canvas {
   cursor: grab;
@@ -420,9 +409,3 @@
 .day-band .drop-caption {padding:0;}
 .day-key:not([data-band=""]) span:nth-child(2) > i { background: #5bb6ff; }
 .day-key[data-band="golden"] span:nth-child(2) > i { background: #ffca47; }
-
-/* Leave room for the longer middle label when zoom tools share the row. */
-@media (max-width: 390px) {
-  #daylight .map-bar .map-zones { flex-grow: 1.3; }
-  #daylight .map-bar .astro-tabs button { letter-spacing: -0.015em; }
-}

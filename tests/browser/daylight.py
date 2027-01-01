@@ -43,6 +43,16 @@ with sync_playwright() as pw:
             page.wait_for_timeout(300)
             page.screenshot(path='../map-'+label+'.png')
     assert page.evaluate("document.querySelector('.day-world').getBoundingClientRect().bottom<=document.querySelector('.atlas-dock').getBoundingClientRect().top")
+    def check_map_controls(width):
+        assert page.evaluate("""()=>{
+          const field=getComputedStyle(document.querySelector('.day-info .map-city'));
+          const close=document.querySelector('.day-close').getBoundingClientRect();
+          const icon=document.querySelector('.day-close svg').getBoundingClientRect();
+          return field.fontSize==='14px' && field.fontWeight==='400' && field.lineHeight==='17.5px' &&
+            close.width===28 && close.height===28 && icon.width===16 && icon.height===16;
+        }"""),width
+
+    check_map_controls(1280)
     capture('desktop')
     click('#share')
     page.locator('#share-kind input[value=image]').check()
@@ -54,7 +64,7 @@ with sync_playwright() as pw:
     assert page.locator('#sky-dialog').is_visible()
     click('#sky-dialog [data-dialog-close]')
     click('#lang');click('#theme')
-    for width in (320,390,768):
+    for width in (320,360,390,430,768):
         page.set_viewport_size({'width':width,'height':840})
         h.poll(page,"document.querySelector('.day-sub').textContent.includes('直射')")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
@@ -67,6 +77,7 @@ with sync_playwright() as pw:
             Math.abs(select.top+select.height/2-alt.top-alt.height/2)<1 &&
             Math.abs(select.top-more.top)<1 && local.top>=select.bottom;
         }"""),width
+        check_map_controls(width)
         assert page.locator('.day-sub-coordinates').is_visible()
         assert page.locator('.day-sub').get_attribute('aria-label').startswith('太阳直射点 ')
         if width == 320:

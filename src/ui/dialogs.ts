@@ -1,4 +1,18 @@
-import { $, t, type DialogId } from "./dom";
+import { $, svg, t, type DialogId } from "./dom";
+
+export function closeIcon() {
+  const icon = svg("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": 1.8,
+    "stroke-linecap": "round",
+    "aria-hidden": true,
+  });
+  icon.append(svg("path", { d: "m6 6 12 12M18 6 6 18" }));
+  return icon;
+}
+
 // Shared, accessible placeholder for lazily loaded dialog content.
 export function showDialogStatus(container: HTMLElement, kind: "loading" | "calculating" = "loading") {
   const status = document.createElement("div");
@@ -62,9 +76,7 @@ export function mountDialogs(signal: AbortSignal) {
 
   function bindClose(root: ParentNode) {
     for (const b of root.querySelectorAll<HTMLElement>("[data-dialog-close]")) {
-      if (!b.firstElementChild)
-        b.innerHTML =
-          '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+      if (!b.firstElementChild) b.replaceChildren(closeIcon());
       b.addEventListener("click", () => b.closest("dialog")!.close(), {
         signal,
       });

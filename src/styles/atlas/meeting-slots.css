@@ -28,9 +28,6 @@
   margin: 4px 0;
   overflow-wrap: anywhere;
 }
-.atlas-meeting-slot .atlas-btn {
-  font-size: 12px;
-}
 #meeting-results:empty {
   display: none !important;
 }

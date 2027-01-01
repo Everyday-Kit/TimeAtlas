@@ -6,7 +6,8 @@
 }
 .atlas-clock-category .atlas-btn {
   padding: 4px 3px;
-  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 .atlas-card[data-clock-type="zone"] .atlas-city,

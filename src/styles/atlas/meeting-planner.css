@@ -115,6 +115,12 @@
   overscroll-behavior-inline: contain;
   scrollbar-width: thin;
 }
+/* Keep all eight shortcuts visible when a single row would require scrolling. */
+@media (max-width: 382px) {
+  .atlas-meeting-quick {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 .atlas-meeting-quick .atlas-btn {
   padding: 0 1px;
   min-width: 0;

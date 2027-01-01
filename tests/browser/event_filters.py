@@ -57,7 +57,9 @@ with sync_playwright() as pw:
             const [a,b]=[...footer.children].map(e=>e.getBoundingClientRect())
             const box=footer.getBoundingClientRect()
             return b.left-a.right>=9 && a.left-box.left<16 && box.right-b.right<16 &&
-                a.height===40 && b.height===40 && footer.querySelectorAll(".primary svg").length===1
+                a.height===34 && b.height===34 && footer.querySelectorAll(".primary svg").length===1 &&
+                [...footer.children].every(e=>getComputedStyle(e).fontSize==="13px" &&
+                    getComputedStyle(e).fontWeight==="600")
         }""")
         assert education.locator("svg[role=img]").count() == 1
         assert education.locator(".atlas-dialog-body h3").count() == 4

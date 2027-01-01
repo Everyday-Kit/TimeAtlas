@@ -3,7 +3,8 @@ import type { Ports } from "./ports";
 import { field } from "./picker";
 import { holidayName, sourceName } from "./holiday-name";
 import { el, button } from "./elements";
-import { svg, t, zh } from "./dom";
+import { closeIcon } from "./dialogs";
+import { t, zh } from "./dom";
 import {
   resolveDay,
   firstCalendarYear,
@@ -376,9 +377,7 @@ export function holidays(
     heading.autofocus = true;
     const closeButton = button("", () => close(), t("Close", "关闭"));
     closeButton.classList.add("atlas-dialog-x");
-    const icon = svg("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "aria-hidden": "true" });
-    icon.append(svg("path", { d: "m6 6 12 12M18 6 6 18" }));
-    closeButton.append(icon);
+    closeButton.append(closeIcon());
     header.append(heading, closeButton);
     const fields = el("div", "", "atlas-dialog-body holiday-edit-fields");
     dialog.append(header, fields);

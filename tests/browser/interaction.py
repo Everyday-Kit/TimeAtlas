@@ -246,6 +246,7 @@ with sync_playwright() as pw:
   click('share')
   assert p.input_value('#share-url')==url
   expect(p.locator('#share-url')).to_have_css('font-size','14px')
+  expect(p.locator('#share-url')).to_have_css('line-height','17.5px')
   assert p.locator('#share-url').bounding_box()['height']>=34
   expect(p.locator('#share-dialog .atlas-dialog-header h2')).to_have_css('font-size','18px')
   def verify_qr_download():
@@ -254,6 +255,7 @@ with sync_playwright() as pw:
    assert max(widths)-min(widths)<1,widths
    heights=[b.bounding_box()['height'] for b in actions.all()]
    assert min(heights)>=34 and max(heights)-min(heights)<1,heights
+   assert actions.evaluate_all("buttons=>buttons.every(b=>getComputedStyle(b).fontSize==='13px')")
    assert actions.count()==p.locator('#share-dialog .atlas-share-actions .atlas-btn:visible svg').count()
    with p.expect_download(timeout=30000) as qr:
     click('share-export-qr')
@@ -306,7 +308,9 @@ with sync_playwright() as pw:
   assert p.locator('#settings-close').bounding_box()['height']==34
   for language in ('en','zh-CN'):
    if p.evaluate('document.documentElement.lang') != language:click('lang')
-   for width in (320,360,390,430,1280):
+   labels = ['24-Hour','12-Hour','Home','UTC'] if language=='en' else ['24小时','12小时','当前城市','UTC']
+   expect(p.locator('.atlas-clock-settings-pair label > span')).to_have_text(labels,use_inner_text=True)
+   for width in (320,360,390,430,768,1280):
     p.set_viewport_size({'width':width,'height':844})
     for legend in p.locator('.atlas-clock-settings-pair legend').all():
      expect(legend).to_have_css('font-size','14px')
@@ -319,7 +323,8 @@ with sync_playwright() as pw:
       const rects=groups.map(g=>g.getBoundingClientRect());
       return groups.length===2 && Math.abs(rects[0].width-rects[1].width)<1 &&
         Math.abs(rects[0].top-rects[1].top)<1 && Math.abs(rects[0].height-rects[1].height)<1 &&
-        groups.every(g=>g.querySelectorAll('input:checked').length===1 &&
+        groups.every(g=>g.getBoundingClientRect().height>=34 &&
+          g.querySelectorAll('input:checked').length===1 &&
           [...g.querySelectorAll('label > span')].every(s=>s.scrollWidth<=s.clientWidth+1)) &&
         document.querySelector('#settings-dialog').scrollWidth<=document.querySelector('#settings-dialog').clientWidth;
     }"""),(language,width,p.evaluate("""()=>[...document.querySelectorAll('.atlas-clock-settings-pair .atlas-duration-options')].map(g=>({
@@ -359,6 +364,7 @@ with sync_playwright() as pw:
   assert p.evaluate("first===document.querySelector('.atlas-card') && document.documentElement.scrollWidth<=innerWidth")
   click('lang');click('meeting-open')
   p.wait_for_selector('.atlas-preferred-slot',state='attached')
+  expect(p.locator('.atlas-meeting-slot .atlas-btn').first).to_have_css('font-size','13px')
   p.locator('#meeting-allow-off').check()
   click('meeting-run')
   p.wait_for_selector('#meeting-results .atlas-meeting-slot',state='attached')
@@ -470,6 +476,9 @@ with sync_playwright() as pw:
   expect(tabs).to_have_class('astro-tabs duration-tabs')
   expect(tabs.locator('button[aria-pressed=true]')).to_have_count(1)
   expect(p.locator('.duration-city-trigger svg').first).to_be_visible()
+  for field in ('.duration-city-trigger', '[id^=duration-point-]'):
+   expect(p.locator(field).first).to_have_css('font-size','14px')
+   expect(p.locator(field).first).to_have_css('font-weight','400')
   category=p.locator('.duration-category-trigger').first
   expect(category.locator('svg')).to_have_count(2)
   category.click()

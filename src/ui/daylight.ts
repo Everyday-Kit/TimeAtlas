@@ -1,6 +1,6 @@
 import { dropdown } from "./dropdown";
 import { mapSize } from "./map-size";
-import { showDialogStatus } from "./dialogs";
+import { closeIcon, showDialogStatus } from "./dialogs";
 import { bands, type Band } from "../domain/solar-light";
 import { terrain } from "./sunlight";
 import { mapInput, mapToolsMarkup } from "./map-input";
@@ -21,7 +21,7 @@ export function showMap(
   const { scheduler, state, clock, name, clockLabel, dateText, openSky } =
     ports;
   panel.innerHTML = `
- <header class="day-head"><h2><span class="en">World Map</span><span class="zh">全球地图</span></h2><time></time><button type="button" class="day-close">×</button></header>
+ <header class="day-head"><h2><span class="en">World Map</span><span class="zh">全球地图</span></h2><time></time><button type="button" class="day-close atlas-dialog-x"></button></header>
  <div class="map-bar"><div class="astro-tabs"><button class="map-day" aria-pressed="true"><span class="en">Daylight</span><span class="zh">昼夜</span></button><button class="map-zones" aria-pressed="false"><span class="en">Time Zones</span><span class="zh">时区</span></button><button class="map-changes" aria-pressed="false"><span class="en">Changes</span><span class="zh">时钟变更</span></button></div>${mapToolsMarkup}</div>
  <div class="day-world">
   <canvas role="img"></canvas>
@@ -190,6 +190,7 @@ export function showMap(
   changeButton.onclick = () => switchLayer(true, true);
   zoneButton.onclick = () => switchLayer(true);
   const exit = panel.querySelector<HTMLButtonElement>(".day-close")!;
+  exit.append(closeIcon());
   exit.onclick = close;
   panel.onkeydown = (e) => {
     if (e.key === "Escape") close();

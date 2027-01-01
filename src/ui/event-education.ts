@@ -1,7 +1,7 @@
 import { eyeIcon } from "./event-icon";
 import { el, button } from "./elements";
-import { svg, t, zh } from "./dom";
-import { showDialogStatus } from "./dialogs";
+import { t, zh } from "./dom";
+import { closeIcon, showDialogStatus } from "./dialogs";
 import type { EventRow } from "../domain/events-model";
 
 export function openEventEducation(
@@ -22,9 +22,7 @@ export function openEventEducation(
   heading.setAttribute("autofocus", "");
   const close = button("", () => dialog.close(), t("Close", "关闭"));
   close.classList.add("atlas-dialog-x");
-  const x = svg("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "aria-hidden": true });
-  x.append(svg("path", { d: "m6 6 12 12M18 6 6 18" }));
-  close.append(x);
+  close.append(closeIcon());
   header.append(heading, close);
   const content = el("div", "", "atlas-dialog-body");
   // Keep the modal shell responsive; the independently cached content is loaded only on demand.

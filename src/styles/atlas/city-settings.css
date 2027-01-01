@@ -3,9 +3,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
-  align-items: end;
 }
+/* A localized option can wrap. Stretch both radio groups and their hit areas together. */
 .atlas-clock-settings-pair .atlas-duration-field {
+  display: grid;
   margin: 14px 0;
 }
 .atlas-clock-settings-pair legend {
@@ -18,7 +19,7 @@
 }
 .atlas-clock-settings-pair .atlas-duration-options label > span {
   min-height: calc(var(--button-height-normal) - 2px);
-  height: auto;
+  height: 100%;
   padding: 2px;
   box-sizing: border-box;
   font-size: var(--button-font-size);
