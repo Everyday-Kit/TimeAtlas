@@ -19,9 +19,9 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  min-height: calc(var(--button-height-small) + 2 * var(--dialog-header-padding-block) + 1px);
-  gap: 8px;
-  padding: var(--dialog-header-padding-block) var(--dialog-chrome-padding-inline);
+  min-height: calc(var(--button-height-small) + 2 * var(--dialog-chrome-spacing) + 1px);
+  gap: var(--dialog-chrome-spacing);
+  padding: var(--dialog-chrome-spacing);
   border-bottom: 1px solid var(--line);
   background: var(--paper);
 }
@@ -104,9 +104,9 @@
   justify-content: flex-end;
   flex: 0 0 auto;
   flex-wrap: nowrap;
-  gap: var(--dialog-footer-gap);
+  gap: var(--dialog-chrome-spacing);
   margin: 0;
-  padding: var(--dialog-footer-padding-block) var(--dialog-chrome-padding-inline);
+  padding: var(--dialog-chrome-spacing);
   border-top: 1px solid var(--line);
   background: var(--paper);
 }
@@ -161,7 +161,7 @@
 }
 #date-dialog .picker-actions {
   display: flex;
-  gap: var(--dialog-footer-gap);
+  gap: var(--dialog-chrome-spacing);
 }
 #date-dialog .atlas-fixed-footer .atlas-btn {
   min-width: 0;

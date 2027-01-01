@@ -125,6 +125,7 @@
 }
 #dock-date {
   font-variant-numeric: tabular-nums;
+  font-weight: var(--field-font-weight);
 }
 .atlas-dock-head #dock-date {
   max-width: none;

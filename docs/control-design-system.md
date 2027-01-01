@@ -19,11 +19,15 @@ The paired Clock Format / Offset Basis settings use concise English labels (24-H
 
 ## Dialog heading
 
-Use shared `.atlas-dialog-header`, 18px/600 title, line-height 1.25, 8px vertical padding, 28px square close button with 16px icon. Minimum single-line height 45px including separator; never set a fixed header height. Keep fixed header/footer and independent body scrolling. Use an independent 14px horizontal inset for modal chrome, including narrow screens. Do not change the body inset to match it; body spacing remains responsive and feature-specific.
+Use shared `.atlas-dialog-header`, 18px/600 title, line-height 1.25, 8px uniform padding, 28px square close button with 16px icon. Minimum single-line height 45px including separator; never set a fixed header height. Keep fixed header/footer and independent body scrolling. Use the shared `--dialog-chrome-spacing` (8px) for all four sides and action gaps, including narrow screens. Do not change the body inset to match it; body spacing remains responsive and feature-specific.
 
 ## Fixed dialog footer
 
-Use shared `.atlas-fixed-footer` on direct dialog children: 14px horizontal padding, 8px vertical padding, 8px action gap, opaque background and a 1px top separator. A single row of 34px buttons yields a 51px footer; allow growth when content needs it. Keep existing button widths and feature-specific action alignment (including the date picker and destructive/primary groups). Body-local actions are not fixed footers.
+Use shared `.atlas-fixed-footer` on direct dialog children: 8px uniform padding, 8px action gap, opaque background and a 1px top separator. A single row of 34px buttons yields a 51px footer; allow growth when content needs it. Keep existing button widths and feature-specific action alignment (including the date picker and destructive/primary groups). Body-local actions are not fixed footers.
+
+## Time ruler
+
+The dock date trigger uses regular field weight (400); midnight date labels inherit the ruler tick weight (450). Preserve date formatting, midnight accent color and interaction geometry.
 
 ## Implementation and verification
 

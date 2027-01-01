@@ -21,16 +21,15 @@ with sync_playwright() as pw:
   def click(id):p.eval_on_selector('#'+id,'e=>e.click()')
   assert p.locator('.atlas-card').count()==6
   assert not p.locator("select,datalist,input[list]").count()
+  expect(p.locator('#dock-date')).to_have_css('font-weight','400')
   def verify_dialog_chrome(selector):
    dialog=p.locator(selector)
    header=dialog.locator('.atlas-dialog-header')
    footer=dialog.locator(':scope > .atlas-fixed-footer')
-   for side in ('left','right'):
-    expect(header).to_have_css('padding-'+side,'14px')
-    expect(footer).to_have_css('padding-'+side,'14px')
-   for side in ('top','bottom'):
+   for side in ('left','right','top','bottom'):
     expect(header).to_have_css('padding-'+side,'8px')
     expect(footer).to_have_css('padding-'+side,'8px')
+   expect(header).to_have_css('column-gap','8px')
    expect(header.locator('h2')).to_have_css('font-size','18px')
    close=header.locator('.atlas-dialog-x').bounding_box()
    assert close['width']==28 and close['height']==28,close
@@ -334,6 +333,8 @@ with sync_playwright() as pw:
    for width in (320,360,390,430,768,1280):
     p.set_viewport_size({'width':width,'height':844})
     verify_dialog_chrome('#settings-dialog')
+    expect(p.locator('#dock-date')).to_have_css('font-weight','400')
+    assert p.locator('.atlas-ruler-date').evaluate_all("labels=>labels.every(e=>getComputedStyle(e).fontWeight===getComputedStyle(e.parentElement).fontWeight)")
     for side in ('left','right'):
      expect(p.locator('#settings-dialog .atlas-dialog-body')).to_have_css('padding-'+side,'16px' if width<=360 else '22px')
     for legend in p.locator('.atlas-clock-settings-pair legend').all():
@@ -372,6 +373,7 @@ with sync_playwright() as pw:
   assert not p.locator('#collapsed-play-time').is_visible()
   click('dock-toggle')
   assert p.locator('#collapsed-play-time').is_visible()
+  expect(p.locator('#dock-date')).to_have_css('font-weight','400')
   assert p.get_attribute('#collapsed-play-time','aria-pressed')=='true'
   before_time=p.inner_text('#collapsed-time')
   expect(p.locator('#collapsed-time')).not_to_have_text(before_time)

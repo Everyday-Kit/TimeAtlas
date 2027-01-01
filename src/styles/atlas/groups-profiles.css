@@ -194,7 +194,7 @@ textarea,
 }
 #profile-dialog .atlas-fixed-footer > div {
   display: flex;
-  gap: var(--dialog-footer-gap);
+  gap: var(--dialog-chrome-spacing);
   margin-left: auto;
 }
 #profile-delete,

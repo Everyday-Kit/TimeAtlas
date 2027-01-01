@@ -50,7 +50,7 @@ html[lang="zh-CN"]
   letter-spacing: 0;
 }
 .atlas-ruler-date {
-  font-weight: 600;
+  font-weight: inherit;
 }
 
 /* Bundled, unmodified SIL OFL 1.1 variable fonts. No CDN requests. */

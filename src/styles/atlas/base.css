@@ -30,10 +30,7 @@
   --control-padding-wide: 10px;
   --dialog-title-font-size: 18px;
   --dialog-title-font-weight: 600;
-  --dialog-header-padding-block: 8px;
-  --dialog-chrome-padding-inline: 14px;
-  --dialog-footer-padding-block: 8px;
-  --dialog-footer-gap: 8px;
+  --dialog-chrome-spacing: 8px;
   --control-disabled-opacity: 0.5;
   --card-border-background-weight: 82%;
   --button-fill-primary: #163c60;
