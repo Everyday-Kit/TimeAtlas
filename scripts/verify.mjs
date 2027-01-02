@@ -1,3 +1,4 @@
+import { verifyGraph } from "./resource-graph.mjs";
 import { checkArtwork } from "./check-art.mjs";
 import { expandCalendar } from "../src/services/calendar-wire.mjs";
 import { checkPerformance } from "./performance.mjs";
@@ -126,15 +127,7 @@ const codes = [...readFileSync("src/data/share-codes.ts", "utf8")
   .filter(([, id]) => coreArt.has(id)).map(([, , code]) => code);
 checkArtwork(JSON.parse(read("cities/regional.json")),
   ["cn", "pl"].map((k) => JSON.parse(read("cities/" + k + ".json"))), new Set(codes));
-const entry = read(files.find((f) => /^assets\/index-.*\.js$/.test(f)));
-for (const path of files.filter(
-  (p) => p.endsWith(".css") && !html.includes(p),
-)) {
-  assert.ok(
-    entry.includes(path.slice(7)) && entry.includes("?v=" + version),
-    "Missing deferred CSS " + path,
-  );
-}
+verifyGraph(html, files, read, version);
 console.log(
   "Verified",
   version,

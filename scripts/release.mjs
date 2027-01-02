@@ -50,7 +50,10 @@ for (const js of files.filter(
 )) {
   write(
     js,
-    read(js).replace(
+    // CSS ?url imports become bare filenames relative to the emitting module.
+    // Stamp the URL here so nested modules need no runtime suffix convention.
+    read(js).replace(/new URL\((["'])([\w.-]+\.css)\1,import\.meta\.url\)/g,
+      (_, q, css) => "new URL(" + q + css + suffix + q + ",import.meta.url)").replace(
       /(["'])(\.\/([\w.-]+\.(?:js|css)))\1/g,
       (match, quote, url, name) =>
         files.includes("assets/" + name) ? quote + url + suffix + quote : match,
