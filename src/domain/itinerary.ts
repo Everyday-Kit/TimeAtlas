@@ -307,10 +307,12 @@ export async function importText(text: string, catalog: D.Catalog, cn = false) {
   const footer = /\n(?:[ \t]*\n)*(?:Checksum|校验码)[ \t]*(?:[:：][ \t]*([^\n]*))?$/i.exec(clean);
   const body = footer ? clean.slice(0, footer.index) : clean;
   const result = parse(body, catalog, cn);
-  let integrity: "valid" | "mismatch" | "missing" | "unavailable" = "missing";
+  let integrity: "valid" | "mismatch" | "invalid" | "missing" | "unavailable" = "missing";
   if (footer) {
     const code = (footer[1] ?? "").trim().toUpperCase();
-    if (!/^[0-9A-HJKMNP-TV-Z]{8}$/.test(code)) integrity = "mismatch";
+    // Missing or malformed input cannot establish a digest mismatch.
+    if (!code) integrity = "missing";
+    else if (!/^[0-9A-HJKMNP-TV-Z]{8}$/.test(code)) integrity = "invalid";
     else {
       try {
         integrity = code === await checksum(body) ? "valid" : "mismatch";

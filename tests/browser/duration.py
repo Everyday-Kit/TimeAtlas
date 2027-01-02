@@ -155,11 +155,18 @@ with sync_playwright() as pw:
     valid_color = integrity.evaluate("e=>getComputedStyle(e).color")
     action("Cancel")
     expect(page.locator("#duration-import-dialog")).to_have_count(0)
-    for damaged in (export[:-8], export[:-9].rstrip(": "), export[:-2], export + "AB"):
+    for damaged, state, message in (
+        (export[:-8], "missing", "No Checksum Provided"),
+        (export[:-9].rstrip(": "), "missing", "No Checksum Provided"),
+        (export[:-2], "invalid", "Invalid checksum format. Cannot determine whether the text was modified."),
+        (export + "AB", "invalid", "Invalid checksum format. Cannot determine whether the text was modified."),
+    ):
         action("Import")
         text.fill(damaged)
         action("Preview")
-        expect(integrity).to_have_text("Text Modified")
+        expect(integrity).to_have_text(message)
+        expect(integrity).to_have_attribute("data-integrity", state)
+        expect(integrity.locator("svg")).to_have_count(1)
         expect(page.locator("#duration-import-dialog button[title='Replace This Mode']")).to_be_enabled()
         action("Cancel")
     action("Import")

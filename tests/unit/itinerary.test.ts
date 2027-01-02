@@ -131,15 +131,23 @@ test("optional checksum is advisory, and unique cities omit IANA zone", async ()
     assert.equal((await importText(body, clocks)).integrity, "missing");
     assert.equal((await importText(text.replace(/.$/, text.endsWith("0") ? "1" : "0"), clocks)).integrity, "mismatch");
     const title = cn ? "校验码" : "Checksum";
-    for (const damaged of [
+    for (const missing of [
       text.slice(0, -8),
+      text.slice(0, -8) + "   ",
       body + "\n\n" + title,
+    ]) {
+      const result = await importText(missing, clocks);
+      assert.equal(result.integrity, "missing");
+      assert.equal(result.preview, body);
+    }
+    for (const damaged of [
       text.slice(0, -2),
       text + "AB",
       text.slice(0, -8) + "!@#",
+      text.slice(0, -8) + "IIIIIIII",
     ]) {
       const result = await importText(damaged, clocks);
-      assert.equal(result.integrity, "mismatch");
+      assert.equal(result.integrity, "invalid");
       assert.equal(result.preview, body);
     }
     assert.equal(await checksum(" a \n b\tc "), await checksum("abc"));

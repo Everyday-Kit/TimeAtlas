@@ -229,6 +229,6 @@
 .duration-integrity[data-integrity="valid"] {
   color: var(--status-success);
 }
-.duration-integrity[data-integrity="mismatch"] {
+.duration-integrity:is([data-integrity="mismatch"], [data-integrity="invalid"]) {
   color: var(--status-warning);
 }

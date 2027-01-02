@@ -246,7 +246,8 @@ export function calculator({
         const integrity = {
           valid: t("Checksum Valid", "校验通过"),
           mismatch: t("Text Modified", "文本已修改"),
-          missing: t("No checksum provided; you can still import.", "未提供校验码，仍可导入。"),
+          invalid: t("Invalid checksum format. Cannot determine whether the text was modified.", "校验码格式错误，无法确认是否被修改。"),
+          missing: t("No Checksum Provided", "未提供校验码"),
           unavailable: t("Checksum could not be verified; you can still import.", "无法验证校验码，仍可导入。"),
         }[result.integrity];
         summary.textContent = D.modeName(d, zh()) +
@@ -254,7 +255,7 @@ export function calculator({
           duration(D.calculate(d, byId).summary!.sum) +
           (result.changed ? t(" · Derived values recalculated", " · 已重新计算衍生值") : "");
         summary.hidden = false;
-        const shape = result.integrity === "mismatch"
+        const shape = result.integrity === "mismatch" || result.integrity === "invalid"
           ? "M12 3 2.5 20h19L12 3ZM12 9v5m0 3h.01"
           : result.integrity === "valid"
             ? "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12l3 3 5-6"
