@@ -37,7 +37,7 @@ export function mountBack(ref: CardRef, button: HTMLButtonElement, { state, inst
     const cell = document.createElement("div");
     cell.innerHTML = "<small></small><strong></strong>";
     metrics.append(cell);
-    return [cell.firstElementChild!, cell.lastElementChild!];
+    return [cell.firstElementChild!, cell.lastElementChild!] as const;
   });
   const daylight = q(".atlas-back-daylight"), availability = q(".atlas-back-availability");
   const marker = q(".atlas-back-axis i"), ticks = q(".atlas-back-ticks");
