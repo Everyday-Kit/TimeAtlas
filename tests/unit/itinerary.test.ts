@@ -8,7 +8,7 @@ import {
   point,
   setCategory,
 } from "../../src/domain/duration";
-import { parse, serialize, limit } from "../../src/domain/itinerary";
+import { parse, serialize, limit, checksum, exportText, importText } from "../../src/domain/itinerary";
 import { restore, saveDrafts } from "../../src/state/duration";
 const clocks = new Map([...cities, ...fixed].map((c) => [c.id, c]));
 test("v1 bilingual itinerary, fold, labels, manual edits and strict rejection", () => {
@@ -42,7 +42,7 @@ test("v1 bilingual itinerary, fold, labels, manual edits and strict rejection", 
         text.replace("UTC-05", "UTC+05"),
         text.replace("↓ +", "↓ -").replace(" +1", " -1"),
         text.replace("01-Nov", "31-Feb"),
-        text.replace("America/New_York", "bad"),
+        text.replace(cn ? clocks.get("new-york")!.zh : clocks.get("new-york")!.en, "Unknown Place"),
         text.replace("\\n", "\\q"),
       ])
         assert.throws(() => parse(bad, clocks), /Line/);
@@ -115,4 +115,31 @@ test("typed and imported preset names share one v1 category across languages", (
       assert.doesNotMatch(result.preview, /Custom|自定义/);
       assert.equal(parse(result.preview, clocks).changed, false);
     }
+});
+
+
+test("optional checksum is advisory, and unique cities omit IANA zone", async () => {
+  const d = initial(clocks.get("guangzhou")!, Date.UTC(2027, 0, 2));
+  const city = clocks.get("guangzhou")!;
+  for (const cn of [false, true]) {
+    const body = serialize(d, clocks, cn);
+    assert.ok(!body.includes("[Asia/Shanghai]"));
+    const text = await exportText(d, clocks, cn);
+    assert.match(text, /[0-9A-HJKMNP-TV-Z]{8}$/);
+    assert.equal((await importText(text, clocks)).integrity, "valid");
+    assert.equal((await importText("\uFEFF" + text.replaceAll("\n", "\r\n") + "\r\n", clocks)).integrity, "valid");
+    assert.equal((await importText(body, clocks)).integrity, "missing");
+    assert.equal((await importText(text.replace(/.$/, text.endsWith("0") ? "1" : "0"), clocks)).integrity, "mismatch");
+    assert.equal(await checksum(" a \n b\tc "), await checksum("abc"));
+    const edited = text.replace("08:00", "07:59");
+    assert.equal((await importText(edited, clocks)).integrity, "mismatch");
+    await assert.rejects(importText(text.replace("02-Jan", "31-Feb"), clocks));
+    const qualified = body.replaceAll(cn ? city.zh : city.en, (cn ? city.zh : city.en) + " [Asia/Shanghai]");
+    assert.equal((await importText(qualified, clocks)).integrity, "missing");
+    const other = {...city, id: "duplicate-guangzhou", zone: "Asia/Tokyo"};
+    const ambiguous = new Map([...clocks, [other.id, other]]);
+    assert.throws(() => parse(body, ambiguous), /Line/);
+    assert.match(serialize(d, ambiguous, cn), /\[Asia\/Shanghai\]/);
+    assert.equal(parse(serialize(d, ambiguous, cn), ambiguous).draft.blocks[0]![0]!.city, city.id);
+  }
 });

@@ -54,6 +54,7 @@ jobs:
           python tests/browser/interaction.py
           python tests/browser/event_filters.py .
           python tests/browser/card_flip.py .
+          python tests/browser/duration.py .
           # A skyline change needs actual downloaded-PNG coverage, not all unrelated suites.
           if [ "$ARTWORK_VALIDATION" = true ]; then
             python tests/browser/artwork_export.py .

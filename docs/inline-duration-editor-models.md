@@ -60,3 +60,7 @@ All Latin-letter elapsed-duration suffixes in application UI are uppercase, e.g.
 - Test 0, 1, 59, 60, 120H30M, max value, max plus 1, invalid paste, temporary empty, leading zeros, unchanged edits, Escape and focus moving between fields; ensure no duplicate callback.
 - Both calculator modes: changed/unchanged absolute and relative endpoints, explicit zero, unknown/negative values, DST folds/gaps, downstream updates, persistence/reload and independent reset.
 - Verify first offline use, existing Inline Time Editor regression unchanged, and export/import compatibility. Record actual physical-device verification separately; do not claim it if unavailable.
+
+## Itinerary transfer (v1)
+
+Import and export use separate shared child dialogs; parent draft, mode and scroll survive cancellation. Export omits IANA zones only for uniquely resolvable geographic city names in the loaded complete catalogue. Ambiguous cities and non-city clocks retain qualified names and stable IDs where needed; repeated civil times retain the UTC offset. Legacy qualified v1 text remains readable. The optional final checksum line is SHA-256 over UTF-8 text with ECMAScript whitespace removed (including BOM), first 40 bits encoded as eight Crockford Base32 characters. The footer itself is excluded. It detects accidental modifications, not authenticity. Missing, invalid or unavailable checksum is advisory; only invalid itinerary syntax, unresolved city or invalid time arithmetic prevents import. Derived values are recalculated. No network or third-party dependency is needed.

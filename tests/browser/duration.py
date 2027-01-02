@@ -19,7 +19,7 @@ with sync_playwright() as pw:
         page.locator(selector).first.click()
 
     def action(title):
-        click(f'#duration-dialog button[title="{title}"]')
+        page.locator(f'dialog[open] button[title="{title}"]').last.click()
 
     click(".atlas-time")
     choose(page, "2026-12-30T23:43")
@@ -123,8 +123,11 @@ with sync_playwright() as pw:
     click("#city-results button")
     click("#city-save")
     action("Export")
-    text = page.locator("#duration-body textarea")
+    text = page.locator("#duration-export-dialog textarea")
+    expect(text).not_to_have_value("")
     export = text.input_value()
+    assert "Checksum: " in export
+    expect(page.locator("#duration-dialog")).to_have_attribute("open", "")
     assert "(v1)" in export and "1h00m" in export and "1H00M" not in export
     with page.expect_download() as download:
         action("Download .txt")
@@ -132,19 +135,24 @@ with sync_playwright() as pw:
     assert contents.decode("utf-8") == export
     action("Cancel")
     action("Import")
+    text = page.locator("#duration-import-dialog textarea")
     text.fill("malformed")
     action("Preview")
-    expect(page.locator(".duration-panel")).to_contain_text("Line 1")
-    page.locator(".duration-panel input").set_input_files(
+    expect(page.locator("#duration-import-dialog [role=status]")).to_contain_text("Line 1")
+    page.locator("#duration-import-dialog input").set_input_files(
         dict(name="trip.txt", mimeType="text/plain", buffer=contents)
     )
     expect(text).to_have_value(export)
     action("Preview")
+    expect(page.locator("#duration-import-dialog [role=status]")).to_contain_text("Checksum Valid")
     action("Cancel")
+    expect(page.locator("#duration-import-dialog")).to_have_count(0)
     action("Import")
-    text.fill(export)
+    text.fill(export[:-1] + ("1" if export[-1] == "0" else "0"))
     action("Preview")
+    expect(page.locator("#duration-import-dialog [role=status]")).to_contain_text("Checksum mismatch")
     action("Replace This Mode")
+    expect(page.locator("#duration-import-dialog")).to_have_count(0)
     page.reload()
     click("#duration-open")
     expect(page.locator(".duration-block")).to_have_count(2)
@@ -224,7 +232,9 @@ with sync_playwright() as pw:
     click("#lang")
     click("#duration-open")
     action("导出")
-    assert "连续时间轴" in text.input_value()
+    text = page.locator("#duration-export-dialog textarea")
+    expect(text).to_have_value(__import__("re").compile("连续时间轴"))
+    assert "校验码：" in text.input_value()
     action("取消")
     action("重置")
     expect(reset_dialog.get_by_role("heading")).to_have_text("重置连续时间轴？")

@@ -10,8 +10,12 @@ const city = (c: Clock, cn: boolean) => (cn ? c.zh : c.en);
 function locations(catalog: D.Catalog, cn: boolean) {
   const map = new Map<string, Clock[]>();
   for (const c of catalog.values()) {
-    const key = city(c, cn) + " [" + zone(c) + "]";
-    map.set(key, [...(map.get(key) ?? []), c]);
+    const qualified = city(c, cn) + " [" + zone(c) + "]";
+    // Bare names are a convenience for uniquely resolvable geographic cities.
+    // Keep the qualified key for ambiguous names, zones and older v1 exports.
+    for (const key of [qualified, city(c, cn)]) {
+      map.set(key, [...(map.get(key) ?? []), c]);
+    }
   }
   return map;
 }
@@ -53,7 +57,11 @@ export function serialize(d: D.Draft, catalog: D.Catalog, cn: boolean) {
         );
       const c = catalog.get(p.city)!,
         wall = D.timeAt(c, at!),
-        key = city(c, cn) + " [" + zone(c) + "]";
+        name = city(c, cn),
+        qualified = name + " [" + zone(c) + "]",
+        key = c.type === "city" &&
+          names.get(name)?.filter((item) => item.type !== "browser").length === 1
+          ? name : qualified;
       let line =
         wall.slice(8, 10) +
         "-" +
@@ -161,13 +169,13 @@ export function parse(text: string, catalog: D.Catalog, localChinese = false) {
   function readPoint(plus?: number) {
     if (++count > D.maxPoints) fail("Too many points", "时间点过多");
     const m =
-      /^(\d\d)-([A-Z][a-z]{2})-(\d{4}) (\d\d:\d\d) (.+? \[[^\]]+\])(?: \{#([\w-]+)\})?(?: \((UTC[+-]\d\d:\d\d)\))?(?: · (.+))?$/.exec(
+      /^(\d\d)-([A-Z][a-z]{2})-(\d{4}) (\d\d:\d\d) (.+?)(?: \{#([\w-]+)\})?(?: \((UTC[+-]\d\d:\d\d)\))?(?: · (.+))?$/.exec(
         lines[n] ?? "",
       );
     if (!m)
       fail(
-        "Expected date, time and city [zone]",
-        "应为日期、时间和城市 [时区]",
+        "Expected date, time and city",
+        "应为日期、时间和城市",
       );
     const time =
       m[3] +
@@ -184,8 +192,8 @@ export function parse(text: string, catalog: D.Catalog, localChinese = false) {
         : list.filter((item) => item.type !== "browser").length === 1
           ? list.find((item) => item.type !== "browser")
           : undefined;
-    if (!c)
-      fail("Unknown or ambiguous city and zone", "城市与时区不匹配或有歧义");
+    if (!c || (m[5] === city(c, cn) && c.type !== "city"))
+      fail("Unknown or ambiguous city or zone", "城市或时区未知或有歧义");
     const p = D.point(count, c.id, time);
     if (m[8]) p.name = label(m[8]);
     if (plus !== undefined) p.plus = plus;
@@ -267,4 +275,44 @@ export function parse(text: string, catalog: D.Catalog, localChinese = false) {
       if (p.kind === "custom") D.setCategory(p, p.custom);
   const preview = serialize(d, catalog, cn);
   return { draft: d, count, preview, changed: preview !== clean };
+}
+
+
+// SHA-256 is available offline through Web Crypto on the HTTPS application.
+// Forty digest bits detect accidental changes; this is not authentication.
+export async function checksum(body: string) {
+  const digest = new Uint8Array(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body.replace(/\s/gu, ""))),
+  );
+  const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  let value = 0, code = "";
+  for (const byte of digest.slice(0, 5)) value = value * 256 + byte;
+  for (let i = 0; i < 8; i++) {
+    code = alphabet[value % 32]! + code;
+    value = Math.floor(value / 32);
+  }
+  return code;
+}
+export async function exportText(d: D.Draft, catalog: D.Catalog, cn: boolean) {
+  const body = serialize(d, catalog, cn);
+  return body + "\n\n" + (cn ? "校验码：" : "Checksum: ") + await checksum(body);
+}
+export async function importText(text: string, catalog: D.Catalog, cn = false) {
+  // Bound the whole document, including the optional checksum footer.
+  if (text.length > limit || new TextEncoder().encode(text).length > limit)
+    return { ...parse(text, catalog, cn), integrity: "missing" as const };
+  const clean = text.replace(/\r\n/g, "\n").trimEnd();
+  const footer = /\n(?:[ \t]*\n)?(?:Checksum|校验码)\s*[:：][ \t]*([^\n]*)$/i.exec(clean);
+  const body = footer ? clean.slice(0, footer.index) : clean;
+  const result = parse(body, catalog, cn);
+  let integrity: "valid" | "mismatch" | "missing" | "unavailable" = "missing";
+  if (footer) {
+    try {
+      integrity = footer[1]!.trim().toUpperCase() === await checksum(body)
+        ? "valid" : "mismatch";
+    } catch {
+      integrity = "unavailable";
+    }
+  }
+  return { ...result, integrity };
 }

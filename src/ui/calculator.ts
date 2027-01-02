@@ -1,6 +1,6 @@
 import { closeDialog, createDialog, dialogSignal } from "./dialogs";
 import { saveDrafts, restore } from "../state/duration";
-import { parse, serialize, limit } from "../domain/itinerary";
+import { importText, exportText, limit } from "../domain/itinerary";
 import { dropdown } from "./dropdown";
 import { inlineDuration } from "./inline-duration";
 import * as D from "../domain/duration";
@@ -195,103 +195,122 @@ export function calculator({
     });
   }
   function transfer(importing: boolean) {
-    const session = dialogSignal($("duration-dialog"));
-    if (!session) return;
-    const box = panel(
-      importing
-        ? t("Paste or open a UTF-8 itinerary", "粘贴或打开 UTF-8 行程文本")
-        : t("Export Current Mode", "导出当前模式") +
-            " · " +
-            D.modeName(current(), zh()),
-    );
-    const text = el("textarea"),
-      status = el("div"),
-      bar = row();
+    if (!dialogSignal($("duration-dialog"))) return;
+    const id = importing ? "duration-import-dialog" : "duration-export-dialog";
+    if (document.getElementById(id)) return;
+    const text = el("textarea"), status = el("div");
     text.rows = 10;
     text.setAttribute("aria-label", t("Itinerary", "行程文本"));
     status.setAttribute("role", "status");
-    box.append(text, status, bar);
-    const cancel = button(t("Cancel", "取消"), () => box.remove());
-    if (!importing) {
-      text.value = serialize(current(), byId, zh());
-      text.readOnly = true;
-      bar.append(
-        button(t("Copy", "复制"), async () => {
-          try {
-            await navigator.clipboard.writeText(text.value);
-            if (session.aborted || !box.isConnected) return;
-            status.textContent = t("Copied", "已复制");
-          } catch {
-            if (session.aborted || !box.isConnected) return;
-            text.select();
-            status.textContent = document.execCommand("copy")
-              ? t("Copied", "已复制")
-              : t("Select and copy manually", "请手动复制选中文字");
-          }
-        }),
-        button(t("Download .txt", "下载 .txt"), () =>
-          download("TimeAtlas.txt", text.value, "text/plain"),
-        ),
-        cancel,
-      );
-      return;
-    }
+    const cancel = button(t("Cancel", "取消"), () => closeDialog(shell.element));
+    const copy = button(t("Copy", "复制"), async () => {
+      try {
+        await navigator.clipboard.writeText(text.value);
+        if (!session.aborted) status.textContent = t("Copied", "已复制");
+      } catch {
+        if (session.aborted) return;
+        text.select();
+        status.textContent = document.execCommand("copy")
+          ? t("Copied", "已复制")
+          : t("Select and copy manually", "请手动复制选中文字");
+      }
+    });
+    const save = button(t("Download .txt", "下载 .txt"), () =>
+      download("TimeAtlas.txt", text.value, "text/plain"));
     const input = el("input");
     input.type = "file";
     input.accept = ".txt,text/plain";
     input.setAttribute("aria-label", t("Open File", "打开文件"));
-    text.before(input);
+    let accepted: D.Draft | undefined;
+    const replace = button(t("Replace This Mode", "替换该模式"), () => {
+      if (!accepted || session.aborted) return;
+      mode = +accepted.independent;
+      drafts[mode] = accepted;
+      closeDialog(shell.element);
+      commit();
+    });
+    replace.classList.add("primary");
+    replace.hidden = true;
+    const preview = button(t("Preview", "预览"), async () => {
+      text.readOnly = input.disabled = preview.disabled = true;
+      try {
+        const result = await importText(text.value, byId, zh());
+        if (session.aborted) return;
+        const d = result.draft;
+        accepted = d;
+        input.hidden = true;
+        // Keep the submitted checksum status independent of canonical preview.
+        text.value = result.preview;
+        const integrity = {
+          valid: t("Checksum Valid", "校验通过"),
+          mismatch: t("Checksum mismatch. Text may have been edited; you can still import.", "校验不一致。文本可能已修改，仍可导入。"),
+          missing: t("No checksum provided; you can still import.", "未提供校验码，仍可导入。"),
+          unavailable: t("Checksum could not be verified; you can still import.", "无法验证校验码，仍可导入。"),
+        }[result.integrity];
+        status.textContent = integrity + " · " + D.modeName(d, zh()) +
+          " · " + result.count + t(" points · ", " 个时间点 · ") +
+          duration(D.calculate(d, byId).summary!.sum) +
+          (result.changed ? t(" · Derived values recalculated", " · 已重新计算衍生值") : "");
+        preview.hidden = true;
+        replace.hidden = false;
+      } catch (e) {
+        if (session.aborted) return;
+        status.textContent = (e as Error).message;
+        text.readOnly = input.disabled = preview.disabled = false;
+      }
+    });
+    preview.classList.add("primary");
+    const shell = createDialog({
+      id,
+      title: importing ? t("Import Itinerary", "导入行程") : t("Export Current Mode", "导出当前模式"),
+      size: "wide",
+      left: [cancel],
+      right: importing ? [preview, replace] : [copy, save],
+    });
+    shell.body.classList.add("duration-transfer");
+    shell.body.append(...(importing ? [input, text, status] : [text, status]));
+    document.body.append(shell.element);
+    const session = openDialog(shell, () => tools.querySelector("#" +
+      (importing ? "duration-import" : "duration-export")));
+    session.addEventListener("abort", () => shell.element.remove(), { once: true });
+    if (!importing) {
+      text.readOnly = copy.disabled = save.disabled = true;
+      status.textContent = t("Calculating…", "计算中…");
+      void exportText(current(), byId, zh()).then(value => {
+        if (session.aborted) return;
+        text.value = value;
+        status.textContent = "";
+        copy.disabled = save.disabled = false;
+      }).catch(() => {
+        if (!session.aborted) status.textContent = t("Could not generate export checksum. Close and retry.", "无法生成导出校验码，请关闭后重试。");
+      });
+      return;
+    }
+    let revision = 0;
+    text.addEventListener("input", () => {
+      revision++;
+      status.textContent = "";
+      preview.disabled = false;
+    });
     input.onchange = async () => {
       const f = input.files?.[0];
       if (!f) return;
+      const ticket = ++revision;
       text.value = "";
+      preview.disabled = true;
       try {
         if (f.size > limit) throw Error();
         const buffer = await f.arrayBuffer();
-        if (session.aborted || !box.isConnected || input.files?.[0] !== f)
-          return;
+        if (session.aborted || ticket !== revision) return;
         text.value = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
         status.textContent = "";
       } catch {
-        if (session.aborted || !box.isConnected || input.files?.[0] !== f)
-          return;
-        status.textContent = t(
-          "Use UTF-8 text up to 512 KiB",
-          "请使用不超过 512 KiB 的 UTF-8 文本",
-        );
+        if (session.aborted || ticket !== revision) return;
+        status.textContent = t("Use UTF-8 text up to 512 KiB", "请使用不超过 512 KiB 的 UTF-8 文本");
+      } finally {
+        if (!session.aborted && ticket === revision) preview.disabled = false;
       }
     };
-    bar.append(
-      button(t("Preview", "预览"), () => {
-        try {
-          const result = parse(text.value, byId, zh()),
-            d = result.draft;
-          text.readOnly = true;
-          input.remove();
-          text.value = result.preview;
-          status.textContent =
-            D.modeName(d, zh()) +
-            " · " +
-            result.count +
-            t(" points · ", " 个时间点 · ") +
-            duration(D.calculate(d, byId).summary!.sum) +
-            (result.changed
-              ? t(" · Derived values recalculated", " · 已重新计算衍生值")
-              : "");
-          bar.replaceChildren(
-            cancel,
-            button(t("Replace This Mode", "替换该模式"), () => {
-              mode = +d.independent;
-              drafts[mode] = d;
-              commit();
-            }),
-          );
-        } catch (e) {
-          status.textContent = (e as Error).message;
-        }
-      }),
-      cancel,
-    );
   }
   function panel(title: string) {
     const box = el("section", "", "duration-panel");
@@ -382,6 +401,7 @@ export function calculator({
     let result = D.calculate(d, byId);
     const refreshRows: (() => void)[] = [];
     const exportButton = button(t("Export", "导出"), () => transfer(false));
+    exportButton.id = "duration-export";
     // A blur often occurs between pointerdown and click on another control.
     // Keep that target (and the open combo) mounted while recalculating.
     function update() {
@@ -655,10 +675,9 @@ export function calculator({
     const reset = button(t("Reset", "重置"), confirmReset);
     reset.id = "duration-reset";
     tools.replaceChildren(reset);
-    tools.append(
-      button(t("Import", "导入"), () => transfer(true)),
-      exportButton,
-    );
+    const importButton = button(t("Import", "导入"), () => transfer(true));
+    importButton.id = "duration-import";
+    tools.append(importButton, exportButton);
   }
   return render;
 }
