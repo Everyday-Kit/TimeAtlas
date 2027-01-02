@@ -7,16 +7,18 @@
 .atlas-home:empty {
   display: none;
 }
-.atlas-home .atlas-home-icon {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 17px;
-  display: block;
+/* Home and flip marks share the same optical scale in each card mode. */
+.atlas-card {
+  --card-mark-size: 17px;
 }
-.atlas-compact .atlas-home .atlas-home-icon {
-  width: 16px;
-  height: 16px;
-  flex-basis: 16px;
+.atlas-compact .atlas-card {
+  --card-mark-size: 16px;
+}
+.atlas-home .atlas-home-icon {
+  width: var(--card-mark-size);
+  height: var(--card-mark-size);
+  flex: 0 0 var(--card-mark-size);
+  display: block;
 }
 /* Phase 1: quick orientation and switching. */
 .atlas-time-offset,
