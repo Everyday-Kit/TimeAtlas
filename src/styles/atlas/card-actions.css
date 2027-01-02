@@ -125,9 +125,15 @@ button.atlas-time {
   color: inherit;
   cursor: pointer;
 }
+.atlas-flip-button {
+  --flip-icon-size: 15px;
+}
+.atlas-compact .atlas-flip-button {
+  --flip-icon-size: 14px;
+}
 .atlas-flip-button svg {
-  width: var(--card-mark-size);
-  height: var(--card-mark-size);
+  width: var(--flip-icon-size);
+  height: var(--flip-icon-size);
   display: block;
   justify-self: end;
 }

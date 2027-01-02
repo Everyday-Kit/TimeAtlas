@@ -25,9 +25,9 @@ layout = """a => {
   if(q('.atlas-flip-button svg rect')) bad.push('icon frame');
   const icon=box(q('.atlas-flip-button svg'));
   const home=q('.atlas-home-icon');
-  const size=a.closest('.atlas-compact')?16:17;
+  const size=a.closest('.atlas-compact')?14:15;
   if(Math.abs(icon.width-size)>0.5 || Math.abs(icon.height-size)>0.5 ||
-    (home && Math.abs(parseFloat(getComputedStyle(home).width)-icon.width)>0.5)) bad.push('icon size');
+    (home && Math.abs(parseFloat(getComputedStyle(home).width)-(size+2))>0.5)) bad.push('icon size');
   const holidayName=box(q('.atlas-back-holiday strong')), holidayDate=box(q('.atlas-back-holiday span'));
   if(holidayDate.left-holidayName.right>7) bad.push('holiday gap');
   const compact=a.closest('.atlas-compact');

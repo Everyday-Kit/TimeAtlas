@@ -7,7 +7,7 @@
 .atlas-home:empty {
   display: none;
 }
-/* Home and flip marks share the same optical scale in each card mode. */
+/* Home-city mark sizes remain independent of the smaller flip control. */
 .atlas-card {
   --card-mark-size: 17px;
 }
