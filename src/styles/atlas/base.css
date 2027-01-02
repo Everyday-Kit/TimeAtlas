@@ -291,6 +291,7 @@ html {
 .atlas-note {
   font-size: 13px;
   color: var(--muted);
+  text-align: center;
   margin: 14px 0;
 }
 .atlas-dialog {
