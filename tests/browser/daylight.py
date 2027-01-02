@@ -4,7 +4,7 @@ from urllib.parse import quote
 import json
 from playwright.sync_api import sync_playwright
 import bench as h
-from picker_helpers import dock_time
+from picker_helpers import dock_time, pick_option
 
 with sync_playwright() as pw:
     browser = h.launch(pw, False)
@@ -52,7 +52,24 @@ with sync_playwright() as pw:
             close.width===28 && close.height===28 && icon.width===16 && icon.height===16;
         }"""),width
 
+    def check_band_widths(cn=False):
+        trigger = page.locator(".day-band")
+        widths = {}
+        for value in ("", "blue", "nautical", "civil", "astronomical", "golden", ""):
+            if trigger.get_attribute("value") != value:
+                pick_option(trigger, value)
+            widths[value] = trigger.bounding_box()["width"]
+            assert page.evaluate("""()=>{
+              const trigger=document.querySelector('.day-band'), caption=trigger.querySelector('.drop-caption');
+              const range=document.createRange(); range.selectNodeContents(caption);
+              const text=range.getBoundingClientRect().width, arrow=trigger.querySelector('.drop-end').getBoundingClientRect().width;
+              return Math.abs(trigger.getBoundingClientRect().width-text-arrow)<1.5 &&
+                document.documentElement.scrollWidth<=innerWidth;
+            }"""), value
+        if not cn:
+            assert widths["blue"] < widths["nautical"]
     check_map_controls(1280)
+    check_band_widths()
     capture('desktop')
     click('#share')
     page.locator('#share-kind input[value=image]').check()
@@ -78,6 +95,8 @@ with sync_playwright() as pw:
             Math.abs(select.top-more.top)<1 && local.top>=select.bottom;
         }"""),width
         check_map_controls(width)
+        if width in (320, 390):
+            check_band_widths(cn=True)
         assert page.locator('.day-sub-coordinates').is_visible()
         assert page.locator('.day-sub').get_attribute('aria-label').startswith('太阳直射点 ')
         if width == 320:

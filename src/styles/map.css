@@ -421,7 +421,8 @@
   font-size: var(--field-compact-font-size);
   font-weight: var(--field-compact-font-weight);
   line-height: var(--field-line-height);
-  width:6em;
+  /* Fit the current compact caption, not the longest option or a fixed width. */
+  width: max-content;
   --drop-end: 20px;
   min-height:var(--button-height-small);
   border:none;
