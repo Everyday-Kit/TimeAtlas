@@ -312,6 +312,7 @@ export function mount(
     cardGrid.classList.toggle("atlas-sky-paused", document.hidden);
   }
   const {
+    point,
     observeCards,
     skyDetails,
     diskIcon,
@@ -511,11 +512,16 @@ export function mount(
     playing,
     reducedMotion,
     forgetCard(card) {
+      const removed = cardRefs.find(ref => ref.a === card);
+      if (removed) cards.disposeFace(removed);
       cardRefs = cardRefs.filter((ref) => ref.a !== card);
       observeCards();
     },
     syncControls() {
-      for (const { a } of cardRefs) cards.syncControls(a);
+      for (const ref of cardRefs) {
+        if (sorting()) ref.back?.reset();
+        cards.syncControls(ref.a);
+      }
     },
   });
   const cards = createCardGrid(cardGrid, {
@@ -534,7 +540,8 @@ export function mount(
     playing,
     instant,
     clockLabel,
-    site: c => device.point?.id === c.id && state.home === c.id ? device.point : c,
+    site: point,
+    sharedView,
   });
   function renderCards() {
     if (device.point && device.point.id !== state.home) device.point = null;
@@ -571,6 +578,7 @@ export function mount(
     resetTap();
   }
   function refreshGroup() {
+    cardRefs.forEach(cards.disposeFace);
     syncSettings();
     syncGroups();
     renderCards();
@@ -649,6 +657,7 @@ export function mount(
     () => {
       syncSky();
       if (document.hidden) {
+        for (const ref of cardRefs) ref.back?.interrupt();
         finishCardRemovals();
         stopCardDrag();
         finishMotion();
@@ -681,6 +690,7 @@ export function mount(
     dispose() {
       clearInterval(ticker);
       disposeRuler();
+      cardRefs.forEach(cards.disposeFace);
       disposeSky();
       clearLocation();
       finishCardRemovals();

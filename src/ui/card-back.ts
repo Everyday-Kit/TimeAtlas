@@ -14,7 +14,7 @@ import { compactDateText } from "../domain/preferences";
 import { holidayName } from "./holiday-name";
 import { t, zh, setText } from "./dom";
 
-type BackPorts = Pick<Ports, "state" | "instant" | "name" | "clockLabel"> & {
+type BackPorts = Pick<Ports, "state" | "instant" | "name" | "clockLabel" | "sharedView"> & {
   site: (c: Clock) => Astro.ObserverInput;
 };
 const duration = (minutes: number) => {
@@ -24,13 +24,13 @@ const duration = (minutes: number) => {
 
 /** Lazily mounted per card. Front layout remains in flow; the reverse is an
  * overlay with the same dimensions and no persisted or exported state. */
-export function mountBack(ref: CardRef, button: HTMLButtonElement, { state, instant, name, clockLabel, site }: BackPorts) {
+export function mountBack(ref: CardRef, button: HTMLButtonElement, { state, instant, name, clockLabel, site, sharedView }: BackPorts) {
   const { a, c } = ref;
   const top = a.querySelector<HTMLElement>(".atlas-card-top")!;
   const panel = document.createElement("section");
   panel.className = "atlas-card-back";
   panel.hidden = true;
-  panel.innerHTML = '<div class="atlas-back-heading"><strong></strong><span></span></div><div class="atlas-back-metrics"></div><div class="atlas-back-holiday"><small></small><strong></strong></div><div class="atlas-back-timeline"><div class="atlas-back-axis"><div class="atlas-back-daylight"></div><div class="atlas-back-availability"></div><i></i></div><div class="atlas-back-ticks"><span></span><span></span><span></span></div><div class="atlas-back-legend"></div></div>';
+  panel.innerHTML = '<div class="atlas-back-heading"><strong></strong><span></span></div><div class="atlas-back-metrics"></div><div class="atlas-back-holiday"><small></small><div><strong></strong><span></span></div></div><div class="atlas-back-timeline"><div class="atlas-back-axis" role="img"><div class="atlas-back-daylight"></div><div class="atlas-back-availability"></div><i></i></div><div class="atlas-back-ticks"><span></span><span></span><span></span></div><div class="atlas-back-legend"><span></span><span></span><span></span></div></div>';
   a.append(panel);
   const q = (s: string) => panel.querySelector<HTMLElement>(s)!;
   const metrics = q(".atlas-back-metrics");
@@ -63,37 +63,42 @@ export function mountBack(ref: CardRef, button: HTMLButtonElement, { state, inst
     syncLabel();
     if (on) { lastRender = ""; refresh(); }
   }
-  function reset() {
+  function interrupt() {
     animation?.cancel();
     animation = null;
     a.classList.remove("atlas-flipping");
+  }
+  function reset() {
+    interrupt();
     show(false);
   }
-  a.addEventListener("atlas-reset-face", reset);
 
-  function toggle() {
+  async function toggle() {
     if (animation || state.minimalCards || button.disabled) return;
     const on = !shown;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !a.animate ||
         !CSS.supports("rotate", "y 90deg")) { show(on); return; }
-    // Independent rotate property avoids overwriting swipe/reorder transforms.
+    // The article owns swipe translation and sort transform. Keep each
+    // visible face within ±90°, and let cancellation retain the last face.
     a.classList.add("atlas-flipping");
-    const first = a.animate([{ rotate: "y 0deg" }, { rotate: "y 90deg" }],
-      { duration: 130, easing: "ease-in", fill: "forwards" });
-    animation = first;
-    first.finished.then(() => {
-      if (animation !== first) return;
-      show(on);
-      first.cancel();
-      const second = a.animate([{ rotate: "y -90deg" }, { rotate: "y 0deg" }],
-        { duration: 130, easing: "ease-out" });
-      animation = second;
-      second.finished.then(() => {
-        if (animation !== second) return;
-        animation = null;
-        a.classList.remove("atlas-flipping");
-      }, () => {});
-    }, () => {});
+    for (const opening of [true, false]) {
+      const turn = a.animate(
+        [{ rotate: opening ? "y 0deg" : "y -90deg" },
+         { rotate: opening ? "y 90deg" : "y 0deg" }],
+        { duration: 130, easing: opening ? "ease-in" : "ease-out", fill: "forwards" });
+      animation = turn;
+      try {
+        await turn.finished;
+      } catch {
+        if (animation === turn) interrupt();
+        return;
+      }
+      if (animation !== turn) return;
+      if (!a.isConnected || button.disabled || state.minimalCards) return reset();
+      turn.cancel();
+      if (opening) show(on);
+    }
+    interrupt();
   }
 
   function segment(track: HTMLElement, from: number, to: number, b: Bounds, kind: string) {
@@ -156,25 +161,27 @@ export function mountBack(ref: CardRef, button: HTMLButtonElement, { state, inst
     const daylightMinutes = intervals?.reduce((n, [from, to]) => n + (to - from) / E.MIN, 0);
     const remaining = intervals?.reduce((n, [from, to]) => n + Math.max(0, to - Math.max(ms, from)) / E.MIN, 0);
     const labels = [
-      [t("Work Status", "工作状态"), approx + stateLabel],
+      [sharedView ? t("Local Schedule", "本地排班") : t("Work Status", "工作状态"), approx + stateLabel],
       [t("Contact Hours", "可联系时间"), contact],
       [t("Daylight", "白昼时长"), daylightMinutes === undefined ? "—" : duration(daylightMinutes)],
       [t("Daylight Remaining", "剩余日照"), remaining === undefined ? "—" : duration(remaining)],
     ];
     pairs.forEach(([l, v], i) => { setText(l, labels[i]![0]!); setText(v, labels[i]![1]!); });
     setText(q(".atlas-back-holiday small"), holiday?.key === date ? t("Holiday Today", "今日节假日") : t("Next Listed Holiday", "下一收录假日"));
+    let when = "";
     let holidayText = pr.pending && c.type === "city" ? t("Loading…", "加载中…") : t("No Listed Holiday", "暂无收录假日");
     if (holiday) {
       const title = holiday.day.custom?.map(e => e.name).join(" / ") ||
         (holiday.day.label && holidayName(holiday.day.label, zh())) || "";
       const d = E.parseInput(holiday.key + "T00:00")!;
       const days = Math.round((Date.parse(holiday.key) - Date.parse(date)) / E.DAY);
-      holidayText = (holiday.day.estimated ? "≈ " : "") + title + " · " +
-        compactDateText(d, wall.year, zh()) + (days ? " · " + days + t("D", "天") : "");
+      holidayText = (holiday.day.estimated ? "≈ " : "") + title;
+      when = compactDateText(d, wall.year, zh()) + (days ? " · " + days + t("D", "天") : "");
     }
     const holidayValue = q(".atlas-back-holiday strong");
     setText(holidayValue, holidayText);
-    holidayValue.title = holidayText;
+    if (holidayValue.title !== holidayText) holidayValue.title = holidayText;
+    setText(q(".atlas-back-holiday span"), when);
     if (bounds) {
       const span = bounds.end - bounds.start;
       marker.style.left = Math.max(0, Math.min(100, (ms - bounds.start) / span * 100)) + "%";
@@ -186,11 +193,14 @@ export function mountBack(ref: CardRef, button: HTMLButtonElement, { state, inst
       marker.hidden = true;
       for (const tick of ticks.children) setText(tick, "—");
     }
-    setText(q(".atlas-back-legend"), t("Daylight · Work · Available", "日照 · 工作 · 可联系"));
+    const legend = q(".atlas-back-legend").children;
+    setText(legend[0]!, t("Daylight","日照"));
+    setText(legend[1]!, sharedView ? t("Local Work", "本地工作") : t("Work","工作"));
+    setText(legend[2]!, sharedView ? t("Local Availability","本地可联系") : t("Available","可联系"));
   }
   function resolveEstimate(date: string, pr: ReturnType<typeof G.profile>) {
     const lookup = G.queryDays(pr);
     return lookup(date).estimated || (pr.start > pr.end && lookup(shiftDate(date, -1)).estimated);
   }
-  return { toggle, refresh, syncLabel, dispose() { reset(); a.removeEventListener("atlas-reset-face", reset); panel.remove(); } };
+  return { toggle, refresh, syncLabel, reset, interrupt, dispose() { reset(); panel.remove(); } };
 }

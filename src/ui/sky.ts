@@ -417,6 +417,7 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
     paintSky(ref, ms, theme ? theme === "dark" : darkSky.matches, true);
   }
   return {
+    point,
     paintExport,
     observeCards,
     skyDetails,

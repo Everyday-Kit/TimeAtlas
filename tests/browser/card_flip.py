@@ -41,5 +41,42 @@ with sync_playwright() as pw:
         page.locator("#minimal-cards").uncheck()
         page.locator("#settings-close").click()
         expect(flip).to_be_visible()
+        # Only the independent trigger can turn a face. Check an externally
+        # cancelled WAAPI turn as well as an uninterrupted two-half rotation.
+        page.emulate_media(reduced_motion="no-preference")
+        flip.focus()
+        page.keyboard.press("Enter")
+        expect(flip).to_have_attribute("aria-pressed", "true")
+        page.wait_for_selector(".atlas-flipping", state="detached")
+        assert card.evaluate("""a=>{
+            const top=a.querySelector('.atlas-card-top');
+            top.querySelector('button').focus();
+            return top.inert && !top.contains(document.activeElement)
+              && getComputedStyle(top).visibility==='hidden';
+        }""")
+        assert flip.evaluate("""b=>{
+            b.click();b.click();
+            const a=b.closest('article');
+            const turn=a.getAnimations().find(x=>x.effect.getKeyframes()[0].rotate);
+            if (!turn || turn.effect.getTiming().duration!==130) return false;
+            turn.cancel();
+            return true;
+        }""")
+        page.wait_for_selector(".atlas-flipping", state="detached")
+        expect(flip).to_have_attribute("aria-pressed", "true")
+        (flip.tap if webkit else flip.click)()
+        expect(flip).to_have_attribute("aria-pressed", "false")
+        page.wait_for_selector(".atlas-flipping", state="detached")
+        assert not card.locator(".atlas-card-top").evaluate("e=>e.inert")
+        page.emulate_media(reduced_motion="reduce")
+        flip.click()
+        page.click("#settings")
+        page.locator("#city-cards-section").evaluate("e=>e.open=true")
+        page.click("#reorder-cities")
+        expect(flip).to_be_disabled()
+        expect(card.locator(".atlas-card-back")).to_be_hidden()
+        page.click("#sort")
+        expect(flip).to_be_enabled()
+        print(browser.version, "flip, interrupt, focus, minimal and sort passed")
         ctx.close()
         browser.close()

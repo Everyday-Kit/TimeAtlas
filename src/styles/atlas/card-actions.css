@@ -128,7 +128,3 @@ button.atlas-time {
 .atlas-flip-button:focus-visible { outline: 2px solid currentColor; }
 .atlas-card-actions:has(.atlas-flip-button) .atlas-landmark { margin-right: 28px; }
 .atlas-minimal .atlas-flip-button { display: none; }
-.atlas-card.atlas-flipped > .atlas-card-top,
-.atlas-card.atlas-flipped > .atlas-sky,
-.atlas-card.atlas-flipped .atlas-landmark { visibility: hidden; }
-.atlas-card.atlas-flipped > .atlas-card-actions { z-index: 2; }

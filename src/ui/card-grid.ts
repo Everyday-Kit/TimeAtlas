@@ -10,7 +10,7 @@ import { $, t, zh, setText, svg } from "./dom";
 
 type CardPorts = Pick<
   Ports,
-  "state" | "clock" | "lockedShare" | "name" | "openDate" | "instant" | "clockLabel"
+  "state" | "clock" | "lockedShare" | "name" | "openDate" | "instant" | "clockLabel" | "sharedView"
 > &
   Pick<ReturnType<typeof createArtwork>, "sky" | "bundles"> &
   Pick<ReturnType<typeof mountSky>, "addSolarRows" | "openSky" | "diskIcon"> & {
@@ -37,6 +37,7 @@ export function createCardGrid(
     state,
     clock,
     lockedShare,
+    sharedView,
     name,
     openDate,
     sky,
@@ -112,7 +113,7 @@ export function createCardGrid(
   }
   function syncControls(card: HTMLElement) {
     const on = sorting();
-    if (on) card.dispatchEvent(new Event("atlas-reset-face"));
+
     const movable = on && card.dataset.cityId !== state.home;
     card.classList.toggle("atlas-movable", movable);
     card.tabIndex = movable ? 0 : -1;
@@ -298,14 +299,16 @@ export function createCardGrid(
     ref.flipButton.setAttribute("aria-label", label + " · " + name(ref.c));
   }
 
+  // Disconnect a pending trigger too. A late module must never attach to
+  // a different group, even if it reuses the same city and article.
+  function disposeFace(ref: CardRef) {
+    ref.back?.dispose();
+    ref.back = undefined;
+    ref.flipButton?.remove();
+    ref.flipButton = undefined;
+  }
   function syncFlip(ref: CardRef) {
-    if (state.minimalCards) {
-      ref.back?.dispose();
-      ref.back = undefined;
-      ref.flipButton?.remove();
-      ref.flipButton = undefined;
-      return;
-    }
+    if (state.minimalCards) return disposeFace(ref);
     const button = ($("flip-control") as HTMLTemplateElement).content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
     ref.flipButton = button;
     labelFlip(ref);
@@ -318,8 +321,8 @@ export function createCardGrid(
       try {
         const mod = await import("./card-back");
         await mod.prepareBack();
-        if (!button.isConnected || sorting()) return;
-        ref.back = mod.mountBack(ref, button, { state, instant, clockLabel, name, site });
+        if (!button.isConnected || sorting() || document.hidden) return;
+        ref.back = mod.mountBack(ref, button, { state, instant, clockLabel, name, site, sharedView });
         ref.back.toggle();
       } catch {
         button.title = t("Could not load. Retry.", "加载失败，请重试。");
@@ -332,7 +335,7 @@ export function createCardGrid(
 
   function syncWork(ref: CardRef, p: Wall) {
     // Keep the hot path free of label and disabled-attribute writes.
-    if (!!ref.flipButton === !!state.minimalCards) syncFlip(ref);
+    if (state.minimalCards ? ref.flipButton : !ref.flipButton) syncFlip(ref);
     ref.back?.refresh();
     const { work, c, a } = ref;
     const next = a.querySelector<HTMLButtonElement>(".atlas-countdown")!;
@@ -454,7 +457,10 @@ export function createCardGrid(
       syncProfile(ref);
       return ref;
     });
-    for (const ref of existing.values()) ref.a.remove();
+    for (const ref of existing.values()) {
+      disposeFace(ref);
+      ref.a.remove();
+    }
     // Drag and keyboard sorting can change DOM order independently of the old array.
     let cursor = grid.firstElementChild;
     const tail = document.createDocumentFragment();
@@ -466,5 +472,5 @@ export function createCardGrid(
     if (tail.childElementCount) grid.append(tail);
     return next;
   }
-  return { reconcile, localizeCards, syncProfile, syncWork, syncControls };
+  return { disposeFace, reconcile, localizeCards, syncProfile, syncWork, syncControls };
 }

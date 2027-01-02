@@ -1,12 +1,17 @@
 .atlas-card-back {
+  --day-track: #e9b357;
+  --work-track: #4279a5;
+  --contact-track: #479386;
   position: absolute;
   inset: 0;
   z-index: 1;
-  padding: 14px 20px;
+  padding: 12px 16px;
+  line-height: 1.25;
+  transition: translate var(--swipe-motion, 0s);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
   color: inherit;
   background: rgb(var(--atlas-card-rgb));
@@ -27,7 +32,7 @@
 .atlas-back-metrics strong, .atlas-back-holiday strong {
   font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.atlas-back-timeline { padding-right: 30px; }
+.atlas-back-timeline { padding-right: 32px; }
 .atlas-back-axis { position: relative; display: grid; gap: 2px; }
 .atlas-back-daylight, .atlas-back-availability {
   position: relative; overflow: hidden; height: 8px; border-radius: 3px;
@@ -35,19 +40,40 @@
 }
 .atlas-back-daylight.unknown { background: none; border: 1px dashed currentColor; box-sizing: border-box; }
 .atlas-back-segment { position: absolute; inset-block: 0; }
-.atlas-back-segment.day { background: #e9b357; }
-.atlas-back-segment.work { background: #4279a5; }
-.atlas-back-segment.contact { background: #479386; }
+.atlas-back-segment.day { background: var(--day-track); }
+.atlas-back-segment.work { background: var(--work-track); }
+.atlas-back-segment.contact { background: var(--contact-track); }
 .atlas-back-axis i { position: absolute; top: -2px; bottom: -2px; width: 2px; background: currentColor; }
 .atlas-back-ticks, .atlas-back-legend { font-size: 10px; line-height: 1.15; margin-top: 3px; }
-.atlas-back-legend { opacity: .8; }
+/* Align elapsed midpoint labels with the marker even when the end
+   label includes an extra day and a localized meridiem. */
+.atlas-back-ticks { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; white-space: nowrap; }
+.atlas-back-ticks span:last-child { text-align: right; }
+.atlas-back-legend { display: flex; gap: 8px; align-items: center; }
+.atlas-back-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  margin-right: 3px;
+  background: var(--day-track);
+}
+.atlas-back-legend span:nth-child(2)::before { background: var(--work-track); }
+.atlas-back-legend span:last-child::before { background: var(--contact-track); }
+.atlas-back-holiday > div { display: flex; gap: 6px; min-width: 0; align-items: baseline; }
+.atlas-back-holiday span { margin-left: auto; flex: none; font-size: 11px; white-space: nowrap; }
 .atlas-compact .atlas-card-back { padding: 6px 14px; gap: 2px; }
 .atlas-compact .atlas-back-heading strong { font-size: 13px; }
 .atlas-compact .atlas-back-heading span { font-size: 11px; }
 .atlas-compact .atlas-back-metrics { display: none; }
-.atlas-compact .atlas-back-holiday { display: flex; align-items: baseline; gap: 5px; }
 .atlas-compact .atlas-back-holiday small { flex: none; font-size: 10px; }
 .atlas-compact .atlas-back-holiday strong { min-width: 0; font-size: 11px; }
 .atlas-compact .atlas-back-daylight, .atlas-compact .atlas-back-availability { height: 5px; }
-.atlas-compact .atlas-back-legend { display: none; }
-.atlas-compact .atlas-back-ticks { font-size: 9px; margin-top: 2px; }
+.atlas-compact .atlas-back-legend { margin-top: 2px; }
+.atlas-compact .atlas-back-ticks { font-size: 10px; margin-top: 2px; }
+
+.atlas-card.atlas-flipped > .atlas-card-top,
+.atlas-card.atlas-flipped > .atlas-sky,
+.atlas-card.atlas-flipped .atlas-landmark { visibility: hidden; }
+.atlas-card.atlas-flipped > .atlas-card-actions { z-index: 2; }
