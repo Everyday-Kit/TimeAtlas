@@ -168,6 +168,7 @@ with sync_playwright() as pw:
         flip = card.locator(".atlas-flip-button")
         expect(flip).to_be_visible()
         assert card.locator('.atlas-card-actions > .atlas-clock-change').count() == 1
+        assert card.locator('.atlas-clock-change').evaluate("e=>getComputedStyle(e).fontWeight") == "400"
         assert flip.locator('svg rect').count() == 0
         # Select detailed mode regardless of the user's configured default.
         if page.locator("#cards").evaluate("e=>e.classList.contains('atlas-compact')"):

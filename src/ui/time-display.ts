@@ -89,15 +89,15 @@ export function createTimeDisplay({
     const count = C.countdown(change, now);
     if (!count || !change) return "";
     const unit = {
-      day: t(count.value === 1 ? "day" : "days", "天"),
-      hour: t(count.value === 1 ? "hour" : "hours", "小时"),
-      minute: t(count.value === 1 ? "min" : "mins", "分钟"),
+      day: t("D", "天"),
+      hour: t("H", "小时"),
+      minute: t("M", "分钟"),
     }[count.unit];
     const delta = (change.delta > 0 ? "+" : "−") +
       compactDuration(Math.abs(change.delta), zh());
     return zh()
       ? "时钟变更 · " + count.value + unit + "后 · " + delta
-      : "Clock change in " + count.value + " " + unit + " · " + delta;
+      : "Clock Shift · In " + count.value + unit + " · " + delta;
   }
   function updateClockChanges(now: number) {
     for (const { c, changeLabel } of getCards()) {

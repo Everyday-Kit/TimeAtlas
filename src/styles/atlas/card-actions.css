@@ -143,6 +143,9 @@ button.atlas-time {
   /* Retain the trailing clearance around the intentionally small target. */
   padding-right: 28px;
 }
+.atlas-card .atlas-clock-change {
+  font-weight: 400;
+}
 .atlas-card-actions > .atlas-clock-change {
   flex: 0 1 auto;
   min-width: 0;
