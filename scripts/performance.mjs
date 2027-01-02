@@ -152,7 +152,7 @@ export function checkPerformance(html, files, read, total) {
   const cities=files.filter(p=>p.startsWith("cities/"));
   const cityBytes=cities.reduce((n,p)=>n+read(p,true).length,0);
   const cityGzip=cities.reduce((n,p)=>n+gzipSync(read(p,true)).length,0);
-  assert.deepEqual(cities.sort(),["cities/NOTICE.txt","cities/cn.json","cities/pl.json","cities/regional.json"]);
+  assert.deepEqual(cities.sort(),["cities/NOTICE.txt","cities/cn.json","cities/in.json","cities/pl.json","cities/regional.json"]);
   assert(cityBytes<=320000 && cityGzip<=120000 && cities.every(p=>!html.includes(p)),"Deferred city resource budget");
   console.log("Deferred city data and illustrations raw/gzip",cityBytes,cityGzip);
   const appBytes =

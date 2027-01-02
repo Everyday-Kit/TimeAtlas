@@ -2,7 +2,7 @@ import { cities } from "./cities";
 import { shareCode } from "./share-codes";
 import type { City, Clock } from "../domain/types";
 import { parseShareEnvelope } from "../domain/share-envelope";
-type Country = "cn" | "pl";
+type Country = "cn" | "pl" | "in";
 type Row = [
   string,
   number,
@@ -16,7 +16,7 @@ type Row = [
   string?,
 ];
 interface Shard {
-  art: Record<string, [string, string?]>;
+  art: Record<string, [string, string?, string?]>;
   areas: [string, string, string][];
   kinds: string[];
   rows: Row[];
@@ -29,8 +29,7 @@ const ready = new Map<Country, City[]>();
 // The lookup table belongs to this release. Never infer a calendar from a
 // namespace, which remains fixed if the location changes jurisdiction.
 export function unpack(country: Country, { areas, kinds, rows, art }: Shard) {
-  const chinese = country === "cn",
-    base = chinese ? "guangzhou" : "warsaw";
+  const base = country === "cn" ? "guangzhou" : country === "pl" ? "warsaw" : "new-delhi";
   const result: City[] = [],
     codes = new Map(core);
   for (const [
@@ -48,7 +47,7 @@ export function unpack(country: Country, { areas, kinds, rows, art }: Shard) {
     const [iso, region, regionZh] = areas[area]!;
     const kind = kinds[k]!;
     const template = templates.get(override ?? base)!;
-    const [artId, subject] = art[code] ?? art[iso]!;
+    const [artId, subject, subjectZh] = art[code] ?? art[iso]!;
     const inherited = core.get(parent) ?? core.get(artId);
     const id = "loc-" + country + "-" + code.replace(".", "-");
     const old = core.get(code);
@@ -64,7 +63,7 @@ export function unpack(country: Country, { areas, kinds, rows, art }: Shard) {
       bundle: inherited?.bundle ?? "regional",
       artId: inherited?.id ?? artId,
       landmark: inherited?.landmark ?? subject ?? region,
-      landmarkZh: inherited?.landmarkZh ?? regionZh,
+      landmarkZh: inherited?.landmarkZh ?? subjectZh ?? regionZh,
     };
     Object.assign(c, {
       iso,
@@ -91,7 +90,9 @@ export function unpack(country: Country, { areas, kinds, rows, art }: Shard) {
         throw Error("Invalid city shard");
       codes.set(code, c);
       result.push(c);
-      calendarSource.set(id, template.id);
+      // Only Maharashtra already has a reviewed regional calendar for these cities.
+      // Other Indian states must not silently inherit Delhi holidays.
+      calendarSource.set(id, country === "in" ? (iso === "IN-MH" ? "mumbai" : id) : template.id);
     }
   }
   return result;
@@ -134,7 +135,7 @@ export function attachCatalogue(list: City[], map: Map<string, Clock>) {
   return async () => {
     // A failed request may finish first. Publish all healthy rows before
     // the picker renders a partial result and offers retry.
-    const results = await Promise.allSettled([load("cn"), load("pl")]);
+    const results = await Promise.allSettled([load("cn"), load("pl"), load("in")]);
     attach();
     for (const result of results)
       if (result.status === "rejected") throw result.reason;
@@ -156,5 +157,7 @@ export function requiredCatalogue() {
     needed.push(load("cn"));
   if (/"loc-pl-/.test(data) || codes.some((c) => /^PL\d/.test(c)))
     needed.push(load("pl"));
+  if (/"loc-in-/.test(data) || codes.some((c) => /^IN[A-Z]{3}$/.test(c)))
+    needed.push(load("in"));
   return needed.length ? Promise.all(needed) : null;
 }

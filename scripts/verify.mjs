@@ -126,7 +126,7 @@ const codes = [...readFileSync("src/data/share-codes.ts", "utf8")
   .matchAll(/\["([\w-]+)", "([A-Z]+)", \d+\]/g)]
   .filter(([, id]) => coreArt.has(id)).map(([, , code]) => code);
 checkArtwork(JSON.parse(read("cities/regional.json")),
-  ["cn", "pl"].map((k) => JSON.parse(read("cities/" + k + ".json"))), new Set(codes));
+  ["cn", "pl", "in"].map((k) => JSON.parse(read("cities/" + k + ".json"))), new Set(codes));
 verifyGraph(html, files, read, version);
 console.log(
   "Verified",

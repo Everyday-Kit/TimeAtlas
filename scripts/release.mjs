@@ -26,7 +26,7 @@ for (const file of files.filter((p) => /^art\/.*\.json$/.test(p))) {
 }
 // The worker verifies hashes. Also reject a newer body returned to an
 // uncontrolled stale tab by a server that ignores the version query.
-for (const key of ["cn", "pl"]) {
+for (const key of ["cn", "pl", "in"]) {
   const path="cities/"+key+".json";
   write(path,JSON.stringify({...JSON.parse(read(path)),version}));
 }

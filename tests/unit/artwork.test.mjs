@@ -10,7 +10,7 @@ const sha = (s) => createHash("sha256").update(s).digest("hex");
 const json = (file) => JSON.parse(readFileSync(file));
 const base = json("tests/fixtures/artwork-baseline.json");
 const art = json("public/cities/regional.json");
-const packs = ["cn", "pl"].map((k) => json("public/cities/" + k + ".json"));
+const packs = ["cn", "pl", "in"].map((k) => json("public/cities/" + k + ".json"));
 
 test("regional work preserves every existing skyline, star and city assignment", () => {
   const core = Object.assign(
@@ -27,15 +27,18 @@ test("regional work preserves every existing skyline, star and city assignment",
       sha(readFileSync("public/cities/" + k + ".json")),
       base.bindings[k],
     );
-  assert.equal(Object.keys(art).length, 54);
+  assert.equal(Object.keys(art).length, 60);
+  assert.equal(Object.keys(base.visible).length, 54);
   for (const [id, { maskPath, ...drawing }] of Object.entries(art)) {
-    assert.equal(sha(JSON.stringify(drawing)), base.visible[id], id);
+    if (id.startsWith("in-")) {
+      assert(drawing.path.startsWith("M8 85H352"), id);
+    } else assert.equal(sha(JSON.stringify(drawing)), base.visible[id], id);
     assert(maskPath.trim());
   }
   for (const field of ["path", "maskPath"])
     assert.equal(
       new Set(Object.values(art).map((item) => item[field])).size,
-      47,
+      53,
     );
   assert.equal(Object.keys(aliases).length, 7);
 });

@@ -6,3 +6,4 @@ via https://github.com/yescallop/areacodes (CC0). Poland: Statistics Poland,
 TERYT SIMC 2026-07-17, adapted with Dz.U. 2026 poz. 1023 section 3 (2027-01-01).
 Additional individual coordinate facts from Wikimedia contributors. See the source
 ledger and adaptations at https://github.com/Everyday-Kit/TimeAtlas/tree/main/data/cities
+India curated city reference points: GeoNames (https://www.geonames.org/), CC BY 4.0; rounded to 0.001 degree except Gurugram (GeoName 1270642). Original skyline drawings are decorative, not surveyed elevations.

@@ -104,7 +104,8 @@ def exercise(browser, webkit, base=h.url, live=False):
     batches=[list(points)[i:i+8] for i in range(0,len(points),8)]
     sample=["town-Katowice","CN-TJ","CN-XZ","town-Wieliczka","CN-SX","town-Sopot"]
     if webkit or live:
-        batches=[sample]*4
+        india=[k for k in points if k.startswith("in-")]
+        batches=[sample,india,sample,india]
     for index,ids in enumerate(batches):
         width,expanded,dark=[(1280,True,False),(320,False,True),(768,True,True),(390,False,False)][index%4]
         page.set_viewport_size(dict(width=width,height=720))

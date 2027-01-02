@@ -1,4 +1,5 @@
 import { artwork, artFor } from "./city-art.mjs";
+import { indiaPack } from "./india-cities.mjs";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
@@ -108,5 +109,8 @@ for (const key of ["cn", "pl"]) {
   writeFileSync("public/cities/" + key + ".json", JSON.stringify(pack));
   console.log(country, rows.length, "records,", areas.length, "regions");
 }
+const india = indiaPack(artwork, reserved, unique, ledger.tombstones);
+packs.push(india);
+writeFileSync("public/cities/in.json", JSON.stringify(india));
 checkArtwork(artwork, packs, reserved);
 writeFileSync("public/cities/regional.json", JSON.stringify(artwork));

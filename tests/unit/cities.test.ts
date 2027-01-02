@@ -15,13 +15,14 @@ const data = (key: string) =>
   JSON.parse(readFileSync("public/cities/" + key + ".json", "utf8"));
 const cn = unpack("cn", data("cn")),
   pl = unpack("pl", data("pl")),
-  all = [...cities, ...cn, ...pl];
+  india = unpack("in", data("in")),
+  all = [...cities, ...cn, ...pl, ...india];
 const byId = new Map(all.map((c) => [c.id, c])),
   has = (id: string) => byId.has(id);
 const get = (code: string) => byId.get(clockId(code))!;
 const url = "1.CAN.TH-SHA.PD-KRK-PL12.WI:thunxc:d1o";
 test("complete registry, parent and art coverage, calendar exceptions", () => {
-  assert.deepEqual([cn.length, pl.length, byId.size], [3176, 1036, 4324]);
+  assert.deepEqual([cn.length, pl.length, byId.size], [3176, 1036, 4330]);
   const art = data("regional"),
     codes = new Set();
   for (const c of all) {
@@ -161,4 +162,23 @@ test("location ranking and combined searches do not mutate the catalogue", () =>
     times.push(performance.now() - start);
   }
   console.log("warm p95 ms", times.sort((a, b) => a - b)[56]);
+});
+
+test("six curated Indian clocks have independent IDs, local points and accurate calendar routing", () => {
+  assert.deepEqual(india.map(c => shareCode(c.id)), ["INPNQ","INHYD","INBLR","INMAA","INCCU","INGGN"]);
+  assert.equal(new Set(india.map(c => [c.lat,c.lon].join())).size,6);
+  for (const c of india) {
+    assert.equal(c.zone,"Asia/Kolkata");
+    assert.equal(c.standard,330);
+    assert.equal(c.bundle,"regional");
+    assert(c.landmarkZh && c.artId?.startsWith("in-"));
+    assert.equal(calendarSource.get(c.id),c.iso==="IN-MH"?"mumbai":c.id);
+    for (const month of [0,6])
+      assert.equal(local(Date.UTC(2027,month,4,8),c,true).hour,13);
+  }
+  const s="1.INPNQ-INHYD-INBLR-INMAA-INCCU-INGGN";
+  assert.equal(encodeShare(decodeShare(s,has)),s);
+  const index=cityIndex(all,byId,false,"","shanghai",[]);
+  for (const [query,code] of [["Bangalore","INBLR"],["Madras","INMAA"],["Calcutta","INCCU"],["Gurgaon","INGGN"]])
+    assert.equal(index(query!)[0]?.id,get(code!).id);
 });

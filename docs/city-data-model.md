@@ -50,3 +50,7 @@ China uses Asia/Shanghai and the mainland public calendar, Poland Europe/Warsaw 
 ## Loading and updates
 
 The core and the Home inference path remain available synchronously. Resolve referenced countries before validating stored sessions or links. If a required country is missing, retry without saving a partial session. Browser storage, the picker and imports use the same ID map. Other countries are parsed at first use. The service worker caches the complete versioned inventory after first paint. Cache readiness requires every resource. An old page cannot silently consume a different catalogue version. First-ever offline access or evicted data requires a network visit.
+
+## Curated India extension
+
+`scripts/india-cities.mjs` contains six explicitly allocated city reference points and their independently authored outline/mask geometry; `in.json` uses the same versioned shard mechanism as CN/PL. All six use Asia/Kolkata (UTC+05:30), separate reference coordinates, and their actual state labels. Pune reuses the existing Maharashtra calendar through Mumbai. The other five have no reviewed state-specific calendar in this release and must report unavailable coverage rather than inherit Delhi or Maharashtra holidays. Reference points: [GeoNames India](https://www.geonames.org/IN/largest-cities-in-india.html) and [Gurugram](https://www.geonames.org/1270642). The new drawings use the original y=85 baseline, not regional y=86; preserve the old 112 core and 54 regional lookup entries.

@@ -3,15 +3,15 @@ from playwright.sync_api import sync_playwright
 import bench as h
 from artwork import pack
 
-url = h.url + "?s=1.CAN-CN0XC-PL24.KB-PL02.OL-PL02.WR:thunxc"
-expected = [pack[key]["maskPath"] for key in ("CN-TJ","town-Katowice","PL-02","town-Wrocław")]
+url = h.url + "?s=1.CAN-CN0XC-PL24.KB-PL02.OL-PL02.WR-INHYD:thunxc"
+expected = [pack[key]["maskPath"] for key in ("CN-TJ","town-Katowice","PL-02","town-Wrocław","in-hyd")]
 
 
 def check(page):
-    page.wait_for_function("()=>document.querySelectorAll('#cards [data-art=ready]').length===5")
+    page.wait_for_function("()=>document.querySelectorAll('#cards [data-art=ready]').length===6")
     masks = page.locator("#cards mask path[fill=black]")
     assert masks.evaluate_all("paths=>paths.slice(1).map(p=>p.getAttribute('d'))") == expected
-    assert page.eval_on_selector_all("#cards mask","items=>new Set(items.map(m=>m.id)).size")==5
+    assert page.eval_on_selector_all("#cards mask","items=>new Set(items.map(m=>m.id)).size")==6
 
 
 with sync_playwright() as pw:
@@ -21,8 +21,8 @@ with sync_playwright() as pw:
         page = h.page(ctx)
         h.fail = "regional.json"
         h.load(page,url)
-        page.wait_for_function("()=>document.querySelectorAll('[data-art=fallback]').length===4")
-        assert page.locator("#cards .atlas-outline").count()==5
+        page.wait_for_function("()=>document.querySelectorAll('[data-art=fallback]').length===5")
+        assert page.locator("#cards .atlas-outline").count()==6
         sizes=page.locator("#cards article").evaluate_all("cards=>cards.map(c=>c.offsetHeight)")
         h.fail = ""
         page.evaluate("window.dispatchEvent(new Event('online'))")

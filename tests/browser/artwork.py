@@ -9,7 +9,7 @@ points = json.loads(Path("tests/fixtures/artwork-points.json").read_text())
 pack = json.loads((h.root / "cities/regional.json").read_text())
 sweep = Path("tests/browser/artwork-geometry.js").read_text()
 codes = {}
-for key in ["cn", "pl"]:
+for key in ["cn", "pl", "in"]:
     shard = json.loads((h.root / f"cities/{key}.json").read_text())
     for code, area, *_ in shard["rows"]:
         iso = shard["areas"][area][0]
@@ -17,7 +17,7 @@ for key in ["cn", "pl"]:
         if len(code) > 3 and art in pack:
             codes.setdefault(art, code)
 assert set(codes) == set(pack)
-assert len(points) == len({a["path"] for a in pack.values()}) == 47
+assert len(points) == len({a["path"] for a in pack.values()}) == 53
 assert {pack[k]["path"] for k in points} == {a["path"] for a in pack.values()}
 
 def check_mode_geometry(page):
@@ -62,7 +62,7 @@ def geometry(browser):
             article.scroll_into_view_if_needed()
             article.locator(".atlas-celestial-layer").wait_for(state="attached")
         totals.update(page.evaluate(sweep,dict(points={k:points[k] for k in ids},pack=pack)))
-    assert totals["drawings"]==47 and totals["hidden"]>0 and totals["visible"]>0
+    assert totals["drawings"]==53 and totals["hidden"]>0 and totals["visible"]>0
     print(browser.version,offsets,dict(totals),flush=True)
     ctx.close()
 
