@@ -170,6 +170,7 @@ def exercise(browser, mobile):
           const {groups,activeGroup}=JSON.parse(localStorage['dwk-time-atlas-v1']);
           return {app:'TimeAtlas',schemaVersion:2,groups,activeGroup};
         }""")
+        expect(p.locator("#backup-file")).to_be_enabled()
         p.set_input_files("#backup-file", dict(name="sample.json",mimeType="application/json",
                                                buffer=json.dumps(data).encode()))
         check("backup")

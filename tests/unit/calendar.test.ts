@@ -430,7 +430,7 @@ test("New York overnight and all-day meeting tracks span DST gaps and folds", ()
   }
 });
 
-import { nextListedHoliday } from "../../src/domain/calendar";
+import { nextListedHoliday } from "../../src/domain/listed-holiday";
 test("card overview and holiday list share the next listed day off", () => {
   const pr = { ...defaultProfile(), calendar: { holidays: false, adjustments: true, entries: [
     { id: "custom", name: "Leave", start: "2027-01-09", end: "2027-01-11", type: "off" as const }

@@ -1,4 +1,4 @@
-import { closeDialog, dialogSignal } from "./dialogs";
+import { dialogSignal } from "./dialogs";
 import { dropdown } from "./dropdown";
 import type { Ports, Commands } from "./ports";
 import { $, t } from "./dom";
@@ -17,28 +17,21 @@ export function mountSettings(
     syncDock,
     syncSky,
     measureDock,
-    finishCardRemovals,
-    resetLocation,
-    resetSelection,
-    refreshGroup,
+    openReset,
     ensureTools,
     ensureBackup,
   }: Pick<
     Ports,
     "state" | "lockedShare" | "openDialog" | "update" | "finishMotion"
   > &
-    Commands<"preferences" | "reset"> & {
+    Commands<"preferences"> & {
       syncCompactView: () => void;
       syncDock: () => void;
       syncSky: () => void;
       measureDock: () => void;
-      finishCardRemovals: () => void;
-      resetLocation: () => void;
-      resetSelection: () => void;
-      refreshGroup: () => void;
       ensureTools: () => Promise<void>;
       ensureBackup: () => void;
-      sorting: () => boolean;
+      openReset: () => void;
     },
 ) {
   function localizeOptions() {
@@ -197,7 +190,6 @@ export function mountSettings(
     },
     { signal },
   );
-  let resetBound = false;
   $("reset-cities").onclick = async () => {
     const parent = dialogSignal($("settings-dialog"));
     if (!parent) return;
@@ -209,63 +201,7 @@ export function mountSettings(
       return;
     }
     if (parent.aborted || $("reset-dialog").open) return;
-    if (!resetBound) {
-      bindReset();
-      resetBound = true;
-    }
-    for (const b of resetInputs()) b.checked = false;
-    $("reset-groups-choice").disabled = state.groups.length < 2;
-    syncReset();
-    openDialog("reset-dialog", () => $("reset-cities"));
+    openReset();
   };
-  const resetInputs = () =>
-    Array.from(
-      $("reset-options").querySelectorAll<HTMLInputElement>(
-        'input[type="checkbox"]',
-      ),
-    );
-  function syncReset() {
-    $("reset-confirm").disabled = !resetInputs().some((b) => b.checked);
-  }
-  function bindReset() {
-    $("reset-options").addEventListener("change", syncReset, { signal });
-    $("reset-select-all").onclick = () => {
-      const boxes = resetInputs().filter(
-          (b) => b.value !== "groups" && !b.disabled,
-        ),
-        all = boxes.every((b) => b.checked);
-      for (const b of boxes) b.checked = !all;
-      syncReset();
-    };
-    $("reset-confirm").onclick = () => {
-      const selected = new Set(
-        resetInputs()
-          .filter((b) => b.checked && !b.disabled)
-          .map((b) => b.value),
-      );
-      if (!selected.size) return;
-      if (
-        selected.has("groups") &&
-        !window.confirm(
-          t(
-            "Permanently delete every other group?",
-            "永久删除当前分组以外的所有分组？",
-          ),
-        )
-      )
-        return;
-      finishMotion();
-      finishCardRemovals();
-      if (selected.has("home")) {
-        resetLocation();
-      }
-      actions.reset(selected);
-      if (selected.has("time")) {
-        resetSelection();
-      }
-      refreshGroup();
-      closeDialog($("reset-dialog"));
-    };
-  }
   return { syncSettings, localizeOptions };
 }

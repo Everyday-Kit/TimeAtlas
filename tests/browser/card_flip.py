@@ -6,8 +6,10 @@ from playwright.sync_api import expect, sync_playwright
 with sync_playwright() as pw:
     for webkit in ((False,) if os.getenv("TIMEATLAS_SMOKE_ONLY") else (False, True)):
         browser = h.launch(pw, webkit)
-        ctx = browser.new_context(viewport={"width":390,"height":844}, reduced_motion="reduce")
+        ctx = h.context(browser, webkit, 6)
         page = h.page(ctx)
+        page.emulate_media(reduced_motion="reduce")
+        page.set_viewport_size({"width":390,"height":844})
         h.load(page, h.url)
         h.ready(page)
         card = page.locator("#cards > .atlas-card").first

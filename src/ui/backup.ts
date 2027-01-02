@@ -30,6 +30,8 @@ export function mountBackup(
 ) {
   let pendingBackup: Groups | null = null;
   const backupStatus = $("backup-status");
+  backupStatus.textContent = "";
+  $("backup-export").disabled = $("backup-file").disabled = false;
   $("backup-export").onclick = () => {
     try {
       const data = {

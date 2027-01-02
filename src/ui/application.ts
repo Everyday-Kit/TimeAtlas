@@ -413,6 +413,7 @@ export function mount(
   let profiles:
     | ReturnType<typeof import("./profiles").mountProfiles>
     | undefined;
+  let openReset: () => void;
   async function ensureTools() {
     if (profiles) return;
     const tools = (
@@ -420,6 +421,10 @@ export function mount(
     )[0];
     if (profiles || signal.aborted) return;
     insertDialogs(tools.html);
+    openReset = tools.mountReset(signal, {
+      state, openDialog, actions, finishMotion, finishCardRemovals,
+      resetLocation, resetSelection, refreshGroup,
+    });
     sharing = tools.mountSharing({
       state,
       instant,
@@ -571,24 +576,18 @@ export function mount(
     renderCards();
     update();
   }
-  let backupReady = false, backupPending = false;
+  let backup: Promise<void> | undefined;
   function ensureBackup() {
-    if (backupReady || backupPending || signal.aborted) return;
-    backupPending = true;
-    const controls = [$("backup-export"), $("backup-import"), $("backup-file")];
-    controls.forEach(el => el.disabled = true);
-    void import("./backup").then(({ mountBackup }) => {
+    backup ??= import("./backup").then(({ mountBackup }) => {
       if (signal.aborted) return;
       mountBackup(signal, {
         state, byId, ensureCities, sharedView, openDialog, finishMotion,
         actions, clearLocation, refreshGroup, refreshHomeLocation,
       });
-      backupReady = true;
-      $("backup-export").disabled = $("backup-file").disabled = false;
-      $("backup-status").textContent = "";
     }).catch(() => {
-      $("backup-status").textContent = t("Could Not Load · Reopen to Retry", "加载失败 · 重新打开重试");
-    }).finally(() => { backupPending = false; });
+      backup = undefined;
+      if (!signal.aborted) $("backup-status").textContent = t("Could not load. Reopen to retry.", "加载失败，请重新打开重试。");
+    });
   }
   const { syncSettings, localizeOptions } = mountSettings(signal, {
     ensureBackup,
@@ -603,11 +602,7 @@ export function mount(
     syncDock,
     syncSky,
     measureDock,
-    finishCardRemovals,
-    resetLocation,
-    resetSelection,
-    refreshGroup,
-    sorting,
+    openReset: () => openReset(),
   });
   const { syncGroups } = mountGroups(signal, {
     state,

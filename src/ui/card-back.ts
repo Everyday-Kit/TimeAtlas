@@ -1,3 +1,4 @@
+import { nextListedHoliday } from "../domain/listed-holiday";
 import backCSS from "../styles/atlas/card-back.css?url";
 import { toolStyle } from "../services/tool-style";
 export const prepareBack = () => toolStyle(backCSS);
@@ -8,7 +9,7 @@ import * as E from "../domain/engine";
 import * as G from "../domain/planner";
 import * as Astro from "../domain/astronomy";
 import { dayBounds, scheduleRuns } from "../domain/meeting";
-import { nextListedHoliday, shiftDate } from "../domain/calendar";
+import { shiftDate } from "../domain/calendar";
 import { compactDateText } from "../domain/preferences";
 import { holidayName } from "./holiday-name";
 import { t, zh, setText } from "./dom";
@@ -186,11 +187,10 @@ export function mountBack(ref: CardRef, button: HTMLButtonElement, { state, inst
       for (const tick of ticks.children) setText(tick, "—");
     }
     setText(q(".atlas-back-legend"), t("Daylight · Work · Available", "日照 · 工作 · 可联系"));
-    syncLabel();
   }
   function resolveEstimate(date: string, pr: ReturnType<typeof G.profile>) {
     const lookup = G.queryDays(pr);
     return lookup(date).estimated || (pr.start > pr.end && lookup(shiftDate(date, -1)).estimated);
   }
-  return { toggle, refresh, dispose() { reset(); a.removeEventListener("atlas-reset-face", reset); panel.remove(); } };
+  return { toggle, refresh, syncLabel, dispose() { reset(); a.removeEventListener("atlas-reset-face", reset); panel.remove(); } };
 }

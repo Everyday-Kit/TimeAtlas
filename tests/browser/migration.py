@@ -17,6 +17,8 @@ with sync_playwright() as pw:
  p=h.page(ctx)
  def click(id):p.eval_on_selector('#'+id,'e=>e.click()')
  def export():
+  # The deferred backup must be bound before a synthetic click can download.
+  expect(p.locator("#backup-export")).to_be_enabled()
   with p.expect_download() as result:click('backup-export')
   return json.loads(result.value.path().read_text())
  def upload(data):

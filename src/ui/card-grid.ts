@@ -6,7 +6,7 @@ import * as G from "../domain/planner";
 import type { CardRef, mountSky } from "./sky";
 import type { Ports } from "./ports";
 import { CARD_MARKUP, renderLandmark } from "./card-layout";
-import { t, zh, setText, svg } from "./dom";
+import { $, t, zh, setText, svg } from "./dom";
 
 type CardPorts = Pick<
   Ports,
@@ -89,6 +89,7 @@ export function createCardGrid(
       }
       localizeLandmark(q(".atlas-landmark"), c);
       labelTime(q(".atlas-time"), city);
+      labelFlip(ref);
       syncOrder(a);
       setText(a.querySelector(".atlas-swipe-delete"), t("Delete", "删除"));
     }
@@ -289,6 +290,14 @@ export function createCardGrid(
       zh: boolean;
     }
   >();
+  function labelFlip(ref: CardRef) {
+    if (!ref.flipButton) return;
+    if (ref.back) return ref.back.syncLabel();
+    const label = t("Show Overview", "查看概览");
+    ref.flipButton.title = label;
+    ref.flipButton.setAttribute("aria-label", label + " · " + name(ref.c));
+  }
+
   function syncFlip(ref: CardRef) {
     if (state.minimalCards) {
       ref.back?.dispose();
@@ -297,43 +306,34 @@ export function createCardGrid(
       ref.flipButton = undefined;
       return;
     }
-    if (!ref.flipButton) {
-      const button = document.createElement("button");
-      ref.flipButton = button;
-      button.type = "button";
-      button.className = "atlas-flip-button";
-      button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10l-3-3m3 7H7l3 3"/></svg>';
-      ref.a.querySelector(".atlas-card-actions")!.append(button);
-      let loading = false;
-      button.onclick = async () => {
-        if (sorting() || loading || state.minimalCards) return;
-        if (ref.back) { ref.back.toggle(); return; }
-        loading = true;
-        button.setAttribute("aria-busy", "true");
-        try {
-          const mod = await import("./card-back");
-          await mod.prepareBack();
-          if (!button.isConnected || state.minimalCards || sorting()) return;
-          ref.back = mod.mountBack(ref, button, { state, instant, clockLabel, name, site });
-          ref.back.toggle();
-        } catch {
-          button.title = t("Could Not Load · Retry", "加载失败 · 重试");
-        } finally {
-          loading = false;
-          button.removeAttribute("aria-busy");
-        }
-      };
-    }
-    ref.flipButton.disabled = sorting();
-    const label = ref.a.classList.contains("atlas-flipped") ? t("Show Clock", "返回时钟") : t("Show Overview", "查看概览");
-    ref.flipButton.setAttribute("aria-label", label + " · " + name(ref.c));
-    ref.flipButton.title = label;
-    ref.flipButton.setAttribute("aria-pressed", String(ref.a.classList.contains("atlas-flipped")));
-    ref.back?.refresh();
+    const button = ($("flip-control") as HTMLTemplateElement).content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
+    ref.flipButton = button;
+    labelFlip(ref);
+    button.disabled = sorting();
+    ref.a.querySelector(".atlas-card-actions")!.append(button);
+    button.onclick = async () => {
+      if (ref.back) return ref.back.toggle();
+      if (button.ariaBusy === "true") return;
+      button.ariaBusy = "true";
+      try {
+        const mod = await import("./card-back");
+        await mod.prepareBack();
+        if (!button.isConnected || sorting()) return;
+        ref.back = mod.mountBack(ref, button, { state, instant, clockLabel, name, site });
+        ref.back.toggle();
+      } catch {
+        button.title = t("Could not load. Retry.", "加载失败，请重试。");
+        button.setAttribute("aria-label", button.title);
+      } finally {
+        button.removeAttribute("aria-busy");
+      }
+    };
   }
 
   function syncWork(ref: CardRef, p: Wall) {
-    syncFlip(ref);
+    // Keep the hot path free of label and disabled-attribute writes.
+    if (!!ref.flipButton === !!state.minimalCards) syncFlip(ref);
+    ref.back?.refresh();
     const { work, c, a } = ref;
     const next = a.querySelector<HTMLButtonElement>(".atlas-countdown")!;
     if (work.hidden !== !state.showWork) work.hidden = !state.showWork;

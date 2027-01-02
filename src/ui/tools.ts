@@ -5,3 +5,4 @@ import reset from "./templates/reset.html?raw";
 export const html = meeting + share + profile + reset;
 export { mountProfiles } from "./profiles";
 export { mountSharing } from "./sharing";
+export { mountReset } from "./reset";
