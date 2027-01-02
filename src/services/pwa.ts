@@ -1,5 +1,23 @@
 import { $, t } from "../ui/dom";
+import { observeAppMode } from "../ui/app-mode";
 import { plain } from "../domain/types";
+const CHECK_TIMEOUT_MS = 10_000;
+class CheckTimeout extends Error {}
+// Browser Service Worker promises have no cancellation API. Bound the UI wait
+// without replacing or deleting the current worker or its offline resources.
+async function withCheckTimeout<T>(operation: Promise<T>): Promise<T> {
+  let timer = 0;
+  try {
+    return await Promise.race([
+      operation,
+      new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => reject(new CheckTimeout()), CHECK_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 interface Progress {
   type: "atlas-cache";
   version: string;
@@ -36,6 +54,7 @@ export function mountPwa(signal: AbortSignal) {
   let registration: ServiceWorkerRegistration | undefined,
     installing = false,
     checking = false,
+    checkTimedOut = false,
     failed = false,
     lastCheck = 0,
     applying = false,
@@ -46,7 +65,9 @@ export function mountPwa(signal: AbortSignal) {
   let autoApply = false,
     footerRequest = false,
     downloading = false,
-    footerTimer = 0;
+    footerTimer = 0,
+    footerCheckTimer = 0,
+    footerSequence = 0;
   function footerMessage(en: string, zh: string) {
     clearTimeout(footerTimer);
     footerStatus.textContent = t(en, zh);
@@ -62,11 +83,12 @@ export function mountPwa(signal: AbortSignal) {
       return;
     }
     if (checking || installing || registration?.installing) return;
+    clearTimeout(footerCheckTimer);
     autoApply = false;
     downloading = false;
     footerMessage(
-      failed ? "Update failed" : "Up to date",
-      failed ? "更新失败" : "已是最新版本",
+      failed ? (checkTimedOut ? "Check timed out" : "Update failed") : "Up to date",
+      failed ? (checkTimedOut ? "检查超时" : "更新失败") : "已是最新版本",
     );
     render();
   }
@@ -75,11 +97,11 @@ export function mountPwa(signal: AbortSignal) {
     progress: Progress | null = null,
     retryTimer = 0;
   let hadController = !!sw?.controller;
+  const isAppMode = observeAppMode(signal, render);
   function render() {
-    // Report the browser connection state, not the cache readiness or PWA display mode.
-    footerMode.textContent = navigator.onLine
-      ? t("Online Mode", "在线模式")
-      : t("Offline Mode", "离线模式");
+    footerMode.textContent = isAppMode()
+      ? t("App Mode", "应用模式")
+      : t("Web Mode", "网页模式");
     $("atlas-version").textContent = t("Version: ", "版本：") + VERSION;
     const size = $("atlas-package-size");
     size.textContent =
@@ -104,7 +126,9 @@ export function mountPwa(signal: AbortSignal) {
     footer.disabled = autoApply || applying;
     if (autoApply) {
       clearTimeout(footerTimer);
-      footerStatus.textContent = downloading || installing || applying || registration?.installing || registration?.waiting
+      const receiving = downloading || installing || applying || registration?.installing || registration?.waiting;
+      if (receiving) clearTimeout(footerCheckTimer);
+      footerStatus.textContent = receiving
         ? t("Downloading…", "正在下载…")
         : t("Checking…", "正在检查…");
     }
@@ -201,14 +225,15 @@ export function mountPwa(signal: AbortSignal) {
     }
     try {
       const scope = new URL("./", location.href).href;
-      const existing = await sw.getRegistration(scope);
-      registration =
-        existing?.scope === scope
+      registration = await withCheckTimeout((async () => {
+        const existing = await sw.getRegistration(scope);
+        return existing?.scope === scope
           ? existing
-          : await sw.register("./sw.js", {
+          : sw.register("./sw.js", {
               scope: "./",
               updateViaCache: "none",
             });
+      })());
       registration.addEventListener(
         "updatefound",
         () => {
@@ -220,8 +245,9 @@ export function mountPwa(signal: AbortSignal) {
       watch(registration.installing);
       repair();
       render();
-    } catch {
+    } catch (error) {
       failed = true;
+      checkTimedOut = error instanceof CheckTimeout;
       retry();
       render();
     }
@@ -239,16 +265,18 @@ export function mountPwa(signal: AbortSignal) {
     if (!force && Date.now() - lastCheck < 60000) return;
     lastCheck = Date.now();
     checking = true;
+    checkTimedOut = false;
     failed = false;
     render();
     try {
       if (!registration?.active) await init();
       else {
         repair();
-        await registration.update();
+        await withCheckTimeout(registration.update());
       }
-    } catch {
+    } catch (error) {
       failed = true;
+      checkTimedOut = error instanceof CheckTimeout;
     } finally {
       checking = false;
       render();
@@ -289,22 +317,37 @@ export function mountPwa(signal: AbortSignal) {
       return;
     }
     if (!navigator.onLine) {
-      footerMessage("Offline", "当前离线");
+      footerMessage("Check failed: offline", "检查失败：当前离线");
       return;
     }
     if (autoApply || applying) return;
     autoApply = true;
     footerRequest = true;
+    const sequence = ++footerSequence;
     downloading = !!(registration?.installing || registration?.waiting);
+    // Include startup and an already-running automatic check in the footer deadline.
+    // Expired clicks must not auto-apply a worker discovered by a late native promise.
+    clearTimeout(footerCheckTimer);
+    footerCheckTimer = window.setTimeout(() => {
+      if (!autoApply || sequence !== footerSequence) return;
+      ++footerSequence;
+      autoApply = footerRequest = downloading = false;
+      failed = checkTimedOut = true;
+      footerMessage("Check timed out", "检查超时");
+      render();
+    }, CHECK_TIMEOUT_MS);
     render();
     try {
       await startup;
+      if (sequence !== footerSequence) return;
       if (!registration?.waiting && !checking && !installing && !registration?.installing)
         await checkForUpdate(true);
     } finally {
-      footerRequest = false;
-      finishFooter();
-      render();
+      if (sequence === footerSequence) {
+        footerRequest = false;
+        finishFooter();
+        render();
+      }
     }
   };
   if (sw)
@@ -465,6 +508,7 @@ export function mountPwa(signal: AbortSignal) {
       clearInterval(refresh);
       clearTimeout(applyTimer);
       clearTimeout(footerTimer);
+      clearTimeout(footerCheckTimer);
       clearTimeout(retryTimer);
     },
     { once: true },

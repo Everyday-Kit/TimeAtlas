@@ -21,19 +21,42 @@ with sync_playwright() as pw:
   def click(id):p.eval_on_selector('#'+id,'e=>e.click()')
   assert p.locator('.atlas-card').count()==6
   assert not p.locator("select,datalist,input[list]").count()
-  # The mode is independent of cache readiness; simulate browser connection events.
+  # Display mode describes the current window, not the network.
   mode=p.locator('#atlas-footer-mode')
-  expect(mode).to_have_text('Online Mode')
+  expect(mode).to_have_text('Web Mode')
   p.evaluate("Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false}); window.dispatchEvent(new Event('offline'))")
   try:
-   expect(mode).to_have_text('Offline Mode')
+   expect(mode).to_have_text('Web Mode')
+   p.evaluate("Object.defineProperty(navigator,'standalone',{configurable:true,get:()=>true}); window.dispatchEvent(new Event('pageshow'))")
+   expect(mode).to_have_text('App Mode')
+   expect(p.locator('#atlas-install-guide')).to_be_hidden()
    click('lang')
-   expect(mode).to_have_text('离线模式')
-  finally:
+   expect(mode).to_have_text('应用模式')
    p.evaluate("delete navigator.onLine; window.dispatchEvent(new Event('online'))")
-  expect(mode).to_have_text('在线模式')
+   expect(mode).to_have_text('应用模式')
+  finally:
+   p.evaluate("delete navigator.onLine; delete navigator.standalone; window.dispatchEvent(new Event('pageshow'))")
+  expect(mode).to_have_text('网页模式')
   click('lang')
-  expect(mode).to_have_text('Online Mode')
+  expect(mode).to_have_text('Web Mode')
+  if not mobile:
+   # A browser can report online while its native update promise never settles.
+   expect(p.locator('#atlas-offline-status')).to_have_attribute('data-state','ready',timeout=30000)
+   expect(p.locator('#atlas-check-update')).to_be_enabled(timeout=15000)
+   p.evaluate("""() => {
+     window.atlasOriginalUpdate=ServiceWorkerRegistration.prototype.update;
+     ServiceWorkerRegistration.prototype.update=()=>new Promise(()=>{});
+   }""")
+   try:
+    click('atlas-footer-version')
+    expect(p.locator('#atlas-footer-update-status')).to_have_text('Checking…')
+    expect(p.locator('#atlas-footer-update-status')).to_have_text('Check timed out',timeout=15000)
+    expect(p.locator('#atlas-footer-version')).to_be_enabled()
+   finally:
+    p.evaluate("ServiceWorkerRegistration.prototype.update=window.atlasOriginalUpdate; delete window.atlasOriginalUpdate")
+   expect(p.locator('#atlas-check-update')).to_be_enabled(timeout=15000)
+   click('atlas-footer-version')
+   expect(p.locator('#atlas-footer-update-status')).to_have_text('Up to date',timeout=15000)
   footer_viewport=p.viewport_size
   for width in (320,390,430,1280):
    p.set_viewport_size({'width':width,'height':844})

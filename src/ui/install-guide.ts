@@ -1,4 +1,5 @@
 import { $, t } from "./dom";
+import { observeAppMode } from "./app-mode";
 
 type InstallPrompt = Event & {
   prompt(): Promise<unknown>;
@@ -60,12 +61,10 @@ export function mountInstallGuide(signal: AbortSignal) {
   const section = $("atlas-install-guide") as HTMLDetailsElement;
   const steps = $("atlas-install-steps"), platform = $("atlas-install-platform"), hint = $("atlas-install-hint");
   const native = $("atlas-install-native") as HTMLButtonElement, status = $("atlas-install-status");
-  const standalone = matchMedia("(display-mode: standalone)"), minimal = matchMedia("(display-mode: minimal-ui)"), fullscreen = matchMedia("(display-mode: fullscreen)");
+  const isAppMode = observeAppMode(signal, render);
   let prompt: InstallPrompt | null = null, installed = false, busy = false;
   function render() {
-    const appMode = (navigator as Navigator & { standalone?: boolean }).standalone === true ||
-      standalone.matches || minimal.matches || fullscreen.matches || document.referrer.startsWith("android-app://");
-    section.hidden = appMode || installed;
+    section.hidden = isAppMode() || installed;
     native.hidden = !prompt;
     native.disabled = busy;
     if (section.hidden) { section.open = false; return; }
@@ -110,7 +109,6 @@ export function mountInstallGuide(signal: AbortSignal) {
       render();
     }
   }, { signal });
-  for (const media of [standalone, minimal, fullscreen]) media.addEventListener("change", render, { signal });
   window.addEventListener("dwk-language", render, { signal });
   window.addEventListener("pageshow", render, { signal });
   render();

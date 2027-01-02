@@ -35,6 +35,7 @@ const tags = {
   "atlas-apply-update": "button",
   cards: "div",
   "storage-status": "p",
+  "atlas-footer-mode": "span",
   "atlas-footer-version": "button",
   "atlas-footer-update-status": "span",
   "dock-date": "button",
