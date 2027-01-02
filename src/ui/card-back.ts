@@ -41,7 +41,7 @@ export function mountBack(
   panel.className = "atlas-card-back";
   panel.hidden = true;
   panel.innerHTML =
-    '<div class="atlas-back-heading"><strong></strong><span></span></div><div class="atlas-back-metrics"></div><div class="atlas-back-holiday"><small></small><div><strong></strong><span></span></div></div><div class="atlas-back-timeline"><div class="atlas-back-axis" role="img"><div class="atlas-back-daylight"></div><div class="atlas-back-availability"></div><i></i></div><div class="atlas-back-ticks"><span></span><span></span><span></span></div><div class="atlas-back-legend"><span></span><span></span><span></span></div></div>';
+    '<div class="atlas-back-heading"><strong></strong><span></span></div><div class="atlas-back-metrics"></div><div class="atlas-back-summary"><div class="atlas-back-holiday"><small></small><div><strong></strong><span></span></div></div><div class="atlas-back-compact-light"><small></small><strong></strong></div></div><div class="atlas-back-timeline"><div class="atlas-back-axis" role="img"><div class="atlas-back-daylight"></div><div class="atlas-back-availability"></div><i></i></div><div class="atlas-back-ticks"><span></span><span></span><span></span></div><div class="atlas-back-legend"><span></span><span></span><span></span></div></div>';
   a.append(panel);
   const q = (s: string) => panel.querySelector<HTMLElement>(s)!;
   const metrics = q(".atlas-back-metrics");
@@ -226,7 +226,9 @@ export function mountBack(
         : (uncertain ? "≈ " : "") + statusText;
     setText(pairs[0]![1], actual);
     const remaining = lightMinutes(intervals, ms);
-    setText(pairs[3]![1], remaining === undefined ? "—" : duration(remaining));
+    const remainingText = remaining === undefined ? "—" : duration(remaining);
+    setText(pairs[3]![1], remainingText);
+    setText(q(".atlas-back-compact-light strong"), remainingText);
     const axis = q(".atlas-back-axis");
     if (bounds) {
       const span = bounds.end - bounds.start;
@@ -259,9 +261,10 @@ export function mountBack(
         : t("Work Status", "工作状态"),
       t("Contact Hours", "可联系时间"),
       t("Daylight", "白昼时长"),
-      t("Daylight Remaining", "剩余日照"),
+      t("Remaining Daylight", "剩余日照"),
     ];
     pairs.forEach(([l], i) => setText(l, titles[i]!));
+    setText(q(".atlas-back-compact-light small"), titles[3]!);
     setText(pairs[1]![1], contact);
     setText(pairs[2]![1], total === undefined ? "—" : duration(total));
     const pending =

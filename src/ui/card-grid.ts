@@ -306,6 +306,8 @@ export function createCardGrid(
     ref.back = undefined;
     ref.flipButton?.remove();
     ref.flipButton = undefined;
+    // Minimal cards and the shared export markup retain the original placement.
+    ref.a.querySelector(".atlas-city")!.append(ref.changeLabel);
   }
   function syncFlip(ref: CardRef) {
     if (state.minimalCards) return disposeFace(ref);
@@ -313,7 +315,8 @@ export function createCardGrid(
     ref.flipButton = button;
     labelFlip(ref);
     button.disabled = sorting();
-    ref.a.querySelector(".atlas-card-actions")!.append(button);
+    // Reparent the existing label; its selected-time updates remain unchanged.
+    ref.a.querySelector(".atlas-card-actions")!.append(ref.changeLabel, button);
     button.onclick = async () => {
       if (ref.back) return ref.back.toggle();
       if (button.ariaBusy === "true") return;

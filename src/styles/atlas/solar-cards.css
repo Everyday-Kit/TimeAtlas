@@ -294,7 +294,7 @@
 }
 /* A sharp one-pixel outline follows each glyph, not the whole landmark row.
    It also follows the continuously sampled sky background. */
-.atlas-card :is(.atlas-solar button, .atlas-landmark, .atlas-countdown) {
+.atlas-card :is(.atlas-solar button, .atlas-landmark, .atlas-countdown, .atlas-card-actions > .atlas-clock-change) {
   background: transparent;
   text-shadow:
     -1px -1px 0 rgb(var(--atlas-card-rgb)),

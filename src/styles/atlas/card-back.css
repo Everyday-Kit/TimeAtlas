@@ -48,7 +48,8 @@
   gap: 6px 12px;
 }
 .atlas-back-metrics div,
-.atlas-back-holiday {
+.atlas-back-holiday,
+.atlas-back-compact-light {
   display: grid;
   min-width: 0;
   gap: 1px;
@@ -59,7 +60,8 @@
   line-height: 1.15;
 }
 .atlas-back-metrics strong,
-.atlas-back-holiday strong {
+.atlas-back-holiday strong,
+.atlas-back-compact-light strong {
   font-size: 13px;
   font-weight: 600;
   overflow: hidden;
@@ -151,10 +153,33 @@
   align-items: baseline;
 }
 .atlas-back-holiday span {
-  margin-left: auto;
   flex: none;
   font-size: 11px;
   white-space: nowrap;
+}
+.atlas-back-summary {
+  min-width: 0;
+}
+.atlas-back-compact-light {
+  display: none;
+}
+.atlas-compact .atlas-back-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+}
+.atlas-compact .atlas-back-compact-light {
+  display: grid;
+  text-align: right;
+  justify-items: end;
+  white-space: nowrap;
+}
+.atlas-compact .atlas-back-compact-light small {
+  font-size: 10px;
+}
+.atlas-compact .atlas-back-compact-light strong {
+  font-size: 11px;
 }
 .atlas-compact .atlas-card-back {
   gap: 2px;
@@ -175,6 +200,12 @@
 .atlas-compact .atlas-back-holiday strong {
   min-width: 0;
   font-size: 11px;
+}
+.atlas-compact .atlas-back-holiday > div {
+  gap: 4px;
+}
+.atlas-compact .atlas-back-holiday span {
+  font-size: 10px;
 }
 .atlas-compact .atlas-back-daylight,
 .atlas-compact .atlas-back-availability {

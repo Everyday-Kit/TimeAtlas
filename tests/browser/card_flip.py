@@ -21,6 +21,16 @@ layout = """a => {
   }
   if(flip.width<24 || flip.height<24 || Math.abs(box(panel).height-a.clientHeight)>1) bad.push('geometry');
   const frontStyle=getComputedStyle(a), backStyle=getComputedStyle(panel);
+  if(Math.abs(box(q('.atlas-flip-button svg')).right-box(q('.atlas-back-heading span')).right)>1) bad.push('flip alignment');
+  if(q('.atlas-flip-button svg rect')) bad.push('icon frame');
+  const holidayName=box(q('.atlas-back-holiday strong')), holidayDate=box(q('.atlas-back-holiday span'));
+  if(holidayDate.left-holidayName.right>7) bad.push('holiday gap');
+  const compact=a.closest('.atlas-compact');
+  const remaining=q('.atlas-back-compact-light');
+  if(compact && (getComputedStyle(remaining).display==='none' ||
+    remaining.querySelector('strong').textContent!==q('.atlas-back-metrics div:last-child strong').textContent ||
+    Math.abs(box(remaining).right-box(q('.atlas-back-heading span')).right)>1)) bad.push('compact daylight');
+  if(!compact && getComputedStyle(remaining).display!=='none') bad.push('duplicate daylight');
   for(const side of ['Top','Right','Bottom','Left']){
     if(frontStyle['padding'+side]!==backStyle['padding'+side]) bad.push('padding'+side);
   }
@@ -151,6 +161,8 @@ with sync_playwright() as pw:
         card = page.locator("#cards > .atlas-card").first
         flip = card.locator(".atlas-flip-button")
         expect(flip).to_be_visible()
+        assert card.locator('.atlas-card-actions > .atlas-clock-change').count() == 1
+        assert flip.locator('svg rect').count() == 0
         # Select detailed mode regardless of the user's configured default.
         if page.locator("#cards").evaluate("e=>e.classList.contains('atlas-compact')"):
             page.locator("#compact").click()
@@ -162,6 +174,7 @@ with sync_playwright() as pw:
         assert card.locator(".atlas-card-top").evaluate("e=>e.inert")
         page.locator("#compact").click()
         expect(card.locator(".atlas-back-metrics")).to_be_hidden()
+        expect(card.locator(".atlas-back-compact-light")).to_be_visible()
         expect(card.locator(".atlas-back-holiday")).to_be_visible()
         expect(card.locator(".atlas-back-timeline")).to_be_visible()
         flip.click()
