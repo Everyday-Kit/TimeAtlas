@@ -4,6 +4,12 @@ import { itineraryDuration } from "./elapsed";
 import { offsetLabel, parseInput } from "./engine";
 import type { Clock } from "./types";
 const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+// Keep the civil date independent of browser locale and timezone.
+function exportDate(wall: string, cn: boolean) {
+  const year = wall.slice(0, 4), month = wall.slice(5, 7), day = wall.slice(8, 10);
+  return cn ? year + "年" + month + "月" + day + "日"
+    : day + "-" + months[Number(month) - 1] + "-" + year;
+}
 const utc = (m: number) => "UTC" + offsetLabel(m).replace("−", "-");
 const zone = (c: Clock) =>
   c.fixedOffset == null ? c.zone : utc(c.fixedOffset);
@@ -64,11 +70,7 @@ export function serialize(d: D.Draft, catalog: D.Catalog, cn: boolean) {
           names.get(name)?.filter((item) => item.type !== "browser").length === 1
           ? name : qualified;
       let line =
-        wall.slice(8, 10) +
-        "-" +
-        months[Number(wall.slice(5, 7)) - 1] +
-        "-" +
-        wall.slice(0, 4) +
+        exportDate(wall, cn) +
         " " +
         wall.slice(11) +
         " " +
@@ -111,7 +113,8 @@ export function parse(text: string, catalog: D.Catalog, localChinese = false) {
     blocks: [],
   };
   const names = locations(catalog, cn),
-    sources = new Map<D.Point, number>();
+    sources = new Map<D.Point, number>(),
+    normalizedLines = [...lines];
   function expect(value: string) {
     if (lines[n] !== value)
       fail("Expected " + (value || "a blank line"), "应为" + (value || "空行"));
@@ -169,49 +172,42 @@ export function parse(text: string, catalog: D.Catalog, localChinese = false) {
   }
   function readPoint(plus?: number) {
     if (++count > D.maxPoints) fail("Too many points", "时间点过多");
-    const m =
-      /^(\d\d)-([A-Z][a-z]{2})-(\d{4}) (\d\d:\d\d) (.+?)(?: \{#([\w-]+)\})?(?: \((UTC[+-]\d\d:\d\d)\))?(?: · (.+))?$/.exec(
-        lines[n] ?? "",
-      );
-    if (!m)
-      fail(
-        "Expected date, time and city",
-        "应为日期、时间和城市",
-      );
-    const time =
-      m[3] +
-      "-" +
-      String(months.indexOf(m[2]!) + 1).padStart(2, "0") +
-      "-" +
-      m[1] +
-      "T" +
-      m[4];
+    const line = lines[n] ?? "";
+    // Accept either date syntax in either document language, including legacy
+    // Chinese exports with English dates. The header still selects city names
+    // and category labels; dates always resolve through the same civil rules.
+    const date = /^(?:(\d{4})年(\d{2})月(\d{2})日|(\d{2})-([A-Z][a-z]{2})-(\d{4})) /.exec(line);
+    const rest = date ? line.slice(date[0].length) : "";
+    const m = /^(\d\d:\d\d) (.+?)(?: \{#([\w-]+)\})?(?: \((UTC[+-]\d\d:\d\d)\))?(?: · (.+))?$/.exec(rest);
+    if (!date || !m)
+      fail("Expected date, time and city", "应为日期、时间和城市");
+    const year = date[1] ?? date[6]!,
+      month = date[2] ?? String(months.indexOf(date[5]!) + 1).padStart(2, "0"),
+      day = date[3] ?? date[4]!,
+      time = year + "-" + month + "-" + day + "T" + m[1];
     if (!parseInput(time)) fail("Invalid date or time", "日期或时间无效");
-    const list = names.get(m[5]!) ?? [],
-      c = m[6]
-        ? list.find((v) => v.id === m[6])
+    // A date-only presentation migration is not a derived-value correction.
+    // The original body, not this normalized comparison, is checksum input.
+    normalizedLines[n] = exportDate(time, cn) + " " + rest;
+    const list = names.get(m[2]!) ?? [],
+      c = m[3]
+        ? list.find((v) => v.id === m[3])
         : list.filter((item) => item.type !== "browser").length === 1
           ? list.find((item) => item.type !== "browser")
           : undefined;
-    if (!c || (m[5] === city(c, cn) && c.type !== "city"))
+    if (!c || (m[2] === city(c, cn) && c.type !== "city"))
       fail("Unknown or ambiguous city or zone", "城市或时区未知或有歧义");
     const p = D.point(count, c.id, time);
-    if (m[8]) p.name = label(m[8]);
+    if (m[5]) p.name = label(m[5]);
     if (plus !== undefined) p.plus = plus;
     const possible = D.choices(c, time);
-    if (m[7]) {
-      const at = possible.find((v) => utc(D.offset(c, v)) === m[7]);
+    if (m[4]) {
+      const at = possible.find((v) => utc(D.offset(c, v)) === m[4]);
       if (at === undefined)
-        fail(
-          "UTC offset does not match local time",
-          "UTC 偏移与当地时间不一致",
-        );
+        fail("UTC offset does not match local time", "UTC 偏移与当地时间不一致");
       if (plus === undefined && possible.length > 1) p.fold = D.offset(c, at);
     } else if (plus === undefined && possible.length > 1)
-      fail(
-        "Specify the repeated time’s UTC offset",
-        "请指定重复时刻的 UTC 偏移",
-      );
+      fail("Specify the repeated time’s UTC offset", "请指定重复时刻的 UTC 偏移");
     sources.set(p, ++n);
     return p;
   }
@@ -275,7 +271,7 @@ export function parse(text: string, catalog: D.Catalog, localChinese = false) {
     for (const p of block)
       if (p.kind === "custom") D.setCategory(p, p.custom);
   const preview = serialize(d, catalog, cn);
-  return { draft: d, count, preview, changed: preview !== clean };
+  return { draft: d, count, preview, changed: preview !== normalizedLines.join("\n") };
 }
 
 

@@ -127,6 +127,7 @@ with sync_playwright() as pw:
     expect(text).not_to_have_value("")
     export = text.input_value()
     assert "Checksum: " in export
+    assert __import__("re").search(r"\d{2}-[A-Z][a-z]{2}-\d{4} \d{2}:\d{2}", export)
     expect(page.locator("#duration-dialog")).to_have_attribute("open", "")
     assert "(v1)" in export and "1h00m" in export and "1H00M" not in export
     with page.expect_download() as download:
@@ -290,6 +291,7 @@ with sync_playwright() as pw:
     text = page.locator("#duration-export-dialog textarea")
     expect(text).to_have_value(__import__("re").compile("连续时间轴"))
     assert "校验码：" in text.input_value()
+    assert __import__("re").search(r"\d{4}年\d{2}月\d{2}日 \d{2}:\d{2}", text.input_value())
     action("取消")
     action("重置")
     expect(reset_dialog.get_by_role("heading")).to_have_text("重置连续时间轴？")

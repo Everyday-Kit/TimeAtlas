@@ -42,7 +42,7 @@ test("v1 bilingual itinerary, fold, labels, manual edits and strict rejection", 
         text.replace("v1", "v2"),
         text.replace("UTC-05", "UTC+05"),
         text.replace("↓ +", "↓ -").replace(" +1", " -1"),
-        text.replace("01-Nov", "31-Feb"),
+        cn ? text.replace("2026年11月01日", "2026年02月31日") : text.replace("01-Nov", "31-Feb"),
         text.replace(cn ? clocks.get("new-york")!.zh : clocks.get("new-york")!.en, "Unknown Place"),
         text.replace("\\n", "\\q"),
       ])
@@ -154,7 +154,7 @@ test("optional checksum is advisory, and unique cities omit IANA zone", async ()
     assert.equal(await checksum(" a \n b\tc "), await checksum("abc"));
     const edited = text.replace("08:00", "07:59");
     assert.equal((await importText(edited, clocks)).integrity, "mismatch");
-    await assert.rejects(importText(text.replace("02-Jan", "31-Feb"), clocks));
+    await assert.rejects(importText(cn ? text.replace("2027年01月02日", "2027年02月31日") : text.replace("02-Jan", "31-Feb"), clocks));
     const qualified = body.replaceAll(cn ? city.zh : city.en, (cn ? city.zh : city.en) + " [Asia/Shanghai]");
     assert.equal((await importText(qualified, clocks)).integrity, "missing");
     const other = {...city, id: "duplicate-guangzhou", zone: "Asia/Tokyo"};
@@ -189,4 +189,32 @@ test("TAE1 fixed-key encrypted itinerary, bilingual round trips and tamper rejec
   const max = "x".repeat(plaintextLimit);
   assert.equal(await decryptItinerary(await encryptItinerary(max)), max);
   await assert.rejects(encryptItinerary(max + "x"));
+});
+
+
+test("localized date export, mixed date imports and legacy encrypted checksum", async () => {
+  const d = initial(clocks.get("guangzhou")!, Date.UTC(2027, 0, 2));
+  for (const ind of [false, true]) {
+    d.independent = ind;
+    for (const cn of [false, true]) {
+      const body = serialize(d, clocks, cn);
+      const canonical = cn ? "2027年01月02日" : "02-Jan-2027";
+      const alternate = cn ? "02-Jan-2027" : "2027年01月02日";
+      assert.equal(body.split(canonical).length - 1, 2);
+      const mixed = body.replace(canonical, alternate);
+      for (const input of [mixed, body.replaceAll(canonical, alternate)]) {
+        const text = input + "\n\n" + (cn ? "校验码：" : "Checksum: ") + await checksum(input);
+        for (const payload of [text, await encryptItinerary(text)]) {
+          const result = await importText(payload, clocks, !cn);
+          assert.equal(result.integrity, "valid");
+          assert.equal(result.changed, false);
+          assert.equal(result.preview, body);
+          assert.deepEqual(calculate(result.draft, clocks).rows.map(row => row.map(r => r.at)),
+            calculate(d, clocks).rows.map(row => row.map(r => r.at)));
+        }
+      }
+      for (const invalid of ["2027年02月29日", "31-Feb-2027", "2027年13月02日", "02-Abc-2027"])
+        assert.throws(() => parse(body.replace(canonical, invalid), clocks), /Line/);
+    }
+  }
 });
