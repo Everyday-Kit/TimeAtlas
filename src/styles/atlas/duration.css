@@ -232,3 +232,23 @@
 .duration-integrity:is([data-integrity="mismatch"], [data-integrity="invalid"]) {
   color: var(--status-warning);
 }
+
+/* Shared split footer keeps the action groups together, even on narrow screens. */
+#duration-export-dialog .atlas-footer-group {
+  align-items: center;
+}
+.duration-cipher-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--control-gap-small);
+  white-space: nowrap;
+  min-height: var(--button-height-footer);
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  user-select: none;
+  cursor: pointer;
+}
+.duration-cipher-option input {
+  margin: 0;
+  accent-color: var(--button-fill-primary);
+}

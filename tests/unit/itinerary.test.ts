@@ -1,3 +1,4 @@
+import { encryptItinerary, decryptItinerary, looksEncrypted, plaintextLimit } from "../../src/domain/itinerary-cipher";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { cities } from "../../src/data/cities";
@@ -162,4 +163,30 @@ test("optional checksum is advisory, and unique cities omit IANA zone", async ()
     assert.match(serialize(d, ambiguous, cn), /\[Asia\/Shanghai\]/);
     assert.equal(parse(serialize(d, ambiguous, cn), ambiguous).draft.blocks[0]![0]!.city, city.id);
   }
+});
+
+
+test("TAE1 fixed-key encrypted itinerary, bilingual round trips and tamper rejection", async () => {
+  for (const cn of [false, true]) for (const ind of [false, true]) {
+    const d = initial(clocks.get("guangzhou")!, Date.UTC(2027, 0, 2), ind);
+    d.blocks[0]![0]!.name = "机场 🛫";
+    const plain = await exportText(d, clocks, cn);
+    const encrypted = await encryptItinerary(plain);
+    assert.ok(looksEncrypted(encrypted));
+    assert.match(encrypted, /\n\nTAE1\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]+$/);
+    assert.notEqual(encrypted, await encryptItinerary(plain));
+    assert.equal(await decryptItinerary(encrypted), plain);
+    assert.equal(await decryptItinerary(encrypted.split("\n").at(-1)!), plain);
+    assert.equal(await decryptItinerary("\uFEFF" + encrypted.replaceAll("\n", "\r\n") + "\n"), plain);
+    const result = await importText(encrypted, clocks, !cn);
+    assert.equal(result.integrity, "valid");
+    assert.equal(result.preview, serialize(d, clocks, cn));
+    const token = encrypted.split(".").at(-1)!;
+    const corrupted = encrypted.slice(0, -token.length) + (token[0] === "A" ? "B" : "A") + token.slice(1);
+    for (const bad of [corrupted, encrypted + "!", encrypted.replace("TAE1.", "TAE2."), encrypted.slice(0, -5)])
+      await assert.rejects(importText(bad, clocks), /Cannot decrypt/);
+  }
+  const max = "x".repeat(plaintextLimit);
+  assert.equal(await decryptItinerary(await encryptItinerary(max)), max);
+  await assert.rejects(encryptItinerary(max + "x"));
 });

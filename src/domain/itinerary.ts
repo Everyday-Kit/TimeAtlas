@@ -1,4 +1,5 @@
 import * as D from "./duration";
+import { decryptItinerary, plaintextLimit } from "./itinerary-cipher";
 import { itineraryDuration } from "./elapsed";
 import { offsetLabel, parseInput } from "./engine";
 import type { Clock } from "./types";
@@ -88,7 +89,7 @@ export function serialize(d: D.Draft, catalog: D.Catalog, cn: boolean) {
     lines.push(k + (cn ? "：" : ": ") + itineraryDuration(m, cn));
   return lines.join("\n");
 }
-export const limit = 512 * 1024;
+export const limit = plaintextLimit;
 export function parse(text: string, catalog: D.Catalog, localChinese = false) {
   let n = 0,
     count = 0;
@@ -298,7 +299,8 @@ export async function exportText(d: D.Draft, catalog: D.Catalog, cn: boolean) {
   return body + "\n\n" + (cn ? "校验码：" : "Checksum: ") + await checksum(body);
 }
 export async function importText(text: string, catalog: D.Catalog, cn = false) {
-  // Bound the whole document, including the optional checksum footer.
+  text = await decryptItinerary(text, cn);
+  // Bound the whole plaintext document, including the optional checksum footer.
   if (text.length > limit || new TextEncoder().encode(text).length > limit)
     return { ...parse(text, catalog, cn), integrity: "missing" as const };
   const clean = text.replace(/\r\n/g, "\n").trimEnd();

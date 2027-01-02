@@ -1,6 +1,7 @@
 import { closeDialog, createDialog, dialogSignal } from "./dialogs";
 import { saveDrafts, restore } from "../state/duration";
-import { importText, exportText, limit } from "../domain/itinerary";
+import { importText, exportText } from "../domain/itinerary";
+import { encryptItinerary, transferLimit } from "../domain/itinerary-cipher";
 import { dropdown } from "./dropdown";
 import { inlineDuration } from "./inline-duration";
 import * as D from "../domain/duration";
@@ -206,19 +207,30 @@ export function calculator({
     status.setAttribute("role", "status");
     const cancel = button(t("Cancel", "取消"), () => closeDialog(shell.element));
     const copy = button(t("Copy", "复制"), async () => {
+      if (copy.disabled || session.aborted) return;
+      const value = text.value;
       try {
-        await navigator.clipboard.writeText(text.value);
-        if (!session.aborted) status.textContent = t("Copied", "已复制");
+        await navigator.clipboard.writeText(value);
+        if (!session.aborted && text.value === value) status.textContent = t("Copied", "已复制");
       } catch {
-        if (session.aborted) return;
+        if (session.aborted || copy.disabled || text.value !== value) return;
         text.select();
         status.textContent = document.execCommand("copy")
           ? t("Copied", "已复制")
           : t("Select and copy manually", "请手动复制选中文字");
       }
     });
-    const save = button(t("Download .txt", "下载 .txt"), () =>
-      download("TimeAtlas.txt", text.value, "text/plain"));
+    const save = button(t("Download", "下载"), () => {
+      if (!session.aborted && !save.disabled)
+        download("TimeAtlas.txt", text.value, "text/plain");
+    }, t("Download .txt", "下载 .txt"));
+    const cipher = el("input");
+    cipher.type = "checkbox";
+    cipher.id = "duration-export-cipher";
+    cipher.disabled = true;
+    const cipherLabel = el("label", "", "duration-cipher-option");
+    cipherLabel.append(cipher, el("span", t("Encrypted", "密文")));
+    cipherLabel.title = t("Uses a public built-in key; not private.", "使用公开内置密钥，不提供隐私保护。");
     const input = el("input");
     input.type = "file";
     input.accept = ".txt,text/plain";
@@ -283,7 +295,7 @@ export function calculator({
       id,
       title: importing ? t("Import Itinerary", "导入行程") : t("Export Current Mode", "导出当前模式"),
       size: "wide",
-      left: [cancel],
+      left: importing ? [cancel] : [cancel, cipherLabel],
       right: importing ? [preview, replace] : [copy, save],
     });
     shell.body.classList.add("duration-transfer");
@@ -295,11 +307,32 @@ export function calculator({
     if (!importing) {
       text.readOnly = copy.disabled = save.disabled = true;
       status.textContent = t("Calculating…", "计算中…");
+      let plain = "", revision = 0;
+      // A later toggle supersedes any in-flight encryption. Never expose a
+      // plaintext copy/download while the encrypted view is being generated.
+      cipher.onchange = async () => {
+        const ticket = ++revision;
+        copy.disabled = save.disabled = true;
+        text.value = "";
+        status.textContent = "";
+        try {
+          const value = cipher.checked ? await encryptItinerary(plain) : plain;
+          if (session.aborted || ticket !== revision) return;
+          text.value = value;
+          status.textContent = cipher.checked
+            ? t("Public built-in key; not private.", "使用公开内置密钥，不提供隐私保护。")
+            : "";
+          copy.disabled = save.disabled = false;
+        } catch {
+          if (session.aborted || ticket !== revision) return;
+          status.textContent = t("Encryption failed. Uncheck or retry.", "加密失败，请取消勾选或重试。");
+        }
+      };
       void exportText(current(), byId, zh()).then(value => {
         if (session.aborted) return;
-        text.value = value;
+        plain = text.value = value;
         status.textContent = "";
-        copy.disabled = save.disabled = false;
+        cipher.disabled = copy.disabled = save.disabled = false;
       }).catch(() => {
         if (!session.aborted) status.textContent = t("Could not generate export checksum. Close and retry.", "无法生成导出校验码，请关闭后重试。");
       });
@@ -318,14 +351,14 @@ export function calculator({
       text.value = "";
       preview.disabled = true;
       try {
-        if (f.size > limit) throw Error();
+        if (f.size > transferLimit) throw Error();
         const buffer = await f.arrayBuffer();
         if (session.aborted || ticket !== revision) return;
         text.value = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
         status.textContent = "";
       } catch {
         if (session.aborted || ticket !== revision) return;
-        status.textContent = t("Use UTF-8 text up to 512 KiB", "请使用不超过 512 KiB 的 UTF-8 文本");
+        status.textContent = t("Use UTF-8 itinerary text within the size limit.", "请使用大小符合限制的 UTF-8 行程文本。");
       } finally {
         if (!session.aborted && ticket === revision) preview.disabled = false;
       }

@@ -133,7 +133,36 @@ with sync_playwright() as pw:
         action("Download .txt")
     contents = download.value.path().read_bytes()
     assert contents.decode("utf-8") == export
+    cipher = page.locator("#duration-export-cipher")
+    expect(cipher).not_to_be_checked()
+    cancel = page.locator("#duration-export-dialog button[title=Cancel]")
+    copy = page.locator("#duration-export-dialog button[title=Copy]")
+    assert cancel.bounding_box()["x"] < cipher.bounding_box()["x"] < copy.bounding_box()["x"]
+    cipher.check()
+    expect(text).to_have_value(__import__("re").compile(r"TAE1\."))
+    encrypted = text.input_value()
+    assert "Independent Intervals" not in encrypted and "Checksum:" not in encrypted
+    with page.expect_download() as encrypted_download:
+        action("Download .txt")
+    encrypted_bytes = encrypted_download.value.path().read_bytes()
+    assert encrypted_bytes.decode("utf-8") == encrypted
+    cipher.uncheck()
+    expect(text).to_have_value(export)
     action("Cancel")
+    action("Import")
+    text = page.locator("#duration-import-dialog textarea")
+    text.fill(encrypted + "!")
+    action("Preview")
+    expect(page.locator("#duration-import-dialog [role=status]")).to_contain_text("Cannot decrypt itinerary")
+    expect(page.locator("#duration-import-dialog button[title='Replace This Mode']")).to_be_hidden()
+    page.locator("#duration-import-dialog input").set_input_files(
+        dict(name="encrypted.txt", mimeType="text/plain", buffer=encrypted_bytes)
+    )
+    expect(text).to_have_value(encrypted)
+    action("Preview")
+    expect(page.locator("#duration-import-dialog [role=status]")).to_have_text("Checksum Valid")
+    action("Replace This Mode")
+    expect(page.locator("#duration-import-dialog")).to_have_count(0)
     action("Import")
     text = page.locator("#duration-import-dialog textarea")
     text.fill("malformed")
