@@ -125,7 +125,7 @@ button.atlas-time {
   color: inherit;
   cursor: pointer;
 }
-.atlas-flip-button svg { width: 24px; height: 24px; display: block; }
+.atlas-flip-button svg { width: 18px; height: 18px; display: block; justify-self: end; }
 .atlas-flip-button:focus-visible { outline: 2px solid currentColor; }
 .atlas-card-actions:has(.atlas-flip-button) {
   /* Reserve the hit target without adding a row or shifting the card inset. */
