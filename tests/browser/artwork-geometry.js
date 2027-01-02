@@ -3,7 +3,7 @@
 async ({ points, pack }) => {
   const scale = 3,
     width = 360 * scale,
-    height = 145 * scale;
+    height = 155 * scale;
   const surface = document.createElement("canvas");
   surface.width = width;
   surface.height = height;
@@ -32,14 +32,14 @@ async ({ points, pack }) => {
   };
   const alpha = (data, x, y) =>
     data[
-      4 * (Math.floor((y + 40) * scale) * width + Math.floor(x * scale)) + 3
+      4 * (Math.floor((y + 50) * scale) * width + Math.floor(x * scale)) + 3
     ];
   const element = (name) => document.createElementNS(source.namespaceURI, name);
   const rect = element("rect");
   for (const [key, val] of Object.entries({
     width: 360,
-    height: 145,
-    y: -40,
+    height: 155,
+    y: -50,
     fill: "white",
   }))
     rect.setAttribute(key, val);
@@ -47,7 +47,7 @@ async ({ points, pack }) => {
   // Include the full common sky band and deliberately below-horizon icons.
   for (const body of [sun, moon]) {
       const start = 24, end = 336;
-      for (const y of [18, 35.5, 60, 85, 95]) {
+      for (const y of [-30, 13, 35.5, 60, 85, 95]) {
         for (let i = 0; i <= 10; i++) {
           const icon = body.cloneNode(true);
           icon.style.opacity = "1";
@@ -66,7 +66,7 @@ async ({ points, pack }) => {
   const svg = source.cloneNode(true);
   svg.setAttribute("width", width);
   svg.setAttribute("height", height);
-  svg.setAttribute("viewBox", "0 -40 360 145");
+  svg.setAttribute("viewBox", "0 -50 360 155");
   svg.replaceChildren(sweep);
   const reference = await raster(svg);
   const lit = [];
@@ -85,7 +85,7 @@ async ({ points, pack }) => {
     const celestial = layer.querySelector(".atlas-celestial-layer");
     const horizon = s.querySelector("clipPath");
     if (celestial.getAttribute("clip-path") !== "url(#" + horizon.id + ")" ||
-        Number(horizon.querySelector("rect").getAttribute("height")) !== 125)
+        Number(horizon.querySelector("rect").getAttribute("height")) !== 135)
       throw Error("Wrong horizon " + id);
     if (
       !id ||
@@ -95,7 +95,7 @@ async ({ points, pack }) => {
       throw Error("Wrong mask " + id);
     s.setAttribute("width", width);
     s.setAttribute("height", height);
-    s.setAttribute("viewBox", "0 -40 360 145");
+    s.setAttribute("viewBox", "0 -50 360 155");
     s.querySelector(".atlas-outline-buildings").remove();
     layer.replaceChildren(rect);
     const [solids, holes] = points[id],
@@ -125,8 +125,8 @@ async ({ points, pack }) => {
     // covered/clear pixels check SVG compositing against unmasked icons.
     ctx.save();
     ctx.scale(scale, scale);
-    ctx.translate(0, 40);
-    ctx.clearRect(0, -40, 360, 145);
+    ctx.translate(0, 50);
+    ctx.clearRect(0, -50, 360, 155);
     ctx.lineJoin = ctx.lineCap = "round";
     for (const key of ["maskPath", "path", "detailPath"]) {
       const path = new Path2D(pack[id][key]);

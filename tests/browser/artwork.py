@@ -25,14 +25,19 @@ def check_mode_geometry(page):
       const card=document.querySelector('#cards .atlas-outline');
       const layer=card.querySelector('.atlas-celestial-layer');
       const sun=card.querySelector('.atlas-day-art'), moon=card.querySelector('.atlas-sky-moon');
-      const read=()=>card.getScreenCTM().inverse().multiply(layer.getScreenCTM()).f;
-      const positions=()=>[sun,moon].map(node=>node.getAttribute('transform'));
-      const before=positions(), initial=read();
+      const nodes=[sun,moon], lifts=nodes.map(node=>node.parentElement);
+      const read=node=>card.getScreenCTM().inverse().multiply(node.getScreenCTM());
+      const offsets=()=>lifts.map(node=>read(node).f);
+      const expected=lifts.map(node=>parseFloat(node.style.getPropertyValue('--celestial-lift')));
+      const initial=offsets(), x=nodes.map(node=>read(node).e);
+      if(initial.some((v,i)=>Math.abs(v-expected[i])>.01))throw Error('Wrong expanded lift');
       document.getElementById('compact').click();
-      const middle=read();
+      const middle=offsets();
       await Promise.allSettled(card.closest('article').getAnimations({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished));
-      if (JSON.stringify(before)!==JSON.stringify(positions())) throw Error('Mode changed celestial coordinates');
-      return [initial,middle,read()];
+      const final=offsets();
+      if(final.some(v=>Math.abs(v)>.01) || nodes.some((node,i)=>Math.abs(read(node).e-x[i])>.01) || Math.abs(read(layer).f)>.01)
+        throw Error('Compact mode moved horizon or horizontal coordinates');
+      return [initial,middle,final];
     }""")
 
 def geometry(browser):
@@ -45,7 +50,7 @@ def geometry(browser):
         page.wait_for_function("n=>document.querySelectorAll('#cards [data-art=ready]').length===n && !!document.querySelector('#cards .atlas-day-art')",arg=len(ids))
         if i==0:
             offsets=check_mode_geometry(page)
-            assert all(abs(t)<.01 for t in offsets), offsets
+            assert all(abs(t)<.01 for t in offsets[-1]), offsets
         assert page.eval_on_selector_all("#cards .atlas-outline-buildings path:first-child","ps=>ps.map(p=>p.getAttribute('d'))")==[pack[k]["path"] for k in ids]
         totals.update(page.evaluate(sweep,dict(points={k:points[k] for k in ids},pack=pack)))
     assert totals["drawings"]==47 and totals["hidden"]>0 and totals["visible"]>0

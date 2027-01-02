@@ -54,6 +54,9 @@ export function createArtwork(
       svg("path", { d: c.path }),
       svg("path", { d: c.detailPath, "stroke-width": 1.1 }),
     );
+    // Expanded zenith y=-30 plus the 12.7-unit solar radius needs
+    // headroom beyond the old -40 mask boundary.
+    const skyTop = -50;
     const maskId = "atlas-outline-mask-" + ++skySequence;
     const defs = svg("defs"),
       mask = svg("mask", {
@@ -61,13 +64,13 @@ export function createArtwork(
         maskUnits: "userSpaceOnUse",
         maskContentUnits: "userSpaceOnUse",
         x: 0,
-        y: -40,
+        y: skyTop,
         width: 360,
-        height: 145,
+        height: 105 - skyTop,
         "mask-type": "luminance",
       });
     mask.append(
-      svg("rect", { x: 0, y: -40, width: 360, height: 145, fill: "white" }),
+      svg("rect", { x: 0, y: skyTop, width: 360, height: 105 - skyTop, fill: "white" }),
     );
     if (c.maskPath)
       mask.append(
@@ -96,7 +99,7 @@ export function createArtwork(
     const clipId = maskId + "-horizon";
     const horizon = svg("clipPath", { id: clipId, clipPathUnits: "userSpaceOnUse" });
     horizon.append(svg("rect", {
-      x: 0, y: -40, width: 360, height: celestialHorizon + 40,
+      x: 0, y: skyTop, width: 360, height: celestialHorizon - skyTop,
     }));
     defs.append(mask, horizon);
     const skyLayer = svg("g", { mask: "url(#" + maskId + ")" });

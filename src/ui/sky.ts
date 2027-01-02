@@ -202,15 +202,17 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
         );
       }
       const stars = layer.querySelector<SVGGElement>(".atlas-night-art")!;
-      // Use the same local coordinate space in both card modes. The outer
-      // skyline mask and inner horizon clip intersect without moving objects.
+      // The fixed skyline mask and horizon clip stay in artwork coordinates.
+      // Mode lift is applied to each body, never to the clip or icon size.
       const horizon = a.querySelector(".atlas-outline defs clipPath")!;
       const celestial = svg("g", {
         class: "atlas-celestial-layer",
         "clip-path": "url(#" + horizon.id + ")",
       });
       layer.append(celestial);
-      celestial.append(sun);
+      const solarLift = svg("g", { class: "atlas-celestial-lift" });
+      solarLift.append(sun);
+      celestial.append(solarLift);
       const moon = svg("g", { class: "atlas-sky-moon" });
       const disk = svg("g", { transform: "scale(.75)" });
       const icon = diskIcon();
@@ -218,7 +220,7 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       disk.firstElementChild!.setAttribute("stroke", "none");
       moon.append(disk);
       const lunarLayer = svg("g", {
-        class: "atlas-lunar-layer",
+        class: "atlas-lunar-layer atlas-celestial-lift",
       });
       lunarLayer.append(moon);
       celestial.append(lunarLayer);
@@ -232,6 +234,9 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
     ) {
       const v = AtlasSky.project(body);
       node.setAttribute("transform", "translate(" + v.x + " " + v.y + ")");
+      // Animate only the mode coefficient in CSS; live time changes must
+      // not continually restart a position transition.
+      node.parentElement!.style.setProperty("--celestial-lift", v.expandedLift + "px");
       node.style.opacity = String(weight * v.opacity);
     }
     place(sun, pos.sun, 0.96);

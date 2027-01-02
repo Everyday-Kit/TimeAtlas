@@ -65,6 +65,10 @@ async function drawSvg(ctx: CanvasRenderingContext2D, original: SVGSVGElement, b
       const value = style.getPropertyValue(key);
       if (value && !value.includes("url(")) target.style.setProperty(key, value);
     }
+    // A standalone SVG has no card-mode CSS. Freeze the measured lift,
+    // including a mode transition if one is in progress.
+    if (node.classList.contains("atlas-celestial-lift"))
+      target.style.transform = style.transform;
   });
   clone.style.removeProperty("position");
   clone.style.removeProperty("width"); clone.style.removeProperty("height");

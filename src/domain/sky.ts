@@ -118,14 +118,19 @@ function disk(light: number) {
 const celestialHorizon = 85;
 function project(body: { apparent: number; az: number }) {
   const angle = Math.PI / 180,
-    alt = body.apparent;
-  // The common 156 × 67 half-ellipse preserves relative Sun/Moon positions.
+    alt = body.apparent,
+    height = Math.sin(alt * angle);
+  // Both bodies share a fixed horizon and horizontal projection. Compact uses
+  // 75 units of nominal rise, capped at y=13 to fit the 12.7-unit solar rays
+  // even when the SVG touches the card top. Expanded uses the full 115 units.
+  const y = Math.max(13, celestialHorizon - 75 * height);
   // At apparent altitude zero the icon is half clipped by the horizon.
   // Fade just below zero rather than displaying an enlarged disc far below
   // the astronomical horizon. Physical rise/set times are calculated separately.
   return {
     x: 180 - 156 * Math.sin(body.az * angle) * Math.cos(alt * angle),
-    y: celestialHorizon - 67 * Math.sin(alt * angle),
+    y,
+    expandedLift: celestialHorizon - 115 * height - y,
     opacity: smooth((alt + 0.3) / 0.3),
   };
 }

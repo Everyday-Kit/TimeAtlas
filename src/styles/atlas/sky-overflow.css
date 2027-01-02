@@ -1,5 +1,26 @@
 /* Keep the visual sky open above its illustration bounds; the card itself
-   still clips overflow. Celestial coordinates are identical in both modes. */
+   still clips overflow. The horizon and icon sizes do not move with the mode. */
 .atlas-card[data-solar] .atlas-outline {
   overflow: visible;
+}
+
+/* Only the mode coefficient transitions; ephemeris updates change the lift
+   immediately. Browsers without @property still switch to the correct end state. */
+@property --celestial-expansion {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+.atlas-celestial-lift {
+  --celestial-expansion: 1;
+  transform: translateY(calc(var(--celestial-lift, 0px) * var(--celestial-expansion)));
+  transition: --celestial-expansion var(--view-motion, 0s);
+}
+.atlas-compact .atlas-celestial-lift {
+  --celestial-expansion: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-celestial-lift {
+    transition: none;
+  }
 }

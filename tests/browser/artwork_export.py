@@ -25,7 +25,15 @@ observe = """({ probes, paths, expanded }) => {
       const clip=svg.querySelector('clipPath');
       const offset=transform.inverse().multiply(live.querySelector('.atlas-celestial-layer').getScreenCTM()).f;
       if(Math.abs(offset)>.01 || celestial.getAttribute('clip-path')!=='url(#'+clip.id+')' ||
-         Number(clip.querySelector('rect').getAttribute('height'))!==125)throw Error('Wrong horizon or mode '+offset);
+         Number(clip.querySelector('rect').getAttribute('height'))!==135)throw Error('Wrong horizon or mode '+offset);
+      for(const node of live.querySelectorAll('.atlas-celestial-lift')){
+        const actual=transform.inverse().multiply(node.getScreenCTM()).f;
+        const expected=expanded?parseFloat(node.style.getPropertyValue('--celestial-lift')):0;
+        if(Math.abs(actual-expected)>.01)throw Error('Wrong exported mode lift '+actual);
+      }
+      const copied=[...svg.querySelectorAll('.atlas-celestial-lift')];
+      if(copied.some((node,j)=>node.style.transform!==getComputedStyle(live.querySelectorAll('.atlas-celestial-lift')[j]).transform))
+        throw Error('Missing serialized mode transform');
       const tests=probes[i].slice();
       if(expanded && card.height>180)tests.push([180,-12,false]);
       tests.push([180,94,true,true]);

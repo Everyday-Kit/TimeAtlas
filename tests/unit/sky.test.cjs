@@ -34,7 +34,11 @@ test("horizon and zenith projection", () => {
   for (let az = 0; az <= 360; az += 15)
     for (let apparent = -90; apparent <= 90; apparent++) {
       const p = AtlasSky.project({ apparent, az });
-      assert.ok(p.x >= 24 && p.x <= 336 && p.y >= 18 && p.y <= 152);
+      assert.ok(p.x >= 24 && p.x <= 336 && p.y >= 13 && p.y <= 160);
+      const expanded = p.y + p.expandedLift;
+      assert.ok(expanded >= -30.0000001 && expanded <= 200.0000001);
+      if (apparent >= 0) assert.ok(expanded <= 85);
+      if (apparent < 0) assert.ok(expanded > 85);
       if (apparent >= 0) assert.ok(p.y <= AtlasSky.celestialHorizon);
       if (apparent < 0) assert.ok(p.y > AtlasSky.celestialHorizon);
       if (apparent <= -1) assert.equal(p.opacity, 0);
@@ -46,9 +50,14 @@ test("horizon and zenith projection", () => {
 test("shared celestial horizon, extrema and sub-horizon fade", () => {
   const { project, celestialHorizon } = AtlasSky;
   assert.equal(celestialHorizon, 85);
-  assert.deepEqual(project({ apparent: 0, az: 90 }), { x: 24, y: 85, opacity: 1 });
-  assert.deepEqual(project({ apparent: 0, az: 270 }), { x: 336, y: 85, opacity: 1 });
-  assert.equal(project({ apparent: 90, az: 0 }).y, 18);
+  assert.deepEqual(project({ apparent: 0, az: 90 }), { x: 24, y: 85, expandedLift: 0, opacity: 1 });
+  assert.deepEqual(project({ apparent: 0, az: 270 }), { x: 336, y: 85, expandedLift: 0, opacity: 1 });
+  const zenith = project({ apparent: 90, az: 0 });
+  assert.equal(zenith.y, 13);
+  assert.equal(zenith.y + zenith.expandedLift, -30);
+  const mid = project({ apparent: 30, az: 90 });
+  assert.ok(Math.abs(mid.y - 47.5) < 1e-9);
+  assert.ok(Math.abs(mid.y + mid.expandedLift - 27.5) < 1e-9);
   assert.equal(project({ apparent: -0.3, az: 90 }).opacity, 0);
   assert.ok(project({ apparent: -0.15, az: 90 }).opacity > 0);
   assert.ok(project({ apparent: -0.15, az: 90 }).y > 85);
