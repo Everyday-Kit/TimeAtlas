@@ -433,3 +433,7 @@
 .event-type-group summary { cursor: pointer; padding: 7px 2px; color: var(--event-heading); font-weight: 600; }
 .event-group-count { float: inline-end; color: var(--muted); }
 .event-type-group[hidden], .event-layout-controls[hidden] { display: none; }
+/* The dialog body already owns the inset after the final rating note. */
+#events-body > p:last-child {
+  margin-block-end: 0;
+}

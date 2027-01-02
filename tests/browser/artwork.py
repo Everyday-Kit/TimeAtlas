@@ -21,8 +21,12 @@ assert len(points) == len({a["path"] for a in pack.values()}) == 47
 assert {pack[k]["path"] for k in points} == {a["path"] for a in pack.values()}
 
 def check_mode_geometry(page):
+    # Default is compact. Establish and settle expanded geometry first.
+    if page.locator("#cards").evaluate("e=>e.classList.contains('atlas-compact')"):
+        page.click("#compact")
     return page.evaluate("""async () => {
       const card=document.querySelector('#cards .atlas-outline');
+      await Promise.allSettled(card.closest("article").getAnimations({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished));
       const layer=card.querySelector('.atlas-celestial-layer');
       const sun=card.querySelector('.atlas-day-art'), moon=card.querySelector('.atlas-sky-moon');
       const nodes=[sun,moon], lifts=nodes.map(node=>node.parentElement);
@@ -52,6 +56,11 @@ def geometry(browser):
             offsets=check_mode_geometry(page)
             assert all(abs(t)<.01 for t in offsets[-1]), offsets
         assert page.eval_on_selector_all("#cards .atlas-outline-buildings path:first-child","ps=>ps.map(p=>p.getAttribute('d'))")==[pack[k]["path"] for k in ids]
+        # Dynamic celestial layers mount only after an article enters the
+        # observer margin. Exercise every drawing, including the last row.
+        for article in page.locator("#cards > article").all():
+            article.scroll_into_view_if_needed()
+            article.locator(".atlas-celestial-layer").wait_for(state="attached")
         totals.update(page.evaluate(sweep,dict(points={k:points[k] for k in ids},pack=pack)))
     assert totals["drawings"]==47 and totals["hidden"]>0 and totals["visible"]>0
     print(browser.version,offsets,dict(totals),flush=True)
