@@ -19,7 +19,7 @@ layout = """a => {
     const r=box(q(name));
     if (r.right>flip.left && r.bottom>flip.top) bad.push(name);
   }
-  if(Math.abs(flip.width-16)>0.5 || Math.abs(flip.height-16)>0.5 || Math.abs(box(panel).height-a.clientHeight)>1) bad.push('geometry');
+  if(Math.abs(flip.width-24)>0.5 || Math.abs(flip.height-24)>0.5 || Math.abs(box(panel).height-a.clientHeight)>1) bad.push('geometry');
   const frontStyle=getComputedStyle(a), backStyle=getComputedStyle(panel);
   if(Math.abs(box(q('.atlas-flip-button svg')).right-box(q('.atlas-back-heading span')).right)>1) bad.push('flip alignment');
   if(q('.atlas-flip-button svg rect')) bad.push('icon frame');
