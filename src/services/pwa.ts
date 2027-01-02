@@ -41,6 +41,7 @@ export function mountPwa(signal: AbortSignal) {
     applying = false,
     applyTimer = 0;
   const footer = $("atlas-footer-version"),
+    footerMode = $("atlas-footer-mode"),
     footerStatus = $("atlas-footer-update-status");
   let autoApply = false,
     footerRequest = false,
@@ -75,6 +76,10 @@ export function mountPwa(signal: AbortSignal) {
     retryTimer = 0;
   let hadController = !!sw?.controller;
   function render() {
+    // Report the browser connection state, not the cache readiness or PWA display mode.
+    footerMode.textContent = navigator.onLine
+      ? t("Online Mode", "在线模式")
+      : t("Offline Mode", "离线模式");
     $("atlas-version").textContent = t("Version: ", "版本：") + VERSION;
     const size = $("atlas-package-size");
     size.textContent =

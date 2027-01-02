@@ -21,6 +21,28 @@ with sync_playwright() as pw:
   def click(id):p.eval_on_selector('#'+id,'e=>e.click()')
   assert p.locator('.atlas-card').count()==6
   assert not p.locator("select,datalist,input[list]").count()
+  # The mode is independent of cache readiness; simulate browser connection events.
+  mode=p.locator('#atlas-footer-mode')
+  expect(mode).to_have_text('Online Mode')
+  p.evaluate("Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false}); window.dispatchEvent(new Event('offline'))")
+  try:
+   expect(mode).to_have_text('Offline Mode')
+   click('lang')
+   expect(mode).to_have_text('离线模式')
+  finally:
+   p.evaluate("delete navigator.onLine; window.dispatchEvent(new Event('online'))")
+  expect(mode).to_have_text('在线模式')
+  click('lang')
+  expect(mode).to_have_text('Online Mode')
+  footer_viewport=p.viewport_size
+  for width in (320,390,430,1280):
+   p.set_viewport_size({'width':width,'height':844})
+   assert p.locator('.atlas-footer').evaluate("""e=>{
+     const [copyright,developer,version]=e.children;
+     const a=copyright.getBoundingClientRect(),b=developer.getBoundingClientRect(),v=version.getBoundingClientRect();
+     return v.top>=Math.max(a.bottom,b.bottom)-1 && v.width<=e.clientWidth+1;
+   }"""),width
+  p.set_viewport_size(footer_viewport)
   expect(p.locator('#dock-date')).to_have_css('font-weight','600')
   def verify_dialog_chrome(selector):
    dialog=p.locator(selector)

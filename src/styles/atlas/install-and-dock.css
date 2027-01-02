@@ -27,7 +27,7 @@
   }
 }
 
-/* Keep footer metadata visually separated in both languages. */
+/* Reserve a separate row for connection status and version at every width. */
 .atlas-main .atlas-footer {
   display: flex;
   flex-wrap: wrap;
@@ -39,4 +39,7 @@
 }
 .atlas-footer > span {
   max-width: 100%;
+}
+.atlas-footer > .atlas-footer-version {
+  flex-basis: 100%;
 }
