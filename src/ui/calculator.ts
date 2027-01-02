@@ -198,7 +198,9 @@ export function calculator({
     if (!dialogSignal($("duration-dialog"))) return;
     const id = importing ? "duration-import-dialog" : "duration-export-dialog";
     if (document.getElementById(id)) return;
-    const text = el("textarea"), status = el("div");
+    const text = el("textarea"), status = el("div"),
+      summary = el("div", "", "duration-transfer-summary");
+    summary.hidden = true;
     text.rows = 10;
     text.setAttribute("aria-label", t("Itinerary", "行程文本"));
     status.setAttribute("role", "status");
@@ -247,10 +249,26 @@ export function calculator({
           missing: t("No checksum provided; you can still import.", "未提供校验码，仍可导入。"),
           unavailable: t("Checksum could not be verified; you can still import.", "无法验证校验码，仍可导入。"),
         }[result.integrity];
-        status.textContent = integrity + " · " + D.modeName(d, zh()) +
+        summary.textContent = D.modeName(d, zh()) +
           " · " + result.count + t(" points · ", " 个时间点 · ") +
           duration(D.calculate(d, byId).summary!.sum) +
           (result.changed ? t(" · Derived values recalculated", " · 已重新计算衍生值") : "");
+        summary.hidden = false;
+        const shape = result.integrity === "mismatch"
+          ? "M12 3 2.5 20h19L12 3ZM12 9v5m0 3h.01"
+          : result.integrity === "valid"
+            ? "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12l3 3 5-6"
+            : "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v5m0-8h.01";
+        const icon = svg("svg", {
+          viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+          "stroke-width": "1.9", "stroke-linecap": "round",
+          "stroke-linejoin": "round", "aria-hidden": "true",
+          focusable: "false",
+        });
+        icon.append(svg("path", { d: shape }));
+        status.classList.add("duration-integrity");
+        status.dataset.integrity = result.integrity;
+        status.replaceChildren(icon, el("span", integrity));
         preview.hidden = true;
         replace.hidden = false;
       } catch (e) {
@@ -268,7 +286,7 @@ export function calculator({
       right: importing ? [preview, replace] : [copy, save],
     });
     shell.body.classList.add("duration-transfer");
-    shell.body.append(...(importing ? [input, text, status] : [text, status]));
+    shell.body.append(...(importing ? [input, text, summary, status] : [text, status]));
     document.body.append(shell.element);
     const session = openDialog(shell, () => tools.querySelector("#" +
       (importing ? "duration-import" : "duration-export")));

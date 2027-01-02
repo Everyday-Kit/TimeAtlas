@@ -207,3 +207,28 @@
 .duration-transfer [hidden], #duration-import-dialog button[hidden] {
   display: none;
 }
+
+/* Separate derived data from advisory integrity feedback; wrap on narrow screens. */
+.duration-transfer-summary {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.duration-integrity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--control-gap-normal);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.duration-integrity svg {
+  width: var(--control-icon-small);
+  height: var(--control-icon-small);
+  flex: none;
+  margin-block-start: 2px;
+}
+.duration-integrity[data-integrity="valid"] {
+  color: var(--status-success);
+}
+.duration-integrity[data-integrity="mismatch"] {
+  color: var(--status-warning);
+}
