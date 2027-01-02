@@ -57,6 +57,11 @@ for (const js of files.filter(
       /(["'])(\.\/([\w.-]+\.(?:js|css)))\1/g,
       (match, quote, url, name) =>
         files.includes("assets/" + name) ? quote + url + suffix + quote : match,
+    ).replace(/import\((["'])(\.\/(?:backup|card-back)-[\w-]+\.js\?v=[^"']+)\1\)/g,
+      // A failed native module fetch may poison that URL in the browser's module map.
+      // Preflight these retryable, demand-only entry chunks using the same versioned
+      // resource and ordinary fetch/cache path. Do not evaluate a module on fetch failure.
+      (match, quote, url) => 'fetch('+JSON.stringify('./assets/'+url.slice(2))+').then(r=>r.ok?'+match+':Promise.reject())',
     ),
   );
 }

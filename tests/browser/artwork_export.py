@@ -1,5 +1,5 @@
 """Check downloaded pixels at coordinates projected from the live staging DOM."""
-import base64
+import base64, os
 from playwright.sync_api import sync_playwright
 import bench as h
 from artwork import codes, points, pack
@@ -76,8 +76,11 @@ def export(page, ids, expanded):
     probes = []
     for key in ids:
         solids, holes = points[key]
-        probes.append([[*solids[0],True],[153,12,False]])
-        if key in ("CN-TJ","CN-SX","town-Wieliczka","town-Sopot","town-Katowice"):
+        # Charminar's rear minaret intersects the standard exposed-sky probe.
+        # Check a clear point between its minarets and the actual open arch.
+        sky = [180,22] if key == "in-hyd" else [153,12]
+        probes.append([[*solids[0],True],[*sky,False]])
+        if key in ("CN-TJ","CN-SX","town-Wieliczka","town-Sopot","town-Katowice","in-hyd"):
             probes[-1].append([*holes[0],False])
     page.evaluate(observe,dict(probes=probes,paths=[pack[k]["maskPath"] for k in ids],expanded=expanded))
     results=[]
@@ -122,7 +125,7 @@ def exercise(browser, webkit, base=h.url, live=False):
 
 if __name__=="__main__":
     with sync_playwright() as pw:
-        for webkit in (False,True):
+        for webkit in ((False,) if os.getenv("TIMEATLAS_SMOKE_ONLY") else (False,True)):
             b=h.launch(pw,webkit)
             exercise(b,webkit)
             b.close()

@@ -43,6 +43,7 @@ jobs:
         if: ${{ !inputs.full_validation }}
         env:
           TIMEATLAS_SMOKE_ONLY: '1'
+          ARTWORK_VALIDATION: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, '[artwork-validation] ') }}
         run: |
           # Reuse Chrome on the hosted runner; avoid downloading another browser.
           if chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser); then
@@ -53,6 +54,10 @@ jobs:
           python tests/browser/interaction.py
           python tests/browser/event_filters.py .
           python tests/browser/card_flip.py .
+          # A skyline change needs actual downloaded-PNG coverage, not all unrelated suites.
+          if [ "$ARTWORK_VALIDATION" = true ]; then
+            python tests/browser/artwork_export.py .
+          fi
       - name: Install full browser environment
         if: inputs.full_validation
         run: python -m playwright install --with-deps chromium webkit
