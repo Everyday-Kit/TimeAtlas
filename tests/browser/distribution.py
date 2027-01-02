@@ -45,6 +45,12 @@ with sync_playwright() as pw:
  p.on("worker",lambda w:workers.append(w.url))
  assert p.goto(base).from_service_worker
  h.poll(p,'document.querySelector("[data-solar]")')
+ p.emulate_media(reduced_motion="reduce")
+ flip=p.locator(".atlas-flip-button").first
+ flip.click()
+ p.locator(".atlas-back-timeline").wait_for()
+ assert p.locator('link[href*="card-back-"]').evaluate("e=>e.href") in inventory
+ flip.click()
  p.locator("#events-open").click()
  p.locator(".event-row").first.wait_for()
  pick_option(p.locator("#events-range"),"all")

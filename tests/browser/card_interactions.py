@@ -90,6 +90,8 @@ with sync_playwright() as pw:
     revealed.locator(".atlas-swipe-delete").click()
     p.locator("#remove-cancel").click()
     assert city(2) == "new-york"
+    cards.nth(2).locator(".atlas-flip-button").click()
+    expect(cards.nth(2).locator(".atlas-card-back")).to_be_visible()
     swipe(2, -120)
     revealed.locator(".atlas-swipe-delete").click()
     p.locator("#remove-confirm").click()

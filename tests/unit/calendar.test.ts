@@ -439,3 +439,25 @@ test("card overview and holiday list share the next listed day off", () => {
   assert.equal(nextListedHoliday("2027-01-10", pr)?.key, "2027-01-10");
   assert.equal(nextListedHoliday("2027-01-12", pr), undefined);
 });
+
+test("listed holidays respect year boundaries, estimates, overrides and disabled data", () => {
+  const pr = work("CN");
+  const next = (date: string) => nextListedHoliday(date, pr);
+  assert.equal(next("2026-12-31")?.key, "2027-01-01");
+  assert.equal(next("2024-12-31")?.key, "2025-01-01");
+  assert.equal(next("2025-01-01")?.day.estimated, true);
+  assert.equal(next("2027-12-31")?.day.estimated, true);
+  assert.equal(next("2099-01-01"), undefined);
+  const shift = {id:"shift",type:"work" as const, name:"Shift", start:key, end:key};
+  pr.calendar.entries.push(shift);
+  assert.equal(next(key)?.key, "2027-01-02");
+  pr.calendar.holidays = false;
+  assert.equal(next(key), undefined);
+  const off = {id:"one",type:"off" as const, name:"Leave", start:key, end:"2027-01-05"};
+  // A contrary manual entry on the first day is rejected at the model boundary.
+  assert.throws(() => validateCalendar({...pr.calendar,entries:[off, shift]}), /overlap/);
+  pr.calendar.entries=[off, {...off, id:"two", start:"2027-01-02"}];
+  assert.equal(next("2027-01-03")?.day.custom?.length, 2);
+  assert.equal(next("2027-01-04")?.key, "2027-01-04");
+  assert.equal(next("2027-01-06"), undefined);
+});
