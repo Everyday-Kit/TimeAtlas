@@ -155,10 +155,17 @@ with sync_playwright() as pw:
     valid_color = integrity.evaluate("e=>getComputedStyle(e).color")
     action("Cancel")
     expect(page.locator("#duration-import-dialog")).to_have_count(0)
+    for damaged in (export[:-8], export[:-9].rstrip(": "), export[:-2], export + "AB"):
+        action("Import")
+        text.fill(damaged)
+        action("Preview")
+        expect(integrity).to_have_text("Text Modified")
+        expect(page.locator("#duration-import-dialog button[title='Replace This Mode']")).to_be_enabled()
+        action("Cancel")
     action("Import")
     text.fill(export[:-1] + ("1" if export[-1] == "0" else "0"))
     action("Preview")
-    expect(integrity).to_contain_text("Checksum mismatch")
+    expect(integrity).to_have_text("Text Modified")
     expect(integrity).to_have_attribute("data-integrity", "mismatch")
     expect(integrity.locator("svg")).to_have_count(1)
     assert integrity.evaluate("e=>getComputedStyle(e).color") != valid_color

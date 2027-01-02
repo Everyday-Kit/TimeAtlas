@@ -302,16 +302,21 @@ export async function importText(text: string, catalog: D.Catalog, cn = false) {
   if (text.length > limit || new TextEncoder().encode(text).length > limit)
     return { ...parse(text, catalog, cn), integrity: "missing" as const };
   const clean = text.replace(/\r\n/g, "\n").trimEnd();
-  const footer = /\n(?:[ \t]*\n)?(?:Checksum|校验码)\s*[:：][ \t]*([^\n]*)$/i.exec(clean);
+  // A recognized footer is advisory even when its value or colon was deleted.
+  // Do not pass a damaged checksum line to the strict itinerary parser.
+  const footer = /\n(?:[ \t]*\n)*(?:Checksum|校验码)[ \t]*(?:[:：][ \t]*([^\n]*))?$/i.exec(clean);
   const body = footer ? clean.slice(0, footer.index) : clean;
   const result = parse(body, catalog, cn);
   let integrity: "valid" | "mismatch" | "missing" | "unavailable" = "missing";
   if (footer) {
-    try {
-      integrity = footer[1]!.trim().toUpperCase() === await checksum(body)
-        ? "valid" : "mismatch";
-    } catch {
-      integrity = "unavailable";
+    const code = (footer[1] ?? "").trim().toUpperCase();
+    if (!/^[0-9A-HJKMNP-TV-Z]{8}$/.test(code)) integrity = "mismatch";
+    else {
+      try {
+        integrity = code === await checksum(body) ? "valid" : "mismatch";
+      } catch {
+        integrity = "unavailable";
+      }
     }
   }
   return { ...result, integrity };

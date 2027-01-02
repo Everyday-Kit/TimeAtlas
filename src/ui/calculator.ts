@@ -245,7 +245,7 @@ export function calculator({
         text.value = result.preview;
         const integrity = {
           valid: t("Checksum Valid", "校验通过"),
-          mismatch: t("Checksum mismatch. Text may have been edited; you can still import.", "校验不一致。文本可能已修改，仍可导入。"),
+          mismatch: t("Text Modified", "文本已修改"),
           missing: t("No checksum provided; you can still import.", "未提供校验码，仍可导入。"),
           unavailable: t("Checksum could not be verified; you can still import.", "无法验证校验码，仍可导入。"),
         }[result.integrity];
