@@ -29,6 +29,7 @@
 
 /* Reserve a separate row for connection status and version at every width. */
 .atlas-main .atlas-footer {
+  padding-block: 12px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;

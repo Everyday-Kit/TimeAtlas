@@ -172,7 +172,7 @@
   padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
 }
 .atlas-main {
-  padding-bottom: calc(var(--atlas-dock-height, 210px) + 24px);
+  padding-bottom: calc(var(--atlas-dock-height, 210px) + 12px);
 }
 /* The dock remains in flow while its intrinsic height changes. */
 #dock-panel {
