@@ -19,15 +19,16 @@ layout = """a => {
     const r=box(q(name));
     if (r.right>flip.left && r.bottom>flip.top) bad.push(name);
   }
-  if(flip.width<24 || flip.height<24 || Math.abs(box(panel).height-a.clientHeight)>1) bad.push('geometry');
+  if(Math.abs(flip.width-16)>0.5 || Math.abs(flip.height-16)>0.5 || Math.abs(box(panel).height-a.clientHeight)>1) bad.push('geometry');
   const frontStyle=getComputedStyle(a), backStyle=getComputedStyle(panel);
   if(Math.abs(box(q('.atlas-flip-button svg')).right-box(q('.atlas-back-heading span')).right)>1) bad.push('flip alignment');
   if(q('.atlas-flip-button svg rect')) bad.push('icon frame');
   const icon=box(q('.atlas-flip-button svg'));
   const home=q('.atlas-home-icon');
-  const size=a.closest('.atlas-compact')?14:15;
+  const size=a.closest('.atlas-compact')?13:14;
   if(Math.abs(icon.width-size)>0.5 || Math.abs(icon.height-size)>0.5 ||
-    (home && Math.abs(parseFloat(getComputedStyle(home).width)-(size+2))>0.5)) bad.push('icon size');
+    (home && Math.abs(parseFloat(getComputedStyle(home).width)-(size+3))>0.5)) bad.push('icon size');
+  if(Math.abs(parseFloat(getComputedStyle(q('.atlas-flip-button svg')).opacity)-0.8)>0.01) bad.push('icon opacity');
   const holidayName=box(q('.atlas-back-holiday strong')), holidayDate=box(q('.atlas-back-holiday span'));
   if(holidayDate.left-holidayName.right>7) bad.push('holiday gap');
   const compact=a.closest('.atlas-compact');

@@ -113,8 +113,8 @@ button.atlas-time {
   right: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: 24px;
-  height: 24px;
+  width: 16px;
+  height: 16px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -126,20 +126,21 @@ button.atlas-time {
   cursor: pointer;
 }
 .atlas-flip-button {
-  --flip-icon-size: 15px;
+  --flip-icon-size: 14px;
 }
 .atlas-compact .atlas-flip-button {
-  --flip-icon-size: 14px;
+  --flip-icon-size: 13px;
 }
 .atlas-flip-button svg {
   width: var(--flip-icon-size);
   height: var(--flip-icon-size);
   display: block;
   justify-self: end;
+  opacity: 0.8;
 }
 .atlas-flip-button:focus-visible { outline: 2px solid currentColor; }
 .atlas-card-actions:has(.atlas-flip-button) {
-  /* Reserve the hit target without adding a row or shifting the card inset. */
+  /* Retain the trailing clearance around the intentionally small target. */
   padding-right: 28px;
 }
 .atlas-card-actions > .atlas-clock-change {
