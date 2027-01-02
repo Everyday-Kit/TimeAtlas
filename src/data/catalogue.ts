@@ -1,8 +1,9 @@
 import { cities } from "./cities";
-import { shareCode } from "./share-codes";
+import { shareCode, clockId } from "./share-codes";
 import type { City, Clock } from "../domain/types";
 import { parseShareEnvelope } from "../domain/share-envelope";
-type Country = "cn" | "pl" | "in";
+const countries = ["cn", "pl", "in"] as const;
+type Country = (typeof countries)[number];
 type Row = [
   string,
   number,
@@ -135,7 +136,7 @@ export function attachCatalogue(list: City[], map: Map<string, Clock>) {
   return async () => {
     // A failed request may finish first. Publish all healthy rows before
     // the picker renders a partial result and offers retry.
-    const results = await Promise.allSettled([load("cn"), load("pl"), load("in")]);
+    const results = await Promise.allSettled(countries.map(load));
     attach();
     for (const result of results)
       if (result.status === "rejected") throw result.reason;
@@ -152,12 +153,12 @@ export function requiredCatalogue() {
     data = saved + (params.get("atlas") ?? "");
   // Invalid envelopes must not interrupt startup; session validation reports them.
   const codes = parseShareEnvelope(params.get("s") ?? "")?.codes ?? [];
-  const needed: Promise<City[]>[] = [];
-  if (/"loc-cn-/.test(data) || codes.some((c) => /^CN|^[A-Z]{3}\./.test(c)))
-    needed.push(load("cn"));
-  if (/"loc-pl-/.test(data) || codes.some((c) => /^PL\d/.test(c)))
-    needed.push(load("pl"));
-  if (/"loc-in-/.test(data) || codes.some((c) => /^IN[A-Z]{3}$/.test(c)))
-    needed.push(load("in"));
-  return needed.length ? Promise.all(needed) : null;
+  const ids = codes.map((c) => {
+    try { return clockId(c); } catch { return ""; }
+  });
+  const needed = countries.filter((key) => {
+    const prefix = "loc-" + key + "-";
+    return data.includes('"' + prefix) || ids.some(id => id.startsWith(prefix));
+  });
+  return needed.length ? Promise.all(needed.map(load)) : null;
 }
