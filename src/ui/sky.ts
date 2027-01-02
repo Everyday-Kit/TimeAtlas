@@ -202,12 +202,15 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
         );
       }
       const stars = layer.querySelector<SVGGElement>(".atlas-night-art")!;
-      // Separate the animated mode offset from the astronomical position.
-      // Use ordinary groups instead of transforming a nested SVG viewport
-      // (which can be positioned inconsistently in WebKit).
-      const solarOffset = svg("g", { class: "atlas-celestial-offset" });
-      layer.append(solarOffset);
-      solarOffset.append(sun);
+      // Use the same local coordinate space in both card modes. The outer
+      // skyline mask and inner horizon clip intersect without moving objects.
+      const horizon = a.querySelector(".atlas-outline defs clipPath")!;
+      const celestial = svg("g", {
+        class: "atlas-celestial-layer",
+        "clip-path": "url(#" + horizon.id + ")",
+      });
+      layer.append(celestial);
+      celestial.append(sun);
       const moon = svg("g", { class: "atlas-sky-moon" });
       const disk = svg("g", { transform: "scale(.75)" });
       const icon = diskIcon();
@@ -215,10 +218,10 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       disk.firstElementChild!.setAttribute("stroke", "none");
       moon.append(disk);
       const lunarLayer = svg("g", {
-        class: "atlas-lunar-layer atlas-celestial-offset",
+        class: "atlas-lunar-layer",
       });
       lunarLayer.append(moon);
-      layer.append(lunarLayer);
+      celestial.append(lunarLayer);
       ref.objects = { sun, moon, disk, stars };
     }
     const { sun, moon, disk, stars } = ref.objects!;
@@ -226,9 +229,8 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       node: SVGElement,
       body: AtlasAstro.Horizontal,
       weight: number,
-      kind = "sun",
     ) {
-      const v = AtlasSky.project(body, kind);
+      const v = AtlasSky.project(body);
       node.setAttribute("transform", "translate(" + v.x + " " + v.y + ")");
       node.style.opacity = String(weight * v.opacity);
     }
@@ -238,7 +240,6 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
       pos.moon,
       (0.55 + 0.45 * AtlasSky.smooth(-pos.sun.alt / 8)) *
         AtlasSky.smooth(phase.light / 0.035),
-      "moon",
     );
     drawDisk(disk, phase, pos.limb);
     stars.style.opacity = String(

@@ -34,9 +34,22 @@ test("horizon and zenith projection", () => {
   for (let az = 0; az <= 360; az += 15)
     for (let apparent = -90; apparent <= 90; apparent++) {
       const p = AtlasSky.project({ apparent, az });
-      assert.ok(p.x >= 38 && p.x <= 322 && p.y >= 13 && p.y <= 40);
+      assert.ok(p.x >= 24 && p.x <= 336 && p.y >= 18 && p.y <= 152);
+      if (apparent >= 0) assert.ok(p.y <= AtlasSky.celestialHorizon);
+      if (apparent < 0) assert.ok(p.y > AtlasSky.celestialHorizon);
       if (apparent <= -1) assert.equal(p.opacity, 0);
-      if (apparent >= 1) assert.equal(p.opacity, 1);
+      if (apparent >= 0) assert.equal(p.opacity, 1);
       if (apparent === 90) assert.ok(Math.abs(p.x - 180) < 1e-8);
     }
+});
+
+test("shared celestial horizon, extrema and sub-horizon fade", () => {
+  const { project, celestialHorizon } = AtlasSky;
+  assert.equal(celestialHorizon, 85);
+  assert.deepEqual(project({ apparent: 0, az: 90 }), { x: 24, y: 85, opacity: 1 });
+  assert.deepEqual(project({ apparent: 0, az: 270 }), { x: 336, y: 85, opacity: 1 });
+  assert.equal(project({ apparent: 90, az: 0 }).y, 18);
+  assert.equal(project({ apparent: -0.3, az: 90 }).opacity, 0);
+  assert.ok(project({ apparent: -0.15, az: 90 }).opacity > 0);
+  assert.ok(project({ apparent: -0.15, az: 90 }).y > 85);
 });

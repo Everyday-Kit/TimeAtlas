@@ -114,18 +114,20 @@ function disk(light: number) {
     "Z"
   );
 }
-// Decorative projection, independent of the physical rise/set thresholds.
-function project(body: { apparent: number; az: number }, kind = "sun") {
+// Shared decorative sky projection in the 360 × 105 artwork viewBox.
+const celestialHorizon = 85;
+function project(body: { apparent: number; az: number }) {
   const angle = Math.PI / 180,
     alt = body.apparent;
-  // Keep a shared elevated sky band, with a narrower horizontal span
-  // for the lunar disk. These are visual coordinates, not physical angles.
-  const span = kind === "moon" ? 92 : 142;
+  // The common 156 × 67 half-ellipse preserves relative Sun/Moon positions.
+  // At apparent altitude zero the icon is half clipped by the horizon.
+  // Fade just below zero rather than displaying an enlarged disc far below
+  // the astronomical horizon. Physical rise/set times are calculated separately.
   return {
-    x: 180 - span * Math.sin(body.az * angle) * Math.cos(alt * angle),
-    y: 40 - 27 * Math.sin(Math.max(0, alt) * angle),
-    opacity: smooth((alt + 0.3) / 1.2),
+    x: 180 - 156 * Math.sin(body.az * angle) * Math.cos(alt * angle),
+    y: celestialHorizon - 67 * Math.sin(alt * angle),
+    opacity: smooth((alt + 0.3) / 0.3),
   };
 }
-export { project, disk, phaseLabel, palette, contrast, smooth };
+export { celestialHorizon, project, disk, phaseLabel, palette, contrast, smooth };
 export {lab,rgb,mix}

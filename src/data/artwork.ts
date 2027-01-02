@@ -1,4 +1,5 @@
 import { svg } from "../ui/dom";
+import { celestialHorizon } from "../domain/sky";
 import type { Clock } from "../domain/types";
 
 declare global {
@@ -90,7 +91,14 @@ export function createArtwork(
             "stroke-linejoin": "round",
           }),
         );
-    defs.append(mask);
+    // A horizon clips only dynamic celestial bodies, not stars, clouds or
+    // the separately authored foreground and its transparent openings.
+    const clipId = maskId + "-horizon";
+    const horizon = svg("clipPath", { id: clipId, clipPathUnits: "userSpaceOnUse" });
+    horizon.append(svg("rect", {
+      x: 0, y: -40, width: 360, height: celestialHorizon + 40,
+    }));
+    defs.append(mask, horizon);
     const skyLayer = svg("g", { mask: "url(#" + maskId + ")" });
     const clouds = group("atlas-clouds atlas-outline-clouds", {
       "stroke-width": 0.9,

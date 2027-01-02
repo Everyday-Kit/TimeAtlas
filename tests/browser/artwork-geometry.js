@@ -1,6 +1,6 @@
 // Exercise the real card mask and icons, isolated from text and card opacity.
 // Probe coordinates are hand-picked from the outlines, never from maskPath.
-async ({ points, pack, offsets }) => {
+async ({ points, pack }) => {
   const scale = 3,
     width = 360 * scale,
     height = 145 * scale;
@@ -44,20 +44,16 @@ async ({ points, pack, offsets }) => {
   }))
     rect.setAttribute(key, val);
   const sweep = element("g");
-  // Include projected extrema, roof tangencies and deliberately lower
-  // structural controls. Each icon is exercised at each measured offset.
-  for (const offset of offsets) {
-    for (const [body, start, end] of [
-      [sun, 38, 322],
-      [moon, 88, 272],
-    ]) {
-      for (const y of [13, 27, 35.5, 40]) {
+  // Include the full common sky band and deliberately below-horizon icons.
+  for (const body of [sun, moon]) {
+      const start = 24, end = 336;
+      for (const y of [18, 35.5, 60, 85, 95]) {
         for (let i = 0; i <= 10; i++) {
           const icon = body.cloneNode(true);
           icon.style.opacity = "1";
           icon.setAttribute(
             "transform",
-            `translate(${start + ((end - start) * i) / 10} ${y + offset})`,
+            `translate(${start + ((end - start) * i) / 10} ${y})`,
           );
           if (body === moon)
             icon
@@ -66,7 +62,6 @@ async ({ points, pack, offsets }) => {
           sweep.append(icon);
         }
       }
-    }
   }
   const svg = source.cloneNode(true);
   svg.setAttribute("width", width);
@@ -87,6 +82,11 @@ async ({ points, pack, offsets }) => {
     const mask = s.querySelector("mask"),
       fill = mask.querySelector('path[fill="black"]');
     const layer = s.querySelector("[mask]");
+    const celestial = layer.querySelector(".atlas-celestial-layer");
+    const horizon = s.querySelector("clipPath");
+    if (celestial.getAttribute("clip-path") !== "url(#" + horizon.id + ")" ||
+        Number(horizon.querySelector("rect").getAttribute("height")) !== 125)
+      throw Error("Wrong horizon " + id);
     if (
       !id ||
       fill?.getAttribute("d") !== pack[id].maskPath ||
@@ -134,9 +134,13 @@ async ({ points, pack, offsets }) => {
       ctx.lineWidth = key === "maskPath" ? 1.65 : 2.5;
       ctx.stroke(path);
     }
+    // The horizon is a separate clip, combined with the foreground only
+    // for the dynamic icons. The uniform-mask probes above remain unchanged.
+    ctx.fillRect(0, 85, 360, 20);
     ctx.restore();
     const oracle = ctx.getImageData(0, 0, width, height).data;
-    layer.replaceChildren(sweep);
+    celestial.replaceChildren(sweep);
+    layer.replaceChildren(celestial);
     const pixels = await raster(s);
     for (const i of lit) {
       // Leave one device pixel for antialiasing and engine-specific joins.

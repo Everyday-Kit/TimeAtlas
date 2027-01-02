@@ -20,19 +20,19 @@ assert set(codes) == set(pack)
 assert len(points) == len({a["path"] for a in pack.values()}) == 47
 assert {pack[k]["path"] for k in points} == {a["path"] for a in pack.values()}
 
-def measured_offsets(page):
+def check_mode_geometry(page):
     return page.evaluate("""async () => {
-      const grid=document.querySelector('#cards'), o=grid.querySelector('.atlas-celestial-offset');
-      const read=()=>o.ownerSVGElement.getScreenCTM().inverse().multiply(o.getScreenCTM()).f;
-      const initial=read();
+      const card=document.querySelector('#cards .atlas-outline');
+      const layer=card.querySelector('.atlas-celestial-layer');
+      const sun=card.querySelector('.atlas-day-art'), moon=card.querySelector('.atlas-sky-moon');
+      const read=()=>card.getScreenCTM().inverse().multiply(layer.getScreenCTM()).f;
+      const positions=()=>[sun,moon].map(node=>node.getAttribute('transform'));
+      const before=positions(), initial=read();
       document.getElementById('compact').click();
-      read(); // Flush style so even a slow runner samples the real transition.
-      const animation=o.getAnimations().find(a=>a.transitionProperty==="transform");
-      animation.pause();
-      animation.currentTime=animation.effect.getTiming().duration/2;
       const middle=read();
-      animation.finish();
-      return [initial,middle,read()]
+      await Promise.allSettled(card.closest('article').getAnimations({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished));
+      if (JSON.stringify(before)!==JSON.stringify(positions())) throw Error('Mode changed celestial coordinates');
+      return [initial,middle,read()];
     }""")
 
 def geometry(browser):
@@ -44,10 +44,10 @@ def geometry(browser):
         page.goto(h.url+"?s=1."+"-".join(codes[k] for k in ids)+":thunxc")
         page.wait_for_function("n=>document.querySelectorAll('#cards [data-art=ready]').length===n && !!document.querySelector('#cards .atlas-day-art')",arg=len(ids))
         if i==0:
-            offsets=measured_offsets(page)
-            assert -21 < offsets[1] < 0 and sorted(round(t) for t in offsets[::2])==[-21,0], offsets
+            offsets=check_mode_geometry(page)
+            assert all(abs(t)<.01 for t in offsets), offsets
         assert page.eval_on_selector_all("#cards .atlas-outline-buildings path:first-child","ps=>ps.map(p=>p.getAttribute('d'))")==[pack[k]["path"] for k in ids]
-        totals.update(page.evaluate(sweep,dict(points={k:points[k] for k in ids},pack=pack,offsets=offsets)))
+        totals.update(page.evaluate(sweep,dict(points={k:points[k] for k in ids},pack=pack)))
     assert totals["drawings"]==47 and totals["hidden"]>0 and totals["visible"]>0
     print(browser.version,offsets,dict(totals),flush=True)
     ctx.close()

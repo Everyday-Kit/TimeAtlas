@@ -21,15 +21,19 @@ observe = """({ probes, paths, expanded }) => {
          mask.querySelector('path[fill=black]').getAttribute('d')!==paths[i])
         throw Error('Wrong export mask '+i);
       const transform=live.getScreenCTM(), card=live.closest('article').getBoundingClientRect();
-      const offset=transform.inverse().multiply(live.querySelector('.atlas-celestial-offset').getScreenCTM()).f;
-      if(Math.abs(offset+(expanded?21:0))>.01)throw Error('Wrong mode '+offset);
+      const celestial=svg.querySelector('.atlas-celestial-layer');
+      const clip=svg.querySelector('clipPath');
+      const offset=transform.inverse().multiply(live.querySelector('.atlas-celestial-layer').getScreenCTM()).f;
+      if(Math.abs(offset)>.01 || celestial.getAttribute('clip-path')!=='url(#'+clip.id+')' ||
+         Number(clip.querySelector('rect').getAttribute('height'))!==125)throw Error('Wrong horizon or mode '+offset);
       const tests=probes[i].slice();
       if(expanded && card.height>180)tests.push([180,-12,false]);
-      const samples=tests.map(([x,y,solid])=>{
+      tests.push([180,94,true,true]);
+      const samples=tests.map(([x,y,solid,horizonOnly])=>{
         if(probing){
           const c=document.createElementNS(svg.namespaceURI,'circle');
           c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',3);
-          c.setAttribute('fill','#ff00ff'); layer.append(c);
+          c.setAttribute('fill','#ff00ff'); (horizonOnly?celestial:layer).append(c);
         }
         const pt=new DOMPoint(x,y).matrixTransform(transform);
         return [pt.x-card.left,pt.y-card.top,solid,x,y];
