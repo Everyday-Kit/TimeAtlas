@@ -15,7 +15,7 @@ import {
   palette,
   stateLabel,
   eventRow,
-  dataNote,
+  note,
   yearNav,
 } from "./clock-labels";
 export function changeMap(
@@ -224,13 +224,14 @@ export function changeMap(
       item.style.borderTopColor = palette[s];
       box.append(item);
     }
-    box.append(dataNote(t("Outline · next 14 days from selection · ", "描边 · 所选时刻起 14 天内 · ")));
+
   }
   return {
     styles,
     update,
     tools,
     legend,
+    note: () => t("Outline · next 14 days from selection · ", "描边 · 所选时刻起 14 天内 · ") + note(),
     info: (zone: string) => {
       const city = cities.find(
         (c) =>

@@ -49,7 +49,12 @@ export function zoneLayer(
   }
   const scale = document.createElement("div"),
     details = document.createElement("div"),
-    foot = document.createElement("div");
+    foot = document.createElement("div"),
+    row = document.createElement("div"),
+    prompt = document.createElement("span"),
+    notes = document.createElement("details"),
+    summary = document.createElement("summary"),
+    ruleNote = document.createElement("small");
   const select = document.createElement("button");
   let setRegion: ReturnType<typeof dropdown>;
   select.className = "region-picker";
@@ -62,7 +67,12 @@ export function zoneLayer(
   details.className = "region-info";
   details.setAttribute("role", "status");
   foot.className = "hint";
-  box.replaceChildren(scale, select, details, foot);
+  row.className = "region-select-row";
+  prompt.className = "region-prompt";
+  notes.className = "clock-note region-notes";
+  notes.append(summary, ruleNote, foot);
+  row.append(select, prompt);
+  box.replaceChildren(scale, row, details, notes);
   let civil: ReturnType<typeof import("./clock-map").changeMap> | undefined,
     changes = false;
   function mode(on: boolean, module?: typeof import("./clock-map")) {
@@ -109,6 +119,10 @@ export function zoneLayer(
     scale.prepend("UTC ");
     scale.classList.toggle("clock-key", changes);
     if (changes) civil?.legend(scale);
+    prompt.textContent = t("Select land or an IANA region.", "点按陆地或选择 IANA 区域。");
+    summary.textContent = t("Data Notes", "数据说明");
+    ruleNote.hidden = !changes;
+    ruleNote.textContent = changes ? civil?.note() ?? "" : "";
     foot.textContent = t(
       "Approximate modern boundaries, including some coastal waters. Local civil rules at the selected time, independent of card DST settings. ",
       "当代近似边界，含部分近海水域。按所选时刻的实际民用时间显示，不受卡片夏令时设置影响。",
@@ -140,10 +154,11 @@ export function zoneLayer(
     lastInfo = key;
     if (select.value !== (area ?? "")) setRegion(area ?? "");
     details.replaceChildren();
+    // Only the idle instruction belongs beside the picker; region results and
+    // unmapped-zone feedback keep their full-width live region below it.
+    prompt.hidden = selected || !!area;
     if (!area) {
-      details.textContent = selected
-        ? t("No mapped civil zone", "未覆盖民用时区")
-        : t("Select land or an IANA region.", "点按陆地或选择 IANA 区域。");
+      if (selected) details.textContent = t("No mapped civil zone", "未覆盖民用时区");
       return;
     }
     if (changes && civil) details.append(civil.info(area));
