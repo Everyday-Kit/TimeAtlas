@@ -119,6 +119,10 @@
   margin-block: 0;
 }
 #city-dialog .city-results {
+  /* The viewport clips the scroll region, never the intrinsic height of its
+     rows. Keep multiline labels and their padding intact on the first open. */
+  grid-auto-rows: max-content;
+  align-content: start;
   max-height: 40dvh;
   min-height: 0;
   flex: 0 1 auto;

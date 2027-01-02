@@ -39,6 +39,38 @@ with sync_playwright() as pw:
   expect(mode).to_have_text('网页模式')
   click('lang')
   expect(mode).to_have_text('Web Mode')
+  # Check the initial city layout before a category switch can rebuild its rows.
+  picker_viewport=p.viewport_size
+  p.set_viewport_size({'width':390,'height':844})
+  def verify_city_rows():
+   rows=p.locator('#city-results .city-option')
+   rows.first.wait_for(state='visible')
+   defects=rows.evaluate_all("""rows=>rows.flatMap(row=>{
+     const label=row.querySelector(':scope > span:first-child');
+     if (!label) return ['missing label'];
+     const box=row.getBoundingClientRect(), text=label.getBoundingClientRect();
+     const subtitle=label.querySelector('small');
+     const last=subtitle ? subtitle.getBoundingClientRect() : text;
+     return box.height<33.5 || text.top<box.top+1 || last.bottom>box.bottom-1
+       ? [{label:label.textContent,height:box.height,top:text.top-box.top,bottom:box.bottom-last.bottom}]
+       : [];
+   })""")
+   assert not defects,defects
+  try:
+   for language in ('zh-CN','en'):
+    if p.locator('html').get_attribute('lang')!=language: click('lang')
+    click('add')
+    expect(p.locator('#city-category [data-category="cities"]')).to_have_attribute('aria-pressed','true')
+    verify_city_rows()
+    expect(p.locator('#city-results')).not_to_have_attribute('aria-busy','true')
+    assert p.locator('#city-results .city-option > span > small').count()>0
+    verify_city_rows()
+    for category in ('zones','utc','cities'):
+     p.locator(f'#city-category [data-category="{category}"]').click()
+     verify_city_rows()
+    click('city-close')
+  finally:
+   p.set_viewport_size(picker_viewport)
   if not mobile:
    # A browser can report online while its native update promise never settles.
    expect(p.locator('#atlas-offline-status')).to_have_attribute('data-state','ready',timeout=30000)
