@@ -1,5 +1,15 @@
 # TimeAtlas performance and release gates
 
+## Deferred resources and card cost
+
+Use the final release output for byte gates. The startup set stays at the document, two fonts, entry CSS and one entry script on an ordinary six-clock launch. Keep card-back rendering, its CSS, listed-holiday search and backup UI off this path. Precache them in the complete versioned worker inventory after interaction is available. Check browser demand separately from worker traffic. Keep backup controls disabled until handlers are bound and allow another open to retry.
+
+The [graph verifier](scripts/resource-graph.mjs) roots generated JS and CSS in the released HTML. Follow static imports, re-exports, literal dynamic imports, supported Vite URL expressions and worker launches. Parse once and promote a lazy node at most once if also reached statically. Require the current version and inventory membership at each edge. Reject unresolved edges, unreachable bundles and eager card-back or backup paths. A preload table or a filename in a string cannot establish reachability.
+
+Stamp CSS URLs in the emitting module at release time. Pass the resulting URL unchanged to toolStyle. Keep worker launch suffixes, stylesheet dependencies, manifest hashes, baseline hashes and budget checks independent. Extend [fixtures](tests/unit/resource-graph.test.mjs) when emitted syntax changes. Verify a downloaded Pages artifact from the exact deployment commit with full history and npm ci. Compare the worker and every deployed response with that inventory and exercise the first offline turn.
+
+See [flip acceptance](FLIP-REPORT.md) for release sizes, browser timings and remaining margins.
+
 ## City catalogue release 270102-359
 
 [Full measurements and methodology](CITY-REPORT.md#performance-and-offline-inventory). Five normal startup files total 419,716 raw and 217,530 gzip bytes, down 1,351 and 490 bytes. The JS entry alone is 190,093 / 72,562. Its gate is now 191,761 / 72,940. The two country tables, shared artwork and notice have their own 320,000 / 120,000 allowance. The QR codec is ordinary deferred code. Neither it nor the share dialog or expanded tables load on a normal first screen. Saved or shared expanded clocks require the relevant country tables for safe restoration.
