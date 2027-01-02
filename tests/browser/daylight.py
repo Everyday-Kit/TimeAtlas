@@ -63,7 +63,8 @@ with sync_playwright() as pw:
               const trigger=document.querySelector('.day-band'), caption=trigger.querySelector('.drop-caption');
               const range=document.createRange(); range.selectNodeContents(caption);
               const text=range.getBoundingClientRect().width, arrow=trigger.querySelector('.drop-end').getBoundingClientRect().width;
-              return Math.abs(trigger.getBoundingClientRect().width-text-arrow)<1.5 &&
+              const cap=6*parseFloat(getComputedStyle(trigger).fontSize);
+              return Math.abs(trigger.getBoundingClientRect().width-Math.min(text+arrow,cap))<1.5 &&
                 document.documentElement.scrollWidth<=innerWidth;
             }"""), value
         if not cn:

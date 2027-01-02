@@ -421,8 +421,9 @@
   font-size: var(--field-compact-font-size);
   font-weight: var(--field-compact-font-weight);
   line-height: var(--field-line-height);
-  /* Fit the current compact caption, not the longest option or a fixed width. */
+  /* Fit the current caption without exceeding the original legend width. */
   width: max-content;
+  max-width: 6em;
   --drop-end: 20px;
   min-height:var(--button-height-small);
   border:none;
