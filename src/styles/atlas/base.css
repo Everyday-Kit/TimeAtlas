@@ -36,6 +36,8 @@
   --dialog-footer-button-width: clamp(64px, 20vw, 80px);
   --control-disabled-opacity: 0.5;
   --card-border-background-weight: 82%;
+  --schedule-work: #369b6c;
+  --schedule-contact: #d6a04b;
   --button-fill-primary: #163c60;
   --button-fill-primary-hover: #1b476f;
   --button-fill-primary-pressed: #12324f;

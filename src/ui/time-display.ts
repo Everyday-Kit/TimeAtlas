@@ -64,19 +64,26 @@ export function createTimeDisplay({
           ? "dusk"
           : "day";
   }
-  const clockChanges = new Map<string, { until: number; change: Change }>();
+  const clockChanges = new Map<string, { from: number; until: number; change: Change }>();
   function upcomingChange(city: Clock, now: number) {
     if (Number.isInteger(city.fixedOffset)) return null;
+    // Cache only the searched interval. Fixed-time navigation can move backward;
+    // search one extra hour so an empty result cannot hide a newly in-range change.
+    const from = Math.floor(now / M) * M;
+    const horizon = 14 * E.DAY;
+    const inRange = (change: Change) =>
+      change && change.at <= from + horizon ? change : null;
     const cached = clockChanges.get(city.zone);
     if (
       cached &&
-      now < cached.until &&
+      from >= cached.from &&
+      from < cached.until &&
       (!cached.change || cached.change.at > now)
     )
-      return cached.change;
-    const change = C.nextChange(now, city);
-    clockChanges.set(city.zone, { change, until: now + 60 * M });
-    return change;
+      return inRange(cached.change);
+    const change = C.nextChange(from, city, 14 + 1 / 24);
+    clockChanges.set(city.zone, { change, from, until: from + 60 * M });
+    return inRange(change);
   }
   function clockChangeLabel(change: Change, now: number) {
     const count = C.countdown(change, now);
@@ -92,7 +99,7 @@ export function createTimeDisplay({
       ? "时钟变更 · " + count.value + unit + "后 · " + delta
       : "Clock change in " + count.value + " " + unit + " · " + delta;
   }
-  function updateClockChanges(now = Date.now()) {
+  function updateClockChanges(now: number) {
     for (const { c, changeLabel } of getCards()) {
       if (!state.showDst || !state.dst) {
         changeLabel.hidden = true;
@@ -229,7 +236,7 @@ export function createTimeDisplay({
         if (a.dataset.period !== nextPeriod) a.dataset.period = nextPeriod;
         syncWork(ref, p);
       }
-      if (force || state.live) updateClockChanges();
+      updateClockChanges(ms);
       $("dock-date").textContent = dateText(homeParts, !state.dockCollapsed);
       $("dock-date").title = dateText(homeParts);
       const p = homeParts,
@@ -260,5 +267,5 @@ export function createTimeDisplay({
     if (!lockedShare && !state.dockCollapsed) drawRuler(ms);
     if (lockedShare) renderLockedShare();
   }
-  return { syncTimeOffset, updateClockChanges, renderTime };
+  return { syncTimeOffset, renderTime };
 }

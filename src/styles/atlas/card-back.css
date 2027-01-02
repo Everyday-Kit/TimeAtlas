@@ -1,11 +1,13 @@
 .atlas-card-back {
-  --day-track: #e9b357;
-  --work-track: #4279a5;
-  --contact-track: #479386;
+  /* Daylight must remain distinguishable from the shared amber availability track. */
+  --day-track: #b6a0ed;
+  --work-track: var(--schedule-work);
+  --contact-track: var(--schedule-contact);
   position: absolute;
   inset: 0;
   z-index: 1;
-  padding: 12px 16px;
+  /* Follow the actual front inset in every responsive/card mode. */
+  padding: inherit;
   line-height: 1.25;
   transition: translate var(--swipe-motion, 0s);
   display: flex;
@@ -35,6 +37,8 @@
 }
 .atlas-back-heading span {
   font-size: 13px;
+  flex: none;
+  text-align: right;
   white-space: nowrap;
 }
 .atlas-back-metrics {
@@ -153,7 +157,6 @@
   white-space: nowrap;
 }
 .atlas-compact .atlas-card-back {
-  padding: 6px 14px;
   gap: 2px;
 }
 .atlas-compact .atlas-back-heading strong {

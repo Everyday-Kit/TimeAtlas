@@ -553,7 +553,7 @@ export function mount(
     void window.atlasPainted.then(refreshCalendars);
     syncSky();
   }
-  const { syncTimeOffset, updateClockChanges, renderTime } = createTimeDisplay({
+  const { syncTimeOffset, renderTime } = createTimeDisplay({
     state,
     home,
     instant,
@@ -680,7 +680,6 @@ export function mount(
       if (state.live && !dragging()) update();
       else {
         syncTimeOffset();
-        if (state.showDst && state.dst) updateClockChanges();
       }
     }
   }, 1000);

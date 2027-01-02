@@ -12,7 +12,7 @@ import re
 layout = """a => {
   const q = s=>a.querySelector(s), box=e=>e.getBoundingClientRect();
   const panel=q('.atlas-card-back'), flip=box(q('.atlas-flip-button'));
-  const names='.atlas-back-ticks,.atlas-back-holiday,.atlas-back-legend,.atlas-back-metrics strong';
+  const names='.atlas-back-heading span,.atlas-back-ticks,.atlas-back-holiday,.atlas-back-legend,.atlas-back-metrics strong';
   const bad=[panel,...a.querySelectorAll(names)].filter(e=>e.scrollWidth>e.clientWidth+1 ||
     e.scrollHeight>e.clientHeight+1).map(e=>[e.className,e.textContent,e.clientWidth,e.scrollWidth,e.clientHeight,e.scrollHeight]);
   for(const name of ['.atlas-back-axis','.atlas-back-ticks','.atlas-back-legend']){
@@ -20,6 +20,10 @@ layout = """a => {
     if (r.right>flip.left && r.bottom>flip.top) bad.push(name);
   }
   if(flip.width<24 || flip.height<24 || Math.abs(box(panel).height-a.clientHeight)>1) bad.push('geometry');
+  const frontStyle=getComputedStyle(a), backStyle=getComputedStyle(panel);
+  for(const side of ['Top','Right','Bottom','Left']){
+    if(frontStyle['padding'+side]!==backStyle['padding'+side]) bad.push('padding'+side);
+  }
   return bad;
 }"""
 
@@ -40,6 +44,8 @@ def fixed_matrix(page):
     expect(card).to_have_count(1)
     flip = card.locator(".atlas-flip-button")
     flip.click()
+    expect(card.locator(".atlas-back-heading span")).to_contain_text("14 Mar")
+    expect(card.locator(".atlas-back-heading span")).to_contain_text("12:00 PM")
     expect(card.locator(".atlas-back-holiday strong")).to_contain_text("Private")
     expect(card.locator(".atlas-back-holiday span")).to_contain_text("2D")
     expect(card.locator(".atlas-back-axis")).to_have_attribute("aria-label", re.compile("23H"))
@@ -188,7 +194,7 @@ with sync_playwright() as pw:
             b.click();b.click();
             const a=b.closest('article');
             const turn=a.getAnimations().find(x=>x.effect.getKeyframes()[0].rotate);
-            if (!turn || turn.effect.getTiming().duration!==130) return false;
+            if (!turn || turn.effect.getTiming().duration!==210) return false;
             turn.cancel();
             return true;
         }""")

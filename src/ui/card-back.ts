@@ -117,7 +117,7 @@ export function mountBack(
           { rotate: opening ? "y 90deg" : "y 0deg" },
         ],
         {
-          duration: 130,
+          duration: 210,
           easing: opening ? "ease-in" : "ease-out",
           fill: "forwards",
         },
@@ -203,7 +203,7 @@ export function mountBack(
     lastRender = renderKey;
     const { bounds, intervals, holiday, total } = cache.day;
     const selected = clockLabel(wall);
-    setText(q(".atlas-back-heading span"), selected);
+    setText(q(".atlas-back-heading span"), compactDateText(wall, wall.year, zh()) + " · " + selected);
     const lookup = G.queryDays(pr);
     let estimated = false;
     const status = G.status(wall, pr, (key) => {

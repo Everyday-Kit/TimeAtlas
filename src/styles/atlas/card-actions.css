@@ -120,7 +120,8 @@ button.atlas-time {
   padding: 2px;
   border: 0;
   border-radius: 5px;
-  background: rgb(var(--atlas-card-rgb));
+  background: transparent;
+  box-shadow: none;
   color: inherit;
   cursor: pointer;
 }

@@ -106,12 +106,12 @@
   }
 }
 .atlas-schedule-work {
-  fill: #369b6c;
-  background: #369b6c;
+  fill: var(--schedule-work);
+  background: var(--schedule-work);
 }
 .atlas-schedule-contact {
-  fill: #d6a04b;
-  background: #d6a04b;
+  fill: var(--schedule-contact);
+  background: var(--schedule-contact);
 }
 .atlas-schedule-rest {
   fill: #9ca3af;

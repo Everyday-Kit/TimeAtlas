@@ -306,7 +306,7 @@
     0 1px 0 rgb(var(--atlas-card-rgb)),
     1px 1px 0 rgb(var(--atlas-card-rgb));
 }
-.atlas-card :is(.atlas-solar button, .atlas-countdown) svg {
+.atlas-card :is(.atlas-solar button, .atlas-countdown, .atlas-flip-button) svg {
   filter:
     drop-shadow(1px 0 0 rgb(var(--atlas-card-rgb)))
     drop-shadow(-1px 0 0 rgb(var(--atlas-card-rgb)))
