@@ -153,12 +153,12 @@ export function requiredCatalogue() {
     data = saved + (params.get("atlas") ?? "");
   // Invalid envelopes must not interrupt startup; session validation reports them.
   const codes = parseShareEnvelope(params.get("s") ?? "")?.codes ?? [];
-  const ids = codes.map((c) => {
-    try { return clockId(c); } catch { return ""; }
+  const ids = codes.flatMap(c => {
+    try { return [clockId(c)]; } catch { return []; }
   });
-  const needed = countries.filter((key) => {
-    const prefix = "loc-" + key + "-";
-    return data.includes('"' + prefix) || ids.some(id => id.startsWith(prefix));
-  });
+  const needed = countries.filter(key =>
+    data.includes('"loc-' + key + "-") ||
+    ids.some(id => id.startsWith("loc-" + key + "-"))
+  );
   return needed.length ? Promise.all(needed.map(load)) : null;
 }

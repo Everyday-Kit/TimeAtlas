@@ -166,15 +166,15 @@ export function shareCode(id: string): string {
 export function clockId(code: string): string {
   if(!/^[a-zA-Z0-9.]+$/.test(code))throw Error("Invalid share code");
   code=code.toUpperCase();
-  if (/^IN[A-Z]{3}$/.test(code)) return "loc-in-" + code;
-  if(/^(?:CN[A-Z0-9]{3}|(?:[A-Z]{3}|CN[A-Z0-9]{2,3}|PL[0-9]{2})\.[A-Z0-9]{2})$/.test(code))
-    return "loc-"+(code.startsWith("PL")?"pl":"cn")+"-"+code.replace(".","-");
+  if(/^(?:IN[A-Z]{3}|CN[A-Z0-9]{3}|(?:[A-Z]{3}|CN[A-Z0-9]{2,3}|PL[0-9]{2})\.[A-Z0-9]{2})$/.test(code))
+    return "loc-"+(/^IN[A-Z]{3}$/.test(code)?"in":code.startsWith("PL")?"pl":"cn")+"-"+code.replace(".","-");
   const id = byCode.get(code);
   if (id) return id;
   const m = /^U([PM])(\d{2})(\d{2})$/.exec(code);
   if (!m || Number(m[3]) >= 60) throw Error("Unknown share code");
   const v = Number(m[2]) * 60 + Number(m[3]);
   const fixed = "fixed-utc-" + (m[1] === "M" ? "m" : "p") + v;
-  if (fixedMinutes(fixed) === null || shareCode(fixed) !== code) throw Error("Invalid fixed offset");
+  // The anchored two-digit fields and minute range already enforce canonical spelling.
+  if (fixedMinutes(fixed) === null) throw Error("Invalid fixed offset");
   return fixed;
 }

@@ -123,7 +123,7 @@ export function cityIndex(
         parent && parent.en + c.en,
         c.regionZh && short(c.regionZh) + c.zh,
         c.region && c.region + c.en,
-        cc === "CN" ? "China|中国" : cc === "PL" ? "Poland|Polska|波兰" : cc === "IN" ? "India|भारत|印度" : "",
+        cc === "CN" ? "China|中国" : cc === "PL" ? "Poland|Polska|波兰" : cc === "IN" ? "India|印度" : "",
       ]
         .filter(Boolean)
         .join("|");
