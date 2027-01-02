@@ -3,7 +3,7 @@
 // Regional clocks have distinct R-prefixed codes; fixed offsets are UP/UM + HHMM.
 // Numeric QR IDs are also permanent, independent of row order.
 // 0–7 use 4 bits, 8–23 use 6, 24–278 use 10. 160–264 are reserved for fixed offsets.
-const entries: readonly (readonly [string, string, number])[] = [
+export const entries: readonly (readonly [string, string, number])[] = [
   ["pago-pago", "PPG", 24],
   ["honolulu", "HNL", 25],
   ["anchorage", "ANC", 26],
@@ -147,7 +147,7 @@ const byId = new Map<string, string>(entries.map(([id, code]) => [id, code]));
 const byCode = new Map<string, string>(entries.map(([id, code]) => [code, id]));
 if (byId.size !== entries.length || byCode.size !== entries.length) throw Error("Duplicate share code");
 
-function fixedMinutes(id: string): number | null {
+export function fixedMinutes(id: string): number | null {
   const m = /^fixed-utc-([mp])(0|[1-9]\d*)$/.exec(id);
   if (!m) return null;
   const n = Number(m[2]) * (m[1] === "m" ? -1 : 1);
@@ -177,24 +177,4 @@ export function clockId(code: string): string {
   const fixed = "fixed-utc-" + (m[1] === "M" ? "m" : "p") + v;
   if (fixedMinutes(fixed) === null || shareCode(fixed) !== code) throw Error("Invalid fixed offset");
   return fixed;
-}
-
-// QR encoding/decoding is infrequent; reuse the small immutable table instead of
-// constructing two more startup maps. byId already checks ID uniqueness.
-if (new Set(entries.map(e => e[2])).size !== entries.length ||
-    entries.some(([, , n]) => !Number.isSafeInteger(n) || n < 0 || (n >= 160 && n <= 264)))
-  throw Error("Invalid numeric share mapping");
-export function numericClockId(id: string): number {
-  const n = entries.find(e => e[0] === id)?.[2];
-  if (n !== undefined) return n;
-  const minutes = fixedMinutes(id);
-  if (minutes === null) throw Error("Unknown share clock");
-  return 160 + (minutes + 720) / 15;
-}
-export function clockFromNumeric(n: number): string {
-  const id = entries.find(e => e[2] === n)?.[0];
-  if (id !== undefined) return id;
-  if (!Number.isInteger(n) || n < 160 || n > 264) throw Error("Unknown numeric clock");
-  const minutes = (n - 160) * 15 - 720;
-  return "fixed-utc-" + (minutes < 0 ? "m" : "p") + Math.abs(minutes);
 }

@@ -1,6 +1,6 @@
 import type { Share } from "./types";
 import { validateShare } from "./meeting";
-import { numericClockId, clockFromNumeric } from "../data/share-codes";
+import { numericClockId, clockFromNumeric } from "../data/numeric-share-codes";
 
 // Q, N and B are immutable version-1 fragment markers. All carry the same
 // self-delimiting bitstream as a radix-43, radix-10 or URL-safe radix-64 integer.

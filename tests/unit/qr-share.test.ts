@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { cities } from "../../src/data/cities";
 import { fixed, regional } from "../../src/data/zones";
-import { numericClockId, clockFromNumeric } from "../../src/data/share-codes";
+import { numericClockId, clockFromNumeric } from "../../src/data/numeric-share-codes";
 import { qrFragments, decodeQrShare, qrShareParam } from "../../src/domain/qr-codec";
 import { selectShareQr, shareQr } from "../../src/domain/share-qr";
 import { encodeShare } from "../../src/domain/share-codec";
