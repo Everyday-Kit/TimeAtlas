@@ -80,3 +80,6 @@
 - Keep ordinary action alignment in base.css, separate from group placement. Preserve start or split alignment for navigation, data and selection. See [CSS ownership](docs/control-design-system.md#css-ownership) before adding overrides.
 - Use requestRoot for deferred unmounted top-level dialogs. Check the ticket on failure as well as success. Mounted content uses the dialog session instead.
 - Run independent regressions through scripts/regression.sh. An unavailable or failed suite is not a pass. Preserve the real first-content distance and build budgets. Keep real-device follow-ups in TODO.md.
+
+## City card overview
+- The trailing card flip button is the only flip trigger. Preserve front layout, swipe/reorder and card height. Expanded backs show a city summary; compact backs show only the next listed holiday and the local-day timeline; minimal cards have no flip control. Lazily mount the reverse face and keep its state ephemeral. Use the existing calendar, schedule and astronomy rules, including DST-short/long civil days. Unknown data must remain unknown. Never include reverse-face state or private schedule data in public URLs or PNG exports. Respect reduced motion and remove hidden-face controls from keyboard navigation.

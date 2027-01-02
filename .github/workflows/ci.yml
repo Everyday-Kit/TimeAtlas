@@ -52,6 +52,7 @@ jobs:
           fi
           python tests/browser/interaction.py
           python tests/browser/event_filters.py .
+          python tests/browser/card_flip.py .
       - name: Install full browser environment
         if: inputs.full_validation
         run: python -m playwright install --with-deps chromium webkit

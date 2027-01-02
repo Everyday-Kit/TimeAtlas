@@ -105,3 +105,30 @@ button.atlas-time {
 .atlas-swipeable {
   -webkit-touch-callout: none;
 }
+
+/* Keep the existing footer height. The flip control occupies the trailing
+   padding-safe area and never competes with the swipe strips. */
+.atlas-flip-button {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 5px;
+  background: rgb(var(--atlas-card-rgb));
+  color: inherit;
+  cursor: pointer;
+}
+.atlas-flip-button svg { width: 18px; height: 18px; }
+.atlas-flip-button:focus-visible { outline: 2px solid currentColor; }
+.atlas-card-actions:has(.atlas-flip-button) .atlas-landmark { margin-right: 28px; }
+.atlas-minimal .atlas-flip-button { display: none; }
+.atlas-card.atlas-flipped > .atlas-card-top,
+.atlas-card.atlas-flipped > .atlas-sky,
+.atlas-card.atlas-flipped .atlas-landmark { visibility: hidden; }
+.atlas-card.atlas-flipped > .atlas-card-actions { z-index: 2; }

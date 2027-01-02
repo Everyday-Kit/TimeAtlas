@@ -7,6 +7,7 @@ import { closeDialog, createDialog } from "./dialogs";
 import { t, zh } from "./dom";
 import {
   resolveDay,
+  nextListedHoliday,
   firstCalendarYear,
   projectedJanuary,
   shiftDate,
@@ -269,27 +270,9 @@ export function holidays(
         effect: "",
       });
   rows.sort((a, b) => a.start.localeCompare(b.start));
-  const nextKeys = new Set(
-    calendar.entries
-      .filter((e) => e.type === "off" && e.end >= selected)
-      .map((e) => (e.start < selected ? selected : e.start)),
-  );
-  if (hasJanuary && calendar.holidays) {
-    const from = +selected.slice(0, 4) + (selected.endsWith("-01-01") ? 0 : 1);
-    for (let n = from; n < firstCalendarYear; n++) {
-      const key = n + "-01-01";
-      if (resolveDay(key, pr).forced === "off") {
-        nextKeys.add(key);
-        break;
-      }
-    }
-  }
-  for (const yr of Object.values(data?.years ?? {}))
-    for (const key of Object.keys(yr.days))
-      if (key >= selected) nextKeys.add(key);
-  for (const key of [...nextKeys].sort()) {
-    const day = resolveDay(key, pr);
-    if (day.forced !== "off") continue;
+  const upcoming = nextListedHoliday(selected, { ...pr, calendar });
+  if (upcoming) {
+    const { key, day } = upcoming;
     const label = day.label;
     const name =
       day.custom?.map((e) => e.name).join(" / ") ||
@@ -309,7 +292,6 @@ export function holidays(
         ),
       );
     info.append(next);
-    break;
   }
   if (detailBody.childElementCount) info.append(details);
   const tools = el("div", "", "holiday-tools astro-tabs holiday-filter-tabs"),

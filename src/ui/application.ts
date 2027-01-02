@@ -7,7 +7,6 @@ import { mountDatePicker, pickerStyle } from "./date-picker";
 import { createTimeDisplay } from "./time-display";
 import { createTimeFormats } from "./time-formats";
 
-import { mountBackup } from "./backup";
 import { mountGroups } from "./groups";
 import { mountSettings } from "./settings";
 import { mountDaylight } from "./daylight-panel";
@@ -528,6 +527,9 @@ export function mount(
     sorting,
     openProfile,
     playing,
+    instant,
+    clockLabel,
+    site: c => device.point?.id === c.id && state.home === c.id ? device.point : c,
   });
   function renderCards() {
     if (device.point && device.point.id !== state.home) device.point = null;
@@ -569,7 +571,27 @@ export function mount(
     renderCards();
     update();
   }
+  let backupReady = false, backupPending = false;
+  function ensureBackup() {
+    if (backupReady || backupPending || signal.aborted) return;
+    backupPending = true;
+    const controls = [$("backup-export"), $("backup-import"), $("backup-file")];
+    controls.forEach(el => el.disabled = true);
+    void import("./backup").then(({ mountBackup }) => {
+      if (signal.aborted) return;
+      mountBackup(signal, {
+        state, byId, ensureCities, sharedView, openDialog, finishMotion,
+        actions, clearLocation, refreshGroup, refreshHomeLocation,
+      });
+      backupReady = true;
+      $("backup-export").disabled = $("backup-file").disabled = false;
+      $("backup-status").textContent = "";
+    }).catch(() => {
+      $("backup-status").textContent = t("Could Not Load · Reopen to Retry", "加载失败 · 重新打开重试");
+    }).finally(() => { backupPending = false; });
+  }
   const { syncSettings, localizeOptions } = mountSettings(signal, {
+    ensureBackup,
     ensureTools,
     state,
     lockedShare,
@@ -596,18 +618,6 @@ export function mount(
     finishCardRemovals,
     clearLocation,
     resetLocation,
-    refreshGroup,
-    refreshHomeLocation,
-  });
-  mountBackup(signal, {
-    state,
-    byId,
-    ensureCities,
-    sharedView,
-    openDialog,
-    finishMotion,
-    actions,
-    clearLocation,
     refreshGroup,
     refreshHomeLocation,
   });

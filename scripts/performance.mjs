@@ -219,6 +219,8 @@ export function checkPerformance(html, files, read, total) {
     ["share-qr", read(deferred("tools"))],
     ["qr-image", read(deferred("tools"))],
     ["sky-dialog", entry],
+    ["card-back", entry],
+    ["backup", entry],
     ["annual-chart", read(deferred("sky-dialog"))],
     ["zone-layer", read(deferred("daylight"))],
   ]) {

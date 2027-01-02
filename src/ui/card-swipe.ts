@@ -62,7 +62,8 @@ export function mountCardSwipe(
       if (gesture || card !== revealed) close();
       if (card?.parentElement !== grid) return;
       if (
-        target.closest(".atlas-order,.atlas-swipe-delete,.atlas-countdown") ||
+        card.classList.contains("atlas-flipping") ||
+        target.closest(".atlas-order,.atlas-swipe-delete,.atlas-countdown,.atlas-flip-button") ||
         (e.pointerType === "touch" && e.clientX < 16)
       )
         return;

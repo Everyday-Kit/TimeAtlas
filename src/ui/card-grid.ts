@@ -10,10 +10,11 @@ import { t, zh, setText, svg } from "./dom";
 
 type CardPorts = Pick<
   Ports,
-  "state" | "clock" | "lockedShare" | "name" | "openDate"
+  "state" | "clock" | "lockedShare" | "name" | "openDate" | "instant" | "clockLabel"
 > &
   Pick<ReturnType<typeof createArtwork>, "sky" | "bundles"> &
   Pick<ReturnType<typeof mountSky>, "addSolarRows" | "openSky" | "diskIcon"> & {
+    site: (c: Clock) => import("../domain/astronomy").ObserverInput;
     sorting: () => boolean;
     playing: () => boolean;
     openProfile: (id: string, holidays?: boolean) => void;
@@ -46,6 +47,9 @@ export function createCardGrid(
     sorting,
     openProfile,
     playing,
+    instant,
+    clockLabel,
+    site,
   }: CardPorts,
 ) {
   function localizeLandmark(landmark: HTMLElement, c: Clock) {
@@ -107,6 +111,7 @@ export function createCardGrid(
   }
   function syncControls(card: HTMLElement) {
     const on = sorting();
+    if (on) card.dispatchEvent(new Event("atlas-reset-face"));
     const movable = on && card.dataset.cityId !== state.home;
     card.classList.toggle("atlas-movable", movable);
     card.tabIndex = movable ? 0 : -1;
@@ -114,7 +119,7 @@ export function createCardGrid(
       const disabled =
         on ||
         (!!lockedShare &&
-          !button.matches(".atlas-phase-slot,.atlas-sky-details"));
+          !button.matches(".atlas-phase-slot,.atlas-sky-details,.atlas-flip-button"));
       if (button.disabled !== disabled) button.disabled = disabled;
     }
     syncOrder(card);
@@ -284,7 +289,51 @@ export function createCardGrid(
       zh: boolean;
     }
   >();
+  function syncFlip(ref: CardRef) {
+    if (state.minimalCards) {
+      ref.back?.dispose();
+      ref.back = undefined;
+      ref.flipButton?.remove();
+      ref.flipButton = undefined;
+      return;
+    }
+    if (!ref.flipButton) {
+      const button = document.createElement("button");
+      ref.flipButton = button;
+      button.type = "button";
+      button.className = "atlas-flip-button";
+      button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10l-3-3m3 7H7l3 3"/></svg>';
+      ref.a.querySelector(".atlas-card-actions")!.append(button);
+      let loading = false;
+      button.onclick = async () => {
+        if (sorting() || loading || state.minimalCards) return;
+        if (ref.back) { ref.back.toggle(); return; }
+        loading = true;
+        button.setAttribute("aria-busy", "true");
+        try {
+          const mod = await import("./card-back");
+          await mod.prepareBack();
+          if (!button.isConnected || state.minimalCards || sorting()) return;
+          ref.back = mod.mountBack(ref, button, { state, instant, clockLabel, name, site });
+          ref.back.toggle();
+        } catch {
+          button.title = t("Could Not Load · Retry", "加载失败 · 重试");
+        } finally {
+          loading = false;
+          button.removeAttribute("aria-busy");
+        }
+      };
+    }
+    ref.flipButton.disabled = sorting();
+    const label = ref.a.classList.contains("atlas-flipped") ? t("Show Clock", "返回时钟") : t("Show Overview", "查看概览");
+    ref.flipButton.setAttribute("aria-label", label + " · " + name(ref.c));
+    ref.flipButton.title = label;
+    ref.flipButton.setAttribute("aria-pressed", String(ref.a.classList.contains("atlas-flipped")));
+    ref.back?.refresh();
+  }
+
   function syncWork(ref: CardRef, p: Wall) {
+    syncFlip(ref);
     const { work, c, a } = ref;
     const next = a.querySelector<HTMLButtonElement>(".atlas-countdown")!;
     if (work.hidden !== !state.showWork) work.hidden = !state.showWork;

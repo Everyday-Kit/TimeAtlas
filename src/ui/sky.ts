@@ -14,6 +14,8 @@ import * as AtlasAstro from "../domain/astronomy";
 import * as AtlasSky from "../domain/sky";
 export interface CardRef {
   pendingTime?: boolean;
+  flipButton?: HTMLButtonElement;
+  back?: ReturnType<typeof import("./card-back").mountBack>;
   c: Clock;
   a: HTMLElement;
   phase: HTMLButtonElement | null;
@@ -375,7 +377,11 @@ export function mountSky(signal: AbortSignal, ports: SkyPorts) {
     }
     a.style.setProperty("--sky-cloud", String(0.18 + 0.45 * tone.twilight));
   }
-  window.addEventListener("atlas-astronomy", queueSky, { signal });
+  window.addEventListener("atlas-astronomy", () => {
+    // Refresh an already open overview when deferred ephemerides become ready.
+    for (const ref of getCards()) ref.back?.refresh();
+    queueSky();
+  }, { signal });
   cardGrid.addEventListener(
     "atlas-art",
     (event) => {

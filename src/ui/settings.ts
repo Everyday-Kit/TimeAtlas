@@ -22,6 +22,7 @@ export function mountSettings(
     resetSelection,
     refreshGroup,
     ensureTools,
+    ensureBackup,
   }: Pick<
     Ports,
     "state" | "lockedShare" | "openDialog" | "update" | "finishMotion"
@@ -36,6 +37,7 @@ export function mountSettings(
       resetSelection: () => void;
       refreshGroup: () => void;
       ensureTools: () => Promise<void>;
+      ensureBackup: () => void;
       sorting: () => boolean;
     },
 ) {
@@ -98,6 +100,7 @@ export function mountSettings(
   function openSettings() {
     if (lockedShare || $("settings-dialog").open) return;
     finishMotion();
+    ensureBackup();
     syncSettings();
     for (const section of $(
       "settings-dialog",
